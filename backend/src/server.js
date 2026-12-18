@@ -5,7 +5,16 @@ import client from 'prom-client';
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
-const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+const poolConfig = process.env.DATABASE_URL
+  ? { connectionString: process.env.DATABASE_URL }
+  : {
+      host: process.env.DB_HOST || 'db',
+      port: Number(process.env.DB_PORT || 5432),
+      database: process.env.DB_NAME || process.env.POSTGRES_DB || 'bookstore',
+      user: process.env.POSTGRES_USER || 'bookstore',
+      password: process.env.POSTGRES_PASSWORD,
+    };
+const pool = new pg.Pool(poolConfig);
 app.use(cors());
 app.use(express.json());
 
