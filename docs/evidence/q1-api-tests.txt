@@ -1,0 +1,12 @@
+$ curl -s http://localhost:8080/api/books
+[{"id":1,"title":"The Kubernetes Book","author":"Nigel Poulton","price":"29.99","created_at":"2026-12-18T04:21:24.072Z"},{"id":2,"title":"Designing Data-Intensive Applications","author":"Martin Kleppmann","price":"45.00","created_at":"2026-12-18T04:21:24.072Z"}]
+
+$ curl -s -X POST http://localhost:8080/api/orders -H "Content-Type: application/json" -d '{"bookIds":[1]}' -w "\nHTTP %{http_code}"
+{"message":"Demo order accepted","bookIds":[1],"orderId":"ORD-1797567702780"}
+HTTP 201
+
+$ curl -s -H "Host: bookstore.local" http://localhost:8081/api/books   # via Ingress
+[{"id":1,"title":"The Kubernetes Book","author":"Nigel Poulton","price":"29.99","created_at":"2026-12-18T04:21:24.072Z"},{"id":2,"title":"Designing Data-Intensive Applications","author":"Martin Kleppmann","price":"45.00","created_at":"2026-12-18T04:21:24.072Z"}]
+
+$ curl -s http://localhost:8080/health
+{"status":"ok"}

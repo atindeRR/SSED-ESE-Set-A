@@ -1,0 +1,39 @@
+$ kubectl -n bookstore get configmap bookstore-config -o jsonpath="{.data}"
+{"DB_HOST":"postgres.bookstore.svc.cluster.local","DB_NAME":"bookstore","DB_PORT":"5432","FAULT_INJECTION_ENABLED":"false","PORT":"3000"}
+
+$ kubectl -n bookstore describe secret bookstore-db-secret   # values stay hidden
+Type:  Opaque
+
+Data
+====
+POSTGRES_PASSWORD:  17 bytes
+POSTGRES_USER:      9 bytes
+
+# Backend resources, probes and env wiring
+$ kubectl -n bookstore describe deploy backend | grep -E "Limits|Requests|cpu|memory|Liveness|Readiness|Startup|DATABASE_URL|DB_|Environment"
+    Limits:
+      cpu:     500m
+      memory:  256Mi
+    Requests:
+      cpu:      100m
+      memory:   128Mi
+    Liveness:   http-get http://:http/health delay=20s timeout=1s period=10s #success=1 #failure=3
+    Readiness:  http-get http://:http/health delay=5s timeout=1s period=5s #success=1 #failure=3
+    Startup:    http-get http://:http/health delay=0s timeout=1s period=2s #success=1 #failure=30
+    Environment Variables from:
+      DB_USER:       <set to the key 'POSTGRES_USER' in secret 'bookstore-db-secret'>      Optional: false
+      DB_PASSWORD:   <set to the key 'POSTGRES_PASSWORD' in secret 'bookstore-db-secret'>  Optional: false
+      DATABASE_URL:  postgresql://$(DB_USER):$(DB_PASSWORD)@$(DB_HOST):$(DB_PORT)/$(DB_NAME)
+
+$ kubectl -n bookstore describe deploy frontend | grep -E "Limits|Requests|cpu:|memory:"
+    Limits:
+      cpu:     250m
+      memory:  128Mi
+    Requests:
+      cpu:         50m
+      memory:      32Mi
+
+# Backend -> PostgreSQL via Kubernetes Service DNS (password masked)
+$ kubectl -n bookstore exec backend-f845cbfb5-898rf -- sh -c 'echo $DATABASE_URL | sed "s/:[^:@]*@/:****@/"; getent hosts postgres.bookstore.svc.cluster.local'
+postgresql://bookstore:****@postgres.bookstore.svc.cluster.local:5432/bookstore
+10.100.144.166    postgres.bookstore.svc.cluster.local  postgres.bookstore.svc.cluster.local

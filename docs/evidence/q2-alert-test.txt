@@ -1,0 +1,38 @@
+# Controlled test: enable fault injection (backend returns HTTP 500 on /api/simulate-error)
+$ kubectl -n bookstore patch configmap bookstore-config --type merge -p '{"data":{"FAULT_INJECTION_ENABLED":"true"}}'
+configmap/bookstore-config patched
+$ kubectl -n bookstore rollout restart deploy/backend
+deployment.apps/backend restarted
+Waiting for deployment "backend" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "backend" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "backend" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "backend" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "backend" rollout to finish: 1 old replicas are pending termination...
+deployment "backend" successfully rolled out
+$ curl -s -w " HTTP %{http_code}" http://localhost:8080/api/simulate-error
+{"error":"Simulated failure for alert testing"} HTTP 500
+$ node monitoring/loadgen.mjs http://localhost:8080 600 2 100   # +2 req/s of HTTP 500 on top of ~6 req/s normal traffic   (started 10:03:32)
+
+# Alert state transitions observed (rule evaluated every 30s, for: 2m)
+10:03:42 state=inactive (Normal)  error%=0.2
+10:04:12 state=inactive (Normal)  error%=4.66
+10:04:28 state=inactive (Normal)  error%=6.35   <- threshold crossed
+10:04:43 state=pending           error%=7.73   (activeAt 04:34:30Z, pending period 2m)
+10:06:44 state=firing            (fired after 2 consecutive minutes above 5%)
+
+$ curl -s -u admin:*** localhost:3000/api/prometheus/grafana/api/v1/rules   # Grafana rule state API
+group: bookstore-availability | evaluation interval: 30 s
+rule : Bookstore API - HTTP 5xx error rate above 5% | state: firing | health: ok | for: 120 s
+  instance state: Alerting | activeAt: 2026-12-18T04:36:30Z | Bookstore API 5xx error rate is 21.96% (threshold 5%)
+
+# 10:07:46 Test finished: error traffic stopped, fault injection switched off again
+$ kubectl -n bookstore patch configmap bookstore-config --type merge -p '{"data":{"FAULT_INJECTION_ENABLED":"false"}}'
+configmap/bookstore-config patched
+$ kubectl -n bookstore rollout restart deploy/backend
+deployment.apps/backend restarted
+deployment "backend" successfully rolled out
+$ curl -s -w " HTTP %{http_code}" http://localhost:8080/api/simulate-error
+{"error":"Simulated failure for alert testing"} HTTP 500
+$ curl -s -o /dev/null -w "%{http_code} " http://localhost:8080/api/simulate-error   (x4, after old Pods terminated)
+404 404 404 404   <- fault injection disabled; the alert resolves once the 5m error window drains below 5%
+10:12:45 alert back to Normal (inactive) after the 5m error window drained

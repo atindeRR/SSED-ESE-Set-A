@@ -1,0 +1,40 @@
+$ kubectl get pods -n bookstore -o wide
+NAME                        READY   STATUS    RESTARTS   AGE     IP            NODE        NOMINATED NODE   RE
+backend-5457b87f74-4kk4l    1/1     Running   0          2m1s    10.244.0.27   bookstore   <none>           <n
+backend-5457b87f74-8789k    1/1     Running   0          2m10s   10.244.0.26   bookstore   <none>           <n
+frontend-844c769497-c77hn   1/1     Running   0          21m     10.244.0.9    bookstore   <none>           <n
+frontend-844c769497-pwppj   1/1     Running   0          21m     10.244.0.10   bookstore   <none>           <n
+postgres-6fd4df8b6-7wqwn    1/1     Running   0          10m     10.244.0.22   bookstore   <none>           <n
+
+$ kubectl get svc -n bookstore
+NAME       TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE
+backend    ClusterIP   10.109.64.104    <none>        3000/TCP       21m
+frontend   NodePort    10.111.214.45    <none>        80:30080/TCP   21m
+postgres   ClusterIP   10.100.144.166   <none>        5432/TCP       21m
+
+$ kubectl get pvc -n bookstore
+NAME            STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRI
+postgres-data   Bound    pvc-07bdafac-6089-433c-9819-1464898f73e5   1Gi        RWO            standard       <unset>    
+
+$ kubectl get deploy,ingress,hpa -n bookstore
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/backend    2/2     2            2           21m
+deployment.apps/frontend   2/2     2            2           21m
+deployment.apps/postgres   1/1     1            1           21m
+
+NAME                                          CLASS   HOSTS             ADDRESS        PORTS   AGE
+ingress.networking.k8s.io/bookstore-ingress   nginx   bookstore.local   192.168.49.2   80      21m
+
+NAME                                              REFERENCE            TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/backend-hpa   Deployment/backend   cpu: 10%/70%   2         5         2          21m
+
+$ kubectl get configmap,secret -n bookstore
+NAME                         DATA   AGE
+configmap/bookstore-config   5      21m
+configmap/kube-root-ca.crt   1      21m
+
+NAME                         TYPE     DATA   AGE
+secret/bookstore-db-secret   Opaque   2      21m
+
+$ kubectl -n bookstore get deploy backend -o jsonpath="{.spec.template.spec.containers[0].image}"
+docker.io/owlfitter69/bookstore-backend:1.0.1

@@ -1,0 +1,14 @@
+# Non-sensitive configuration
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bookstore-config
+  namespace: bookstore
+  labels:
+    app.kubernetes.io/part-of: online-bookstore
+data:
+  DB_HOST: postgres.bookstore.svc.cluster.local   # Kubernetes Service DNS of PostgreSQL
+  DB_PORT: "5432"
+  DB_NAME: bookstore
+  PORT: "3000"                                    # backend application port
+  FAULT_INJECTION_ENABLED: "false"                # set "true" only for the alert test

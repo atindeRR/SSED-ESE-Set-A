@@ -1,0 +1,23 @@
+$ docker build -t owlfitter69/bookstore-backend:1.0.1 ./backend
+$ docker build -t owlfitter69/bookstore-frontend:1.0.0 ./frontend   # multi-stage: node:20-alpine (build) -> nginx:1.27-alpine
+$ docker images | grep owlfitter69/bookstore
+REPOSITORY                       TAG       IMAGE ID       SIZE
+owlfitter69/bookstore-backend    1.0.1     83933029755b   206MB
+owlfitter69/bookstore-frontend   1.0.0     5af4c1404f54   73.8MB
+owlfitter69/bookstore-backend    1.0.0     fe4636913224   206MB
+$ docker history owlfitter69/bookstore-frontend:1.0.0 --format "{{.CreatedBy}}" | head -4   # final stage only contains nginx + dist/
+HEALTHCHECK {Test:[CMD-SHELL wget -qO- http:…
+EXPOSE [80/tcp]
+COPY /app/dist /usr/share/nginx/html # build…
+COPY nginx.conf /etc/nginx/conf.d/default.co…
+
+$ docker push owlfitter69/bookstore-backend:1.0.1
+1.0.1: digest: sha256:83933029755beab918c0b8c18693734f86a3b552450d4b70c42e51f1fdcaefbb size: 856
+$ docker push owlfitter69/bookstore-frontend:1.0.0
+1.0.0: digest: sha256:5af4c1404f5468e3a92efdf3ac13111697b6ed70cf64f444c9f7bf3ffce9a184 size: 856
+$ docker push owlfitter69/bookstore-backend:1.0.0      # first release, superseded by 1.0.1 (pg pool error handler)
+1.0.0: digest: sha256:fe4636913224a64510ee90d8defa3a97ddb98e1172fa3335bcd8ec4c437dee7a size: 856
+
+# Registry links:
+#   https://hub.docker.com/r/owlfitter69/bookstore-backend
+#   https://hub.docker.com/r/owlfitter69/bookstore-frontend

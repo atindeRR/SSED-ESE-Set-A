@@ -1,0 +1,68 @@
+# Grafana-managed alert rule (file provisioning, Grafana 11 unified alerting)
+#
+# Fires when the HTTP 5xx error rate of the bookstore API exceeds 5% for
+# 2 consecutive minutes (for: 2m, evaluated every 30s).
+#
+# False-alert protection (minimum-traffic condition):
+#  * Only user-facing API routes (route=~"/api.*") are counted. Kubelet probes
+#    (/health) and Prometheus scrapes (/metrics) are excluded, so background
+#    traffic cannot hide errors or create noise.
+#  * B = API request rate; C requires B > 0.05 req/s (about 15 requests per 5m).
+#    With no or very low traffic the condition stays false even if one
+#    request failed, so "1 error out of 1 request = 100%" never pages anyone.
+#  * "or vector(0)" makes the 5xx series 0 instead of empty when no 5xx has ever
+#    been recorded, and clamp_min() avoids division by zero.
+#  * noDataState: OK - no data means no traffic, not an incident.
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: bookstore-availability
+    folder: Bookstore
+    interval: 30s                       # evaluation interval
+    rules:
+      - uid: bookstore-high-5xx-rate
+        title: Bookstore API - HTTP 5xx error rate above 5%
+        condition: C
+        for: 2m
+        noDataState: OK
+        execErrState: Error
+        isPaused: false
+        labels:
+          severity: critical
+          service: bookstore-backend
+          namespace: bookstore
+        annotations:
+          summary: Bookstore API 5xx error rate is {{ humanize $values.A.Value }}% (threshold 5%)
+          description: >-
+            More than 5% of /api requests to the bookstore backend returned HTTP 5xx
+            for 2 consecutive minutes while serving at least 0.05 req/s.
+          runbook: kubectl -n bookstore logs deploy/backend --tail=100
+        data:
+          - refId: A                     # 5xx error percentage
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              range: false
+              intervalMs: 15000
+              maxDataPoints: 43200
+              expr: >-
+                (sum(rate(http_requests_total{job="bookstore-backend",route=~"/api.*",status_code=~"5.."}[5m])) or vector(0))
+                / clamp_min(sum(rate(http_requests_total{job="bookstore-backend",route=~"/api.*"}[5m])), 0.001) * 100
+          - refId: B                     # API traffic (minimum-traffic guard)
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: B
+              instant: true
+              range: false
+              intervalMs: 15000
+              maxDataPoints: 43200
+              expr: sum(rate(http_requests_total{job="bookstore-backend",route=~"/api.*"}[5m])) or vector(0)
+          - refId: C                     # alert condition
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: math
+              expression: ($A > 5) && ($B > 0.05)

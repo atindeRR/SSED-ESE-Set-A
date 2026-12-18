@@ -1,0 +1,18 @@
+# Persistence test: the book added earlier (id 3) is in the PVC-backed database
+$ curl -s http://localhost:8080/api/books
+[{"id":1,"title":"The Kubernetes Book","author":"Nigel Poulton","price":"29.99","created_at":"2026-12-18T04:21:24.072Z"},{"id":2,"title":"Designing Data-Intensive Applications","author":"Martin Kleppmann","price":"45.00","created_at":"2026-12-18T04:21:24.072Z"},{"id":3,"title":"Kubernetes in Action","author":"Marko Luksa","price":"39.50","created_at":"2026-12-18T04:22:10.260Z"}]
+$ kubectl -n bookstore delete pod -l app=postgres     # destroy the database Pod
+pod "postgres-6fd4df8b6-2l8lw" deleted from bookstore namespace
+$ kubectl -n bookstore get pods
+NAME                        READY   STATUS        RESTARTS        AGE
+backend-75ddf4f76d-6cq6q    1/1     Running       0               44s
+backend-75ddf4f76d-j8x27    1/1     Running       0               27s
+backend-f845cbfb5-898rf     1/1     Terminating   1 (7m49s ago)   7m58s
+frontend-844c769497-c77hn   1/1     Running       0               11m
+frontend-844c769497-pwppj   1/1     Running       0               11m
+postgres-6fd4df8b6-7wqwn    1/1     Running       0               13s
+$ curl -s http://localhost:8080/api/books     # same 3 books after the new Pod mounts the same PVC
+[{"id":1,"title":"The Kubernetes Book","author":"Nigel Poulton","price":"29.99","created_at":"2026-12-18T04:21:24.072Z"},{"id":2,"title":"Designing Data-Intensive Applications","author":"Martin Kleppmann","price":"45.00","created_at":"2026-12-18T04:21:24.072Z"},{"id":3,"title":"Kubernetes in Action","author":"Marko Luksa","price":"39.50","created_at":"2026-12-18T04:22:10.260Z"}]
+$ kubectl get pvc -n bookstore
+NAME            STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   V
+postgres-data   Bound    pvc-07bdafac-6089-433c-9819-1464898f73e5   1Gi        RWO            standard       <
