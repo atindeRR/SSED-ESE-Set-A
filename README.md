@@ -213,3 +213,163 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+# Implementation and Reproduction Guide
+
+## 1. Prerequisites
+
+Install Docker, `kubectl`, and one local cluster: Minikube, Kind, or Docker Desktop Kubernetes.
+
+Example with Minikube:
+
+```bash
+minikube start
+minikube addons enable ingress
+kubectl get nodes
+```
+
+## 2. Local Docker Compose verification
+
+```bash
+docker compose up --build
+curl http://localhost:3000/health
+curl http://localhost:3000/api/books
+curl http://localhost:3000/metrics
+```
+
+Open `http://localhost:8080`. The compose setup uses PostgreSQL, the backend on port 3000, and the Nginx frontend on port 8080.
+
+## 3. Build and publish images
+
+Replace `YOUR_DOCKERHUB_USER` and push the two images:
+
+```bash
+docker build -t YOUR_DOCKERHUB_USER/bookstore-backend:1.0 ./backend
+docker build -t YOUR_DOCKERHUB_USER/bookstore-frontend:1.0 ./frontend
+docker push YOUR_DOCKERHUB_USER/bookstore-backend:1.0
+docker push YOUR_DOCKERHUB_USER/bookstore-frontend:1.0
+```
+
+Update `k8s/05-backend.yaml` and `k8s/06-frontend.yaml` with the pushed image names. For a local-only cluster, load images instead:
+
+```bash
+minikube image load YOUR_DOCKERHUB_USER/bookstore-backend:1.0
+minikube image load YOUR_DOCKERHUB_USER/bookstore-frontend:1.0
+```
+
+## 4. Deploy to Kubernetes
+
+The supplied secret is suitable for demonstration only. Before real use, replace `Y2hhbmdlLW1l` with a base64-encoded password and `Ym9va3N0b3Jl` with a base64-encoded username.
+
+```bash
+kubectl apply -k k8s/
+kubectl get pods,svc,pvc -n bookstore
+kubectl rollout status deployment/backend -n bookstore
+kubectl rollout status deployment/frontend -n bookstore
+```
+
+The optional `k8s/08-hpa.yaml` requires a Kubernetes Metrics API (metrics-server), which is not enabled by default in Docker Desktop; it is intentionally excluded from the default Kustomize deployment.
+
+If Ingress is unavailable, use NodePort:
+
+- Frontend: `http://<node-ip>:30080`
+- Prometheus: `http://<node-ip>:30900`
+- Grafana: `http://<node-ip>:30300`
+
+For a local port-forward:
+
+```bash
+kubectl port-forward -n bookstore svc/frontend 8080:80
+kubectl port-forward -n bookstore svc/prometheus 9090:9090
+kubectl port-forward -n bookstore svc/grafana 3000:3000
+```
+
+Open `http://localhost:8080`.
+
+## 5. Application verification
+
+```bash
+kubectl port-forward -n bookstore svc/backend 3000:3000
+curl http://localhost:3000/health
+curl http://localhost:3000/api/books
+curl -X POST http://localhost:3000/api/orders \
+  -H "Content-Type: application/json" \
+  -d '{"bookIds":[1]}'
+curl http://localhost:3000/metrics
+kubectl get pods -n bookstore
+kubectl get pvc -n bookstore
+```
+
+Create enough traffic to populate dashboards:
+
+```bash
+for i in $(seq 1 100); do curl -s http://localhost:8080/api/books >/dev/null; done
+```
+
+## 6. Prometheus verification
+
+Open Prometheus and inspect **Status > Targets**. The `bookstore-backend` target must be `UP`. Run:
+
+```promql
+sum(rate(http_requests_total[5m]))
+```
+
+This returns the total backend HTTP request rate across all Pods.
+
+```promql
+sum by (status_code) (http_requests_total)
+```
+
+This groups completed requests by HTTP status code.
+
+```promql
+sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+```
+
+This sums CPU usage in all non-POD containers in the `bookstore` namespace when the cluster exposes `container` labels. Docker Desktop's cAdvisor metrics expose per-Pod CPU but omit that label, so use this equivalent Pod-scoped query there:
+
+```promql
+sum by (pod) (rate(container_cpu_usage_seconds_total{namespace="bookstore", pod=~"backend.*", container!="POD"}[5m]))
+```
+
+The Grafana CPU panel displays this per-backend-Pod result as a percentage of one CPU core. The Kubernetes deployment also scrapes kube-state-metrics to populate the Pod readiness panel.
+
+## 7. Grafana setup
+
+Grafana is provisioned with a Prometheus datasource at `http://prometheus.bookstore.svc.cluster.local:9090`. The login is `admin` / `admin` for a local demonstration deployment.
+
+The dashboard export is at [`grafana/online-bookstore-dashboard.json`](grafana/online-bookstore-dashboard.json). Import it if it is not displayed automatically:
+
+1. Open Grafana.
+2. Choose **Dashboards > New > Import**.
+3. Upload the dashboard JSON.
+4. Select the **Prometheus** datasource.
+
+Required panels:
+
+- HTTP Request Rate
+- HTTP Requests by Status Code
+- Backend CPU Usage
+- Backend Pod Availability
+
+## 8. Alert rule
+
+The alert source is [`grafana/alert-rule.yaml`](grafana/alert-rule.yaml). It evaluates the 5xx percentage from HTTP request counters every minute and fires after 2 consecutive minutes above 5%. The minimum traffic denominator is protected with `clamp_min(..., 0.001)`, preventing no-request periods from producing a misleading 5xx percentage.
+
+Demonstrate it by generating controlled 500 responses only if an endpoint causing a 500 is temporarily added or a test counter is manipulated; otherwise Grafana will remain in the normal state because the application has no ordinary 5xx traffic.
+
+## 9. Evidence to retain
+
+- Screenshot of `kubectl get pods,svc,pvc -n bookstore`
+- Frontend catalogue and demo-order result
+- `/health`, `/api/books`, `/api/orders`, and `/metrics`
+- Prometheus target `UP`
+- Output of all three PromQL queries
+- Four Grafana panels
+- Grafana alert rule and evaluation status
+
+## Student deployment report and screenshots
+
+See [`REPORT.md`](REPORT.md) for the Q1/Q2 deliverable and marking-scheme alignment, observed verification results, and screenshots extracted from the student-provided DOCX.

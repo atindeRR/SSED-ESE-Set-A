@@ -34,6 +34,11 @@ async function initDb() {
   }
 }
 
+app.get('/', (_req, res) => res.json({
+  service: 'Online Bookstore API',
+  status: 'ok',
+  endpoints: ['/health', '/api/books', '/api/orders', '/metrics']
+}));
 app.get('/health', (_req, res) => res.json({ status: 'ok' }));
 app.get('/api/books', async (_req, res, next) => {
   try { res.json((await pool.query('SELECT * FROM books ORDER BY id')).rows); }
