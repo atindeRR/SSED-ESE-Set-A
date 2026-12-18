@@ -213,3 +213,83 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+# Set A deployment record
+
+The [submission fork](https://github.com/AqdamSuleman/SSED-ESE-Set-A) uses the supplied application. Run these commands from the repository root in Ubuntu with Docker, Minikube, kubectl, Python 3, OpenSSL and curl. The URLs are local to a running lab.
+
+## Q1 deployment
+
+Both images use tag `set-a-v1`. The [frontend](https://hub.docker.com/r/aqdamsuleman/bookstore-frontend) serves the Vite build from Nginx and proxies same-origin API requests to `backend:3000`. The [backend](https://hub.docker.com/r/aqdamsuleman/bookstore-backend) runs as the Node user with production dependencies. See the [frontend digest](evidence/push-frontend.log) and [backend digest](evidence/push-backend.log). To republish with Docker Hub write access, use `bash scripts/images.sh aqdamsuleman set-a-v1`. Use a new tag for changed images and update the manifests.
+
+```bash
+minikube start -p minikube
+kubectl config use-context minikube
+bash scripts/deploy.sh
+kubectl -n bookstore get pods,svc,pvc
+kubectl -n bookstore exec deploy/frontend -- wget -qO- "http://$(minikube ip):31080/api/books"
+```
+
+Use the script to render the Secret template once. Keep the generated Secret with the PVC. Kubernetes expands the connection string from the Secret and ConfigMap using the Service name `postgres`. The [rollout](evidence/rollout.log) shows all three application pods Ready and the 1 GiB claim Bound. NodePort [returned both books](evidence/nodeport.json) inside Minikube at http://192.168.49.2:31080/api/books. Direct access from WSL timed out. Use [the frontend](http://127.0.0.1:18080) with `kubectl -n bookstore port-forward svc/frontend 18080:80` or the combined forwards below.
+
+If anonymous pulls return HTTP 429, use authenticated Docker and preload the tagged images before deploying. Local builds already have the application images.
+
+```bash
+for image in postgres:16-alpine aqdamsuleman/bookstore-backend:set-a-v1 aqdamsuleman/bookstore-frontend:set-a-v1 prom/prometheus:v2.55.1 grafana/grafana:11.6.5; do
+  docker pull "$image" && minikube image load "$image"
+done
+```
+
+Chromium rendered [two books](evidence/catalogue.png). Clicking **Place demo order** for the first returned [HTTP 201 and a generated order ID](evidence/forward-order.log). The starter order endpoint acknowledges demo orders without storing them.
+
+## Q2 monitoring
+
+```bash
+bash scripts/prometheus.sh
+bash scripts/grafana.sh
+bash scripts/forward.sh
+```
+
+Keep the forwards running. In another terminal, use `python3 scripts/queries.py` after at least two scrapes. Open [targets](http://127.0.0.1:19090/targets), [PromQL](http://127.0.0.1:19090/graph), [Online Bookstore Monitoring](http://127.0.0.1:13000/d/bookstore/online-bookstore-monitoring) and [the alert](http://127.0.0.1:13000/alerting/grafana/bookstore-errors/view). Sign in as admin using the generated password from the following command in a private terminal. Keep it out of evidence.
+
+```bash
+kubectl -n bookstore get secret grafana-admin -o jsonpath='{.data.password}' | base64 -d
+```
+
+The existing [metrics endpoint](http://127.0.0.1:18080/metrics) exposes default Node process metrics and a counter labelled by method, route and status_code. See [samples](evidence/forward-metrics.txt). Prometheus scrapes the backend Service and kubelet cAdvisor every 10 seconds. [Both targets were UP](evidence/targets.png). Node discovery and metrics access use a dedicated service account. Kubelet certificate verification is disabled for this local profile. Use trusted serving certificates outside this lab. Monitoring history is ephemeral and configuration is provisioned from files.
+
+The [three exact queries](prometheus/queries.txt) returned [these results](evidence/during-demo.log) during the test. Screenshots were taken at separate scrape times.
+
+| Query | Interpretation | Sample |
+|---|---|---|
+| [Request rate](evidence/query-1.png) | Five-minute average requests per second across all routes, including probes and scrapes | 0.282 requests/s |
+| [Status codes](evidence/query-2.png) | Cumulative responses by code since process start | 108 HTTP 200, 1 HTTP 201, 23 HTTP 500 |
+| [Namespace CPU](evidence/query-3.png) | CPU seconds per second across named workload containers, excluding infrastructure POD entries | 0.0333 cores |
+
+The [dashboard](evidence/dashboard.png) uses the first two queries, a backend-only CPU series and an availability stat. kube-state-metrics was absent, so the stat uses `up{job="backend"}` for Service reachability. It was 1. The backend used about 0.0048 cores at verification. [Exported dashboard JSON](grafana/export.json) comes from Grafana's HTTP API. Provisioning uses [dashboard.json](grafana/dashboard.json) and datasource UID `book-prom`.
+
+### Alert verification and repeatable tests
+
+The [provisioned Grafana rule](grafana/alert.json) evaluates every 10 seconds. It calculates 5xx responses as a percentage of all API responses over one minute, excluding health and metrics traffic. It returns zero below an estimated 10 requests per minute and when no series match. A value strictly above 5% must persist for 120 seconds.
+
+The [controlled test](evidence/demo.log) issued 75 requests with an invalid numeric price to the local starter API. PostgreSQL rejected the inserts and the application returned HTTP 500. The catalogue was identical before and after the test. Grafana recorded [Pending](evidence/alert-pending.json) from 04:53:40 UTC and [Firing](evidence/alert-firing.json) at 04:55:40 UTC. See the [firing screenshot](evidence/rule-firing.png) and [recovered state](evidence/alert-inactive.json) at 04:56:30 UTC. The [Normal screenshot](evidence/rule.png) confirms the rule remained healthy after reprovisioning.
+
+Run only on this isolated demo with all three forwards active. The browser steps use Playwright with Node 22. The scripts write new captures under `evidence/` and refresh the dashboard export.
+
+```bash
+npm install --prefix /tmp/bookstore-test node@22 playwright@1.66.1
+export NODE_PATH=/tmp/bookstore-test/node_modules
+export PATH="$NODE_PATH/node/bin:$PATH"
+node "$NODE_PATH/playwright/cli.js" install chromium --only-shell
+node scripts/catalogue.cjs http://127.0.0.1:18080
+python3 scripts/queries.py
+python3 -u scripts/alert-demo.py > evidence/demo.log &
+demo=$!
+node scripts/screenshots.cjs --wait
+wait "$demo"
+node scripts/screenshots.cjs --alert
+```
+
+The [cluster snapshot](evidence/cluster.log) lists all five pods and Services. For the final PR to `atindeRR/SSED-ESE-Set-A`, include the student's name and university roll number, local access steps, deployment summary and evidence links. Submit the PR and fork URLs with the required files on Moodle.

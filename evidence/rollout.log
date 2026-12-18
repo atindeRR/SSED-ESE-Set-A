@@ -1,0 +1,25 @@
+namespace/bookstore unchanged
+configmap/bookstore-config unchanged
+persistentvolumeclaim/postgres-data unchanged
+deployment.apps/postgres unchanged
+service/postgres unchanged
+deployment "postgres" successfully rolled out
+deployment.apps/backend unchanged
+service/backend unchanged
+deployment "backend" successfully rolled out
+deployment.apps/frontend unchanged
+service/frontend unchanged
+deployment "frontend" successfully rolled out
+NAME                            READY   STATUS    RESTARTS   AGE
+pod/backend-57fb7965cb-lzgsd    1/1     Running   0          9s
+pod/frontend-55989f5c5b-q8rs4   1/1     Running   0          9s
+pod/postgres-67d75585f6-wqnx2   1/1     Running   0          2m21s
+
+NAME               TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE
+service/backend    ClusterIP   10.101.164.142   <none>        3000/TCP       9s
+service/frontend   NodePort    10.100.42.94     <none>        80:31080/TCP   9s
+service/postgres   ClusterIP   10.105.117.223   <none>        5432/TCP       2m21s
+
+NAME                                  STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/postgres-data   Bound    pvc-445eb516-5637-4f51-b1c4-58ad243733e8   1Gi        RWO            standard       <unset>                 2m22s
+http://192.168.49.2:31080

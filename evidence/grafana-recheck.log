@@ -1,0 +1,7 @@
+configmap/grafana-config configured
+configmap/dashboard unchanged
+deployment.apps/grafana configured
+service/grafana unchanged
+deployment.apps/grafana restarted
+Waiting for deployment "grafana" rollout to finish: 0 of 1 updated replicas are available...
+deployment "grafana" successfully rolled out

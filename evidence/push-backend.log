@@ -1,0 +1,12 @@
+The push refers to repository [docker.io/aqdamsuleman/bookstore-backend]
+44136fa355b3: Mounted from aquasec/trivy
+f62a74fdd7e1: Pushed
+b010ad9adf5f: Pushed
+35319945ff46: Pushed
+da0a1c98e295: Pushed
+34f7e5454db8: Pushed
+e3d13588d0f9: Pushed
+7d73598e0bfc: Pushed
+2ef703a0305b: Pushed
+25ad975b7712: Pushed
+set-a-v1: digest: sha256:6fff24b6eced9dcff496296843d14ac37e6536bf12ee1f849bb340e0ec3161a0 size: 856

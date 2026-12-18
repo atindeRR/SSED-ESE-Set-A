@@ -1,0 +1,5 @@
+http://backend.bookstore.svc.cluster.local:3000/metrics up healthy
+https://192.168.49.2:10250/metrics/cadvisor up healthy
+sum(rate(http_requests_total[5m])) [{'metric': {}, 'value': [1797569888.413, '0.6909341073772021']}]
+sum by (status_code) (http_requests_total) [{'metric': {'status_code': '200'}, 'value': [1797569888.419, '216']}, {'metric': {'status_code': '201'}, 'value': [1797569888.419, '2']}, {'metric': {'status_code': '500'}, 'value': [1797569888.419, '75']}]
+sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m])) [{'metric': {}, 'value': [1797569888.425, '0.06464595129407169']}]

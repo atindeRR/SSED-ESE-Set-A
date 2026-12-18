@@ -1,0 +1,100 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 254B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/node:22-alpine
+#2 ...
+
+#3 [auth] library/node:pull token for registry-1.docker.io
+#3 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/node:22-alpine
+#2 DONE 4.2s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 64B 0.0s done
+#4 DONE 0.0s
+
+#5 [1/5] FROM docker.io/library/node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400
+#5 resolve docker.io/library/node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 0.0s done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 38.33kB done
+#6 DONE 0.0s
+
+#5 [1/5] FROM docker.io/library/node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400
+#5 sha256:b010ad9adf5f04721b3d939e2f79006fb3dd308516cd46b158ea4a160e6b619b 0B / 443B 0.2s
+#5 sha256:34f7e5454db8005f1bf9cb55b9ae2c677913e09b69ffe9ff96b079a45ccc01ec 0B / 1.26MB 0.2s
+#5 sha256:25ad975b7712601868a3a575df797d4f90fd9a626aae8f4696e85363030992ae 0B / 56.41MB 0.2s
+#5 sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1 0B / 3.87MB 0.2s
+#5 sha256:b010ad9adf5f04721b3d939e2f79006fb3dd308516cd46b158ea4a160e6b619b 443B / 443B 0.5s done
+#5 sha256:34f7e5454db8005f1bf9cb55b9ae2c677913e09b69ffe9ff96b079a45ccc01ec 1.05MB / 1.26MB 1.8s
+#5 sha256:34f7e5454db8005f1bf9cb55b9ae2c677913e09b69ffe9ff96b079a45ccc01ec 1.26MB / 1.26MB 2.0s done
+#5 sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1 1.05MB / 3.87MB 3.6s
+#5 sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1 2.10MB / 3.87MB 2.6s
+#5 sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1 3.15MB / 3.87MB 3.9s
+#5 sha256:25ad975b7712601868a3a575df797d4f90fd9a626aae8f4696e85363030992ae 3.15MB / 56.41MB 4.5s
+#5 sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1 3.87MB / 3.87MB 4.7s done
+#5 extracting sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1
+#5 extracting sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1 0.2s done
+#5 sha256:25ad975b7712601868a3a575df797d4f90fd9a626aae8f4696e85363030992ae 6.29MB / 56.41MB 7.8s
+#5 sha256:25ad975b7712601868a3a575df797d4f90fd9a626aae8f4696e85363030992ae 9.44MB / 56.41MB 9.3s
+#5 sha256:25ad975b7712601868a3a575df797d4f90fd9a626aae8f4696e85363030992ae 12.58MB / 56.41MB 10.5s
+#5 sha256:25ad975b7712601868a3a575df797d4f90fd9a626aae8f4696e85363030992ae 15.73MB / 56.41MB 11.6s
+#5 sha256:25ad975b7712601868a3a575df797d4f90fd9a626aae8f4696e85363030992ae 18.87MB / 56.41MB 12.5s
+#5 sha256:25ad975b7712601868a3a575df797d4f90fd9a626aae8f4696e85363030992ae 22.02MB / 56.41MB 13.4s
+#5 sha256:25ad975b7712601868a3a575df797d4f90fd9a626aae8f4696e85363030992ae 25.17MB / 56.41MB 13.8s
+#5 sha256:25ad975b7712601868a3a575df797d4f90fd9a626aae8f4696e85363030992ae 28.31MB / 56.41MB 14.3s
+#5 sha256:25ad975b7712601868a3a575df797d4f90fd9a626aae8f4696e85363030992ae 31.46MB / 56.41MB 14.6s
+#5 sha256:25ad975b7712601868a3a575df797d4f90fd9a626aae8f4696e85363030992ae 34.60MB / 56.41MB 15.0s
+#5 sha256:25ad975b7712601868a3a575df797d4f90fd9a626aae8f4696e85363030992ae 37.75MB / 56.41MB 15.3s
+#5 sha256:25ad975b7712601868a3a575df797d4f90fd9a626aae8f4696e85363030992ae 40.89MB / 56.41MB 15.6s
+#5 sha256:25ad975b7712601868a3a575df797d4f90fd9a626aae8f4696e85363030992ae 44.04MB / 56.41MB 15.9s
+#5 sha256:25ad975b7712601868a3a575df797d4f90fd9a626aae8f4696e85363030992ae 47.19MB / 56.41MB 16.4s
+#5 sha256:25ad975b7712601868a3a575df797d4f90fd9a626aae8f4696e85363030992ae 51.38MB / 56.41MB 17.0s
+#5 sha256:25ad975b7712601868a3a575df797d4f90fd9a626aae8f4696e85363030992ae 55.57MB / 56.41MB 17.4s
+#5 sha256:25ad975b7712601868a3a575df797d4f90fd9a626aae8f4696e85363030992ae 56.41MB / 56.41MB 17.5s done
+#5 extracting sha256:25ad975b7712601868a3a575df797d4f90fd9a626aae8f4696e85363030992ae
+#5 extracting sha256:25ad975b7712601868a3a575df797d4f90fd9a626aae8f4696e85363030992ae 1.4s done
+#5 DONE 19.0s
+
+#5 [1/5] FROM docker.io/library/node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400
+#5 extracting sha256:34f7e5454db8005f1bf9cb55b9ae2c677913e09b69ffe9ff96b079a45ccc01ec 0.1s done
+#5 extracting sha256:b010ad9adf5f04721b3d939e2f79006fb3dd308516cd46b158ea4a160e6b619b 0.0s done
+#5 DONE 19.1s
+
+#7 [2/5] WORKDIR /app
+#7 DONE 0.1s
+
+#8 [3/5] COPY package*.json ./
+#8 DONE 0.0s
+
+#9 [4/5] RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
+#9 2.185 npm warn deprecated prom-client@15.1.3: prom-client has been replaced by @prometheus-io/client
+#9 2.501
+#9 2.501 added 88 packages in 2s
+#9 2.503 npm notice
+#9 2.503 npm notice New major version of npm available! 10.9.9 -> 12.2.3
+#9 2.503 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#9 2.503 npm notice To update run: npm install -g npm@12.2.3
+#9 2.503 npm notice
+#9 2.659 npm warn using --force Recommended protections disabled.
+#9 DONE 2.9s
+
+#10 [5/5] COPY src ./src
+#10 DONE 0.0s
+
+#11 exporting to image
+#11 exporting layers
+#11 exporting layers 0.5s done
+#11 exporting manifest sha256:3a9998b82065bd3bcc0e7129ae2e88d78c1338854d82f050d8af3362b7292162 done
+#11 exporting config sha256:350e8b56ecb6238edf234e01af34c0c1ae753b9f582c11344d59b0ab36cc91f5 0.0s done
+#11 exporting attestation manifest sha256:f083e548694d54164fa437ed63b803bf42ba6e110f3cecb089ef491546e3b15e 0.0s done
+#11 exporting manifest list sha256:6fff24b6eced9dcff496296843d14ac37e6536bf12ee1f849bb340e0ec3161a0 0.0s done
+#11 naming to docker.io/aqdamsuleman/bookstore-backend:set-a-v1 done
+#11 unpacking to docker.io/aqdamsuleman/bookstore-backend:set-a-v1
+#11 unpacking to docker.io/aqdamsuleman/bookstore-backend:set-a-v1 0.4s done
+#11 DONE 1.0s

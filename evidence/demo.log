@@ -1,0 +1,39 @@
+Bookstore API 5xx above 5 percent 2m {'params': [5], 'type': 'gt'}
+2026-12-18T04:53:18.513762+00:00 inactive ok
+5 HTTP 500 responses
+2026-12-18T04:53:28.704449+00:00 inactive ok
+10 HTTP 500 responses
+2026-12-18T04:53:38.820071+00:00 inactive ok
+15 HTTP 500 responses
+2026-12-18T04:53:46.946101+00:00 pending ok
+20 HTTP 500 responses
+2026-12-18T04:53:57.066476+00:00 pending ok
+25 HTTP 500 responses
+2026-12-18T04:54:07.229460+00:00 pending ok
+30 HTTP 500 responses
+2026-12-18T04:54:17.365104+00:00 pending ok
+35 HTTP 500 responses
+2026-12-18T04:54:25.086179+00:00 pending ok
+40 HTTP 500 responses
+2026-12-18T04:54:35.254174+00:00 pending ok
+45 HTTP 500 responses
+2026-12-18T04:54:45.374033+00:00 pending ok
+50 HTTP 500 responses
+2026-12-18T04:54:53.280018+00:00 pending ok
+55 HTTP 500 responses
+2026-12-18T04:55:03.408494+00:00 pending ok
+60 HTTP 500 responses
+2026-12-18T04:55:13.553856+00:00 pending ok
+65 HTTP 500 responses
+2026-12-18T04:55:23.719033+00:00 pending ok
+70 HTTP 500 responses
+2026-12-18T04:55:31.708229+00:00 pending ok
+75 HTTP 500 responses
+2026-12-18T04:55:41.908573+00:00 firing ok
+Catalogue unchanged. Test traffic stopped.
+2026-12-18T04:55:51.962763+00:00 firing ok
+2026-12-18T04:55:59.851039+00:00 firing ok
+2026-12-18T04:56:09.872682+00:00 firing ok
+2026-12-18T04:56:19.909007+00:00 firing ok
+2026-12-18T04:56:27.927889+00:00 firing ok
+2026-12-18T04:56:37.942949+00:00 inactive ok

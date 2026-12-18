@@ -1,0 +1,29 @@
+namespace/bookstore created
+configmap/bookstore-config created
+secret/postgres-auth created
+persistentvolumeclaim/postgres-data created
+deployment.apps/postgres created
+service/postgres created
+Waiting for deployment "postgres" rollout to finish: 0 of 1 updated replicas are available...
+deployment "postgres" successfully rolled out
+deployment.apps/backend created
+service/backend created
+Waiting for deployment "backend" rollout to finish: 0 of 1 updated replicas are available...
+deployment "backend" successfully rolled out
+deployment.apps/frontend created
+service/frontend created
+Waiting for deployment "frontend" rollout to finish: 0 of 1 updated replicas are available...
+deployment "frontend" successfully rolled out
+NAME                            READY   STATUS    RESTARTS   AGE
+pod/backend-57fb7965cb-lzgsd    1/1     Running   0          8s
+pod/frontend-55989f5c5b-q8rs4   1/1     Running   0          8s
+pod/postgres-67d75585f6-wqnx2   1/1     Running   0          2m20s
+
+NAME               TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE
+service/backend    ClusterIP   10.101.164.142   <none>        3000/TCP       8s
+service/frontend   NodePort    10.100.42.94     <none>        80:31080/TCP   8s
+service/postgres   ClusterIP   10.105.117.223   <none>        5432/TCP       2m20s
+
+NAME                                  STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/postgres-data   Bound    pvc-445eb516-5637-4f51-b1c4-58ad243733e8   1Gi        RWO            standard       <unset>                 2m21s
+http://192.168.49.2:31080

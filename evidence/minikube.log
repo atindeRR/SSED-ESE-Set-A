@@ -1,0 +1,13 @@
+* minikube v1.39.0 on Ubuntu 24.04 (kvm/amd64)
+* Kubernetes 1.37.0 is now available. If you would like to upgrade, specify: --kubernetes-version=v1.37.0
+* Using the docker driver based on existing profile
+* Starting "minikube" primary control-plane node in "minikube" cluster
+* Pulling base image v0.0.51 ...
+* Preparing Kubernetes v1.34.1 on containerd 2.3.4 ...
+* Verifying Kubernetes components...
+  - Using image gcr.io/k8s-minikube/storage-provisioner:v5
+* Enabled addons: default-storageclass, storage-provisioner
+
+! /usr/local/bin/kubectl is version 1.36.1, which may have incompatibilities with Kubernetes 1.34.1.
+  - Want kubectl v1.34.1? Try 'minikube kubectl -- get pods -A'
+* Done! kubectl is now configured to use "minikube" cluster and "default" namespace by default

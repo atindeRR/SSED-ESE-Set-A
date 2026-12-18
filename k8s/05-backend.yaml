@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: bookstore
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: backend}
+  template:
+    metadata:
+      labels: {app: backend}
+    spec:
+      containers:
+      - name: backend
+        image: aqdamsuleman/bookstore-backend:set-a-v1
+        ports:
+        - containerPort: 3000
+        resources:
+          requests: {cpu: 50m, memory: 48Mi}
+          limits: {cpu: 500m, memory: 256Mi}
+        readinessProbe:
+          httpGet: {path: /health, port: 3000}
+          periodSeconds: 5
+        livenessProbe:
+          httpGet: {path: /health, port: 3000}
+          initialDelaySeconds: 25
+          periodSeconds: 10
+        envFrom:
+        - configMapRef: {name: bookstore-config}
+        - secretRef: {name: postgres-auth}
+        env:
+        - name: DATABASE_URL
+          value: postgresql://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@$(DB_HOST):5432/$(POSTGRES_DB)
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: bookstore
+spec:
+  type: ClusterIP
+  selector: {app: backend}
+  ports:
+  - port: 3000
+    targetPort: 3000

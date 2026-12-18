@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grafana
+  namespace: bookstore
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: grafana}
+  template:
+    metadata:
+      labels: {app: grafana}
+    spec:
+      containers:
+      - name: grafana
+        image: grafana/grafana:11.6.5
+        ports:
+        - containerPort: 3000
+        resources:
+          requests: {cpu: 50m, memory: 48Mi}
+          limits: {cpu: 800m, memory: 512Mi}
+        readinessProbe:
+          httpGet: {path: /api/health, port: 3000}
+          periodSeconds: 5
+        livenessProbe:
+          httpGet: {path: /api/health, port: 3000}
+          initialDelaySeconds: 25
+          periodSeconds: 10
+        env:
+        - name: GF_SECURITY_ADMIN_PASSWORD
+          valueFrom:
+            secretKeyRef: {name: grafana-admin, key: password}
+        - {name: GF_ANALYTICS_REPORTING_ENABLED, value: "false"}
+        volumeMounts:
+        - {name: config, mountPath: /etc/grafana/provisioning}
+        - {name: dashboard, mountPath: /etc/bookstore}
+      automountServiceAccountToken: false
+      volumes:
+      - name: config
+        configMap:
+          name: grafana-config
+          items:
+          - {key: source.yaml, path: datasources/source.yaml}
+          - {key: provider.yaml, path: dashboards/provider.yaml}
+          - {key: alert.json, path: alerting/alert.yaml}
+          - {key: plugins.yaml, path: plugins/plugins.yaml}
+      - name: dashboard
+        configMap: {name: dashboard}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: grafana
+  namespace: bookstore
+spec:
+  type: ClusterIP
+  selector: {app: grafana}
+  ports:
+  - port: 3000
+    targetPort: 3000

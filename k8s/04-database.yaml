@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  namespace: bookstore
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: postgres}
+  template:
+    metadata:
+      labels: {app: postgres}
+    spec:
+      containers:
+      - name: postgres
+        image: postgres:16-alpine
+        ports:
+        - containerPort: 5432
+        resources:
+          requests: {cpu: 50m, memory: 48Mi}
+          limits: {cpu: 500m, memory: 512Mi}
+        readinessProbe:
+          exec: {command: [pg_isready, -h, 127.0.0.1]}
+          periodSeconds: 5
+        livenessProbe:
+          tcpSocket: {port: 5432}
+          initialDelaySeconds: 25
+          periodSeconds: 10
+        envFrom:
+        - configMapRef: {name: bookstore-config}
+        - secretRef: {name: postgres-auth}
+        env:
+        - {name: PGDATA, value: /var/lib/postgresql/data/pgdata}
+        volumeMounts:
+        - {name: data, mountPath: /var/lib/postgresql/data}
+      volumes:
+      - name: data
+        persistentVolumeClaim: {claimName: postgres-data}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: bookstore
+spec:
+  type: ClusterIP
+  selector: {app: postgres}
+  ports:
+  - port: 5432
+    targetPort: 5432

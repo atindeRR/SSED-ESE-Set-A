@@ -1,0 +1,69 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: prometheus, namespace: bookstore}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: bookstore-metrics}
+rules:
+- apiGroups: [""]
+  resources: [nodes]
+  verbs: [get, list, watch]
+- apiGroups: [""]
+  resources: [nodes/metrics]
+  verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: {name: bookstore-metrics}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: bookstore-metrics}
+subjects:
+- {kind: ServiceAccount, name: prometheus, namespace: bookstore}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prometheus
+  namespace: bookstore
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: prometheus}
+  template:
+    metadata:
+      labels: {app: prometheus}
+    spec:
+      containers:
+      - name: prometheus
+        image: prom/prometheus:v2.55.1
+        ports:
+        - containerPort: 9090
+        resources:
+          requests: {cpu: 50m, memory: 48Mi}
+          limits: {cpu: 500m, memory: 512Mi}
+        readinessProbe:
+          httpGet: {path: /-/ready, port: 9090}
+          periodSeconds: 5
+        livenessProbe:
+          httpGet: {path: /-/ready, port: 9090}
+          initialDelaySeconds: 25
+          periodSeconds: 10
+        volumeMounts:
+        - {name: config, mountPath: /etc/prometheus}
+      serviceAccountName: prometheus
+      volumes:
+      - name: config
+        configMap: {name: prometheus-config}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: prometheus
+  namespace: bookstore
+spec:
+  type: ClusterIP
+  selector: {app: prometheus}
+  ports:
+  - port: 9090
+    targetPort: 9090

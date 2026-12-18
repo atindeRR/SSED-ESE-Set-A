@@ -1,0 +1,35 @@
+{
+  "state": "inactive",
+  "name": "Bookstore API 5xx above 5 percent",
+  "query": "(100 * (sum(increase(http_requests_total{job=\"backend\",route=~\"/api/.*\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(increase(http_requests_total{job=\"backend\",route=~\"/api/.*\"}[1m])), 1)) and (sum(increase(http_requests_total{job=\"backend\",route=~\"/api/.*\"}[1m])) >= 10) or vector(0)",
+  "duration": 120,
+  "annotations": {
+    "summary": "Over 5% API errors for two minutes with at least ten requests per minute"
+  },
+  "alerts": [
+    {
+      "labels": {
+        "alertname": "Bookstore API 5xx above 5 percent",
+        "grafana_folder": "Bookstore"
+      },
+      "annotations": {
+        "summary": "Over 5% API errors for two minutes with at least ten requests per minute"
+      },
+      "state": "Normal",
+      "activeAt": "2026-12-18T04:56:30Z",
+      "value": ""
+    }
+  ],
+  "totals": {
+    "normal": 1
+  },
+  "totalsFiltered": {
+    "normal": 1
+  },
+  "uid": "bookstore-errors",
+  "folderUid": "eg7m4las1tr7ke",
+  "health": "ok",
+  "type": "alerting",
+  "lastEvaluation": "2026-12-18T04:56:30Z",
+  "evaluationTime": 0.012743275
+}

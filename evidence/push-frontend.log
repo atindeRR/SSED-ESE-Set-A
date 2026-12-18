@@ -1,0 +1,14 @@
+The push refers to repository [docker.io/aqdamsuleman/bookstore-frontend]
+44136fa355b3: Mounted from aqdamsuleman/bookstore-backend
+21d9ecc165ad: Pushed
+ef7bd89cd7e7: Pushed
+5f0600ea5adb: Pushed
+bc6d69485e49: Pushed
+881fc932939e: Pushed
+c189d51be3ff: Pushed
+e38ccb9e5447: Pushed
+4f92eff53a2d: Pushed
+47f38d359586: Pushed
+4d61717a8d18: Pushed
+39a3c6f8fe82: Pushed
+set-a-v1: digest: sha256:a07d41b50aae2f02a4a8fc3fd688ec02e59b393441857fea056ab8014b24418a size: 856
