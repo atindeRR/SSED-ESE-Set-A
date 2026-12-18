@@ -1,0 +1,19 @@
+Query 1:
+sum(rate(http_requests_total[5m]))
+
+Result:
+{
+  "status": "success",
+  "data": {
+    "resultType": "vector",
+    "result": [
+      {
+        "metric": {},
+        "value": [
+          1797573467.201,
+          "0.37427470429395326"
+        ]
+      }
+    ]
+  }
+}

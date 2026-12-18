@@ -1,0 +1,44 @@
+﻿=== Bookstore Namespace ===
+NAME                            READY   STATUS    RESTARTS      AGE
+pod/backend-88d778888-wn2sx     1/1     Running   0             2m41s
+pod/frontend-74bc8b94cb-g2ff7   1/1     Running   0             42m
+pod/postgres-846675d95c-dcsw5   1/1     Running   1 (52m ago)   53m
+
+NAME               TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE
+service/backend    ClusterIP   10.111.213.201   <none>        3000/TCP       68m
+service/frontend   NodePort    10.103.149.147   <none>        80:30088/TCP   54m
+service/postgres   ClusterIP   10.109.65.66     <none>        5432/TCP       68m
+
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/backend    1/1     1            1           68m
+deployment.apps/frontend   1/1     1            1           56m
+deployment.apps/postgres   1/1     1            1           68m
+
+NAME                                  DESIRED   CURRENT   READY   AGE
+replicaset.apps/backend-5885567697    0         0         0       42m
+replicaset.apps/backend-65557894c8    0         0         0       7m3s
+replicaset.apps/backend-7846888bf4    0         0         0       68m
+replicaset.apps/backend-88d778888     1         1         1       2m42s
+replicaset.apps/frontend-64c47cd676   0         0         0       56m
+replicaset.apps/frontend-74bc8b94cb   1         1         1       42m
+replicaset.apps/postgres-597db94b8b   0         0         0       53m
+replicaset.apps/postgres-6d957fbb97   0         0         0       68m
+replicaset.apps/postgres-846675d95c   1         1         1       53m
+
+NAME                                 STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/postgres-pvc   Bound    pvc-9fe9c742-2bc3-4a9c-bfe2-ae22d2549b4c   1Gi        RWO            standard       <unset>                 69m
+
+=== Monitoring Namespace ===
+NAME                              READY   STATUS    RESTARTS        AGE
+pod/grafana-577fc9f6fc-7fcwq      1/1     Running   1 (8m10s ago)   9m45s
+pod/prometheus-5887bdfcb4-6l9fv   1/1     Running   1 (27m ago)     43m
+
+NAME                 TYPE       CLUSTER-IP      EXTERNAL-IP   PORT(S)          AGE
+service/grafana      NodePort   10.106.51.177   <none>        3000:30300/TCP   43m
+service/prometheus   NodePort   10.97.182.255   <none>        9090:30090/TCP   43m
+
+=== Live Health & API Check ===
+{"status":"ok"}
+
+
+[{"id":1,"title":"The Kubernetes Book","author":"Nigel Poulton","price":"29.99","created_at":"2026-12-18T05:04:11.330Z"},{"id":2,"title":"Designing Data-Intensive Applications","author":"Martin Kleppmann","price":"45.00","created_at":"2026-12-18T05:04:11.330Z"}]

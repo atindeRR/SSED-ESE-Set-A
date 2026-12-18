@@ -1,0 +1,135 @@
+=== BookstoreHighHTTP5xxErrorRate Controlled Alert Evaluation ===
+Observed Pending: True
+Observed Firing: True
+
+[2026-12-18 11:19:13] Exported live Grafana dashboard JSON from /api/dashboards/uid/online-bookstore-monitoring
+[2026-12-18 11:19:13] Grafana /api/ds/query verified: status={'A': 200, 'B': 200}
+[2026-12-18 11:19:13] Initial alert state: inactive (5xx_rate%=0)
+[2026-12-18 11:20:23] Enabled ENABLE_TEST_ERROR=true and rolled out backend for controlled 5xx alert verification
+[2026-12-18 11:20:26] Alert state=inactive, req_rate=0.22900981879598092, 5xx_pct=0%
+[2026-12-18 11:20:46] test-error req issue: timed out
+[2026-12-18 11:20:52] Alert state=inactive, req_rate=0.22899889317201633, 5xx_pct=0%
+[2026-12-18 11:21:09] Alert state=inactive, req_rate=0.26802166165352415, 5xx_pct=14.439776218972748%
+[2026-12-18 11:21:25] Alert state=inactive, req_rate=0.29920154161528106, 5xx_pct=23.44565615404918%
+[2026-12-18 11:21:41] Alert state=pending, req_rate=0.3279781060932276, 5xx_pct=30.12762296309845%
+[2026-12-18 11:21:59] Alert state=pending, req_rate=0.35771554204776473, 5xx_pct=35.92558308791486%
+[2026-12-18 11:22:14] Alert state=pending, req_rate=0.396349379147589, 5xx_pct=42.19484234686027%
+[2026-12-18 11:22:31] Alert state=pending, req_rate=0.42919273615138104, 5xx_pct=46.666666666666664%
+[2026-12-18 11:22:46] Alert state=pending, req_rate=0.41029751340623266, 5xx_pct=41.860465116279066%
+[2026-12-18 11:23:03] Alert state=pending, req_rate=0.41052862721136496, 5xx_pct=41.860465116279066%
+[2026-12-18 11:23:19] Alert state=pending, req_rate=0.4103053435114504, 5xx_pct=41.860465116279066%
+[2026-12-18 11:23:34] Alert state=firing, req_rate=0.40100442059635094, 5xx_pct=42.857142857142854%
+[2026-12-18 11:23:34] Alert Firing confirmed! Details: {
+  "state": "firing",
+  "name": "BookstoreHighHTTP5xxErrorRate",
+  "query": "((sum(rate(http_requests_total{status_code=~\"5..\"}[2m])) or vector(0)) / clamp_min(sum(rate(http_requests_total[2m])), 0.001)) * 100 * on() (sum(rate(http_requests_total[2m])) >= bool 0.05)",
+  "duration": 120,
+  "annotations": {
+    "description": "HTTP 5xx error percentage exceeded 5% for 2 consecutive minutes while traffic >= 0.05 req/s.",
+    "summary": "High HTTP 5xx error rate on Online Bookstore backend (> 5% for 2m)"
+  },
+  "activeAt": "2026-12-18T05:53:30Z",
+  "alerts": [
+    {
+      "labels": {
+        "alertname": "BookstoreHighHTTP5xxErrorRate",
+        "grafana_folder": "Bookstore Alerts",
+        "service": "bookstore-backend",
+        "severity": "critical"
+      },
+      "annotations": {
+        "description": "HTTP 5xx error percentage exceeded 5% for 2 consecutive minutes while traffic >= 0.05 req/s.",
+        "summary": "High HTTP 5xx error rate on Online Bookstore backend (> 5% for 2m)"
+      },
+      "state": "Alerting",
+      "activeAt": "2026-12-18T05:53:30Z",
+      "value": "1e+00"
+    }
+  ],
+  "totals": {
+    "alerting": 1
+  },
+  "totalsFiltered": {
+    "alerting": 1
+  },
+  "labels": {
+    "service": "bookstore-backend",
+    "severity": "critical"
+  },
+  "health": "ok",
+  "type": "alerting",
+  "lastEvaluation": "2026-12-18T05:53:30Z",
+  "evaluationTime": 0.113198942
+}
+[2026-12-18 11:23:54] Restored ENABLE_TEST_ERROR=false and rolled out clean backend
+[2026-12-18 11:24:06] Post-recovery poll 1: state=firing
+[2026-12-18 11:24:17] Post-recovery poll 2: state=firing
+[2026-12-18 11:24:27] Post-recovery poll 3: state=firing
+[2026-12-18 11:24:37] Post-recovery poll 4: state=firing
+[2026-12-18 11:24:47] Post-recovery poll 5: state=firing
+[2026-12-18 11:24:58] Post-recovery poll 6: state=firing
+
+=== Post-Recovery Alert State ===
+{
+  "status": "success",
+  "data": {
+    "groups": [
+      {
+        "name": "Bookstore Alerts",
+        "file": "Bookstore Alerts",
+        "rules": [
+          {
+            "state": "inactive",
+            "name": "BookstoreHighHTTP5xxErrorRate",
+            "query": "((sum(rate(http_requests_total{status_code=~\"5..\"}[2m])) or vector(0)) / clamp_min(sum(rate(http_requests_total[2m])), 0.001)) * 100 * on() (sum(rate(http_requests_total[2m])) >= bool 0.05)",
+            "duration": 120,
+            "annotations": {
+              "description": "HTTP 5xx error percentage exceeded 5% for 2 consecutive minutes while traffic >= 0.05 req/s.",
+              "summary": "High HTTP 5xx error rate on Online Bookstore backend (> 5% for 2m)"
+            },
+            "alerts": [
+              {
+                "labels": {
+                  "alertname": "BookstoreHighHTTP5xxErrorRate",
+                  "grafana_folder": "Bookstore Alerts",
+                  "service": "bookstore-backend",
+                  "severity": "critical"
+                },
+                "annotations": {
+                  "description": "HTTP 5xx error percentage exceeded 5% for 2 consecutive minutes while traffic >= 0.05 req/s.",
+                  "summary": "High HTTP 5xx error rate on Online Bookstore backend (> 5% for 2m)"
+                },
+                "state": "Normal",
+                "activeAt": "2026-12-18T05:55:30Z",
+                "value": ""
+              }
+            ],
+            "totals": {
+              "normal": 1
+            },
+            "totalsFiltered": {
+              "normal": 1
+            },
+            "labels": {
+              "service": "bookstore-backend",
+              "severity": "critical"
+            },
+            "health": "ok",
+            "type": "alerting",
+            "lastEvaluation": "2026-12-18T05:56:00Z",
+            "evaluationTime": 1.5424293489999998
+          }
+        ],
+        "totals": {
+          "inactive": 1
+        },
+        "interval": 30,
+        "lastEvaluation": "2026-12-18T05:56:00Z",
+        "evaluationTime": 1.5424293489999998
+      }
+    ],
+    "totals": {
+      "inactive": 1
+    }
+  }
+}

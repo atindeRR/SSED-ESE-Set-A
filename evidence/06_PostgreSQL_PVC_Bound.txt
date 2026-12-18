@@ -1,0 +1,5 @@
+﻿NAME                                 STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/postgres-pvc   Bound    pvc-9fe9c742-2bc3-4a9c-bfe2-ae22d2549b4c   1Gi        RWO            standard       <unset>                 17m
+
+NAME                                                        CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS   CLAIM                    STORAGECLASS   VOLUMEATTRIBUTESCLASS   REASON   AGE
+persistentvolume/pvc-9fe9c742-2bc3-4a9c-bfe2-ae22d2549b4c   1Gi        RWO            Delete           Bound    bookstore/postgres-pvc   standard       <unset>                          17m

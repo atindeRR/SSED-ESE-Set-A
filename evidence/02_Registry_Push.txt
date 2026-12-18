@@ -1,0 +1,15 @@
+Registry Push & Verification (localhost:5000)
+==============================================
+Images tagged and pushed:
+- localhost:5000/bookstore-backend:1.0.0  (sha256:2f7f44e52f8fe608a7ede7ae3d2a4268c05b8df129f9b7fd357805fa6ce346a4)
+- localhost:5000/bookstore-frontend:1.0.0 (sha256:67bc86822b80cb4397ec1924c8f8cc847b83d8ba5c099867d852a95bfbdc379b)
+
+Registry API verification:
+GET http://localhost:5000/v2/_catalog
+{"repositories":["bookstore-backend","bookstore-frontend","ssed-backend","ssed-frontend"]}
+
+GET http://localhost:5000/v2/bookstore-backend/tags/list
+{"name":"bookstore-backend","tags":["1.0.0"]}
+
+GET http://localhost:5000/v2/bookstore-frontend/tags/list
+{"name":"bookstore-frontend","tags":["1.0.0"]}

@@ -1,0 +1,121 @@
+=== Prometheus Active Targets (/api/v1/targets) ===
+job=bookstore-backend instance=backend.bookstore.svc.cluster.local:3000 health=up lastScrape=2026-12-18T05:57:44.249823825Z err=
+job=kubernetes-cadvisor instance=minikube health=up lastScrape=2026-12-18T05:57:36.766920879Z err=
+job=prometheus instance=localhost:9090 health=up lastScrape=2026-12-18T05:57:37.955430489Z err=
+
+Raw JSON summary:
+[
+  {
+    "discoveredLabels": {
+      "__address__": "backend.bookstore.svc.cluster.local:3000",
+      "__metrics_path__": "/metrics",
+      "__scheme__": "http",
+      "__scrape_interval__": "15s",
+      "__scrape_timeout__": "10s",
+      "job": "bookstore-backend",
+      "namespace": "bookstore",
+      "service": "backend"
+    },
+    "labels": {
+      "instance": "backend.bookstore.svc.cluster.local:3000",
+      "job": "bookstore-backend",
+      "namespace": "bookstore",
+      "service": "backend"
+    },
+    "scrapePool": "bookstore-backend",
+    "scrapeUrl": "http://backend.bookstore.svc.cluster.local:3000/metrics",
+    "globalUrl": "http://backend.bookstore.svc.cluster.local:3000/metrics",
+    "lastError": "",
+    "lastScrape": "2026-12-18T05:57:44.249823825Z",
+    "lastScrapeDuration": 0.033199306,
+    "health": "up",
+    "scrapeInterval": "15s",
+    "scrapeTimeout": "10s"
+  },
+  {
+    "discoveredLabels": {
+      "__address__": "192.168.49.2:10250",
+      "__meta_kubernetes_node_address_Hostname": "minikube",
+      "__meta_kubernetes_node_address_InternalIP": "192.168.49.2",
+      "__meta_kubernetes_node_annotation_node_alpha_kubernetes_io_ttl": "0",
+      "__meta_kubernetes_node_annotation_volumes_kubernetes_io_controller_managed_attach_detach": "true",
+      "__meta_kubernetes_node_annotationpresent_node_alpha_kubernetes_io_ttl": "true",
+      "__meta_kubernetes_node_annotationpresent_volumes_kubernetes_io_controller_managed_attach_detach": "true",
+      "__meta_kubernetes_node_label_beta_kubernetes_io_arch": "amd64",
+      "__meta_kubernetes_node_label_beta_kubernetes_io_os": "linux",
+      "__meta_kubernetes_node_label_kubernetes_io_arch": "amd64",
+      "__meta_kubernetes_node_label_kubernetes_io_hostname": "minikube",
+      "__meta_kubernetes_node_label_kubernetes_io_os": "linux",
+      "__meta_kubernetes_node_label_minikube_k8s_io_commit": "7a9f6a841470a207de8cf4bafcccee0969d8ba10",
+      "__meta_kubernetes_node_label_minikube_k8s_io_name": "minikube",
+      "__meta_kubernetes_node_label_minikube_k8s_io_primary": "true",
+      "__meta_kubernetes_node_label_minikube_k8s_io_updated_at": "2026_12_17T20_19_18_0700",
+      "__meta_kubernetes_node_label_minikube_k8s_io_version": "v1.39.0",
+      "__meta_kubernetes_node_labelpresent_beta_kubernetes_io_arch": "true",
+      "__meta_kubernetes_node_labelpresent_beta_kubernetes_io_os": "true",
+      "__meta_kubernetes_node_labelpresent_kubernetes_io_arch": "true",
+      "__meta_kubernetes_node_labelpresent_kubernetes_io_hostname": "true",
+      "__meta_kubernetes_node_labelpresent_kubernetes_io_os": "true",
+      "__meta_kubernetes_node_labelpresent_minikube_k8s_io_commit": "true",
+      "__meta_kubernetes_node_labelpresent_minikube_k8s_io_name": "true",
+      "__meta_kubernetes_node_labelpresent_minikube_k8s_io_primary": "true",
+      "__meta_kubernetes_node_labelpresent_minikube_k8s_io_updated_at": "true",
+      "__meta_kubernetes_node_labelpresent_minikube_k8s_io_version": "true",
+      "__meta_kubernetes_node_labelpresent_node_kubernetes_io_exclude_from_external_load_balancers": "true",
+      "__meta_kubernetes_node_labelpresent_node_role_kubernetes_io_control_plane": "true",
+      "__meta_kubernetes_node_name": "minikube",
+      "__metrics_path__": "/metrics",
+      "__scheme__": "https",
+      "__scrape_interval__": "15s",
+      "__scrape_timeout__": "10s",
+      "instance": "minikube",
+      "job": "kubernetes-cadvisor"
+    },
+    "labels": {
+      "beta_kubernetes_io_arch": "amd64",
+      "beta_kubernetes_io_os": "linux",
+      "instance": "minikube",
+      "job": "kubernetes-cadvisor",
+      "kubernetes_io_arch": "amd64",
+      "kubernetes_io_hostname": "minikube",
+      "kubernetes_io_os": "linux",
+      "minikube_k8s_io_commit": "7a9f6a841470a207de8cf4bafcccee0969d8ba10",
+      "minikube_k8s_io_name": "minikube",
+      "minikube_k8s_io_primary": "true",
+      "minikube_k8s_io_updated_at": "2026_12_17T20_19_18_0700",
+      "minikube_k8s_io_version": "v1.39.0"
+    },
+    "scrapePool": "kubernetes-cadvisor",
+    "scrapeUrl": "https://kubernetes.default.svc:443/api/v1/nodes/minikube/proxy/metrics/cadvisor",
+    "globalUrl": "https://kubernetes.default.svc:443/api/v1/nodes/minikube/proxy/metrics/cadvisor",
+    "lastError": "",
+    "lastScrape": "2026-12-18T05:57:36.766920879Z",
+    "lastScrapeDuration": 0.250714953,
+    "health": "up",
+    "scrapeInterval": "15s",
+    "scrapeTimeout": "10s"
+  },
+  {
+    "discoveredLabels": {
+      "__address__": "localhost:9090",
+      "__metrics_path__": "/metrics",
+      "__scheme__": "http",
+      "__scrape_interval__": "15s",
+      "__scrape_timeout__": "10s",
+      "job": "prometheus"
+    },
+    "labels": {
+      "instance": "localhost:9090",
+      "job": "prometheus"
+    },
+    "scrapePool": "prometheus",
+    "scrapeUrl": "http://localhost:9090/metrics",
+    "globalUrl": "http://prometheus-5887bdfcb4-6l9fv:9090/metrics",
+    "lastError": "",
+    "lastScrape": "2026-12-18T05:57:37.955430489Z",
+    "lastScrapeDuration": 0.056048716,
+    "health": "up",
+    "scrapeInterval": "15s",
+    "scrapeTimeout": "10s"
+  }
+]

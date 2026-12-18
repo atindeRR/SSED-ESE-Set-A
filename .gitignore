@@ -1,0 +1,8 @@
+.env
+.env.local
+*.local.yaml
+k8s/02-secret.local.yaml
+node_modules/
+frontend/dist/
+submission/
+*.zip

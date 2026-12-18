@@ -1,0 +1,22 @@
+# Optional Ingress manifest when an Ingress controller (e.g., ingress-nginx) is enabled.
+# In this limited-RAM Minikube environment, the frontend Service uses NodePort (30080)
+# to avoid running an additional Ingress controller Pod.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: bookstore-ingress
+  namespace: bookstore
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+spec:
+  rules:
+    - host: bookstore.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port:
+                  number: 80

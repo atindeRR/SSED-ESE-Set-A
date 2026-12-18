@@ -1,0 +1,4 @@
+﻿NAME       TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE     SELECTOR
+backend    ClusterIP   10.111.213.201   <none>        3000/TCP       17m     app=backend
+frontend   NodePort    10.103.149.147   <none>        80:30088/TCP   3m20s   app=frontend
+postgres   ClusterIP   10.109.65.66     <none>        5432/TCP       17m     app=postgres

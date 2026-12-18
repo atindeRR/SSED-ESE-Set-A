@@ -49,8 +49,13 @@ app.post('/api/books', async (req, res, next) => {
   } catch (e) { next(e); }
 });
 app.post('/api/orders', (req, res) => res.status(201).json({
-  message: 'Demo order accepted', bookIds: req.body.bookIds || [], orderId: `ORD-${Date.now()}`
+  message: 'Demo order accepted', bookIds: req.body?.bookIds || [], orderId: `ORD-${Date.now()}`
 }));
+if (process.env.ENABLE_TEST_ERROR === 'true') {
+  app.get('/api/test-error', (_req, res) => {
+    res.status(500).json({ error: 'Controlled test-only 5xx error for alert verification' });
+  });
+}
 app.get('/metrics', async (_req, res) => {
   res.set('Content-Type', client.register.contentType);
   res.end(await client.register.metrics());
