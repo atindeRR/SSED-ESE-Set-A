@@ -1,0 +1,34 @@
+﻿# Q2.2 Monitoring namespace overview
+# Date: 2026-12-18T10:45:32.5638508+05:30
+
+$ helm list -n monitoring
+NAME      	NAMESPACE 	REVISION	UPDATED                             	STATUS  	CHART                       	APP VERSION
+monitoring	monitoring	2       	2026-12-18 10:37:11.068316 +0530 IST	deployed	kube-prometheus-stack-96.7.0	v0.95.2    
+
+$ kubectl get pods,svc -n monitoring
+NAME                                                       READY   STATUS    RESTARTS        AGE
+pod/monitoring-grafana-b5459b9db-czhrp                     3/3     Running   1 (9m44s ago)   22m
+pod/monitoring-kube-prometheus-operator-66f4cb76c9-p4crl   1/1     Running   0               22m
+pod/monitoring-kube-state-metrics-7c56ccc85c-xl2g9         1/1     Running   0               22m
+pod/monitoring-prometheus-node-exporter-kplbx              1/1     Running   0               22m
+pod/prometheus-monitoring-kube-prometheus-prometheus-0     2/2     Running   0               21m
+
+NAME                                            TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)             AGE
+service/monitoring-grafana                      ClusterIP   10.96.136.31    <none>        80/TCP              22m
+service/monitoring-kube-prometheus-operator     ClusterIP   10.96.79.149    <none>        8080/TCP            22m
+service/monitoring-kube-prometheus-prometheus   ClusterIP   10.96.193.122   <none>        9090/TCP,8080/TCP   22m
+service/monitoring-kube-state-metrics           ClusterIP   10.96.252.244   <none>        8080/TCP            22m
+service/monitoring-prometheus-node-exporter     ClusterIP   10.96.193.247   <none>        9100/TCP            22m
+service/prometheus-operated                     ClusterIP   None            <none>        9090/TCP            21m
+
+$ kubectl get servicemonitor -n monitoring
+NAME                                    AGE
+bookstore-backend                       8m4s
+monitoring-grafana                      22m
+monitoring-kube-prometheus-apiserver    22m
+monitoring-kube-prometheus-coredns      22m
+monitoring-kube-prometheus-kubelet      22m
+monitoring-kube-prometheus-operator     22m
+monitoring-kube-prometheus-prometheus   22m
+monitoring-kube-state-metrics           22m
+monitoring-prometheus-node-exporter     22m

@@ -1,0 +1,28 @@
+# Tells Prometheus (kube-prometheus-stack, release "monitoring") to scrape the
+# backend Service in the bookstore namespace.
+#
+# The `release: monitoring` label is required because the Prometheus instance has
+# serviceMonitorSelectorNilUsesHelmValues=true (default), so it only selects
+# ServiceMonitors carrying the Helm release label.
+#
+# Prerequisite: the backend Service exposes a *named* port ("http" -> 3000).
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: bookstore-backend
+  namespace: monitoring
+  labels:
+    release: monitoring
+    app.kubernetes.io/part-of: bookstore
+spec:
+  namespaceSelector:
+    matchNames:
+      - bookstore
+  selector:
+    matchLabels:
+      app: backend
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+      scrapeTimeout: 10s

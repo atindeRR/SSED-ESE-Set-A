@@ -30,14 +30,24 @@ const httpRequests = new client.Counter({
   help: 'Total HTTP requests',
   labelNames: ['method', 'route', 'status_code'],
 });
+const httpDuration = new client.Histogram({
+  name: 'http_request_duration_seconds',
+  help: 'HTTP request duration in seconds',
+  labelNames: ['method', 'route', 'status_code'],
+  buckets: [0.01, 0.05, 0.1, 0.3, 0.5, 1, 2, 5],
+});
 app.use((req, res, next) => {
-  res.on('finish', () =>
-    httpRequests.inc({
+  const startedAt = process.hrtime.bigint();
+  res.on('finish', () => {
+    const labels = {
       method: req.method,
       route: req.route?.path || req.path,
       status_code: String(res.statusCode),
-    })
-  );
+    };
+    const seconds = Number(process.hrtime.bigint() - startedAt) / 1e9;
+    httpRequests.inc(labels);
+    httpDuration.observe(labels, seconds);
+  });
   next();
 });
 
@@ -55,7 +65,7 @@ async function initDb() {
 }
 
 // PostgreSQL may still be starting when the backend boots, so retry instead of crash-looping.
-async function initDbWithRetry(attempts = 15, delayMs = 2000) {
+async function initDbWithRetry(attempts = 30, delayMs = 2000) {
   for (let i = 1; i <= attempts; i += 1) {
     try {
       await initDb();
@@ -96,6 +106,10 @@ app.post('/api/orders', (req, res) =>
     bookIds: req.body.bookIds || [],
     orderId: `ORD-${Date.now()}`,
   })
+);
+// Demo-only endpoint used to prove the "Bookstore High 5xx Error Rate" alert rule.
+app.get('/api/test-error', (_req, res) =>
+  res.status(500).json({ error: 'Simulated internal error for alerting demo' })
 );
 app.get('/metrics', async (_req, res) => {
   res.set('Content-Type', client.register.contentType);

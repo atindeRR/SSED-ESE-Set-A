@@ -1,0 +1,92 @@
+﻿{
+    "id":  1,
+    "uid":  "bookstore-high-5xx",
+    "orgID":  1,
+    "folderUID":  "cg7m5zesjzmkgd",
+    "ruleGroup":  "bookstore-alerts",
+    "title":  "Bookstore High 5xx Error Rate",
+    "condition":  "C",
+    "data":  [
+                 {
+                     "refId":  "A",
+                     "queryType":  "",
+                     "relativeTimeRange":  {
+                                               "from":  300,
+                                               "to":  0
+                                           },
+                     "datasourceUid":  "prometheus",
+                     "model":  {
+                                   "datasource":  {
+                                                      "type":  "prometheus",
+                                                      "uid":  "prometheus"
+                                                  },
+                                   "editorMode":  "code",
+                                   "expr":  "(sum(rate(http_requests_total{status_code=~\"5..\"}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100",
+                                   "instant":  true,
+                                   "intervalMs":  1000,
+                                   "maxDataPoints":  43200,
+                                   "range":  false,
+                                   "refId":  "A"
+                               }
+                 },
+                 {
+                     "refId":  "B",
+                     "queryType":  "",
+                     "relativeTimeRange":  {
+                                               "from":  300,
+                                               "to":  0
+                                           },
+                     "datasourceUid":  "prometheus",
+                     "model":  {
+                                   "datasource":  {
+                                                      "type":  "prometheus",
+                                                      "uid":  "prometheus"
+                                                  },
+                                   "editorMode":  "code",
+                                   "expr":  "sum(rate(http_requests_total[5m]))",
+                                   "instant":  true,
+                                   "intervalMs":  1000,
+                                   "maxDataPoints":  43200,
+                                   "range":  false,
+                                   "refId":  "B"
+                               }
+                 },
+                 {
+                     "refId":  "C",
+                     "queryType":  "",
+                     "relativeTimeRange":  {
+                                               "from":  0,
+                                               "to":  0
+                                           },
+                     "datasourceUid":  "__expr__",
+                     "model":  {
+                                   "datasource":  {
+                                                      "type":  "__expr__",
+                                                      "uid":  "__expr__"
+                                                  },
+                                   "expression":  "$A \u003e 5 \u0026\u0026 $B \u003e 0.05",
+                                   "intervalMs":  1000,
+                                   "maxDataPoints":  43200,
+                                   "refId":  "C",
+                                   "type":  "math"
+                               }
+                 }
+             ],
+    "updated":  "2026-12-18T05:09:46Z",
+    "noDataState":  "OK",
+    "execErrState":  "OK",
+    "annotations":  {
+                        "description":  "More than 5% of HTTP requests to the bookstore backend returned 5xx for 2 minutes, and the total request rate is above 0.05 req/s so the ratio is meaningful.",
+                        "summary":  "Bookstore 5xx error rate above 5% while traffic is above 0.05 req/s"
+                    },
+    "labels":  {
+                   "service":  "bookstore",
+                   "severity":  "warning"
+               },
+    "provenance":  "api",
+    "isPaused":  false,
+    "notification_settings":  null,
+    "record":  null,
+    "for":  "2m",
+    "keep_firing_for":  "0s"
+}

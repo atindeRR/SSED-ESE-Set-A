@@ -1,0 +1,48 @@
+﻿# Q2.4 PromQL query 6
+# Date: 2026-12-18T10:44:48.5029390+05:30
+# Query: sum by (status_code) (http_requests_total)
+# Source: GET http://localhost:9090/api/v1/query?query=...
+
+status: success
+
+[result table]
+status_code="200" => 643  (ts 1797570888.494)
+status_code="500" => 101  (ts 1797570888.494)
+status_code="201" => 402  (ts 1797570888.494)
+
+[raw JSON]
+{
+    "status":  "success",
+    "data":  {
+                 "resultType":  "vector",
+                 "result":  [
+                                {
+                                    "metric":  {
+                                                   "status_code":  "200"
+                                               },
+                                    "value":  [
+                                                  1797570888.494,
+                                                  "643"
+                                              ]
+                                },
+                                {
+                                    "metric":  {
+                                                   "status_code":  "500"
+                                               },
+                                    "value":  [
+                                                  1797570888.494,
+                                                  "101"
+                                              ]
+                                },
+                                {
+                                    "metric":  {
+                                                   "status_code":  "201"
+                                               },
+                                    "value":  [
+                                                  1797570888.494,
+                                                  "402"
+                                              ]
+                                }
+                            ]
+             }
+}
