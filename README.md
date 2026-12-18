@@ -1,6 +1,6 @@
-# Online Bookstore — Kubernetes Deployment & Monitoring (SET A)
+# Solution — SET A (SSED / AI316B): Online Bookstore Kubernetes Deployment & Monitoring
 
-Deployed full-stack **Online Bookstore** application (React/Vite + Nginx frontend, Node.js/Express backend, PostgreSQL database) on Kubernetes (Minikube) with Prometheus, `kube-state-metrics`, and Grafana monitoring & alerting.
+> **Complete Solution for Q1 & Q2:** Containerization, Kubernetes Deployment (`bookstore`), Prometheus Monitoring, Grafana Dashboarding, and 5xx Alerting (`monitoring`).
 
 ---
 
