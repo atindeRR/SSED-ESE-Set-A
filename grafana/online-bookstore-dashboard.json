@@ -1,0 +1,164 @@
+﻿{
+    "id":  2,
+    "panels":  [
+                   {
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "prometheus"
+                                      },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "min":  0,
+                                                            "unit":  "reqps"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "gridPos":  {
+                                       "h":  8,
+                                       "w":  12,
+                                       "x":  0,
+                                       "y":  0
+                                   },
+                       "id":  1,
+                       "targets":  [
+                                       {
+                                           "expr":  "sum(rate(http_requests_total[5m]))",
+                                           "legendFormat":  "Total req/s",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "title":  "HTTP Request Rate Over Time",
+                       "type":  "timeseries"
+                   },
+                   {
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "prometheus"
+                                      },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "min":  0,
+                                                            "unit":  "short"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "gridPos":  {
+                                       "h":  8,
+                                       "w":  12,
+                                       "x":  12,
+                                       "y":  0
+                                   },
+                       "id":  2,
+                       "targets":  [
+                                       {
+                                           "expr":  "sum by (status_code) (http_requests_total)",
+                                           "legendFormat":  "HTTP {{status_code}}",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "title":  "HTTP Requests Grouped by Status Code",
+                       "type":  "timeseries"
+                   },
+                   {
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "prometheus"
+                                      },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "min":  0,
+                                                            "unit":  "short"
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "gridPos":  {
+                                       "h":  8,
+                                       "w":  12,
+                                       "x":  0,
+                                       "y":  8
+                                   },
+                       "id":  3,
+                       "targets":  [
+                                       {
+                                           "expr":  "sum(rate(container_cpu_usage_seconds_total{namespace=\"bookstore\", container=\"backend\"}[5m]))",
+                                           "legendFormat":  "Backend CPU (cores)",
+                                           "refId":  "A"
+                                       },
+                                       {
+                                           "expr":  "sum(rate(container_cpu_usage_seconds_total{namespace=\"bookstore\", container!=\"\", container!=\"POD\"}[5m]))",
+                                           "legendFormat":  "Bookstore Namespace CPU (cores)",
+                                           "refId":  "B"
+                                       }
+                                   ],
+                       "title":  "Backend CPU Usage",
+                       "type":  "timeseries"
+                   },
+                   {
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "prometheus"
+                                      },
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "mappings":  [
+                                                                             {
+                                                                                 "options":  {
+                                                                                                 "0":  {
+                                                                                                           "color":  "red",
+                                                                                                           "text":  "NOT READY"
+                                                                                                       },
+                                                                                                 "1":  {
+                                                                                                           "color":  "green",
+                                                                                                           "text":  "READY"
+                                                                                                       }
+                                                                                             },
+                                                                                 "type":  "value"
+                                                                             }
+                                                                         ],
+                                                            "max":  1,
+                                                            "min":  0
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "gridPos":  {
+                                       "h":  8,
+                                       "w":  12,
+                                       "x":  12,
+                                       "y":  8
+                                   },
+                       "id":  4,
+                       "targets":  [
+                                       {
+                                           "expr":  "sum(kube_pod_status_ready{namespace=\"bookstore\", pod=~\"backend.*\", condition=\"true\"})",
+                                           "legendFormat":  "Ready Backend Pods",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "title":  "Backend Pod Availability / Readiness",
+                       "type":  "stat"
+                   }
+               ],
+    "refresh":  "10s",
+    "schemaVersion":  39,
+    "tags":  [
+                 "bookstore",
+                 "kubernetes",
+                 "prometheus"
+             ],
+    "time":  {
+                 "from":  "now-15m",
+                 "to":  "now"
+             },
+    "timezone":  "browser",
+    "title":  "Online Bookstore Monitoring",
+    "uid":  "bookstore-monitoring",
+    "version":  1
+}

@@ -213,3 +213,91 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+# Submission & Reproduction Guide (Set A Solution)
+
+## 1. Docker Images (Q1 Part A)
+
+- **Backend Image:** `anushkakaushal/bookstore-backend:1.0` ([backend/Dockerfile](backend/Dockerfile))
+- **Frontend Image:** `anushkakaushal/bookstore-frontend:1.0` ([frontend/Dockerfile](frontend/Dockerfile))
+
+```bash
+docker build -t anushkakaushal/bookstore-backend:1.0 ./backend
+docker build -t anushkakaushal/bookstore-frontend:1.0 ./frontend
+docker push anushkakaushal/bookstore-backend:1.0
+docker push anushkakaushal/bookstore-frontend:1.0
+```
+
+## 2. Kubernetes Deployment (Q1 Part B)
+
+Apply all manifests in order (`bookstore` namespace, ConfigMap, Secret, PVC, PostgreSQL, Backend, Frontend, Ingress):
+
+```bash
+kubectl apply -f k8s/00-namespace.yaml \
+  -f k8s/01-configmap.yaml \
+  -f k8s/02-secret.yaml \
+  -f k8s/03-database-pvc.yaml \
+  -f k8s/04-database.yaml \
+  -f k8s/05-backend.yaml \
+  -f k8s/06-frontend.yaml \
+  -f k8s/07-ingress.yaml
+```
+
+Verify deployment:
+
+```bash
+kubectl get pods,svc,pvc,ingress -n bookstore
+```
+
+Access frontend:
+
+```bash
+kubectl port-forward --address 0.0.0.0 -n bookstore svc/frontend 8081:80
+# Open http://127.0.0.1:8081 (NodePort also exposed on 30081)
+```
+
+## 3. Monitoring, Dashboarding & Alerting (Q2)
+
+### Deploy Prometheus, kube-state-metrics & Grafana
+
+```bash
+kubectl create namespace monitoring --dry-run=client -o yaml | kubectl apply -f -
+kubectl create configmap prometheus-config --from-file=prometheus.yml=prometheus/prometheus.yml -n monitoring --dry-run=client -o yaml | kubectl apply -f -
+kubectl apply -f monitoring/k8s-monitoring.yaml
+kubectl get pods,svc -n monitoring
+```
+
+### Access Monitoring UIs
+
+```bash
+kubectl port-forward --address 0.0.0.0 -n monitoring svc/prometheus 9091:9090
+kubectl port-forward --address 0.0.0.0 -n monitoring svc/grafana 3001:3000
+```
+
+- **Online Bookstore Frontend:** `http://127.0.0.1:8081`
+- **Prometheus UI & Targets:** `http://127.0.0.1:9091` (`/targets`)
+- **Grafana UI:** `http://127.0.0.1:3001` (login: `admin` / `admin`)
+- **Grafana Dashboard Export:** [grafana/online-bookstore-dashboard.json](grafana/online-bookstore-dashboard.json) (**Online Bookstore Monitoring**)
+
+### PromQL Queries & Interpretation
+
+1. **HTTP request rate:** `sum(rate(http_requests_total[5m]))` — Measures total incoming HTTP requests per second across all routes and status codes over a 5-minute rate window.
+2. **HTTP requests grouped by status code:** `sum by (status_code) (http_requests_total)` — Shows cumulative HTTP request counts partitioned by response status code (`200`, `201`, `500`, etc.) to track success vs. error volume.
+3. **CPU usage in `bookstore` namespace:** `sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))` — Reports aggregate CPU cores consumed per second by application containers in the `bookstore` namespace (excluding pod sandbox pause containers).
+
+### Alert Rule Configuration (HTTP 5xx > 5% for 2m)
+
+- **Rule Name:** `High HTTP 5xx Error Rate - Bookstore Backend`
+- **Evaluation Interval / Pending Period:** `30s` evaluation interval, `for: 2m` (2 consecutive minutes)
+- **Error Rate Expression (`A`):**
+  ```promql
+  ((sum(rate(http_requests_total{status_code=~"5.."}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100
+  ```
+- **Minimum-Traffic Guard (`B` & Condition `C`):**
+  - `B`: `sum(rate(http_requests_total[5m])) or vector(0)`
+  - `C`: `$A > 5 && $B > 0.01`
+  - **False-Alert Prevention:** Combining `clamp_min(..., 0.001)` (avoids division by zero) with `$B > 0.01` ensures the alert only fires when actual traffic exceeds 0.01 req/s, preventing false positives during idle/zero-traffic periods.
+- **Controlled Verification:** Send invalid book payloads (`POST /api/books` with non-numeric `price`) to emit real HTTP `500` responses without mutating database state, causing the alert to transition `Normal` → `Pending` → `Firing` after 2 minutes.
+
