@@ -1,0 +1,68 @@
+== PromQL: sum(rate(http_requests_total[5m]))
+{
+    "status": "success",
+    "data": {
+        "resultType": "vector",
+        "result": [
+            {
+                "metric": {},
+                "value": [
+                    1797571757.229,
+                    "4.470568514619883"
+                ]
+            }
+        ]
+    }
+}
+== PromQL: sum by (status_code) (http_requests_total)
+{
+    "status": "success",
+    "data": {
+        "resultType": "vector",
+        "result": [
+            {
+                "metric": {
+                    "status_code": "200"
+                },
+                "value": [
+                    1797571757.277,
+                    "411"
+                ]
+            },
+            {
+                "metric": {
+                    "status_code": "201"
+                },
+                "value": [
+                    1797571757.277,
+                    "25"
+                ]
+            },
+            {
+                "metric": {
+                    "status_code": "500"
+                },
+                "value": [
+                    1797571757.277,
+                    "1217"
+                ]
+            }
+        ]
+    }
+}
+== PromQL: sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+{
+    "status": "success",
+    "data": {
+        "resultType": "vector",
+        "result": [
+            {
+                "metric": {},
+                "value": [
+                    1797571757.325,
+                    "0.06549603979770438"
+                ]
+            }
+        ]
+    }
+}

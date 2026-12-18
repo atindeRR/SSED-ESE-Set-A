@@ -1,0 +1,22 @@
+$ kubectl get pods,svc,pvc,ingress -n bookstore -o wide
+NAME                            READY   STATUS    RESTARTS   AGE   IP            NODE                      NOMINATED NODE   READINESS GATES
+pod/backend-85895798bf-xk4fs    1/1     Running   0          33s   10.244.0.23   bookstore-control-plane   <none>           <none>
+pod/db-745ddbb448-zwcxh         1/1     Running   0          35m   10.244.0.17   bookstore-control-plane   <none>           <none>
+pod/frontend-5d8c9b4cbb-2k4pg   1/1     Running   0          15m   10.244.0.18   bookstore-control-plane   <none>           <none>
+
+NAME               TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE   SELECTOR
+service/backend    ClusterIP   10.96.111.236   <none>        3000/TCP       59m   app=backend
+service/db         ClusterIP   10.96.165.121   <none>        5432/TCP       59m   app=db
+service/frontend   NodePort    10.96.91.164    <none>        80:30080/TCP   59m   app=frontend
+
+NAME                                  STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE   VOLUMEMODE
+persistentvolumeclaim/postgres-data   Bound    pvc-1d035efc-89e1-4570-8579-8bf2d5b31f7b   1Gi        RWO            standard       <unset>                 59m   Filesystem
+
+NAME                                          CLASS   HOSTS             ADDRESS   PORTS   AGE
+ingress.networking.k8s.io/bookstore-ingress   nginx   bookstore.local             80      59m
+
+$ kubectl get deployments -n bookstore
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+backend    1/1     1            1           59m
+db         1/1     1            1           59m
+frontend   1/1     1            1           59m
