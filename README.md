@@ -62,19 +62,34 @@ kubectl -n monitoring create configmap grafana-bookstore-dashboard --from-file=g
 kubectl -n monitoring create configmap grafana-alerting --from-file=grafana/provisioning/alerting/bookstore-alert.yaml --dry-run=client -o yaml | kubectl apply -f -
 ```
 
+If you built the app images locally for a Kind cluster, load them before applying manifests to avoid registry throttling:
+
+```powershell
+kind load docker-image salonisingh2448/bookstore-backend:v2 salonisingh2448/bookstore-frontend:v2 --name ssed-kind
+```
+
 Or use `bash scripts/deploy-all.sh` after Docker images are available.
 
 ## URLs
 
 - Docker Compose frontend: <http://localhost:8081>
 - Kubernetes frontend: <http://localhost:30080> after `kubectl port-forward -n bookstore service/frontend 30080:80`
-- Backend health: <http://localhost:30080/health>
-- Backend metrics: <http://localhost:30080/metrics>
+- Backend health: <http://localhost:30001/health>
+- Backend metrics: <http://localhost:30001/metrics>
 - Prometheus: <http://localhost:30090> after `kubectl port-forward -n monitoring service/prometheus 30090:9090`
 - Grafana: <http://localhost:30030> after `kubectl port-forward -n monitoring service/grafana 30030:3000`
 - Grafana login: `admin` / `admin`
 
-The frontend Service is also NodePort. Ingress resource: `bookstore` with `ingressClassName: nginx`.
+Run each port-forward command in its own PowerShell window and leave those windows open:
+
+```powershell
+kubectl port-forward -n bookstore service/frontend 30080:80
+kubectl port-forward -n bookstore service/backend 30001:3000
+kubectl port-forward -n monitoring service/prometheus 30090:9090
+kubectl port-forward -n monitoring service/grafana 30030:3000
+```
+
+The frontend Service is also NodePort. Ingress resource: `bookstore` with `ingressClassName: nginx`. For Kind, use the port-forwards above when NodePort/Ingress is not reachable directly from Windows.
 
 ## Q1 verification
 
