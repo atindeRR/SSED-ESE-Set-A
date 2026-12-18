@@ -213,3 +213,36 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+
+---
+
+## Solution Setup, Application URLs & Verification
+
+### Docker Images (Docker Hub)
+- **Backend:** `docker.io/yogeshkumarverma/bookstore-backend:latest`
+- **Frontend:** `docker.io/yogeshkumarverma/bookstore-frontend:latest`
+
+### Setup & Deployment Steps
+1. **Create Namespace & Provision Grafana ConfigMaps:**
+   ```bash
+   kubectl apply -f k8s/00-namespace.yaml
+   kubectl create configmap grafana-dashboards -n bookstore --from-file=monitoring/online-bookstore-dashboard.json --dry-run=client -o yaml | kubectl apply -f -
+   kubectl create configmap grafana-alerting -n bookstore --from-file=monitoring/grafana-alert-rule.yaml --dry-run=client -o yaml | kubectl apply -f -
+   ```
+2. **Apply Kubernetes & Monitoring Manifests:**
+   ```bash
+   kubectl apply -f k8s/
+   ```
+
+### Application & Monitoring URLs (Local `kind` Cluster)
+- **Online Bookstore (Frontend):** `http://localhost:8080` (`NodePort: 30080`)
+- **Prometheus:** `http://localhost:9090` (`NodePort: 30090`)
+- **Grafana:** `http://localhost:3000` (`NodePort: 30030`, credentials: `admin` / `admin`)
+
+### Verification Steps
+- `kubectl get pods,svc,pvc -n bookstore` — verifies all 5 pods (`postgres`, `backend`, `frontend`, `prometheus`, `grafana`) are `1/1 Running` and `postgres-pvc` is `Bound`.
+- `curl http://localhost:8080/api/books` — returns seeded books from PostgreSQL.
+- `curl -X POST http://localhost:8080/api/orders -H "Content-Type: application/json" -d '{"bookIds":[1]}'` — returns `201 Created` demo order confirmation.
+- `http://localhost:9090/targets` — verifies `bookstore-backend` scrape target (`http://backend.bookstore.svc.cluster.local:3000/metrics`) is `UP`.
+- `http://localhost:3000` — displays the **Online Bookstore Monitoring** dashboard and **High HTTP 5xx Error Rate (>5% for 2m)** alert rule (see `DEPLOYMENT_AND_MONITORING.md` for PromQL explanations).
