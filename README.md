@@ -213,3 +213,123 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+# Solution & Deployment Documentation
+
+## 1. Repository & Container Images
+
+- **Forked Repository:** [https://github.com/Manav12mm/SSED-ESE-Set-A-Exam](https://github.com/Manav12mm/SSED-ESE-Set-A-Exam)
+- **Upstream Repository:** [https://github.com/atindeRR/SSED-ESE-Set-A](https://github.com/atindeRR/SSED-ESE-Set-A)
+- **Docker Hub Images:**
+  - Backend: `manav12mm/bookstore-backend:1.0.0` (`latest`) — [Docker Hub](https://hub.docker.com/r/manav12mm/bookstore-backend)
+  - Frontend: `manav12mm/bookstore-frontend:1.0.0` (`latest`) — [Docker Hub](https://hub.docker.com/r/manav12mm/bookstore-frontend)
+
+## 2. Application & Service URLs (Local Kind Cluster)
+
+| Service | Namespace | Kubernetes Service / Port | Port-Forward / Local URL |
+|---|---|---|---|
+| Online Bookstore Frontend | `bookstore` | `svc/frontend` (`80:30081/TCP`, NodePort) | `http://127.0.0.1:8081/` |
+| Backend API & `/metrics` | `bookstore` | `svc/backend` (`3000/TCP`, ClusterIP) | Proxied via `/api/` and `/metrics` |
+| PostgreSQL Database | `bookstore` | `svc/db` (`5432/TCP`, ClusterIP) | `db.bookstore.svc.cluster.local:5432` |
+| Prometheus | `monitoring` | `svc/prometheus` (`9090:30090/TCP`, NodePort) | `http://127.0.0.1:9091/` |
+| Grafana | `monitoring` | `svc/grafana` (`3000:30300/TCP`, NodePort) | `http://127.0.0.1:3001/` (`admin` / `admin`) |
+
+## 3. Setup & Reproduction Steps
+
+### Q1 — Build, Push & Deploy Online Bookstore on Kubernetes
+
+```bash
+# 1. Build and tag images
+docker build -t manav12mm/bookstore-backend:1.0.0 -t manav12mm/bookstore-backend:latest ./backend
+docker build -t manav12mm/bookstore-frontend:1.0.0 -t manav12mm/bookstore-frontend:latest ./frontend
+
+# 2. Push images to Docker Hub
+docker push manav12mm/bookstore-backend:1.0.0
+docker push manav12mm/bookstore-backend:latest
+docker push manav12mm/bookstore-frontend:1.0.0
+docker push manav12mm/bookstore-frontend:latest
+
+# 3. Apply Kubernetes manifests
+kubectl apply -f k8s/00-namespace.yaml
+kubectl apply -f k8s/
+
+# 4. Verify resources
+kubectl get all,pvc,ingress,cm,secret -n bookstore
+
+# 5. Port-forward frontend (when using Kind)
+kubectl port-forward -n bookstore svc/frontend 8081:80
+```
+
+### Q2 — Deploy Prometheus, kube-state-metrics & Grafana Monitoring Stack
+
+```bash
+# 1. Create monitoring namespace & Prometheus config
+kubectl apply -f k8s/monitoring/00-namespace.yaml
+kubectl create configmap prometheus-config -n monitoring \
+  --from-file=prometheus.yml=./prometheus/prometheus.yml \
+  --dry-run=client -o yaml | kubectl apply -f -
+
+# 2. Deploy Prometheus, kube-state-metrics, and Grafana
+kubectl apply -f k8s/monitoring/
+
+# 3. Verify monitoring pods
+kubectl get pods,svc -n monitoring
+
+# 4. Port-forward Prometheus and Grafana
+kubectl port-forward -n monitoring svc/prometheus 9091:9090
+kubectl port-forward -n monitoring svc/grafana 3001:3000
+```
+
+- **Grafana Dashboard JSON:** [grafana/online-bookstore-monitoring-dashboard.json](./grafana/online-bookstore-monitoring-dashboard.json)
+- **Grafana Alert Rule Export:** [grafana/alert-rule.json](./grafana/alert-rule.json)
+- **Prometheus Config:** [prometheus/prometheus.yml](./prometheus/prometheus.yml)
+
+## 4. PromQL Queries & Interpretation
+
+1. **HTTP Request Rate:**
+   ```promql
+   sum(rate(http_requests_total[5m]))
+   ```
+   Computes the aggregate per-second rate of all HTTP requests handled by the backend across all routes and status codes over a 5-minute rolling window.
+
+2. **HTTP Requests Grouped by Status Code:**
+   ```promql
+   sum by (status_code) (http_requests_total)
+   ```
+   Aggregates total cumulative HTTP requests grouped by `status_code` (`200`, `201`, `500`, etc.) to track normal traffic vs. client/server errors.
+
+3. **Container CPU Usage in `bookstore` Namespace:**
+   ```promql
+   sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+   ```
+   Measures total CPU cores consumed by application containers in the `bookstore` namespace (excluding the pause `POD` container) using kubelet cAdvisor metrics.
+
+## 5. Alert Rule Configuration (`High HTTP 5xx Error Rate (>5%)`)
+
+- **Rule Group:** `bookstore-5xx-alerts` (Evaluation Interval: `30s`, Pending Period: `for: 2m`)
+- **Query A (5xx Error %):**
+  ```promql
+  ((sum(rate(http_requests_total{status_code=~"5.."}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100
+  ```
+- **Query B (Minimum Traffic Guard):**
+  ```promql
+  sum(rate(http_requests_total[5m]))
+  ```
+- **Condition (`C`):** `$A > 5 && $B > 0.05`
+  - **False-Alert Prevention:** Requiring `$B > 0.05` req/s (minimum 3 requests/minute) and using `clamp_min(..., 0.001)` prevents division by zero and avoids false alerts during idle or near-zero traffic windows.
+- **Controlled Test:** Sent ~531 `GET /api/books` (`200`) and ~177 `POST /api/books` with invalid numeric price (`500`) over 150 seconds (~25% 5xx rate). The rule transitioned `Normal` -> `Pending` -> `Firing` after 2 consecutive minutes.
+
+## 6. Verification Screenshots
+
+| Description | Screenshot |
+|---|---|
+| Online Bookstore UI & Demo Order Confirmation | ![Bookstore App](screenshots/01-bookstore-app.png) |
+| Prometheus Targets (`bookstore-backend`, `kube-state-metrics`, `kubernetes-cadvisor`, `prometheus` all UP) | ![Prometheus Targets](screenshots/02-prometheus-targets.png) |
+| PromQL Query 1 — HTTP Request Rate | ![Query 1](screenshots/03-promql-query1-request-rate.png) |
+| PromQL Query 2 — HTTP Requests by Status Code | ![Query 2](screenshots/04-promql-query2-status-codes.png) |
+| PromQL Query 3 — Bookstore Namespace CPU Usage | ![Query 3](screenshots/05-promql-query3-cpu-usage.png) |
+| Grafana Dashboard — Online Bookstore Monitoring | ![Grafana Dashboard](screenshots/06-grafana-dashboard.png) |
+| Grafana Alert Rule Firing (`High HTTP 5xx Error Rate (>5%)`) | ![Grafana Alert Firing](screenshots/07-grafana-alert-firing.png) |
+
