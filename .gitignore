@@ -1,0 +1,16 @@
+# Dependencies and build outputs
+node_modules/
+frontend/dist/
+
+# Local environment and credential files
+.env
+.env.*
+!.env.example
+*.secret.yaml
+k8s/secret.yaml
+
+# Logs and OS artifacts
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
