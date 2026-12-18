@@ -1,0 +1,55 @@
+$ docker buildx imagetools inspect dhruvdocker86301/bookstore-backend:1.1.0
+Name:      docker.io/dhruvdocker86301/bookstore-backend:1.1.0
+MediaType: application/vnd.oci.image.index.v1+json
+Digest:    sha256:0a9ee2591652163aa580beaef0b4e3311b80f7868e8294cca330729e30c01c0d
+           
+Manifests: 
+  Name:        docker.io/dhruvdocker86301/bookstore-backend:1.1.0@sha256:dfdf414b1956ca494462a68f4817e056bff01c81a321b6d6ee2b2799cffcd0ef
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/amd64
+               
+  Name:        docker.io/dhruvdocker86301/bookstore-backend:1.1.0@sha256:f96fdd7c4ff64617dcaa363e6ab1abebbcfc2fbd4bfd90998d93b6620436f744
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/arm64
+               
+  Name:        docker.io/dhruvdocker86301/bookstore-backend:1.1.0@sha256:3b2fb33c0e35b9eaebf9cbb8bef6f0f497fec145a6e86076c2c07fd13a292363
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    vnd.docker.reference.digest: sha256:dfdf414b1956ca494462a68f4817e056bff01c81a321b6d6ee2b2799cffcd0ef
+    vnd.docker.reference.type:   attestation-manifest
+               
+  Name:        docker.io/dhruvdocker86301/bookstore-backend:1.1.0@sha256:2b230b82c7812bd1a6e8574045a3b746db3a56de9df6dd7d592cfd713f547534
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    vnd.docker.reference.digest: sha256:f96fdd7c4ff64617dcaa363e6ab1abebbcfc2fbd4bfd90998d93b6620436f744
+    vnd.docker.reference.type:   attestation-manifest
+
+$ docker buildx imagetools inspect dhruvdocker86301/bookstore-frontend:1.1.0
+Name:      docker.io/dhruvdocker86301/bookstore-frontend:1.1.0
+MediaType: application/vnd.oci.image.index.v1+json
+Digest:    sha256:bd750109fcf952c4eb999fa848bc8f4c374d245edef14903be49a7860af57313
+           
+Manifests: 
+  Name:        docker.io/dhruvdocker86301/bookstore-frontend:1.1.0@sha256:16f15e185969518dec5707bdc9b6a055e19137d01d97070b67d49fe2812e777c
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/amd64
+               
+  Name:        docker.io/dhruvdocker86301/bookstore-frontend:1.1.0@sha256:bc0155e962f1e8005963d360e645fb294abc6566ddfa96ffeb97659751d594d4
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/arm64
+               
+  Name:        docker.io/dhruvdocker86301/bookstore-frontend:1.1.0@sha256:3b9fbc1967b71191b35a8e214773958aa3dd88d36243b3a319d1c7ca97def7ed
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    vnd.docker.reference.digest: sha256:16f15e185969518dec5707bdc9b6a055e19137d01d97070b67d49fe2812e777c
+    vnd.docker.reference.type:   attestation-manifest
+               
+  Name:        docker.io/dhruvdocker86301/bookstore-frontend:1.1.0@sha256:87d34972d6f08243dd0be8718fc3e8116d337a391f4c257fe926f7027d018a65
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    vnd.docker.reference.digest: sha256:bc0155e962f1e8005963d360e645fb294abc6566ddfa96ffeb97659751d594d4
+    vnd.docker.reference.type:   attestation-manifest

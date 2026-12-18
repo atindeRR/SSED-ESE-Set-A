@@ -1,0 +1,11 @@
+$ curl -s http://bookstore.localhost/api/books
+[{"id":1,"title":"The Kubernetes Book","author":"Nigel Poulton","price":"29.99","created_at":"2026-12-18T04:41:22.839Z"},{"id":2,"title":"Designing Data-Intensive Applications","author":"Martin Kleppmann","price":"45.00","created_at":"2026-12-18T04:41:22.839Z"}]
+
+$ curl -s -X POST http://bookstore.localhost/api/orders -H "Content-Type: application/json" -d '{"bookIds":[1]}' -w "
+HTTP %{http_code}
+"
+{"message":"Demo order accepted","bookIds":[1],"orderId":"ORD-1797568935953"}
+HTTP 201
+
+$ curl -s http://localhost:30080/health
+{"status":"ok"}

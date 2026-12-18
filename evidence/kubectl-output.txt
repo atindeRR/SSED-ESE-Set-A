@@ -1,0 +1,67 @@
+$ kubectl get nodes -o wide
+NAME                      STATUS   ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                       KERNEL-VERSION             CONTAINER-RUNTIME
+bookstore-control-plane   Ready    control-plane   36m   v1.37.0   172.22.0.2    <none>        Debian GNU/Linux 13 (trixie)   6.12.54-linuxkit (arm64)   containerd://2.3.4
+
+$ kubectl get pods -n bookstore -o wide
+NAME                        READY   STATUS    RESTARTS   AGE     IP            NODE                      NOMINATED NODE   READINESS GATES
+backend-684d78b98b-8chqv    1/1     Running   0          5m36s   10.244.0.27   bookstore-control-plane   <none>           <none>
+backend-684d78b98b-ldpv8    1/1     Running   0          5m50s   10.244.0.26   bookstore-control-plane   <none>           <none>
+frontend-5c455d489c-ndkh4   1/1     Running   0          8m25s   10.244.0.24   bookstore-control-plane   <none>           <none>
+frontend-5c455d489c-szh9j   1/1     Running   0          8m37s   10.244.0.23   bookstore-control-plane   <none>           <none>
+postgres-5f569869dd-qz4jh   1/1     Running   0          25s     10.244.0.29   bookstore-control-plane   <none>           <none>
+
+$ kubectl get svc -n bookstore
+NAME       TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+backend    ClusterIP   10.96.144.183   <none>        3000/TCP       31m
+frontend   NodePort    10.96.151.93    <none>        80:30080/TCP   31m
+postgres   ClusterIP   10.96.221.35    <none>        5432/TCP       31m
+
+$ kubectl get deploy,hpa -n bookstore
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/backend    2/2     2            2           31m
+deployment.apps/frontend   2/2     2            2           31m
+deployment.apps/postgres   1/1     1            1           31m
+
+NAME                                          REFERENCE            TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/backend   Deployment/backend   cpu: 16%/70%   2         4         2          31m
+
+$ kubectl get pvc -n bookstore
+NAME           STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+postgres-pvc   Bound    pvc-b41becd9-8593-4d86-8303-e0d15fcd536e   1Gi        RWO            standard       <unset>                 31m
+
+$ kubectl get configmap,secret -n bookstore
+NAME                         DATA   AGE
+configmap/bookstore-config   5      31m
+configmap/kube-root-ca.crt   1      31m
+
+NAME                     TYPE     DATA   AGE
+secret/postgres-secret   Opaque   2      31m
+
+$ kubectl get ingress -n bookstore
+NAME        CLASS   HOSTS                 ADDRESS     PORTS   AGE
+bookstore   nginx   bookstore.localhost   localhost   80      10m
+
+$ kubectl get endpoints backend postgres -n bookstore
+NAME       ENDPOINTS                           AGE
+backend    10.244.0.26:3000,10.244.0.27:3000   31m
+postgres   10.244.0.29:5432                    31m
+
+$ kubectl top pods -n bookstore
+NAME                        CPU(cores)   MEMORY(bytes)   
+backend-684d78b98b-8chqv    16m          25Mi            
+backend-684d78b98b-ldpv8    18m          26Mi            
+frontend-5c455d489c-ndkh4   2m           7Mi             
+frontend-5c455d489c-szh9j   3m           12Mi            
+postgres-5f569869dd-qz4jh   13m          21Mi            
+
+$ kubectl get pods,svc -n monitoring
+NAME                                     READY   STATUS    RESTARTS   AGE
+pod/grafana-9d4b9df58-rd5hm              1/1     Running   0          9m38s
+pod/kube-state-metrics-cc948f448-wg474   1/1     Running   0          23m
+pod/prometheus-54cbd56697-6wb78          1/1     Running   0          11m
+
+NAME                         TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)          AGE
+service/grafana              NodePort    10.96.181.109   <none>        3000:30030/TCP   23m
+service/kube-state-metrics   ClusterIP   10.96.28.219    <none>        8080/TCP         23m
+service/prometheus           NodePort    10.96.152.231   <none>        9090:30090/TCP   26m
+
