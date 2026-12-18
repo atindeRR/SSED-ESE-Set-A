@@ -1,0 +1,16 @@
+# Non-sensitive configuration
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bookstore-config
+  namespace: bookstore
+  labels:
+    app.kubernetes.io/part-of: online-bookstore
+data:
+  # Kubernetes Service DNS name of the PostgreSQL Service (backend -> database)
+  DB_HOST: "postgres.bookstore.svc.cluster.local"
+  DB_PORT: "5432"
+  DB_NAME: "bookstore"
+  # Port the Node.js API listens on
+  PORT: "3000"
+  NODE_ENV: "production"

@@ -6,6 +6,8 @@ import client from 'prom-client';
 const app = express();
 const port = Number(process.env.PORT || 3000);
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+// Keep the API alive if PostgreSQL restarts (e.g. Pod rescheduled); the pool reconnects on the next query
+pool.on('error', (err) => console.error('PostgreSQL idle client error:', err.message));
 app.use(cors());
 app.use(express.json());
 
@@ -51,6 +53,8 @@ app.post('/api/books', async (req, res, next) => {
 app.post('/api/orders', (req, res) => res.status(201).json({
   message: 'Demo order accepted', bookIds: req.body.bookIds || [], orderId: `ORD-${Date.now()}`
 }));
+// Controlled test endpoint: always returns HTTP 500 so the 5xx alert rule can be demonstrated
+app.get('/api/simulate-error', (_req, res) => res.status(500).json({ error: 'Simulated failure for alert testing' }));
 app.get('/metrics', async (_req, res) => {
   res.set('Content-Type', client.register.contentType);
   res.end(await client.register.metrics());

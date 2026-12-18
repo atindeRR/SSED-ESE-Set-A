@@ -1,0 +1,38 @@
+# Prometheus scrape configuration for the Online Bookstore.
+#
+# In this project Prometheus runs inside Kubernetes (kube-prometheus-stack Helm chart).
+# The "bookstore-backend" job below is loaded into that Prometheus through
+# monitoring/kube-prometheus-stack-values.yaml (prometheus.prometheusSpec.additionalScrapeConfigs).
+# Container CPU metrics (container_cpu_usage_seconds_total) come from the kubelet/cAdvisor
+# and Pod readiness metrics from kube-state-metrics, both scraped by the chart automatically.
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  # Backend Service "backend" in Namespace "bookstore" -> GET /metrics on every backend Pod
+  - job_name: bookstore-backend
+    metrics_path: /metrics
+    scheme: http
+    kubernetes_sd_configs:
+      - role: endpoints
+        namespaces:
+          names:
+            - bookstore
+    relabel_configs:
+      # keep only the "backend" Service ...
+      - source_labels: [__meta_kubernetes_service_name]
+        action: keep
+        regex: backend
+      # ... and only its port named "http" (3000)
+      - source_labels: [__meta_kubernetes_endpoint_port_name]
+        action: keep
+        regex: http
+      # readable labels on every series
+      - source_labels: [__meta_kubernetes_namespace]
+        target_label: namespace
+      - source_labels: [__meta_kubernetes_service_name]
+        target_label: service
+      - source_labels: [__meta_kubernetes_pod_name]
+        target_label: pod

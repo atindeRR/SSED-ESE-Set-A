@@ -1,0 +1,22 @@
+# Ingress for the frontend (Minikube: `minikube addons enable ingress`).
+# No host rule, so it answers on the Minikube IP directly: http://$(minikube ip)/
+# The frontend's Nginx forwards /api/* to the backend Service.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: bookstore-ingress
+  namespace: bookstore
+  labels:
+    app.kubernetes.io/part-of: online-bookstore
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port:
+                  number: 80

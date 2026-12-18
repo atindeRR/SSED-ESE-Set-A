@@ -1,0 +1,16 @@
+# Persistent storage for PostgreSQL data.
+# No storageClassName -> the cluster's default StorageClass is used
+# (Minikube: "standard", Kind: "standard"), so the PVC is dynamically provisioned and Bound.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-pvc
+  namespace: bookstore
+  labels:
+    app: postgres
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi

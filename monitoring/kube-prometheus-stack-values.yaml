@@ -1,0 +1,72 @@
+# Helm values for prometheus-community/kube-prometheus-stack (Prometheus + Grafana + kube-state-metrics)
+# Install:
+#   helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+#   helm upgrade --install monitoring prometheus-community/kube-prometheus-stack \
+#     -n monitoring --create-namespace -f monitoring/kube-prometheus-stack-values.yaml
+
+# Keep the lab cluster light and the Targets page clean
+alertmanager:
+  enabled: false          # alerting is done with Grafana alert rules
+nodeExporter:
+  enabled: false          # node metrics are not needed for this task
+defaultRules:
+  create: false
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeEtcd:
+  enabled: false
+kubeProxy:
+  enabled: false
+
+# Needed for the "Backend Pod readiness" dashboard panel
+kubeStateMetrics:
+  enabled: true
+
+# kubelet/cAdvisor scraping gives container_cpu_usage_seconds_total (enabled by default)
+kubelet:
+  enabled: true
+  serviceMonitor:
+    cAdvisor: true
+
+prometheus:
+  prometheusSpec:
+    scrapeInterval: 15s
+    evaluationInterval: 15s
+    retention: 2d
+    # Same job as prometheus/prometheus.yml: scrape the backend Service in the bookstore Namespace
+    additionalScrapeConfigs:
+      - job_name: bookstore-backend
+        metrics_path: /metrics
+        scheme: http
+        kubernetes_sd_configs:
+          - role: endpoints
+            namespaces:
+              names:
+                - bookstore
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_service_name]
+            action: keep
+            regex: backend
+          - source_labels: [__meta_kubernetes_endpoint_port_name]
+            action: keep
+            regex: http
+          - source_labels: [__meta_kubernetes_namespace]
+            target_label: namespace
+          - source_labels: [__meta_kubernetes_service_name]
+            target_label: service
+          - source_labels: [__meta_kubernetes_pod_name]
+            target_label: pod
+
+grafana:
+  enabled: true
+  adminUser: admin
+  adminPassword: admin123   # lab password; change after first login if you want
+  defaultDashboardsEnabled: false
+  # Dashboards in ConfigMaps labelled grafana_dashboard=1 are loaded automatically
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      labelValue: "1"
