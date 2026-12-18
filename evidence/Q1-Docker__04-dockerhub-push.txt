@@ -1,0 +1,14 @@
+$ docker buildx imagetools inspect rishabh26104/bookstore-frontend:1.0.0
+Name:      docker.io/rishabh26104/bookstore-frontend:1.0.0
+MediaType: application/vnd.oci.image.manifest.v1+json
+Digest:    sha256:043fb14708d6ea125638dccdf78d131f82f1803acc1061acd047ebca31b96372
+
+$ docker buildx imagetools inspect rishabh26104/bookstore-backend:1.0.0
+Name:      docker.io/rishabh26104/bookstore-backend:1.0.0
+MediaType: application/vnd.oci.image.manifest.v1+json
+Digest:    sha256:d754550ab50a42fbb81d8a9870b12821605df27da06c3684c8d33a8bb6d133e3
+
+$ curl -s 'https://hub.docker.com/v2/repositories/rishabh26104/?page_size=50' | python3 -c 'import json,sys; [print(r["namespace"]+"/"+r["name"], "| last pushed:", r["last_updated"]) for r in json.load(sys.stdin)["results"] if r["name"].startswith("bookstore-")]'
+rishabh26104/bookstore-frontend | last pushed: 2026-12-18T05:56:38.552686Z
+rishabh26104/bookstore-backend | last pushed: 2026-12-18T05:56:50.001548Z
+

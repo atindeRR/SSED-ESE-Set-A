@@ -1,0 +1,13 @@
+$ curl -s http://localhost:8080/metrics | grep -E "^# (HELP|TYPE) http_requests_total|^http_requests_total|^process_(cpu_seconds_total|resident_memory_bytes)|^nodejs_heap_size_used_bytes"
+process_cpu_seconds_total 7.3892469999999975
+process_resident_memory_bytes 80850944
+nodejs_heap_size_used_bytes 19552400
+# HELP http_requests_total Total HTTP requests
+# TYPE http_requests_total counter
+http_requests_total{method="GET",route="/health",status_code="200"} 200
+http_requests_total{method="POST",route="/api/orders",status_code="201"} 220
+http_requests_total{method="POST",route="/api/books",status_code="201"} 1
+http_requests_total{method="GET",route="/metrics",status_code="200"} 40
+http_requests_total{method="GET",route="/api/books",status_code="200"} 555
+http_requests_total{method="GET",route="/api/simulate-error",status_code="500"} 591
+http_requests_total{method="GET",route="/api/books",status_code="304"} 2

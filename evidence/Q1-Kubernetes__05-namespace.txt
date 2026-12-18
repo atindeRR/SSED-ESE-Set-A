@@ -1,0 +1,10 @@
+$ kubectl get namespaces
+NAME                 STATUS   AGE
+bookstore            Active   30m
+default              Active   30m
+kube-node-lease      Active   30m
+kube-public          Active   30m
+kube-system          Active   30m
+local-path-storage   Active   30m
+monitoring           Active   28m
+

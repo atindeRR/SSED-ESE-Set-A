@@ -6,6 +6,7 @@ import client from 'prom-client';
 const app = express();
 const port = Number(process.env.PORT || 3000);
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+pool.on('error', err => console.error('Unexpected PostgreSQL pool error', err));
 app.use(cors());
 app.use(express.json());
 
@@ -51,6 +52,12 @@ app.post('/api/books', async (req, res, next) => {
 app.post('/api/orders', (req, res) => res.status(201).json({
   message: 'Demo order accepted', bookIds: req.body.bookIds || [], orderId: `ORD-${Date.now()}`
 }));
+// Controlled test condition for the Grafana 5xx alert (Q2 Part C).
+// Enabled only when ENABLE_ERROR_SIMULATION=true (set in the ConfigMap).
+app.get('/api/simulate-error', (_req, res) => {
+  if (process.env.ENABLE_ERROR_SIMULATION !== 'true') return res.status(404).json({ error: 'Not found' });
+  res.status(500).json({ error: 'Simulated internal server error' });
+});
 app.get('/metrics', async (_req, res) => {
   res.set('Content-Type', client.register.contentType);
   res.end(await client.register.metrics());
@@ -59,5 +66,9 @@ app.use((err, _req, res, _next) => {
   console.error(err); res.status(500).json({ error: 'Internal server error' });
 });
 
-initDb().then(() => app.listen(port, '0.0.0.0', () => console.log(`Bookstore API on ${port}`)))
-  .catch(err => { console.error('Database initialization failed', err); process.exit(1); });
+initDb().then(() => {
+  const server = app.listen(port, '0.0.0.0', () => console.log(`Bookstore API on ${port}`));
+  const shutdown = () => server.close(() => pool.end().then(() => process.exit(0)));
+  process.on('SIGTERM', shutdown);
+  process.on('SIGINT', shutdown);
+}).catch(err => { console.error('Database initialization failed', err); process.exit(1); });

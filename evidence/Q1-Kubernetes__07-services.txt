@@ -1,0 +1,10 @@
+$ kubectl get svc -n bookstore -o wide
+NAME       TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE   SELECTOR
+backend    ClusterIP   10.96.218.42    <none>        3000/TCP       29m   app=backend
+frontend   NodePort    10.96.172.206   <none>        80:30080/TCP   29m   app=frontend
+postgres   ClusterIP   10.96.71.247    <none>        5432/TCP       29m   app=postgres
+
+$ kubectl get ingress -n bookstore
+NAME                CLASS   HOSTS             ADDRESS   PORTS   AGE
+bookstore-ingress   nginx   bookstore.local             80      29m
+

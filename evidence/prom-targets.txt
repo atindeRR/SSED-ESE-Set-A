@@ -1,0 +1,6 @@
+JOB                    ENDPOINT                                                                 HEALTH
+bookstore-backend      http://10.244.0.10:3000/metrics                                          up
+bookstore-backend      http://10.244.0.9:3000/metrics                                           up
+kube-state-metrics     http://kube-state-metrics.monitoring.svc.cluster.local:8080/metrics      up
+kubernetes-cadvisor    https://kubernetes.default.svc:443/api/v1/nodes/desktop-control-plane/proxy/metrics/cadvisor up
+prometheus             http://localhost:9090/metrics                                            up

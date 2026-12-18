@@ -1,0 +1,27 @@
+$ kubectl get configmap bookstore-config -n bookstore -o jsonpath='{.data.ENABLE_ERROR_SIMULATION}'; echo
+true
+
+$ curl -s -w '  [HTTP %{http_code}]\n' http://localhost:8080/api/simulate-error
+{"error":"Simulated internal server error"}  [HTTP 500]
+
+$ cat scripts/simulate-5xx-traffic.sh
+#!/usr/bin/env bash
+# Controlled test condition for the Grafana 5xx alert.
+# Sends normal requests and requests to /api/simulate-error (HTTP 500) through the frontend.
+# Usage: ./scripts/simulate-5xx-traffic.sh [seconds] [base-url]
+DURATION=${1:-300}
+BASE=${2:-http://localhost:8080}
+end=$((SECONDS + DURATION))
+while [ $SECONDS -lt $end ]; do
+  curl -s -o /dev/null "$BASE/api/books"
+  curl -s -o /dev/null "$BASE/api/simulate-error"
+  curl -s -o /dev/null -X POST -H 'Content-Type: application/json' -d '{"bookIds":[2]}' "$BASE/api/orders"
+  sleep 0.5
+done
+
+$ curl -s --get http://localhost:9090/api/v1/query --data-urlencode 'query=(sum(rate(http_requests_total{namespace="bookstore", status_code=~"5.."}[5m])) / clamp_min(sum(rate(http_requests_total{namespace="bookstore"}[5m])), 0.001)) * 100' | python3 -c 'import json,sys; print("A  5xx error rate % =", round(float(json.load(sys.stdin)["data"]["result"][0]["value"][1]),2))'
+A  5xx error rate % = 24.2
+
+$ curl -s --get http://localhost:9090/api/v1/query --data-urlencode 'query=sum(rate(http_requests_total{namespace="bookstore"}[5m]))' | python3 -c 'import json,sys; print("B  request rate req/s =", round(float(json.load(sys.stdin)["data"]["result"][0]["value"][1]),2), " (minimum-traffic guard: > 0.1)")'
+B  request rate req/s = 2.85  (minimum-traffic guard: > 0.1)
+

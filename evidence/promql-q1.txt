@@ -1,0 +1,2 @@
+$ sum(rate(http_requests_total[5m]))
+{}                                       7.423382907618797   (at 05:17:10 UTC)

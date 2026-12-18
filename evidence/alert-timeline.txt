@@ -1,0 +1,11 @@
+Controlled 5xx test (times in UTC, 18 Dec 2026)
+
+05:08:40  error traffic started (GET /api/books + GET /api/simulate-error, ~4 req/s)
+05:09:40  evaluation: A (5xx %) = 31.4 > 5 and B (req/s) > 0.1   -> state PENDING
+05:10:40  evaluation: condition still true                          -> PENDING (1 of 2 minutes)
+05:11:40  evaluation: condition true for 2 minutes                  -> state FIRING
+
+Rule: Bookstore Backend - HTTP 5xx error rate above 5%
+Group: bookstore-backend-alerts | evaluation interval: 60 s | for: 2m
+Current state: FIRING | health: ok
+Active alert: Alerting | active since 2026-12-18T05:11:40Z | condition value 1e+00

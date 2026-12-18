@@ -1,0 +1,39 @@
+$ kubectl get configmap -n bookstore
+NAME               DATA   AGE
+bookstore-config   5      29m
+kube-root-ca.crt   1      30m
+
+$ kubectl describe configmap bookstore-config -n bookstore
+Name:         bookstore-config
+Namespace:    bookstore
+Labels:       app.kubernetes.io/part-of=online-bookstore
+Annotations:  <none>
+
+Data
+====
+DB_HOST:
+----
+postgres.bookstore.svc.cluster.local
+
+DB_NAME:
+----
+bookstore
+
+DB_PORT:
+----
+5432
+
+ENABLE_ERROR_SIMULATION:
+----
+true
+
+PORT:
+----
+3000
+
+
+BinaryData
+====
+
+Events:  <none>
+

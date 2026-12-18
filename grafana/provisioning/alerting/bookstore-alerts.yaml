@@ -1,0 +1,54 @@
+# Grafana-managed alert rule: HTTP 5xx error rate > 5% for 2 consecutive minutes.
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: bookstore-backend-alerts
+    folder: Bookstore
+    # Evaluation interval: the rule is checked every minute
+    interval: 1m
+    rules:
+      - uid: bookstore-high-5xx-rate
+        title: Bookstore Backend - HTTP 5xx error rate above 5%
+        condition: C
+        data:
+          # A: percentage of requests answered with 5xx over the last 5 minutes
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: |
+                (
+                  sum(rate(http_requests_total{namespace="bookstore", status_code=~"5.."}[5m]))
+                  /
+                  clamp_min(sum(rate(http_requests_total{namespace="bookstore"}[5m])), 0.001)
+                ) * 100
+          # B: total request rate, used as the minimum-traffic guard
+          - refId: B
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: B
+              instant: true
+              expr: sum(rate(http_requests_total{namespace="bookstore"}[5m]))
+          # C: fire only if error rate > 5% AND traffic > 0.1 req/s (~6 requests/minute)
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: math
+              expression: "$A > 5 && $B > 0.1"
+        # Must stay true for 2 consecutive minutes (2 evaluations) before firing
+        for: 2m
+        # No traffic at all -> no data -> treat as OK instead of alerting
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: critical
+          service: bookstore-backend
+        annotations:
+          summary: Bookstore backend is returning too many HTTP 5xx errors
+          description: >-
+            More than 5% of requests to the bookstore backend returned HTTP 5xx for 2 minutes
+            (only evaluated when traffic is above 0.1 req/s).

@@ -1,0 +1,2 @@
+$ curl http://localhost:3001/api/datasources/uid/prometheus/health
+{"details":{"application":"Prometheus","features":{"rulerApiEnabled":false}},"message":"Successfully queried the Prometheus API.","status":"OK"}

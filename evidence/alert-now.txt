@@ -1,0 +1,4 @@
+Rule: Bookstore Backend - HTTP 5xx error rate above 5%
+Group: bookstore-backend-alerts | evaluation interval: 60 s | for: 2m
+Current state: FIRING | health: ok
+Active alert: Alerting | active since 2026-12-18T05:11:40Z | condition value 1e+00

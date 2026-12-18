@@ -1,0 +1,19 @@
+$ kubectl get pods -n bookstore -o wide
+NAME                        READY   STATUS    RESTARTS   AGE   IP            NODE                    NOMINATED NODE   READINESS GATES
+backend-75f64b89f7-ftdfz    1/1     Running   0          58s   10.244.0.17   desktop-control-plane   <none>           <none>
+backend-75f64b89f7-pb5qt    1/1     Running   0          51s   10.244.0.20   desktop-control-plane   <none>           <none>
+frontend-697bcfcfb-7478t    1/1     Running   0          58s   10.244.0.18   desktop-control-plane   <none>           <none>
+frontend-697bcfcfb-7lszp    1/1     Running   0          52s   10.244.0.19   desktop-control-plane   <none>           <none>
+postgres-584fc6f7cc-jmcx6   1/1     Running   0          28m   10.244.0.12   desktop-control-plane   <none>           <none>
+
+$ kubectl get pods -n bookstore -o 'custom-columns=POD:.metadata.name,READY:.status.containerStatuses[0].ready,IMAGE:.spec.containers[0].image'
+POD                         READY   IMAGE
+backend-75f64b89f7-ftdfz    true    docker.io/rishabh26104/bookstore-backend:1.0.0
+backend-75f64b89f7-pb5qt    true    docker.io/rishabh26104/bookstore-backend:1.0.0
+frontend-697bcfcfb-7478t    true    docker.io/rishabh26104/bookstore-frontend:1.0.0
+frontend-697bcfcfb-7lszp    true    docker.io/rishabh26104/bookstore-frontend:1.0.0
+postgres-584fc6f7cc-jmcx6   true    postgres:16-alpine
+
+$ kubectl -n bookstore exec deploy/backend -c backend -- sh -c 'echo DATABASE_URL=$DATABASE_URL' | sed -E 's#(://[^:]+:)[^@]+@#\1****@#'
+DATABASE_URL=postgresql://bookstore:****@postgres.bookstore.svc.cluster.local:5432/bookstore
+

@@ -1,0 +1,11 @@
+$ pgrep -fl 'port-forward svc/frontend'
+34224 kubectl -n bookstore port-forward svc/frontend 8080:80
+
+$ curl -s -o /dev/null -w 'http://localhost:8080/  ->  HTTP %{http_code}, %{size_download} bytes\n' http://localhost:8080/
+http://localhost:8080/  ->  HTTP 200, 168 bytes
+
+$ curl -s http://localhost:8080/ | head -c 300
+<script type="module" crossorigin src="/assets/index-B5sM9FG8.js"></script>
+<link rel="stylesheet" crossorigin href="/assets/index-B8Obe3SH.css">
+<div id="root"></div>
+

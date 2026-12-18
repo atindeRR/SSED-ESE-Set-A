@@ -1,0 +1,5 @@
+$ docker images | grep -E 'REPOSITORY|bookstore'
+REPOSITORY                                              TAG                                                      IMAGE ID       CREATED          SIZE
+rishabh26104/bookstore-frontend                         1.0.0                                                    d7a24aed42bd   32 minutes ago   97.2MB
+rishabh26104/bookstore-backend                          1.0.0                                                    e7aeac8af57c   33 minutes ago   315MB
+

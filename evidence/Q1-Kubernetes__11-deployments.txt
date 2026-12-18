@@ -1,0 +1,29 @@
+$ kubectl get deployments -n bookstore -o wide
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                                            SELECTOR
+backend    2/2     2            2           29m   backend      docker.io/rishabh26104/bookstore-backend:1.0.0    app=backend
+frontend   2/2     2            2           29m   frontend     docker.io/rishabh26104/bookstore-frontend:1.0.0   app=frontend
+postgres   1/1     1            1           29m   postgres     postgres:16-alpine                                app=postgres
+
+$ kubectl describe deploy backend -n bookstore | sed -n '/Containers:/,/Mounts:/p' | sed -n '/^   backend:/,/Mounts:/p' | grep -v -E 'Mounts:'
+   backend:
+    Image:      docker.io/rishabh26104/bookstore-backend:1.0.0
+    Port:       3000/TCP (http)
+    Host Port:  0/TCP (http)
+    Limits:
+      cpu:     500m
+      memory:  256Mi
+    Requests:
+      cpu:      100m
+      memory:   128Mi
+    Liveness:   http-get http://:http/health delay=15s timeout=2s period=10s successThreshold=1 failureThreshold=3
+    Readiness:  http-get http://:http/health delay=5s timeout=2s period=5s successThreshold=1 failureThreshold=3
+    Environment:
+      PORT:                     <set to the key 'PORT' of config map 'bookstore-config'>                     Optional: false
+      DB_HOST:                  <set to the key 'DB_HOST' of config map 'bookstore-config'>                  Optional: false
+      DB_PORT:                  <set to the key 'DB_PORT' of config map 'bookstore-config'>                  Optional: false
+      DB_NAME:                  <set to the key 'DB_NAME' of config map 'bookstore-config'>                  Optional: false
+      ENABLE_ERROR_SIMULATION:  <set to the key 'ENABLE_ERROR_SIMULATION' of config map 'bookstore-config'>  Optional: false
+      DB_USER:                  <set to the key 'POSTGRES_USER' in secret 'postgres-secret'>                 Optional: false
+      DB_PASSWORD:              <set to the key 'POSTGRES_PASSWORD' in secret 'postgres-secret'>             Optional: false
+      DATABASE_URL:             postgresql://$(DB_USER):$(DB_PASSWORD)@$(DB_HOST):$(DB_PORT)/$(DB_NAME)
+

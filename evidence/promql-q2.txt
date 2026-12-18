@@ -1,0 +1,5 @@
+$ sum by (status_code) (http_requests_total)
+{"status_code": "200"}                   1667   (at 05:17:10 UTC)
+{"status_code": "201"}                   394   (at 05:17:10 UTC)
+{"status_code": "500"}                   1160   (at 05:17:10 UTC)
+{"status_code": "304"}                   2   (at 05:17:10 UTC)

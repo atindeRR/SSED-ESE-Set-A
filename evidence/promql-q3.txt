@@ -1,0 +1,9 @@
+$ sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+{}                                       0.03672236984809228   (at 05:17:10 UTC)
+
+# per container (same query grouped by pod, container)
+{"container": "backend", "pod": "backend-6fddf9ffd8-tkhpj"} 0.013475174968518197   (at 05:17:10 UTC)
+{"container": "backend", "pod": "backend-6fddf9ffd8-8nhj4"} 0.012479927892757382   (at 05:17:10 UTC)
+{"container": "frontend", "pod": "frontend-748694c89c-vqhql"} 0.004173555801740966   (at 05:17:10 UTC)
+{"container": "frontend", "pod": "frontend-748694c89c-xgkx2"} 0.00014621710592433923   (at 05:17:10 UTC)
+{"container": "postgres", "pod": "postgres-584fc6f7cc-jmcx6"} 0.00644515445125911   (at 05:17:10 UTC)
