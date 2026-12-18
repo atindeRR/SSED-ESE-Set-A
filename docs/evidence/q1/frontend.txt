@@ -1,0 +1,3 @@
+<script type="module" crossorigin src="/assets/index-DJ0XGU3U.js"></script>
+<link rel="stylesheet" crossorigin href="/assets/index-B8Obe3SH.css">
+<div id="root"></div>

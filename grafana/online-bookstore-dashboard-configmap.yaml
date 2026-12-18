@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-bookstore-dashboard
+  namespace: monitoring
+data:
+  online-bookstore-dashboard.json: |
