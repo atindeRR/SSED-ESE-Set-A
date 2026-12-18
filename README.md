@@ -213,3 +213,28 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+## Online Bookstore Deployment
+
+### Docker images
+
+- Backend: `anhxull/bookstore-backend:1.0.0`
+- Frontend: `anhxull/bookstore-frontend:1.0.1`
+
+### Kubernetes setup
+
+Namespace: `bookstore`
+
+```bash
+kubectl apply -f k8s/bookstore.yaml
+kubectl get pods,svc,pvc -n bookstore
+kubectl port-forward -n bookstore svc/frontend 8082:80
+```
+
+Application URL while port-forward is running: http://127.0.0.1:8082
+
+### Monitoring files
+
+- Prometheus configuration: `prometheus/prometheus.yml`
+- Prometheus and Grafana resources: `k8s/monitoring.yaml`
+
