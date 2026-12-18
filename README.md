@@ -1,5 +1,31 @@
 # SET A — ESE Question Paper SSED (AI316B)
 
+## Implementation notes
+
+I completed the container and Kubernetes configuration for the supplied bookstore application. I published the deployment images as `mg8273/bookstore-backend:latest` and `mg8273/bookstore-frontend:latest`.
+
+### My local smoke test
+
+```bash
+cp .env.example .env
+docker compose up --build -d
+curl http://localhost:8080/api/books
+curl -X POST http://localhost:8080/api/orders -H 'Content-Type: application/json' -d '{"bookIds":[1]}'
+docker compose down
+```
+
+### Kubernetes deployment
+
+Build and push the two images, update the image names in the manifests, then apply:
+
+```bash
+kubectl apply -f k8s/
+kubectl get pods,svc,pvc -n bookstore
+kubectl port-forward svc/frontend 8080:80 -n bookstore
+```
+
+I can access the frontend at `http://localhost:8080`; `/api/books`, `/api/orders`, `/health`, and `/metrics` are proxied to the backend. I configured Prometheus in `prometheus/prometheus.yml`, added the alert rule in `prometheus/alerts.yml`, and exported the Grafana dashboard to `grafana-dashboard.json`.
+
 ## Task: Deployment of Fullstack Applications in Kubernetes
 
 | Particular | Details |
@@ -209,7 +235,3 @@ An example error-rate expression, if the relevant metric labels are available:
 | Alert rule configuration and demonstration | 10 |
 | Documentation and evidence | 5 |
 | **Total** | **50** |
-
----
-
-Best of Luck
