@@ -1,0 +1,14 @@
+Docker Hub public tag API
+Tag: 1.0
+
+fahim05/bookstore-backend:1.0
+  https://hub.docker.com/v2/repositories/fahim05/bookstore-backend/tags/1.0
+  HTTP 200
+  sha256:4e2e9159dc0ba9af404e3f48a7b64459742c331a4c3670acedadee9f3ae1d1bf
+  linux/amd64
+
+fahim05/bookstore-frontend:1.0
+  https://hub.docker.com/v2/repositories/fahim05/bookstore-frontend/tags/1.0
+  HTTP 200
+  sha256:de12e5af8057306195d8ee8e49464e5279ff08cbb0d2ac8af5e10f1f60b9849f
+  linux/amd64

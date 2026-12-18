@@ -5,9 +5,13 @@ import client from 'prom-client';
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
-const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+const pool = new pg.Pool({
+  connectionString: process.env.DATABASE_URL,
+  connectionTimeoutMillis: 3000,
+  statement_timeout: 3000
+});
+pool.on('error', err => console.error('Idle database connection failed', err.message));
 app.use(cors());
-app.use(express.json());
 
 client.collectDefaultMetrics();
 const httpRequests = new client.Counter({
@@ -15,11 +19,18 @@ const httpRequests = new client.Counter({
   labelNames: ['method', 'route', 'status_code']
 });
 app.use((req, res, next) => {
+  if (!req.path.startsWith('/api/')) return next();
   res.on('finish', () => httpRequests.inc({
-    method: req.method, route: req.route?.path || req.path, status_code: String(res.statusCode)
+    method: req.method, route: req.route?.path || 'unmatched', status_code: String(res.statusCode)
   }));
   next();
 });
+app.use(express.json());
+
+// The route is enabled only for the local alert demonstration.
+if (process.env.ENABLE_ALERT_DEMO === 'true') {
+  app.get('/api/alert-demo', (_req, res) => res.status(503).json({ error: 'Demo failure' }));
+}
 
 async function initDb() {
   await pool.query(`CREATE TABLE IF NOT EXISTS books (
@@ -34,7 +45,13 @@ async function initDb() {
   }
 }
 
-app.get('/health', (_req, res) => res.json({ status: 'ok' }));
+app.get('/health', async (req, res) => {
+  if (req.query.ready === '1') {
+    try { await pool.query('SELECT 1'); }
+    catch { return res.status(503).json({ status: 'database unavailable' }); }
+  }
+  res.json({ status: 'ok' });
+});
 app.get('/api/books', async (_req, res, next) => {
   try { res.json((await pool.query('SELECT * FROM books ORDER BY id')).rows); }
   catch (e) { next(e); }
@@ -56,6 +73,7 @@ app.get('/metrics', async (_req, res) => {
   res.end(await client.register.metrics());
 });
 app.use((err, _req, res, _next) => {
+  if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid JSON' });
   console.error(err); res.status(500).json({ error: 'Internal server error' });
 });
 

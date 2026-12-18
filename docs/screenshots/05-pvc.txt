@@ -1,0 +1,7 @@
+PowerShell> kubectl -n bookstore get pvc
+
+NAME            STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+postgres-data   Bound    pvc-d1834879-cef4-466b-a5a3-9d33d89defe5   1Gi        RWO            standard       <unset>                 6m21s
+
+PowerShell> .\scripts\verify.ps1 -CheckPersistence
+PASS: test book 3 survived the PostgreSQL restart

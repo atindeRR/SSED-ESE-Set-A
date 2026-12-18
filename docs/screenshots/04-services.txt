@@ -1,0 +1,6 @@
+PowerShell> kubectl -n bookstore get svc
+
+NAME       TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE
+backend    ClusterIP   10.96.15.189   <none>        3000/TCP       105s
+frontend   NodePort    10.96.29.247   <none>        80:30080/TCP   102s
+postgres   ClusterIP   10.96.155.99   <none>        5432/TCP       6m21s

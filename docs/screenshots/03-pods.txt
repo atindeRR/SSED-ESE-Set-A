@@ -1,0 +1,6 @@
+PowerShell> kubectl -n bookstore get pods
+
+NAME                        READY   STATUS    RESTARTS   AGE
+backend-6b558d589b-c6f7l    1/1     Running   0          104s
+frontend-5d4d7cf59f-twsgw   1/1     Running   0          101s
+postgres-68d7d9655f-tgk7p   1/1     Running   0          112s
