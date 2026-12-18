@@ -213,3 +213,42 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+# Implementation & Verification Guide
+
+- **Student Name:** Abhay Singh Tomar
+- **Roll No:** 202401100300005
+- **Subject:** SSED (AI316B) | **Branch:** CSEAI | **Class:** AI 'A'
+- **Forked Repository:** https://github.com/abhay12435/SSED-ESE-Set-A
+- **Pull Request:** https://github.com/atindeRR/SSED-ESE-Set-A/pull/51
+
+## Docker Images (Docker Hub)
+- Backend: `abhay1tomar1/bookstore-backend:1.0`
+- Frontend: `abhay1tomar1/bookstore-frontend:1.0`
+
+## Quick Start (Kubernetes)
+```bash
+# 1. Deploy Online Bookstore (Namespace, ConfigMap, Secret, PVC, DB, Backend, Frontend, Ingress, HPA)
+kubectl apply -f k8s/
+
+# 2. Deploy Monitoring Stack (Namespace, Prometheus, kube-state-metrics, Grafana + Dashboard + Alerting)
+kubectl apply -f k8s/monitoring/00-monitoring-namespace.yaml
+kubectl create configmap grafana-dashboard-bookstore \
+  --from-file=online-bookstore-monitoring.json=grafana/online-bookstore-monitoring.json \
+  -n monitoring --dry-run=client -o yaml | kubectl apply -f -
+kubectl apply -f k8s/monitoring/
+
+# 3. Port-Forward Services
+kubectl port-forward -n bookstore svc/frontend 18080:80
+kubectl port-forward -n monitoring svc/prometheus 19090:9090
+kubectl port-forward -n monitoring svc/grafana 13000:3000
+```
+
+## Application & Monitoring URLs
+- **Online Bookstore Frontend:** http://localhost:18080 (NodePort `30080` / Ingress host `bookstore.local`)
+- **Prometheus UI & Targets:** http://localhost:19090/targets
+- **Grafana Dashboard (`Online Bookstore Monitoring`):** http://localhost:13000/d/online-bookstore-monitoring
+- **Grafana Alerting:** http://localhost:13000/alerting/list (Rule: `High HTTP 5xx Error Rate (> 5%)`, `for: 2m`)
+
