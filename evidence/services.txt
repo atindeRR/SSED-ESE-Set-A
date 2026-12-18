@@ -1,0 +1,6 @@
+NAME         TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+backend      ClusterIP   10.96.222.110   <none>        3000/TCP       4m12s
+frontend     NodePort    10.96.126.95    <none>        80:30080/TCP   4m9s
+grafana      ClusterIP   10.96.124.99    <none>        3000/TCP       3m29s
+postgres     ClusterIP   10.96.164.101   <none>        5432/TCP       4m12s
+prometheus   ClusterIP   10.96.98.132    <none>        9090/TCP       3m29s

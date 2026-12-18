@@ -16,7 +16,7 @@ const httpRequests = new client.Counter({
 });
 app.use((req, res, next) => {
   res.on('finish', () => httpRequests.inc({
-    method: req.method, route: req.route?.path || req.path, status_code: String(res.statusCode)
+    method: req.method, route: req.route?.path || 'unmatched', status_code: String(res.statusCode)
   }));
   next();
 });
@@ -34,6 +34,9 @@ async function initDb() {
   }
 }
 
+if (process.env.DEMO_ERRORS === 'true') {
+  app.get('/api/demo-error', (_req, res) => res.status(503).json({error: 'Controlled test'}));
+}
 app.get('/health', (_req, res) => res.json({ status: 'ok' }));
 app.get('/api/books', async (_req, res, next) => {
   try { res.json((await pool.query('SELECT * FROM books ORDER BY id')).rows); }
@@ -61,3 +64,4 @@ app.use((err, _req, res, _next) => {
 
 initDb().then(() => app.listen(port, '0.0.0.0', () => console.log(`Bookstore API on ${port}`)))
   .catch(err => { console.error('Database initialization failed', err); process.exit(1); });
+

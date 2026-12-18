@@ -1,0 +1,64 @@
+{
+  "status": "success",
+  "data": {
+    "groups": [
+      {
+        "name": "API availability",
+        "file": "Bookstore",
+        "folderUid": "eg7m2fw8lw6wwf",
+        "rules": [
+          {
+            "state": "firing",
+            "name": "Bookstore API 5xx above 5 percent",
+            "query": "(100 * (sum(rate(http_requests_total{route=~\"/api/.*\",status_code=~\"5..\"}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{route=~\"/api/.*\"}[5m])), 0.001)) and (sum(rate(http_requests_total{route=~\"/api/.*\"}[5m])) >= 0.1) or vector(0)",
+            "queriedDatasourceUIDs": [
+              "books-prom"
+            ],
+            "duration": 120,
+            "annotations": {
+              "summary": "API errors exceed 5% for two minutes"
+            },
+            "activeAt": "2026-12-18T04:32:10Z",
+            "alerts": [
+              {
+                "labels": {
+                  "alertname": "Bookstore API 5xx above 5 percent",
+                  "grafana_folder": "Bookstore"
+                },
+                "annotations": {
+                  "summary": "API errors exceed 5% for two minutes"
+                },
+                "state": "Alerting",
+                "activeAt": "2026-12-18T04:32:10Z",
+                "value": "1e+00"
+              }
+            ],
+            "totals": {
+              "alerting": 1
+            },
+            "totalsFiltered": {
+              "alerting": 1
+            },
+            "uid": "book-errors",
+            "folderUid": "eg7m2fw8lw6wwf",
+            "health": "ok",
+            "type": "alerting",
+            "lastEvaluation": "2026-12-18T04:32:50Z",
+            "evaluationTime": 0.003668845,
+            "isPaused": false,
+            "provenance": "file"
+          }
+        ],
+        "totals": {
+          "firing": 1
+        },
+        "interval": 10,
+        "lastEvaluation": "2026-12-18T04:32:50Z",
+        "evaluationTime": 0.003668845
+      }
+    ],
+    "totals": {
+      "firing": 1
+    }
+  }
+}

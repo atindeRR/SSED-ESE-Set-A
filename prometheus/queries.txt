@@ -1,0 +1,5 @@
+sum(rate(http_requests_total[5m]))
+sum by (status_code) (http_requests_total)
+sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+sum(rate(container_cpu_usage_seconds_total{namespace="bookstore",container="backend"}[5m]))
+up{job="backend"}

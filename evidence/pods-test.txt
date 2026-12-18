@@ -1,0 +1,6 @@
+NAME                          READY   STATUS    RESTARTS   AGE
+backend-7cb8789cf7-nqff6      1/1     Running   0          115s
+frontend-86cbb995bf-ktps2     1/1     Running   0          4m9s
+grafana-6c757b6bbf-z7w6q      1/1     Running   0          3m29s
+postgres-b8758d9cf-9l94x      1/1     Running   0          4m12s
+prometheus-764b84787f-jlcpv   1/1     Running   0          3m29s

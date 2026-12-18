@@ -1,0 +1,2 @@
+NAME    STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+books   Bound    pvc-b8d9bfc3-e17b-4b61-a0be-5bb440e8bdf5   1Gi        RWO            standard       <unset>                 4m12s
