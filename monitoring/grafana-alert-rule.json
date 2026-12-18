@@ -1,0 +1,81 @@
+{
+  "orgID": 1,
+  "folderUID": "bookstore-alerts",
+  "ruleGroup": "bookstore-http-alerts",
+  "title": "High HTTP 5xx Error Rate (>5% for 2m)",
+  "condition": "C",
+  "for": "2m",
+  "noDataState": "OK",
+  "execErrState": "Error",
+  "annotations": {
+    "summary": "Bookstore backend HTTP 5xx error rate exceeded 5% for 2 minutes",
+    "description": "HTTP 5xx error rate is {{ printf \"%.2f\" $values.B.Value }}% with total traffic {{ printf \"%.4f\" $values.E.Value }} req/s."
+  },
+  "labels": {
+    "severity": "warning",
+    "service": "bookstore-backend"
+  },
+  "data": [
+    {
+      "refId": "A",
+      "queryType": "",
+      "relativeTimeRange": { "from": 600, "to": 0 },
+      "datasourceUid": "prometheus",
+      "model": {
+        "expr": "(sum(rate(http_requests_total{status_code=~\"5..\"}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100",
+        "instant": true,
+        "range": false,
+        "refId": "A"
+      }
+    },
+    {
+      "refId": "D",
+      "queryType": "",
+      "relativeTimeRange": { "from": 600, "to": 0 },
+      "datasourceUid": "prometheus",
+      "model": {
+        "expr": "sum(rate(http_requests_total[5m]))",
+        "instant": true,
+        "range": false,
+        "refId": "D"
+      }
+    },
+    {
+      "refId": "B",
+      "queryType": "",
+      "relativeTimeRange": { "from": 600, "to": 0 },
+      "datasourceUid": "__expr__",
+      "model": {
+        "type": "reduce",
+        "expression": "A",
+        "reducer": "last",
+        "settings": { "mode": "replaceNN", "replaceWithValue": 0 },
+        "refId": "B"
+      }
+    },
+    {
+      "refId": "E",
+      "queryType": "",
+      "relativeTimeRange": { "from": 600, "to": 0 },
+      "datasourceUid": "__expr__",
+      "model": {
+        "type": "reduce",
+        "expression": "D",
+        "reducer": "last",
+        "settings": { "mode": "replaceNN", "replaceWithValue": 0 },
+        "refId": "E"
+      }
+    },
+    {
+      "refId": "C",
+      "queryType": "",
+      "relativeTimeRange": { "from": 600, "to": 0 },
+      "datasourceUid": "__expr__",
+      "model": {
+        "type": "math",
+        "expression": "$B > 5 && $E > 0.01",
+        "refId": "C"
+      }
+    }
+  ]
+}

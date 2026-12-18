@@ -213,3 +213,144 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+# Implementation, Deployment & Monitoring Documentation
+
+## Repository & Registry Links
+
+- **Forked GitHub Repository:** https://github.com/anshrajput277-prog/SSED-ESE-Set-A
+- **Upstream Repository:** https://github.com/atindeRR/SSED-ESE-Set-A
+- **Backend Docker Image:** `anshrajput10/bookstore-backend:latest` — https://hub.docker.com/r/anshrajput10/bookstore-backend
+- **Frontend Docker Image:** `anshrajput10/bookstore-frontend:latest` — https://hub.docker.com/r/anshrajput10/bookstore-frontend
+
+---
+
+## Q1. Containerization & Kubernetes Deployment
+
+### 1. Dockerfiles & Compose Setup
+
+- **[backend/Dockerfile](backend/Dockerfile):** Lightweight `node:20-alpine` image running as non-root `node` user, exposing port `3000`, with a built-in `/health` `HEALTHCHECK` and `DATABASE_URL` injected via environment variables.
+- **[frontend/Dockerfile](frontend/Dockerfile):** Multi-stage build using `node:20-alpine` (`npm run build`) and `nginx:1.27-alpine` serving `/usr/share/nginx/html` with [frontend/nginx.conf](frontend/nginx.conf) reverse-proxying `/api/` and `/metrics` to `backend:3000`.
+- **[docker-compose.yml](docker-compose.yml) / [docker-stack.yml](docker-stack.yml):** Local Compose stack (`db`, `backend`, `frontend`, `prometheus`) with healthchecks, bridge network, and persistent volumes.
+
+```powershell
+# Build, tag, and push images to Docker Hub
+docker build -t anshrajput10/bookstore-backend:latest ./backend
+docker build -t anshrajput10/bookstore-frontend:latest ./frontend
+docker push anshrajput10/bookstore-backend:latest
+docker push anshrajput10/bookstore-frontend:latest
+
+# Or run locally via Docker Compose
+docker compose up -d --build
+```
+
+### 2. Kubernetes Manifests (`k8s/`)
+
+| File | Resource(s) | Purpose |
+|---|---|---|
+| [k8s/00-namespace.yaml](k8s/00-namespace.yaml) | `Namespace/bookstore` | Isolates all bookstore resources |
+| [k8s/01-configmap.yaml](k8s/01-configmap.yaml) | `ConfigMap/bookstore-config` | `POSTGRES_DB`, `DB_HOST` (`postgres.bookstore.svc.cluster.local`), `DB_PORT`, `PORT` |
+| [k8s/02-secret.yaml](k8s/02-secret.yaml) | `Secret/bookstore-secret` | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `DATABASE_URL` |
+| [k8s/03-database-pvc.yaml](k8s/03-database-pvc.yaml) | `PersistentVolumeClaim/postgres-pvc` | `1Gi` `ReadWriteOnce` persistent storage for PostgreSQL |
+| [k8s/04-database.yaml](k8s/04-database.yaml) | `Deployment/postgres`, `Service/postgres` | PostgreSQL 16 (`ClusterIP` on `5432`) with `pg_isready` probes |
+| [k8s/05-backend.yaml](k8s/05-backend.yaml) | `Deployment/backend`, `Service/backend` | Express API (`ClusterIP` on `3000`), `/health` probes, resource limits, Prometheus annotations |
+| [k8s/06-frontend.yaml](k8s/06-frontend.yaml) | `Deployment/frontend`, `Service/frontend` | Nginx/React UI (`NodePort` `80:30080`), probes, resource limits |
+| [k8s/07-ingress.yaml](k8s/07-ingress.yaml) | `Ingress/bookstore-ingress` | Routes `/`, `/api`, `/metrics` |
+| [k8s/08-hpa.yaml](k8s/08-hpa.yaml) | `HorizontalPodAutoscaler/backend-hpa` | Scales `backend` (`1..5` replicas at `70%` CPU) |
+
+```powershell
+kubectl apply -f k8s/
+kubectl get pods -n bookstore
+kubectl get svc -n bookstore
+kubectl get pvc -n bookstore
+```
+
+### 3. Application URLs & Verification
+
+- **Kubernetes Frontend (port-forward `8081:80` / NodePort `30080`):** http://localhost:8081
+- **Kubernetes Backend API (port-forward `3001:3000`):** http://localhost:3001
+- **Docker Compose Frontend:** http://localhost:8080
+- **Docker Compose Backend API:** http://localhost:3000
+
+```text
+NAME                        READY   STATUS    RESTARTS      AGE
+backend-6fb4cc8c46-cz2nx    1/1     Running   0             11m
+frontend-6c74575fbc-vwvvk   1/1     Running   0             11m
+postgres-fb6d6c998-dxd6l    1/1     Running   1 (16m ago)   173m
+
+NAME       TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+backend    ClusterIP   10.96.93.232    <none>        3000/TCP       173m
+frontend   NodePort    10.96.106.130   <none>        80:30080/TCP   173m
+postgres   ClusterIP   10.96.55.194    <none>        5432/TCP       173m
+
+NAME           STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   AGE
+postgres-pvc   Bound    pvc-e0b6f330-8acd-4f5f-85e9-fa87a8460634   1Gi        RWO            standard       173m
+```
+
+- `GET http://localhost:8081/api/books` returned `200` with the seeded PostgreSQL catalogue (`The Kubernetes Book`, `Designing Data-Intensive Applications`).
+- `POST http://localhost:8081/api/orders` (`{"bookIds":[1]}`) returned `201` (`{"message":"Demo order accepted","bookIds":[1],"orderId":"ORD-1797581455024"}`).
+
+![Bookstore Frontend](screenshots/01-bookstore-frontend.png)
+
+---
+
+## Q2. Monitoring, Dashboarding & Alerting
+
+### 1. Prometheus Scrape Configuration & Target Verification
+
+- **Kubernetes ServiceMonitor:** [monitoring/servicemonitor.yaml](monitoring/servicemonitor.yaml) configures `kube-prometheus-stack` in the `monitoring` namespace to scrape `backend` pods (`port: http`, `path: /metrics`, `interval: 15s`) in the `bookstore` namespace.
+- **Standalone Prometheus Config (Compose):** [prometheus/prometheus.yml](prometheus/prometheus.yml) scrapes `backend:3000/metrics`.
+- **Prometheus UI (K8s port-forward `9091:9090`):** http://localhost:9091
+- **Grafana UI (K8s port-forward `3002:80`):** http://localhost:3002
+
+```powershell
+kubectl apply -f monitoring/servicemonitor.yaml
+kubectl port-forward -n monitoring svc/monitoring-kube-prometheus-prometheus 9091:9090
+kubectl port-forward -n monitoring svc/monitoring-grafana 3002:80
+```
+
+Verified target `serviceMonitor/monitoring/bookstore-backend/0` (`http://10.244.0.15:3000/metrics`) is **UP**:
+
+![Prometheus Targets](screenshots/02-prometheus-targets.png)
+
+### 2. PromQL Queries & Explanations
+
+1. **HTTP Request Rate (`sum(rate(http_requests_total[5m]))`)**
+   - Computes the total per-second HTTP request rate across all routes and status codes over a 5-minute rolling window (observed: `0.36 req/s`).
+   - ![PromQL Request Rate](screenshots/03-promql-request-rate.png)
+
+2. **HTTP Requests by Status Code (`sum by (status_code) (http_requests_total)`)**
+   - Aggregates total HTTP request counts grouped by `status_code` (`200`, `201`, `404`, `500`) to track healthy traffic vs. client/server errors.
+   - ![PromQL Status Codes](screenshots/04-promql-status-codes.png)
+
+3. **Bookstore Namespace Container CPU Usage (`sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))`)**
+   - Measures combined CPU cores consumed per second by all application containers in the `bookstore` namespace, excluding pause (`POD`) containers (observed: `0.0149 cores`).
+   - ![PromQL CPU Usage](screenshots/05-promql-cpu-usage.png)
+
+### 3. Grafana Dashboard (`Online Bookstore Monitoring`)
+
+- Dashboard JSON export: [monitoring/grafana-dashboard.json](monitoring/grafana-dashboard.json)
+- Panels included:
+  1. **HTTP Request Rate (req/s)** (`timeseries`)
+  2. **HTTP Requests by Status Code** (`timeseries`)
+  3. **Backend CPU Usage (cores)** (`timeseries`)
+  4. **Backend Pods Ready** (`stat`, via `kube-state-metrics`)
+
+![Grafana Dashboard](screenshots/06-grafana-dashboard.png)
+
+### 4. Alert Rule Configuration & Controlled Demonstration
+
+- Alert Rule JSON export: [monitoring/grafana-alert-rule.json](monitoring/grafana-alert-rule.json)
+- **Rule Name:** `High HTTP 5xx Error Rate (>5% for 2m)`
+- **Evaluation Interval:** `1m` | **Pending Period (`for`):** `2m`
+- **Condition & False-Alert Protection:**
+  - Query `A` (5xx error percentage): `(sum(rate(http_requests_total{status_code=~"5.."}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100`
+  - Query `D` (total traffic rate): `sum(rate(http_requests_total[5m]))`
+  - Threshold condition `C`: `$B > 5 && $E > 0.01`
+  - `clamp_min(..., 0.001)` prevents division-by-zero when idle, and `$E > 0.01` enforces a minimum traffic floor so isolated single errors during near-zero traffic do not trigger false alerts.
+- **Verification:** Sent invalid `POST /api/books` requests (`price: "bad"`) producing `HTTP 500` responses. The error rate rose to `12.90%` (`0.2782 req/s`) and after 2 consecutive minutes the alert transitioned to **Firing** (`activeAt: 2026-12-18T08:16:10Z`).
+
+![Grafana Alert Rule Firing](screenshots/07-grafana-alert-rule.png)
+
