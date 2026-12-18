@@ -1,0 +1,84 @@
+apiVersion: 1
+groups:
+    - orgId: 1
+      name: bookstore-alerts
+      folder: Bookstore
+      interval: 1m
+      rules:
+        - uid: bg7m8xdih4v7ka
+          title: Bookstore Backend High 5xx Error Rate
+          condition: E
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: prometheus
+              model:
+                expr: (sum(rate(http_requests_total{job="bookstore-backend", route!="/metrics", status_code=~"5.."}[5m])) / clamp_min(sum(rate(http_requests_total{job="bookstore-backend", route!="/metrics"}[5m])), 0.001)) * 100
+                instant: true
+                intervalMs: 1000
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: B
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: prometheus
+              model:
+                expr: sum(rate(http_requests_total{job="bookstore-backend", route!="/metrics"}[5m]))
+                instant: true
+                intervalMs: 1000
+                maxDataPoints: 43200
+                range: false
+                refId: B
+            - refId: C
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: __expr__
+              model:
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                reducer: last
+                refId: C
+                settings:
+                    mode: dropNN
+                type: reduce
+            - refId: D
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: __expr__
+              model:
+                expression: B
+                intervalMs: 1000
+                maxDataPoints: 43200
+                reducer: last
+                refId: D
+                settings:
+                    mode: dropNN
+                type: reduce
+            - refId: E
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: __expr__
+              model:
+                expression: $C > 5 && $D > 0.1
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: E
+                type: math
+          noDataState: OK
+          execErrState: Error
+          for: 2m
+          annotations:
+            description: '5xx percentage: {{ $values.C }}%, traffic: {{ $values.D }} req/s. Traffic guard prevents alerts when idle.'
+            summary: HTTP 5xx error rate is above 5% for 2 minutes
+          labels:
+            service: bookstore-backend
+            severity: critical
+          isPaused: false

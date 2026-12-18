@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Name** | `<your name>` |
-| **University roll number** | `<your roll number>` |
+| **Name** | `HARSHITA KUMARI` |
+| **University roll number** | `202401100300119` |
 | **Cluster** | Minikube (docker driver), Kubernetes v1.34.1 |
 | **Docker Hub images** | [ihatetheworld/bookstore-backend:1.0](https://hub.docker.com/r/ihatetheworld/bookstore-backend), [ihatetheworld/bookstore-frontend:1.0](https://hub.docker.com/r/ihatetheworld/bookstore-frontend) |
 
@@ -169,28 +169,14 @@ kubectl scale deploy postgres -n bookstore --replicas=1
 ```
 The rule returns to Normal and the stored books are still there.
 
-## Screenshots & Evidence
+## Screenshots
 
-### Q1: Deployment
-
-| Evidence | Screenshot |
-|---|---|
-| Minikube node Ready, ingress and metrics-server addons enabled | ![](screenshots/q1/01-nodes-and-addons.png) |
-| Enabling the addons | ![](screenshots/q1/02-enable-addons.png) |
-| Pods Running, Services, PVC Bound, ConfigMap/Secret/Ingress, resources and probes, backend logs | ![](screenshots/q1/03-deployment-verification.png) |
-| Frontend book catalogue at `localhost:8080` | ![](screenshots/q1/04-frontend-catalogue.png) |
-| Demo order accepted | ![](screenshots/q1/05-demo-order-alert.png) |
-| `curl` to `/api/books` and `/api/orders` | ![](screenshots/q1/06-api-books-and-orders.png) |
-| ConfigMap, Secret, Ingress, requests/limits, probes, logs | ![](screenshots/q1/07-config-resources-probes-logs.png) |
-| PostgreSQL persistence after Pod deletion | ![](screenshots/q1/08-postgres-persistence-test.png) |
-
-### Q2: Monitoring
-
-| Evidence | Screenshot |
-|---|---|
-| PromQL 2: requests by status code | ![](screenshots/q2/01-promql-status-codes.png) |
-| PromQL 1: HTTP request rate | ![](screenshots/q2/02-promql-request-rate.png) |
-| PromQL 3: CPU usage in the `bookstore` namespace | ![](screenshots/q2/03-promql-cpu-usage.png) |
+Add the images from `screenshots/` here, for example `![Pods](screenshots/05-pods.png)`:
+- Cluster, pods, services, PVC, ConfigMap/Secret/Ingress, resources and probes
+- Application catalogue and demo order, API curl output, persistence test
+- Docker Hub repositories
+- `/metrics` output, Prometheus target UP, the three PromQL results
+- Grafana data source, dashboard with 4 panels, alert rule, alert Pending/Firing and back to Normal
 
 ## Cleanup
 ```bash
