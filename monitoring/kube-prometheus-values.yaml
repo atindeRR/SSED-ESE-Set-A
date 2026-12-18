@@ -1,0 +1,107 @@
+# Helm values for prometheus-community/kube-prometheus-stack
+# Installs: Prometheus, Grafana, kube-state-metrics, node-exporter (cAdvisor via kubelet).
+#   helm install monitoring prometheus-community/kube-prometheus-stack -n monitoring --create-namespace \
+#        -f monitoring/kube-prometheus-values.yaml
+
+alertmanager:
+  enabled: false            # Grafana alerting is used instead (no external delivery required)
+
+prometheus:
+  prometheusSpec:
+    scrapeInterval: 15s
+    evaluationInterval: 15s
+    retention: 2d
+    # Same job as prometheus/prometheus.yml -> scrapes the backend Service in the bookstore namespace
+    additionalScrapeConfigs:
+      - job_name: bookstore-backend
+        metrics_path: /metrics
+        kubernetes_sd_configs:
+          - role: endpoints
+            namespaces:
+              names: [bookstore]
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_service_name]
+            regex: backend
+            action: keep
+          - source_labels: [__meta_kubernetes_endpoint_port_name]
+            regex: http
+            action: keep
+          - source_labels: [__meta_kubernetes_namespace]
+            target_label: namespace
+          - source_labels: [__meta_kubernetes_pod_name]
+            target_label: pod
+          - source_labels: [__meta_kubernetes_service_name]
+            target_label: service
+
+grafana:
+  # generous liveness delay: first start runs DB migrations, slow on small local clusters
+  livenessProbe:
+    httpGet: { path: /api/health, port: 3000 }
+    initialDelaySeconds: 300
+    timeoutSeconds: 30
+    failureThreshold: 20
+  adminUser: admin
+  adminPassword: admin123
+  defaultDashboardsEnabled: false
+  sidecar:
+    datasources:
+      uid: prometheus        # dashboard + alert rule reference this datasource UID
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      searchNamespace: ALL
+  # Grafana unified-alerting provisioning (/etc/grafana/provisioning/alerting/rules.yaml)
+  alerting:
+    rules.yaml:
+      apiVersion: 1
+      groups:
+        - orgId: 1
+          name: bookstore-alerts
+          folder: Online Bookstore
+          interval: 30s                     # evaluation interval
+          rules:
+            - uid: bookstore-high-5xx
+              title: Bookstore Backend High HTTP 5xx Error Rate
+              condition: ALERT
+              for: 2m                       # must stay true for 2 consecutive minutes
+              noDataState: OK               # no data / no traffic -> not an alert
+              execErrState: Error
+              labels:
+                severity: critical
+                team: bookstore
+              annotations:
+                summary: "HTTP 5xx error rate is above 5% on the bookstore backend"
+                description: "5xx error rate above 5% for 2 minutes while serving more than 0.05 req/s of user traffic. Check backend logs: kubectl -n bookstore logs deploy/backend"
+              data:
+                # A: 5xx error percentage (Prometheus /metrics scrapes excluded = real user traffic only)
+                - refId: A
+                  datasourceUid: prometheus
+                  relativeTimeRange: { from: 600, to: 0 }
+                  model:
+                    refId: A
+                    expr: >-
+                      (sum(rate(http_requests_total{job="bookstore-backend",route!="/metrics",status_code=~"5.."}[5m]))
+                      / clamp_min(sum(rate(http_requests_total{job="bookstore-backend",route!="/metrics"}[5m])), 0.001)) * 100
+                    instant: true
+                    intervalMs: 1000
+                    maxDataPoints: 43200
+                # B: total user request rate (minimum-traffic guard)
+                - refId: B
+                  datasourceUid: prometheus
+                  relativeTimeRange: { from: 600, to: 0 }
+                  model:
+                    refId: B
+                    expr: sum(rate(http_requests_total{job="bookstore-backend",route!="/metrics"}[5m]))
+                    instant: true
+                    intervalMs: 1000
+                    maxDataPoints: 43200
+                - refId: ERR_PCT
+                  datasourceUid: __expr__
+                  model: { refId: ERR_PCT, type: reduce, expression: A, reducer: last, settings: { mode: replaceNN, replaceWithValue: 0 } }
+                - refId: REQ_RATE
+                  datasourceUid: __expr__
+                  model: { refId: REQ_RATE, type: reduce, expression: B, reducer: last, settings: { mode: replaceNN, replaceWithValue: 0 } }
+                # Fire only when error rate > 5% AND there is real traffic (> 0.05 req/s = 3 req/min)
+                - refId: ALERT
+                  datasourceUid: __expr__
+                  model: { refId: ALERT, type: math, expression: "$ERR_PCT > 5 && $REQ_RATE > 0.05" }

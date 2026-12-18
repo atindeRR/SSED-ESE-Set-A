@@ -1,0 +1,41 @@
+# Prometheus scrape configuration for the Online Bookstore.
+# These jobs are loaded into the kube-prometheus-stack Prometheus through
+# monitoring/kube-prometheus-values.yaml (prometheus.prometheusSpec.additionalScrapeConfigs).
+# For a standalone Prometheus running in-cluster, this file can be used as-is.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  # 1) Backend API pods in the "bookstore" namespace, discovered via the "backend" Service endpoints.
+  #    Every backend replica is scraped individually at :3000/metrics.
+  - job_name: bookstore-backend
+    metrics_path: /metrics
+    kubernetes_sd_configs:
+      - role: endpoints
+        namespaces:
+          names: [bookstore]
+    relabel_configs:
+      - source_labels: [__meta_kubernetes_service_name]
+        regex: backend
+        action: keep
+      - source_labels: [__meta_kubernetes_endpoint_port_name]
+        regex: http
+        action: keep
+      - source_labels: [__meta_kubernetes_namespace]
+        target_label: namespace
+      - source_labels: [__meta_kubernetes_pod_name]
+        target_label: pod
+      - source_labels: [__meta_kubernetes_service_name]
+        target_label: service
+
+  # 2) Container CPU/memory metrics (cAdvisor via kubelet). In kube-prometheus-stack this is
+  #    already provided by the built-in "kubelet" ServiceMonitor; kept here for standalone use.
+  - job_name: kubernetes-cadvisor
+    scheme: https
+    metrics_path: /metrics/cadvisor
+    tls_config:
+      insecure_skip_verify: true
+    bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+    kubernetes_sd_configs:
+      - role: node

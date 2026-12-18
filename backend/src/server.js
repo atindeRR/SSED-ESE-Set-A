@@ -51,6 +51,8 @@ app.post('/api/books', async (req, res, next) => {
 app.post('/api/orders', (req, res) => res.status(201).json({
   message: 'Demo order accepted', bookIds: req.body.bookIds || [], orderId: `ORD-${Date.now()}`
 }));
+// Controlled test endpoint used to demonstrate the Grafana 5xx alert (Q2 Part C)
+app.get('/api/simulate-error', (_req, res) => res.status(500).json({ error: 'Simulated failure for alert testing' }));
 app.get('/metrics', async (_req, res) => {
   res.set('Content-Type', client.register.contentType);
   res.end(await client.register.metrics());
@@ -59,5 +61,16 @@ app.use((err, _req, res, _next) => {
   console.error(err); res.status(500).json({ error: 'Internal server error' });
 });
 
-initDb().then(() => app.listen(port, '0.0.0.0', () => console.log(`Bookstore API on ${port}`)))
+async function initDbWithRetry(retries = 15, delayMs = 4000) {
+  for (let i = 1; i <= retries; i++) {
+    try { await initDb(); return; }
+    catch (err) {
+      console.error(`DB not ready (attempt ${i}/${retries}): ${err.message}`);
+      if (i === retries) throw err;
+      await new Promise(r => setTimeout(r, delayMs));
+    }
+  }
+}
+
+initDbWithRetry().then(() => app.listen(port, '0.0.0.0', () => console.log(`Bookstore API on ${port}`)))
   .catch(err => { console.error('Database initialization failed', err); process.exit(1); });
