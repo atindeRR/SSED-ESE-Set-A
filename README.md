@@ -213,3 +213,88 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+# Student Implementation and Verification
+
+## Deployment environment
+
+- Windows, Ubuntu WSL2, Docker Desktop and Minikube.
+- Application namespace: bookstore.
+- Monitoring namespace: bookstore-monitoring.
+
+## Application and monitoring URLs
+
+- Bookstore: http://localhost:8082
+- Book catalogue: http://localhost:8082/api/books
+- Application metrics: http://localhost:8082/metrics
+- Prometheus: http://localhost:19090
+- Grafana: http://localhost:13000
+
+## Container images
+
+- localhost:5000/bookstore-backend:1.0.0
+- localhost:5000/bookstore-frontend:1.0.1
+
+Local registry was used because Docker Hub uploads encountered network timeouts.
+
+## Reproduce deployment
+
+Run from the repository root in Ubuntu WSL2.
+
+```bash
+docker build -t localhost:5000/bookstore-backend:1.0.0 ./backend
+docker build -t localhost:5000/bookstore-frontend:1.0.1 ./frontend
+docker push localhost:5000/bookstore-backend:1.0.0
+docker push localhost:5000/bookstore-frontend:1.0.1
+minikube image load localhost:5000/bookstore-backend:1.0.0
+minikube image load localhost:5000/bookstore-frontend:1.0.1
+kubectl apply -f k8s/00-namespace.yaml
+kubectl apply -f k8s/01-configmap.yaml
+kubectl apply -f k8s/02-secret.yaml
+kubectl apply -f k8s/03-database-pvc.yaml
+kubectl apply -f k8s/04-database.yaml
+kubectl rollout status deployment/postgres -n bookstore
+kubectl apply -f k8s/05-backend.yaml
+kubectl apply -f k8s/06-frontend.yaml
+kubectl create namespace bookstore-monitoring --dry-run=client -o yaml | kubectl apply -f -
+kubectl apply -f prometheus/configmap.yaml
+kubectl apply -f prometheus/deployment.yaml
+kubectl apply -f grafana/provisioning-configmap.yaml
+kubectl apply -f grafana/dashboard-configmap.yaml
+kubectl apply -f grafana/deployment.yaml
+```
+
+Run these port-forwards in separate terminals:
+
+```bash
+kubectl port-forward -n bookstore svc/frontend 8082:80
+kubectl port-forward -n bookstore-monitoring svc/prometheus 19090:9090
+kubectl port-forward -n bookstore-monitoring svc/grafana 13000:3000
+```
+
+## Verification
+
+```bash
+kubectl get deployments,pods,svc,pvc -n bookstore
+kubectl get pods,svc -n bookstore-monitoring
+curl http://localhost:8082/api/books
+curl -X POST http://localhost:8082/api/orders -H 'Content-Type: application/json' -d '{"bookIds":[1]}'
+```
+
+## PromQL queries
+
+1. `sum(rate(http_requests_total[5m]))` — average HTTP requests per second over five minutes.
+2. `sum by (status_code) (http_requests_total)` — cumulative HTTP requests grouped by status code.
+3. `sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))` — total CPU usage of bookstore containers in cores.
+
+## Grafana and alerting
+
+The Online Bookstore Monitoring dashboard displays HTTP request rate, requests by status, backend CPU usage and backend scrape availability.
+
+The backend scrape availability panel uses the Prometheus up metric as a fallback for Pod readiness monitoring.
+
+The Grafana alert evaluates every 30 seconds and triggers when the API HTTP 5xx error rate exceeds 5% for two minutes. A minimum traffic threshold of 0.1 requests per second prevents false alerts during idle periods.
+
+The database credentials are disposable local demonstration credentials only.
