@@ -1,0 +1,65 @@
+=== kubectl get pods,svc,pvc,ingress,hpa -n bookstore ===
+NAME                            READY   STATUS    RESTARTS   AGE   IP            NODE                      NOMINATED NODE   READINESS GATES
+pod/backend-744878fd99-29qxr    1/1     Running   0          18m   10.244.0.16   bookstore-control-plane   <none>           <none>
+pod/frontend-86d87df95f-9kvw2   1/1     Running   0          18m   10.244.0.17   bookstore-control-plane   <none>           <none>
+pod/frontend-86d87df95f-dsz76   1/1     Running   0          18m   10.244.0.18   bookstore-control-plane   <none>           <none>
+pod/postgres-6b67bb865f-4g7v8   1/1     Running   0          62s   10.244.0.19   bookstore-control-plane   <none>           <none>
+
+NAME               TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE   SELECTOR
+service/backend    ClusterIP   10.96.113.80    <none>        3000/TCP       24m   app=backend
+service/frontend   NodePort    10.96.23.21     <none>        80:30080/TCP   24m   app=frontend
+service/postgres   ClusterIP   10.96.115.110   <none>        5432/TCP       24m   app=postgres
+
+NAME                                 STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE   VOLUMEMODE
+persistentvolumeclaim/postgres-pvc   Bound    pvc-bfebfe1c-e97b-4d7b-92db-bfa0221ab5f3   1Gi        RWO            standard       <unset>                 24m   Filesystem
+
+NAME                                          CLASS   HOSTS   ADDRESS     PORTS   AGE
+ingress.networking.k8s.io/bookstore-ingress   nginx   *       localhost   80      12m
+
+NAME                                              REFERENCE            TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/backend-hpa   Deployment/backend   cpu: <unknown>/70%   1         3         1          24m
+
+=== kubectl get endpoints -n bookstore ===
+NAME       ENDPOINTS                       AGE
+backend    10.244.0.16:3000                24m
+frontend   10.244.0.17:80,10.244.0.18:80   24m
+postgres   10.244.0.19:5432                24m
+
+=== kubectl get pods,svc -n monitoring ===
+NAME                                      READY   STATUS    RESTARTS   AGE   IP            NODE                      NOMINATED NODE   READINESS GATES
+pod/grafana-788d94ff88-xchtz              1/1     Running   0          23m   10.244.0.14   bookstore-control-plane   <none>           <none>
+pod/kube-state-metrics-69b75f5d9b-5phlg   1/1     Running   0          23m   10.244.0.13   bookstore-control-plane   <none>           <none>
+pod/prometheus-59fdfd876c-twv52           1/1     Running   0          23m   10.244.0.12   bookstore-control-plane   <none>           <none>
+
+NAME                         TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)          AGE   SELECTOR
+service/grafana              NodePort    10.96.141.138   <none>        3000:30300/TCP   23m   app=grafana
+service/kube-state-metrics   ClusterIP   10.96.42.86     <none>        8080/TCP         23m   app=kube-state-metrics
+service/prometheus           NodePort    10.96.24.225    <none>        9090:30090/TCP   23m   app=prometheus
+
+=== backend logs (last 15 lines) ===
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '10.96.115.110',
+  port: 5432
+}
+Error: connect ECONNREFUSED 10.96.115.110:5432
+    at /app/node_modules/pg-pool/index.js:45:11
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async file:///app/src/server.js:39:19 {
+  errno: -111,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '10.96.115.110',
+  port: 5432
+}
+
+=== postgres logs (last 15 lines) ===
+
+PostgreSQL Database directory appears to contain a database; Skipping initialization
+
+2026-12-18 04:47:39.612 UTC [1] LOG:  starting PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+2026-12-18 04:47:39.613 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+2026-12-18 04:47:39.613 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+2026-12-18 04:47:39.619 UTC [1] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.5432"
+2026-12-18 04:47:39.632 UTC [33] LOG:  database system was shut down at 2026-12-18 04:41:19 UTC
+2026-12-18 04:47:39.660 UTC [1] LOG:  database system is ready to accept connections

@@ -1,0 +1,71 @@
+﻿{
+    "query3_bookstore_cpu":  {
+                                 "status":  "success",
+                                 "data":  {
+                                              "resultType":  "vector",
+                                              "result":  [
+                                                             {
+                                                                 "metric":  {
+
+                                                                            },
+                                                                 "value":  [
+                                                                               1797569324.846,
+                                                                               "0.008570017361642314"
+                                                                           ]
+                                                             }
+                                                         ]
+                                          }
+                             },
+    "query2_status_codes":  {
+                                "status":  "success",
+                                "data":  {
+                                             "resultType":  "vector",
+                                             "result":  [
+                                                            {
+                                                                "metric":  {
+                                                                               "status_code":  "200"
+                                                                           },
+                                                                "value":  [
+                                                                              1797569324.845,
+                                                                              "442"
+                                                                          ]
+                                                            },
+                                                            {
+                                                                "metric":  {
+                                                                               "status_code":  "201"
+                                                                           },
+                                                                "value":  [
+                                                                              1797569324.845,
+                                                                              "29"
+                                                                          ]
+                                                            },
+                                                            {
+                                                                "metric":  {
+                                                                               "status_code":  "500"
+                                                                           },
+                                                                "value":  [
+                                                                              1797569324.845,
+                                                                              "61"
+                                                                          ]
+                                                            }
+                                                        ]
+                                         }
+                            },
+    "query1_http_request_rate":  {
+                                     "status":  "success",
+                                     "data":  {
+                                                  "resultType":  "vector",
+                                                  "result":  [
+                                                                 {
+                                                                     "metric":  {
+
+                                                                                },
+                                                                     "value":  [
+                                                                                   1797569324.842,
+                                                                                   "0.38776946387281164"
+                                                                               ]
+                                                                 }
+                                                             ]
+                                              }
+                                 }
+}
