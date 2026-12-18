@@ -1,0 +1,11 @@
+# Uses the cluster's default StorageClass (standard on Minikube, local-path on k3d/Kind).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-pvc
+  namespace: bookstore
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
