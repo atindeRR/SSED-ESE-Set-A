@@ -1,0 +1,47 @@
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: Online Bookstore Alerts
+    folder: Bookstore
+    interval: 1m
+    rules:
+      - uid: online-bookstore-high-5xx
+        title: Online Bookstore High HTTP 5xx Error Rate
+        condition: E
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              expr: sum(rate(http_requests_total{status_code=~"5.."}[5m])) or vector(0)
+          - refId: B
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              expr: sum(rate(http_requests_total[5m])) or vector(0)
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: max
+          - refId: D
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: B
+              reducer: max
+          - refId: E
+            datasourceUid: __expr__
+            model:
+              type: math
+              expression: "$D > 0.001 && $C / $D * 100 > 5"
+        for: 2m
+        annotations:
+          description: "5xx responses exceed 5 percent; this rule also suppresses periods with no traffic."
+        labels:
+          severity: warning
