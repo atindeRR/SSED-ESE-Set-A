@@ -1,0 +1,33 @@
+=== LAB 2 (Q2) VERIFICATION ===
+[PASS] prometheus/prometheus.yml exists and non-empty
+[PASS] grafana/online-bookstore-monitoring.json exists and non-empty
+[PASS] grafana/alert-rules.yaml exists and non-empty
+[PASS] monitoring namespace exists
+[PASS] Monitoring deployment prometheus is Available
+[PASS] Monitoring deployment kube-state-metrics is Available
+[PASS] Monitoring deployment grafana is Available
+--- Monitoring Pods ---
+NAME                                      READY   STATUS    RESTARTS   AGE     IP            NODE                         NOMINATED NODE   READINESS GATES
+pod/grafana-7dbbdc4d96-s8gf6              1/1     Running   0          5m18s   10.244.0.19   ssed-cluster-control-plane   <none>           <none>
+pod/kube-state-metrics-5bb964f477-sm6fj   1/1     Running   0          11m     10.244.0.17   ssed-cluster-control-plane   <none>           <none>
+pod/prometheus-8955fb679-thq7s            1/1     Running   0          5m18s   10.244.0.18   ssed-cluster-control-plane   <none>           <none>
+
+NAME                         TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE   SELECTOR
+service/grafana              ClusterIP   10.96.60.137    <none>        3000/TCP   11m   app=grafana
+service/kube-state-metrics   ClusterIP   10.96.122.1     <none>        8080/TCP   11m   app=kube-state-metrics
+service/prometheus           ClusterIP   10.96.225.122   <none>        9090/TCP   11m   app=prometheus
+[PASS] Prometheus target bookstore-backend is UP
+[PASS] Prometheus target kube-state-metrics is UP
+[PASS] Prometheus target kubernetes-cadvisor is UP
+[PASS] PromQL Query 1 (http_requests_total rate) returned data
+Q1 Result: [{"metric":{},"value":[1797570013.560,"0.5573754399330598"]}]
+[PASS] PromQL Query 2 (http_requests_total by status_code) returned data
+Q2 Result: [{"metric":{"status_code":"200"},"value":[1797570013.589,"611"]},{"metric":{"status_code":"201"},"value":[1797570013.589,"35"]},{"metric":{"status_code":"400"},"value":[1797570013.589,"3"]},{"metric":{"status_code":"500"},"value":[1797570013.589,"15"]}]
+[PASS] PromQL Query 3 (bookstore container CPU) returned data
+Q3 Result: [{"metric":{},"value":[1797570013.618,"0.026169543173235117"]}]
+[PASS] Grafana /api/health is ok
+[PASS] Grafana Prometheus datasource provisioned
+[PASS] Grafana dashboard 'Online Bookstore Monitoring' provisioned
+[PASS] Grafana alert rule 'High HTTP 5xx Error Rate (> 5%)' provisioned
+
+=== SUMMARY: Passed=17 Failed=0 Skipped=0 ===

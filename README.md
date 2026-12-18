@@ -213,3 +213,98 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+# Implementation & Verification Guide (Set A Solution)
+
+## 1. Container Images (Docker Hub)
+
+| Component | Image Name & Tag | Registry Link |
+|---|---|---|
+| Backend API | `harshvardhanshukla/bookstore-backend:1.0.0` (`:latest`) | https://hub.docker.com/r/harshvardhanshukla/bookstore-backend |
+| Frontend UI | `harshvardhanshukla/bookstore-frontend:1.0.0` (`:latest`) | https://hub.docker.com/r/harshvardhanshukla/bookstore-frontend |
+
+Build and push commands:
+```bash
+docker build -t harshvardhanshukla/bookstore-backend:1.0.0 -t harshvardhanshukla/bookstore-backend:latest ./backend
+docker build -t harshvardhanshukla/bookstore-frontend:1.0.0 -t harshvardhanshukla/bookstore-frontend:latest ./frontend
+docker push harshvardhanshukla/bookstore-backend:1.0.0
+docker push harshvardhanshukla/bookstore-frontend:1.0.0
+```
+
+## 2. Q1 — Kubernetes Deployment Setup
+
+Apply all manifests in the `bookstore` namespace:
+```bash
+kubectl apply -f k8s/00-namespace.yaml
+kubectl apply -f k8s/01-configmap.yaml
+kubectl apply -f k8s/02-secret.yaml
+kubectl apply -f k8s/03-database-pvc.yaml
+kubectl apply -f k8s/04-database.yaml
+kubectl apply -f k8s/05-backend.yaml
+kubectl apply -f k8s/06-frontend.yaml
+kubectl apply -f k8s/07-ingress.yaml
+kubectl apply -f k8s/08-hpa.yaml
+```
+
+Verify resources and access the application:
+```bash
+kubectl get all,cm,secret,pvc,ingress -n bookstore -o wide
+kubectl port-forward -n bookstore svc/frontend 8080:80 --address 0.0.0.0
+```
+* **Application URL (Port-Forward):** `http://localhost:8080`
+* **NodePort Service:** port `30081` (`frontend`)
+* **Backend Health & Metrics:** `GET /health`, `GET /metrics` (via ClusterIP `backend.bookstore.svc.cluster.local:3000`)
+
+## 3. Q2 — Monitoring, Dashboarding & Alerting Setup
+
+Monitoring components deployed in the `monitoring` namespace:
+* **Prometheus (`quay.io/prometheus/prometheus:v2.55.1`):** Scrapes `bookstore-backend` (`/metrics`), `kube-state-metrics` (`:8080/metrics`), and `kubernetes-cadvisor` (kubelet `/metrics/cadvisor` via API server proxy) using `prometheus/prometheus.yml`.
+* **kube-state-metrics (`v2.13.0`):** Exposes pod readiness and deployment replica availability metrics (`kube_pod_status_ready`, `kube_deployment_status_replicas_available`).
+* **Grafana (`grafana/grafana:11.3.0`):** Provisioned with Prometheus datasource, **Online Bookstore Monitoring** dashboard (`grafana/online-bookstore-monitoring.json`), and alert rule (`grafana/alert-rules.yaml`).
+
+Deploy monitoring stack:
+```bash
+kubectl apply -f k8s/monitoring/00-namespace.yaml
+kubectl create configmap prometheus-config --from-file=prometheus.yml=prometheus/prometheus.yml -n monitoring --dry-run=client -o yaml | kubectl apply -f -
+kubectl create configmap grafana-dashboards --from-file=online-bookstore-monitoring.json=grafana/online-bookstore-monitoring.json -n monitoring --dry-run=client -o yaml | kubectl apply -f -
+kubectl create configmap grafana-alerting --from-file=alert-rules.yaml=grafana/alert-rules.yaml -n monitoring --dry-run=client -o yaml | kubectl apply -f -
+kubectl apply -f k8s/monitoring/01-prometheus-rbac.yaml -f k8s/monitoring/02-prometheus.yaml -f k8s/monitoring/03-kube-state-metrics.yaml -f k8s/monitoring/04-grafana.yaml
+```
+
+Port-forward Prometheus and Grafana UIs:
+```bash
+kubectl port-forward -n monitoring svc/prometheus 9090:9090 --address 0.0.0.0
+kubectl port-forward -n monitoring svc/grafana 3001:3000 --address 0.0.0.0
+```
+* **Prometheus URL:** `http://localhost:9090` (`/targets`, `/graph`)
+* **Grafana URL:** `http://localhost:3001` (login: `admin` / `admin`)
+
+### PromQL Queries & Explanations
+
+1. **HTTP Request Rate (`sum(rate(http_requests_total[5m]))`)**
+   * Computes the per-second rate of all HTTP requests averaged over a 5-minute sliding window across all backend routes and status codes.
+2. **HTTP Requests Grouped by Status Code (`sum by (status_code) (http_requests_total)`)**
+   * Aggregates cumulative HTTP request counts grouped by HTTP response status code (`200`, `201`, `400`, `500`), making error spikes immediately visible.
+3. **Container CPU Usage (`sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))`)**
+   * Measures total CPU core seconds consumed per second by application containers inside the `bookstore` namespace (excluding pause `POD` sandboxes).
+
+### Alert Rule Configuration & False-Alert Protection
+
+* **Rule Name:** `High HTTP 5xx Error Rate (> 5%)` (Folder: `Bookstore Alerts`, Evaluation interval: `30s`, Pending period: `2m`)
+* **Query A (5xx Percentage):**
+  `(sum(rate(http_requests_total{status_code=~"5.."}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100`
+* **Query B (Minimum Traffic Guard):**
+  `sum(rate(http_requests_total[5m]))`
+* **Condition (`C`):** `$A > 5 && $B > 0.05`
+* **Avoiding False Alerts:** `clamp_min(..., 0.001)` prevents division-by-zero (`NaN`) when traffic is zero, and requiring `$B > 0.05` ensures the alert only fires when meaningful traffic is being served (preventing a single stray 5xx during near-zero traffic from triggering a false alarm), combined with `for: 2m` so transient blips do not page.
+* **Controlled Trigger Test:** Run `./scripts/trigger-5xx-alert.sh http://127.0.0.1:8080` to generate sustained HTTP 500 responses (`>5%` error rate for >2 minutes).
+
+## 4. End-to-End Verification
+
+Run the strict verification suite in WSL2:
+```bash
+./verify.sh all --strict
+```
+

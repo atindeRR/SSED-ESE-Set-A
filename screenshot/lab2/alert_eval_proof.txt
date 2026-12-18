@@ -1,0 +1,50 @@
+=== 5xx % ===
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1797571036.439,"0"]}]}}
+=== Total RPS ===
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1797571036.467,"0.36496222290067765"]}]}}
+=== Grafana Alert Eval ===
+{
+  "state": "inactive",
+  "name": "High HTTP 5xx Error Rate (> 5%)",
+  "query": "(sum(rate(http_requests_total{status_code=~\"5..\"}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100 | sum(rate(http_requests_total[5m]))",
+  "duration": 120,
+  "annotations": {
+    "description": "5xx error rate is {{ $values.A.Value | printf \"%.2f\" }}% while total request rate is {{ $values.B.Value | printf \"%.3f\" }} req/s.",
+    "summary": "Online Bookstore backend HTTP 5xx error rate exceeded 5% for 2 minutes"
+  },
+  "alerts": [
+    {
+      "labels": {
+        "alertname": "High HTTP 5xx Error Rate (> 5%)",
+        "datasource_uid": "prometheus",
+        "grafana_folder": "Bookstore Alerts",
+        "namespace": "bookstore",
+        "ref_id": "A",
+        "service": "backend",
+        "severity": "critical"
+      },
+      "annotations": {
+        "description": "5xx error rate is 0.00% while total request rate is 0.365 req/s.",
+        "summary": "Online Bookstore backend HTTP 5xx error rate exceeded 5% for 2 minutes"
+      },
+      "state": "Normal",
+      "activeAt": "2026-12-18T05:15:40Z",
+      "value": ""
+    }
+  ],
+  "totals": {
+    "normal": 1
+  },
+  "totalsFiltered": {
+    "normal": 1
+  },
+  "labels": {
+    "namespace": "bookstore",
+    "service": "backend",
+    "severity": "critical"
+  },
+  "health": "ok",
+  "type": "alerting",
+  "lastEvaluation": "2026-12-18T05:17:10Z",
+  "evaluationTime": 0.015026845
+}
