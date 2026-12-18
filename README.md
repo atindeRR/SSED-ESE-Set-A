@@ -2,9 +2,9 @@
 
 ## Implementation notes
 
-This fork contains the completed container and Kubernetes configuration for the supplied bookstore application. The deployment images are published as `mg8273/bookstore-backend:latest` and `mg8273/bookstore-frontend:latest`.
+I completed the container and Kubernetes configuration for the supplied bookstore application. I published the deployment images as `mg8273/bookstore-backend:latest` and `mg8273/bookstore-frontend:latest`.
 
-### Local smoke test
+### My local smoke test
 
 ```bash
 cp .env.example .env
@@ -24,7 +24,7 @@ kubectl get pods,svc,pvc -n bookstore
 kubectl port-forward svc/frontend 8080:80 -n bookstore
 ```
 
-The frontend is then available at `http://localhost:8080`; `/api/books`, `/api/orders`, `/health`, and `/metrics` are proxied to the backend. Prometheus uses `prometheus/prometheus.yml`, the alert rule is in `prometheus/alerts.yml`, and the Grafana dashboard export is `grafana-dashboard.json`.
+I can access the frontend at `http://localhost:8080`; `/api/books`, `/api/orders`, `/health`, and `/metrics` are proxied to the backend. I configured Prometheus in `prometheus/prometheus.yml`, added the alert rule in `prometheus/alerts.yml`, and exported the Grafana dashboard to `grafana-dashboard.json`.
 
 ## Task: Deployment of Fullstack Applications in Kubernetes
 
