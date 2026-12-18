@@ -1,0 +1,18 @@
+[
+  {
+    "image": "yuviiii2309/bookstore-frontend:ese",
+    "localId": "sha256:0a054f3d7f3c986fbe2031cac516f65cfa8c1d6d2bdcdff5cff178a37a56fd7c",
+    "localBytes": 102410389,
+    "registryDigest": "sha256:0a054f3d7f3c986fbe2031cac516f65cfa8c1d6d2bdcdff5cff178a37a56fd7c",
+    "published": "2026-12-18T04:18:45.846712Z",
+    "verified": "2026-12-18T10:58:00.6493138+05:30"
+  },
+  {
+    "image": "yuviiii2309/bookstore-backend:ese",
+    "localId": "sha256:1b32417fd1026cfe85025ad88086c82e7b73eabf355994c45a8d38def0e8cbd2",
+    "localBytes": 255159262,
+    "registryDigest": "sha256:1b32417fd1026cfe85025ad88086c82e7b73eabf355994c45a8d38def0e8cbd2",
+    "published": "2026-12-18T04:17:08.339336Z",
+    "verified": "2026-12-18T10:58:02.0895001+05:30"
+  }
+]

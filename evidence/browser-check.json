@@ -1,0 +1,36 @@
+{
+  "time": "2026-12-18T05:28:18.130Z",
+  "catalogueStatus": 200,
+  "books": [
+    {
+      "id": 1,
+      "title": "The Kubernetes Book",
+      "author": "Nigel Poulton",
+      "price": "29.99",
+      "created_at": "2026-12-18T04:19:38.657Z"
+    },
+    {
+      "id": 2,
+      "title": "Designing Data-Intensive Applications",
+      "author": "Martin Kleppmann",
+      "price": "45.00",
+      "created_at": "2026-12-18T04:19:38.657Z"
+    }
+  ],
+  "url": "http://127.0.0.1:18080/api/orders",
+  "method": "POST",
+  "request": {
+    "bookIds": [
+      1
+    ]
+  },
+  "status": 201,
+  "response": {
+    "message": "Demo order accepted",
+    "bookIds": [
+      1
+    ],
+    "orderId": "ORD-1797571698123"
+  },
+  "dialog": "Demo order accepted"
+}

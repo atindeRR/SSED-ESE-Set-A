@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: backend, namespace: bookstore}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: backend}
+  template:
+    metadata:
+      labels: {app: backend}
+    spec:
+      containers:
+      - name: backend
+        image: yuviiii2309/bookstore-backend:ese
+        ports:
+        - containerPort: 3000
+        resources:
+          requests: {cpu: 50m, memory: 64Mi}
+          limits: {cpu: 500m, memory: 512Mi}
+        envFrom:
+        - configMapRef: {name: settings}
+        - secretRef: {name: db-login}
+        env:
+        - name: DATABASE_URL
+          value: postgres://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@$(DB_HOST):5432/$(POSTGRES_DB)
+        readinessProbe:
+          httpGet: {path: /health, port: 3000}
+          periodSeconds: 5
+        livenessProbe:
+          httpGet: {path: /health, port: 3000}
+          initialDelaySeconds: 15
+      initContainers:
+      - name: wait-db
+        image: postgres:16-alpine
+        command: [sh, -c, "until pg_isready -h postgres -U books; do sleep 2; done"]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: backend, namespace: bookstore}
+spec:
+  type: ClusterIP
+  selector: {app: backend}
+  ports:
+  - port: 3000
+    targetPort: 3000

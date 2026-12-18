@@ -1,0 +1,48 @@
+{
+  "time": "2026-12-18T10:57:58.2903731+05:30",
+  "context": "kind-bookstore",
+  "node": "bookstore-control-plane   Ready   control-plane   72m   v1.32.2",
+  "kind": "cdc7f069406d bookstore-control-plane kindest/node:v1.32.2",
+  "containers": [
+    {
+      "pod": "backend-7bdc56b8cd-tssbj",
+      "name": "backend",
+      "ready": true,
+      "image": "docker.io/yuviiii2309/bookstore-backend:ese",
+      "containerID": "containerd://69bb6c8807cb8c571da0ac8f45ba37621c82625f22b3080c140240cbe613b1ad",
+      "imageID": "sha256:0e6f90e136a6fc5e3194a17e7563d7584cca01000b059aaa51f400a17f96b0ba"
+    },
+    {
+      "pod": "frontend-f8ddd5f4d-k9bj4",
+      "name": "frontend",
+      "ready": true,
+      "image": "docker.io/yuviiii2309/bookstore-frontend:ese",
+      "containerID": "containerd://ad1f9879c75950fee2f236bd1c49b2befbceeb9b774d1497e5968ace8de8d504",
+      "imageID": "sha256:8263e50a857738f6a3c48df8269e9ea0f167afd737e7ce74ad8cdfcbb867724b"
+    },
+    {
+      "pod": "grafana-7bb55f7ccf-2jwlf",
+      "name": "grafana",
+      "ready": true,
+      "image": "docker.io/grafana/grafana:11.6.0",
+      "containerID": "containerd://faea75fbd9cb6fe781ef3c1bf9a88c69070b46a4dcfe3cbeaeb59ea44f516d02",
+      "imageID": "docker.io/grafana/grafana@sha256:62d2b9d20a19714ebfe48d1bb405086081bc602aa053e28cf6d73c7537640dfb"
+    },
+    {
+      "pod": "postgres-6cf86bd97-6hwjl",
+      "name": "postgres",
+      "ready": true,
+      "image": "sha256:f67ed0fd71923a18e1e67a6a1a3592056b3b85616fdff9c8dc17ef2ea0ebc729",
+      "containerID": "containerd://fda683d0fa2e61bc9b122f3f0ec6e76fdbb747a99e87fbeb69488d1ede66d126",
+      "imageID": "docker.io/library/postgres@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93"
+    },
+    {
+      "pod": "prometheus-7d7cb9f785-rlkb9",
+      "name": "prometheus",
+      "ready": true,
+      "image": "docker.io/prom/prometheus:v3.2.1",
+      "containerID": "containerd://e6eb07bdceaee771f5d8f1c82c13b050ff473f137f3ecf5d76b11ef39a547dd6",
+      "imageID": "sha256:503e04849f1c820b73ed19f348cb8da0c9728f38b6a4f68eb68d8c3eb0e1869f"
+    }
+  ]
+}

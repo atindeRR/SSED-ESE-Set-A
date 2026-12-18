@@ -1,0 +1,14 @@
+[
+  {
+    "scrapePool": "backend",
+    "health": "up",
+    "scrapeUrl": "http://backend.bookstore.svc.cluster.local:3000/metrics",
+    "lastScrape": "2026-12-18T06:17:52.237725672Z"
+  },
+  {
+    "scrapePool": "cadvisor",
+    "health": "up",
+    "scrapeUrl": "https://172.24.0.2:10250/metrics/cadvisor",
+    "lastScrape": "2026-12-18T06:17:53.89040665Z"
+  }
+]

@@ -1,0 +1,65 @@
+{
+  "namespace": "bookstore-check-92d7b5a8",
+  "backendRestarts": "2",
+  "before": {
+    "time": "2026-12-18T11:48:06.2328127+05:30",
+    "pod": "postgres-6cf86bd97-8jhmt",
+    "podUID": "a38195eb-1eb1-415a-9f3d-4c37f7965917",
+    "claimUID": "6c696d92-399d-4336-a8ef-f21fe77decc8",
+    "volume": "pvc-6c696d92-399d-4336-a8ef-f21fe77decc8",
+    "books": [
+      {
+        "id": 1,
+        "title": "The Kubernetes Book",
+        "author": "Nigel Poulton",
+        "price": "29.99",
+        "created_at": "2026-12-18T06:18:04.645Z"
+      },
+      {
+        "id": 2,
+        "title": "Designing Data-Intensive Applications",
+        "author": "Martin Kleppmann",
+        "price": "45.00",
+        "created_at": "2026-12-18T06:18:04.645Z"
+      },
+      {
+        "id": 3,
+        "title": "Persistence check bookstore-check-92d7b5a8",
+        "author": "Lab",
+        "price": "12.50",
+        "created_at": "2026-12-18T06:18:05.436Z"
+      }
+    ]
+  },
+  "after": {
+    "time": "2026-12-18T11:48:35.4982386+05:30",
+    "pod": "postgres-559dd56bf-cv72s",
+    "podUID": "6d8f91f2-3e79-4488-9f10-4077e061e002",
+    "claimUID": "6c696d92-399d-4336-a8ef-f21fe77decc8",
+    "volume": "pvc-6c696d92-399d-4336-a8ef-f21fe77decc8",
+    "books": [
+      {
+        "id": 1,
+        "title": "The Kubernetes Book",
+        "author": "Nigel Poulton",
+        "price": "29.99",
+        "created_at": "2026-12-18T06:18:04.645Z"
+      },
+      {
+        "id": 2,
+        "title": "Designing Data-Intensive Applications",
+        "author": "Martin Kleppmann",
+        "price": "45.00",
+        "created_at": "2026-12-18T06:18:04.645Z"
+      },
+      {
+        "id": 3,
+        "title": "Persistence check bookstore-check-92d7b5a8",
+        "author": "Lab",
+        "price": "12.50",
+        "created_at": "2026-12-18T06:18:05.436Z"
+      }
+    ]
+  },
+  "result": "PASS"
+}

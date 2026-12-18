@@ -1,0 +1,31 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: bookstore
+      POSTGRES_USER: books
+      POSTGRES_PASSWORD: ${LAB_PASSWORD:?Set a temporary alphanumeric LAB_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U books -d bookstore"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  backend:
+    image: yuviiii2309/bookstore-backend:ese
+    environment:
+      DATABASE_URL: postgres://books:${LAB_PASSWORD}@postgres:5432/bookstore
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/health').then(r=>process.exit(r.ok?0:1))"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+  frontend:
+    image: yuviiii2309/bookstore-frontend:ese
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:18382:80"
