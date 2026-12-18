@@ -3,8 +3,11 @@ set -euo pipefail
 
 base="${1:-http://127.0.0.1:18080}"
 index="$(curl -fsS "$base/")"
-grep -q 'Campus Bookstore' <<< "$index"
-echo 'Frontend HTML contains Campus Bookstore'
+grep -Fq '<div id="root">' <<< "$index"
+asset="$(grep -oE '/assets/[^"[:space:]]+\.js' <<< "$index" | head -n 1)"
+bundle="$(curl -fsS "$base$asset")"
+grep -Fq 'Campus Bookstore' <<< "$bundle"
+echo 'Frontend HTML and Campus Bookstore JavaScript bundle are reachable'
 books="$(curl -fsS "$base/api/books")"
 jq -e 'length >= 2' <<< "$books"
 id="$(jq -r '.[0].id' <<< "$books")"
