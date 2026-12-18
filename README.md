@@ -213,3 +213,32 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+## Implementation, Setup & Verification Summary
+
+### Docker Hub Images (Q1 Part A)
+- Backend: `shikhar147/bookstore-backend:1.0` (`https://hub.docker.com/r/shikhar147/bookstore-backend`)
+- Frontend: `shikhar147/bookstore-frontend:1.0` (`https://hub.docker.com/r/shikhar147/bookstore-frontend`)
+
+### Quick Reproduction Commands (Minikube)
+```powershell
+# 1. Deploy Online Bookstore (Q1 Part B)
+kubectl apply -f k8s/00-namespace.yaml -f k8s/01-configmap.yaml -f k8s/02-secret.yaml -f k8s/03-database-pvc.yaml -f k8s/04-database.yaml -f k8s/05-backend.yaml -f k8s/06-frontend.yaml
+
+# 2. Deploy Prometheus, kube-state-metrics, and Grafana (Q2)
+kubectl apply -f k8s/monitoring/
+
+# 3. Expose services on Windows Docker-driver Minikube
+minikube service frontend -n bookstore --url
+minikube service prometheus -n monitoring --url
+minikube service grafana -n monitoring --url
+```
+
+### Access URLs & Verification Evidence
+- **Bookstore Frontend (NodePort `30080`):** exposed via `minikube service frontend -n bookstore --url` (verified at `http://127.0.0.1:6695` / `http://127.0.0.1:7207`)
+- **Prometheus UI (NodePort `30090`):** exposed via `minikube service prometheus -n monitoring --url` (verified at `http://127.0.0.1:8545`)
+- **Grafana UI (NodePort `30300`):** exposed via `minikube service grafana -n monitoring --url` (verified at `http://127.0.0.1:6689`, local login: `admin` / `admin`)
+- **Dashboard & Alert Exports:** [grafana/online-bookstore-monitoring.json](grafana/online-bookstore-monitoring.json), [grafana/alert-rules.yaml](grafana/alert-rules.yaml), [prometheus/prometheus.yml](prometheus/prometheus.yml)
+- **Verification Reports:** [docs/q1-part-a-verification.md](docs/q1-part-a-verification.md), [docs/q1-part-b-verification.md](docs/q1-part-b-verification.md), [docs/q2-part-a-verification.md](docs/q2-part-a-verification.md), [docs/q2-part-b-c-verification.md](docs/q2-part-b-c-verification.md)
