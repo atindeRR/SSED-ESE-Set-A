@@ -1,0 +1,15 @@
+NAME                                                 AGE
+bookstore-backend                                    0s
+monitoring-grafana                                   2m42s
+monitoring-kube-prometheus-alertmanager              2m42s
+monitoring-kube-prometheus-apiserver                 2m42s
+monitoring-kube-prometheus-coredns                   2m42s
+monitoring-kube-prometheus-kube-controller-manager   2m42s
+monitoring-kube-prometheus-kube-etcd                 2m42s
+monitoring-kube-prometheus-kube-proxy                2m42s
+monitoring-kube-prometheus-kube-scheduler            2m42s
+monitoring-kube-prometheus-kubelet                   2m42s
+monitoring-kube-prometheus-operator                  2m42s
+monitoring-kube-prometheus-prometheus                2m42s
+monitoring-kube-state-metrics                        2m42s
+monitoring-prometheus-node-exporter                  2m42s

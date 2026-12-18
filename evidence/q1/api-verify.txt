@@ -1,0 +1,22 @@
+=== FRONTEND HTML VIA INGRESS (Host: bookstore.local) ===
+HTTP/1.1 200 OK
+Date: Fri, 18 Dec 2026 04:42:43 GMT
+Content-Type: text/html
+Content-Length: 169
+Connection: keep-alive
+Last-Modified: Fri, 18 Dec 2026 04:33:18 GMT
+ETag: "6b24b78e-a9"
+Accept-Ranges: bytes
+
+<script type="module" crossorigin src="/assets/index-CVtowN9W.js"></script>
+<link rel="stylesheet" crossorigin href="/assets/index-D9-T3HCE.css">
+<div id="root"></div>
+
+=== GET /health VIA INGRESS ===
+{"status":"ok","db":"connected"}
+=== GET /api/books VIA INGRESS ===
+[{"id":1,"title":"The Kubernetes Book","author":"Nigel Poulton","price":"29.99","created_at":"2026-12-18T04:39:16.099Z"},{"id":2,"title":"Designing Data-Intensive Applications","author":"Martin Kleppmann","price":"45.00","created_at":"2026-12-18T04:39:16.099Z"},{"id":3,"title":"Site Reliability Engineering","author":"Betsy Beyer et al.","price":"39.99","created_at":"2026-12-18T04:39:16.099Z"},{"id":4,"title":"Docker Deep Dive","author":"Nigel Poulton","price":"27.50","created_at":"2026-12-18T04:39:16.099Z"}]
+=== POST /api/orders VIA INGRESS ===
+{"message":"Demo order accepted","bookIds":[1],"orderId":"ORD-1797568963639"}
+=== GET /api/books VIA FRONTEND SERVICE (port-forward 18080:80) ===
+[{"id":1,"title":"The Kubernetes Book","author":"Nigel Poulton","price":"29.99","created_at":"2026-12-18T04:39:16.099Z"},{"id":2,"title":"Designing Data-Intensive Applications","author":"Martin Kleppmann","price":"45.00","created_at":"2026-12-18T04:39:16.099Z"},{"id":3,"title":"Site Reliability Engineering","author":"Betsy Beyer et al.","price":"39.99","created_at":"2026-12-18T04:39:16.099Z"},{"id":4,"title":"Docker Deep Dive","author":"Nigel Poulton","price":"27.50","created_at":"2026-12-18T04:39:16.099Z"}]

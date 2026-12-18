@@ -1,0 +1,12 @@
+=== GET /api/debug/error (DEMO-ONLY) ===
+HTTP/1.1 500 Internal Server Error
+X-Powered-By: Express
+Access-Control-Allow-Origin: *
+Content-Type: application/json; charset=utf-8
+Content-Length: 43
+ETag: W/"2b-ehJeayVeLy6GKS9ms44SMPGVnAI"
+Date: Fri, 18 Dec 2026 04:45:38 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"error":"Simulated 500 error (demo-only)"}
