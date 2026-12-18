@@ -1,0 +1,245 @@
+docker push bookstore frontend and backend
+
+The push refers to repository [docker.io/udaysinghkushwaha/bookstore-frontend]
+61ca4f733c80: Waiting
+45601d69fe62: Waiting
+44136fa355b3: Waiting
+f18232174bc9: Waiting
+61ca4f733c80: Waiting
+45601d69fe62: Waiting
+44136fa355b3: Waiting
+f18232174bc9: Waiting
+61ca4f733c80: Waiting
+45601d69fe62: Waiting
+44136fa355b3: Waiting
+f18232174bc9: Waiting
+61ca4f733c80: Waiting
+45601d69fe62: Waiting
+44136fa355b3: Waiting
+f18232174bc9: Waiting
+61ca4f733c80: Waiting
+45601d69fe62: Waiting
+44136fa355b3: Waiting
+f18232174bc9: Waiting
+f18232174bc9: Waiting
+61ca4f733c80: Waiting
+45601d69fe62: Waiting
+44136fa355b3: Waiting
+44136fa355b3: Waiting
+f18232174bc9: Waiting
+61ca4f733c80: Waiting
+45601d69fe62: Waiting
+44136fa355b3: Waiting
+f18232174bc9: Waiting
+61ca4f733c80: Waiting
+45601d69fe62: Waiting
+44136fa355b3: Waiting
+f18232174bc9: Waiting
+61ca4f733c80: Waiting
+45601d69fe62: Waiting
+61ca4f733c80: Waiting
+45601d69fe62: Waiting
+44136fa355b3: Waiting
+f18232174bc9: Waiting
+61ca4f733c80: Waiting
+45601d69fe62: Waiting
+44136fa355b3: Waiting
+f18232174bc9: Waiting
+61ca4f733c80: Waiting
+45601d69fe62: Waiting
+44136fa355b3: Waiting
+f18232174bc9: Waiting
+61ca4f733c80: Waiting
+45601d69fe62: Waiting
+44136fa355b3: Waiting
+f18232174bc9: Waiting
+61ca4f733c80: Waiting
+45601d69fe62: Waiting
+44136fa355b3: Waiting
+f18232174bc9: Waiting
+45601d69fe62: Waiting
+44136fa355b3: Waiting
+f18232174bc9: Waiting
+61ca4f733c80: Waiting
+61ca4f733c80: Waiting
+45601d69fe62: Waiting
+44136fa355b3: Waiting
+f18232174bc9: Waiting
+61ca4f733c80: Waiting
+45601d69fe62: Waiting
+44136fa355b3: Waiting
+f18232174bc9: Waiting
+61ca4f733c80: Waiting
+45601d69fe62: Waiting
+44136fa355b3: Waiting
+f18232174bc9: Waiting
+44136fa355b3: Already exists
+f18232174bc9: Waiting
+b464cfdf2a63: Waiting
+d7e507024086: Waiting
+61ca4f733c80: Layer already exists
+45601d69fe62: Waiting
+45601d69fe62: Waiting
+f18232174bc9: Waiting
+b464cfdf2a63: Waiting
+d7e507024086: Waiting
+d7e507024086: Waiting
+45601d69fe62: Waiting
+f18232174bc9: Waiting
+b464cfdf2a63: Waiting
+81bd8ed7ec67: Waiting
+45601d69fe62: Waiting
+f18232174bc9: Layer already exists
+b464cfdf2a63: Waiting
+d7e507024086: Waiting
+45601d69fe62: Waiting
+b464cfdf2a63: Waiting
+d7e507024086: Waiting
+81bd8ed7ec67: Waiting
+b464cfdf2a63: Waiting
+d7e507024086: Waiting
+81bd8ed7ec67: Waiting
+45601d69fe62: Waiting
+b464cfdf2a63: Layer already exists
+d7e507024086: Layer already exists
+39c2ddfd6010: Waiting
+7e802485b99a: Waiting
+81bd8ed7ec67: Layer already exists
+45601d69fe62: Waiting
+197eb75867ef: Waiting
+34a64644b756: Waiting
+7e802485b99a: Waiting
+197eb75867ef: Waiting
+34a64644b756: Waiting
+39c2ddfd6010: Waiting
+197eb75867ef: Waiting
+34a64644b756: Waiting
+39c2ddfd6010: Waiting
+7e802485b99a: Waiting
+6af02f48311f: Waiting
+197eb75867ef: Layer already exists
+34a64644b756: Layer already exists
+39c2ddfd6010: Layer already exists
+7e802485b99a: Layer already exists
+6af02f48311f: Waiting
+6af02f48311f: Waiting
+6af02f48311f: Layer already exists
+45601d69fe62: Pushed
+1.0.0: digest: sha256:e2b2424aeda515fa43f0174a9d32fe655b259b664c4335844f5e12387cfe2f94 size: 856
+The push refers to repository [docker.io/udaysinghkushwaha/bookstore-backend]
+da0a1c98e295: Waiting
+25ad975b7712: Waiting
+c63213bd7096: Waiting
+44136fa355b3: Waiting
+25ad975b7712: Waiting
+c63213bd7096: Waiting
+44136fa355b3: Waiting
+da0a1c98e295: Waiting
+25ad975b7712: Waiting
+c63213bd7096: Waiting
+44136fa355b3: Waiting
+da0a1c98e295: Waiting
+da0a1c98e295: Waiting
+25ad975b7712: Waiting
+c63213bd7096: Waiting
+44136fa355b3: Waiting
+25ad975b7712: Waiting
+c63213bd7096: Waiting
+44136fa355b3: Waiting
+da0a1c98e295: Waiting
+25ad975b7712: Waiting
+c63213bd7096: Waiting
+44136fa355b3: Waiting
+da0a1c98e295: Waiting
+c63213bd7096: Waiting
+44136fa355b3: Waiting
+da0a1c98e295: Waiting
+25ad975b7712: Waiting
+44136fa355b3: Waiting
+da0a1c98e295: Waiting
+25ad975b7712: Waiting
+c63213bd7096: Waiting
+25ad975b7712: Waiting
+c63213bd7096: Waiting
+44136fa355b3: Waiting
+da0a1c98e295: Waiting
+da0a1c98e295: Waiting
+25ad975b7712: Waiting
+c63213bd7096: Waiting
+44136fa355b3: Waiting
+c63213bd7096: Waiting
+44136fa355b3: Waiting
+da0a1c98e295: Waiting
+25ad975b7712: Waiting
+25ad975b7712: Waiting
+c63213bd7096: Waiting
+44136fa355b3: Waiting
+da0a1c98e295: Waiting
+25ad975b7712: Waiting
+c63213bd7096: Waiting
+44136fa355b3: Waiting
+da0a1c98e295: Waiting
+25ad975b7712: Waiting
+c63213bd7096: Waiting
+44136fa355b3: Waiting
+da0a1c98e295: Waiting
+25ad975b7712: Waiting
+c63213bd7096: Waiting
+44136fa355b3: Waiting
+da0a1c98e295: Waiting
+25ad975b7712: Waiting
+c63213bd7096: Waiting
+44136fa355b3: Waiting
+da0a1c98e295: Waiting
+25ad975b7712: Waiting
+c63213bd7096: Waiting
+44136fa355b3: Waiting
+da0a1c98e295: Waiting
+25ad975b7712: Waiting
+c63213bd7096: Waiting
+44136fa355b3: Waiting
+da0a1c98e295: Waiting
+da0a1c98e295: Layer already exists
+34f7e5454db8: Waiting
+b010ad9adf5f: Waiting
+25ad975b7712: Waiting
+c63213bd7096: Waiting
+44136fa355b3: Already exists
+c63213bd7096: Waiting
+34f7e5454db8: Waiting
+b010ad9adf5f: Waiting
+25ad975b7712: Waiting
+34f7e5454db8: Waiting
+b010ad9adf5f: Waiting
+25ad975b7712: Waiting
+c63213bd7096: Waiting
+b010ad9adf5f: Waiting
+25ad975b7712: Layer already exists
+c63213bd7096: Waiting
+595f4e73ef1e: Waiting
+34f7e5454db8: Waiting
+c63213bd7096: Waiting
+595f4e73ef1e: Waiting
+34f7e5454db8: Waiting
+b010ad9adf5f: Waiting
+c63213bd7096: Waiting
+595f4e73ef1e: Waiting
+34f7e5454db8: Layer already exists
+b010ad9adf5f: Waiting
+595f4e73ef1e: Layer already exists
+a473dadc68a5: Waiting
+1707a3568d30: Waiting
+b010ad9adf5f: Layer already exists
+e6470784138d: Waiting
+c63213bd7096: Waiting
+e6470784138d: Waiting
+a473dadc68a5: Waiting
+1707a3568d30: Waiting
+a473dadc68a5: Waiting
+1707a3568d30: Waiting
+e6470784138d: Layer already exists
+a473dadc68a5: Layer already exists
+1707a3568d30: Layer already exists
+c63213bd7096: Pushed
+1.0.0: digest: sha256:d48dab3138791992470d5eef26333920e2bb36336e12cb12672716ae05f092f1 size: 856
+

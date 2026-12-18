@@ -1,0 +1,10 @@
+kubectl get svc -n bookstore
+
+NAME                 TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE
+backend              ClusterIP   10.104.107.157   <none>        3000/TCP       36m
+frontend             NodePort    10.108.151.184   <none>        80:30140/TCP   36m
+grafana              ClusterIP   10.102.163.208   <none>        3000/TCP       35m
+kube-state-metrics   ClusterIP   10.110.56.2      <none>        8080/TCP       35m
+postgres             ClusterIP   10.108.250.230   <none>        5432/TCP       36m
+prometheus           ClusterIP   10.109.60.125    <none>        9090/TCP       35m
+

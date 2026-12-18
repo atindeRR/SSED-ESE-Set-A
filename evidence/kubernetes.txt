@@ -1,0 +1,44 @@
+NAME                                      READY   STATUS              RESTARTS   AGE
+pod/backend-5f88c8b7c4-wgb4w              1/1     Running             0          3m28s
+pod/frontend-5d8cb85fbc-bjv2d             1/1     Running             0          6m12s
+pod/grafana-64b69b95f4-g9mhm              0/1     ContainerCreating   0          5m2s
+pod/kube-state-metrics-5c754c9d8b-lrspv   1/1     Running             0          5m2s
+pod/postgres-5b55d48cc5-nkqn2             1/1     Running             0          6m13s
+pod/prometheus-58d849675f-svf62           0/1     ImagePullBackOff    0          5m3s
+
+NAME                         TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE
+service/backend              ClusterIP   10.104.107.157   <none>        3000/TCP       6m12s
+service/frontend             NodePort    10.108.151.184   <none>        80:30140/TCP   6m12s
+service/grafana              ClusterIP   10.102.163.208   <none>        3000/TCP       5m2s
+service/kube-state-metrics   ClusterIP   10.110.56.2      <none>        8080/TCP       5m2s
+service/postgres             ClusterIP   10.108.250.230   <none>        5432/TCP       6m13s
+service/prometheus           ClusterIP   10.109.60.125    <none>        9090/TCP       5m3s
+
+NAME                                 READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/backend              1/1     1            1           6m12s
+deployment.apps/frontend             1/1     1            1           6m12s
+deployment.apps/grafana              0/1     1            0           5m2s
+deployment.apps/kube-state-metrics   1/1     1            1           5m3s
+deployment.apps/postgres             1/1     1            1           6m13s
+deployment.apps/prometheus           0/1     1            0           5m3s
+
+NAME                                            DESIRED   CURRENT   READY   AGE
+replicaset.apps/backend-5f88c8b7c4              1         1         1       3m28s
+replicaset.apps/backend-d5bdb67c6               0         0         0       6m12s
+replicaset.apps/frontend-5d8cb85fbc             1         1         1       6m12s
+replicaset.apps/grafana-64b69b95f4              1         1         0       5m2s
+replicaset.apps/kube-state-metrics-5c754c9d8b   1         1         1       5m3s
+replicaset.apps/postgres-5b55d48cc5             1         1         1       6m13s
+replicaset.apps/prometheus-58d849675f           1         1         0       5m3s
+
+NAME                                  STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/postgres-data   Bound    pvc-98e202ef-40f3-4718-9ba4-9735f4028bea   1Gi        RWO            standard       <unset>                 6m13s
+
+NAME                                   DATA   AGE
+configmap/bookstore-config             3      6m14s
+configmap/grafana-alerts               1      5m3s
+configmap/grafana-dashboard            1      5m3s
+configmap/grafana-dashboard-provider   1      5m3s
+configmap/grafana-datasource           1      5m3s
+configmap/kube-root-ca.crt             1      6m14s
+configmap/prometheus-config            1      5m4s

@@ -1,0 +1,5 @@
+kubectl get namespace bookstore
+
+NAME        STATUS   AGE
+bookstore   Active   36m
+

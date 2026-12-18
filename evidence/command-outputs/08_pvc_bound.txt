@@ -1,0 +1,5 @@
+kubectl get pvc -n bookstore
+
+NAME            STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+postgres-data   Bound    pvc-98e202ef-40f3-4718-9ba4-9735f4028bea   1Gi        RWO            standard       <unset>                 36m
+

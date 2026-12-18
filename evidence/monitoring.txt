@@ -1,0 +1,20 @@
+sum(rate(http_requests_total[5m]))
+{"metric":{},"value":[1797568788.819,"0.27917016666666666"]}
+sum by (status_code) (http_requests_total)
+[{"metric":{"status_code":"200"},"value":[1797568789.162,"122"]},{"metric":{"status_code":"201"},"value":[1797568789.162,"1"]},{"metric":{"status_code":"500"},"value":[1797568789.162,"25"]}]
+sum(rate(container_cpu_usage_seconds_total{namespace="bookstore",container!="",container!="POD"}[5m]))
+{"metric":{},"value":[1797568789.183,"0.017303655931960232"]}
+sum(rate(container_cpu_usage_seconds_total{namespace="bookstore",container="backend"}[5m]))
+{"metric":{},"value":[1797568789.199,"0.007444303450616821"]}
+sum(kube_pod_status_ready{namespace="bookstore",condition="true",pod=~"backend-.*"})
+{"metric":{},"value":[1797568789.214,"1"]}
+Scrape targets
+
+scrapeUrl                                                          health lastError
+---------                                                          ------ ---------
+http://backend.bookstore.svc.cluster.local:3000/metrics            up     
+http://kube-state-metrics.bookstore.svc.cluster.local:8080/metrics up     
+https://192.168.58.2:10250/metrics/cadvisor                        up     
+
+
+Dashboard: Online Bookstore Monitoring, panels: 4

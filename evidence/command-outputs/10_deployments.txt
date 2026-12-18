@@ -1,0 +1,10 @@
+kubectl get deployments -n bookstore
+
+NAME                 READY   UP-TO-DATE   AVAILABLE   AGE
+backend              1/1     1            1           36m
+frontend             1/1     1            1           36m
+grafana              1/1     1            1           35m
+kube-state-metrics   1/1     1            1           35m
+postgres             1/1     1            1           36m
+prometheus           1/1     1            1           35m
+

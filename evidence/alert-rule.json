@@ -1,0 +1,6 @@
+{
+  "title": "Bookstore High HTTP 5xx Error Rate",
+  "uid": "bookstore-high-5xx",
+  "condition": "B",
+  "for": "2m"
+}

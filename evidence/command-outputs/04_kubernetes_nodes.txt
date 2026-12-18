@@ -1,0 +1,5 @@
+kubectl get nodes
+
+NAME                   STATUS   ROLES           AGE   VERSION
+bookstore-assessment   Ready    control-plane   37m   v1.37.0
+

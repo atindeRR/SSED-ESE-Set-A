@@ -1,0 +1,10 @@
+kubectl get pods -n bookstore
+
+NAME                                  READY   STATUS    RESTARTS   AGE
+backend-5f88c8b7c4-wgb4w              1/1     Running   0          33m
+frontend-5d8cb85fbc-bjv2d             1/1     Running   0          36m
+grafana-77bf8d4767-km4rq              1/1     Running   0          28m
+kube-state-metrics-5c754c9d8b-lrspv   1/1     Running   0          35m
+postgres-5b55d48cc5-nkqn2             1/1     Running   0          36m
+prometheus-6955998c89-nt8lv           1/1     Running   0          28m
+

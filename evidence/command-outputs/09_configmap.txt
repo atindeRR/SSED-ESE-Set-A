@@ -1,0 +1,18 @@
+kubectl get configmap bookstore-config -n bookstore -o yaml
+
+apiVersion: v1
+data:
+  DB_HOST: postgres
+  DB_NAME: bookstore
+  PORT: "3000"
+kind: ConfigMap
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"v1","data":{"DB_HOST":"postgres","DB_NAME":"bookstore","PORT":"3000"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"bookstore-config","namespace":"bookstore"}}
+  creationTimestamp: "2026-12-18T04:29:02Z"
+  name: bookstore-config
+  namespace: bookstore
+  resourceVersion: "468"
+  uid: dada87f3-d773-492c-a46a-68067bcf092a
+
