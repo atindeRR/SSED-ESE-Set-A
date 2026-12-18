@@ -1,0 +1,69 @@
+$ kubectl describe deployment backend -n bookstore (pod template excerpt)
+Pod Template:
+  Labels:       app=backend
+  Annotations:  prometheus.io/path: /metrics
+                prometheus.io/port: 3000
+                prometheus.io/scrape: true
+  Containers:
+   backend:
+    Image:      paras0201/bookstore-backend:1.0.0
+    Port:       3000/TCP (http)
+    Host Port:  0/TCP (http)
+    Limits:
+      cpu:     500m
+      memory:  256Mi
+    Requests:
+      cpu:      100m
+      memory:   128Mi
+    Liveness:   http-get http://:http/health delay=15s timeout=2s period=10s #success=1 #failure=3
+    Readiness:  http-get http://:http/health delay=5s timeout=2s period=5s #success=1 #failure=3
+    Environment:
+      POSTGRES_USER:      <set to the key 'POSTGRES_USER' in secret 'bookstore-secret'>      Optional: false
+      POSTGRES_PASSWORD:  <set to the key 'POSTGRES_PASSWORD' in secret 'bookstore-secret'>  Optional: false
+      DB_HOST:            <set to the key 'DB_HOST' of config map 'bookstore-config'>        Optional: false
+      DB_PORT:            <set to the key 'DB_PORT' of config map 'bookstore-config'>        Optional: false
+      POSTGRES_DB:        <set to the key 'POSTGRES_DB' of config map 'bookstore-config'>    Optional: false
+      PORT:               <set to the key 'PORT' of config map 'bookstore-config'>           Optional: false
+      DATABASE_URL:       postgresql://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@$(DB_HOST):$(DB_PORT)/$(POSTGRES_DB)
+    Mounts:               <none>
+  Volumes:                <none>
+  Node-Selectors:         <none>
+  Tolerations:            <none>
+Conditions:
+  Type           Status  Reason
+  ----           ------  ------
+  Progressing    True    NewReplicaSetAvailable
+  Available      True    MinimumReplicasAvailable
+OldReplicaSets:  <none>
+NewReplicaSet:   backend-79d8677556 (2/2 replicas created)
+Events:
+
+$ kubectl describe deployment frontend -n bookstore (pod template excerpt)
+Pod Template:
+  Labels:  app=frontend
+  Containers:
+   frontend:
+    Image:      paras0201/bookstore-frontend:1.0.0
+    Port:       80/TCP (http)
+    Host Port:  0/TCP (http)
+    Limits:
+      cpu:     250m
+      memory:  128Mi
+    Requests:
+      cpu:         50m
+      memory:      64Mi
+    Liveness:      http-get http://:http/ delay=15s timeout=1s period=10s #success=1 #failure=3
+    Readiness:     http-get http://:http/ delay=5s timeout=1s period=5s #success=1 #failure=3
+    Environment:   <none>
+    Mounts:        <none>
+  Volumes:         <none>
+  Node-Selectors:  <none>
+  Tolerations:     <none>
+Conditions:
+  Type           Status  Reason
+  ----           ------  ------
+  Progressing    True    NewReplicaSetAvailable
+  Available      True    MinimumReplicasAvailable
+OldReplicaSets:  <none>
+NewReplicaSet:   frontend-7c6f69ffd7 (2/2 replicas created)
+Events:

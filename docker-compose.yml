@@ -1,0 +1,50 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-bookstore}
+      POSTGRES_USER: ${POSTGRES_USER:-bookstore}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bookstorepass2026}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-bookstore} -d ${POSTGRES_DB:-bookstore}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - bookstore-net
+
+  backend:
+    build: ./backend
+    image: paras0201/bookstore-backend:1.0.0
+    environment:
+      PORT: 3000
+      DATABASE_URL: ${DATABASE_URL:-postgresql://bookstore:bookstorepass2026@db:5432/bookstore}
+    depends_on:
+      db:
+        condition: service_healthy
+    expose:
+      - "3000"
+    networks:
+      - bookstore-net
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: ""
+    image: paras0201/bookstore-frontend:1.0.0
+    ports:
+      - "8088:80"
+    depends_on:
+      - backend
+    networks:
+      - bookstore-net
+
+volumes:
+  postgres-data:
+
+networks:
+  bookstore-net:
+    driver: bridge

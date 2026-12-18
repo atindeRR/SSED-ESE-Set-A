@@ -1,0 +1,87 @@
+Controlled HTTP 5xx alert demonstration — 2026-12-18 (UTC)
+============================================================
+
+Alert rule : High HTTP 5xx Error Rate (uid: bookstore-high-5xx-rate)
+Condition  : HTTP 5xx error rate > 5% for 2 consecutive minutes (for: 2m)
+Interval   : 30s
+Expression :
+(
+  sum(rate(http_requests_total{status_code=~"5.."}[5m]))
+  /
+  clamp_min(sum(rate(http_requests_total[5m])), 0.001)
+) * 100
+and on()
+(sum(rate(http_requests_total[5m])) > 0.05)
+
+1. Normal state
+---------------
+Rule state: inactive, health: ok.
+
+2. Controlled outage
+--------------------
+$ kubectl scale deployment/db -n bookstore --replicas=0
+deployment.apps/db scaled
+$ curl -s -o /dev/null -w "%{http_code}\n" http://localhost:30080/api/books
+500
+Traffic loop: 1200 requests to /api/books at ~5 requests/second.
+
+Observed rule state transitions from Grafana API
+(/api/prometheus/grafana/api/v1/rules):
+05:04:05 state=firing health=ok   (log from recovery watcher started after firing)
+Earlier transitions captured by the first watcher:
+04:55:26 state=inactive health=ok
+04:55:43 state=inactive health=ok
+04:55:58 state=inactive health=ok
+04:56:15 state=inactive health=ok
+04:56:31 state=pending  health=ok
+04:56:48 state=pending  health=ok
+04:57:09 state=pending  health=ok
+04:57:27 state=pending  health=ok
+04:57:42 state=pending  health=ok
+04:58:00 state=pending  health=ok
+04:58:15 state=pending  health=ok
+04:58:33 state=firing   health=ok
+04:58:48 state=firing   health=ok
+
+Firing state captured from Grafana API at 05:00:20 UTC:
+{
+  "name": "High HTTP 5xx Error Rate",
+  "state": "firing",
+  "health": "ok",
+  "lastEvaluation": "2026-12-18T05:00:20Z",
+  "alerts": [
+    {
+      "labels": {"alertname": "High HTTP 5xx Error Rate", "namespace": "bookstore", "service": "bookstore", "severity": "warning"},
+      "state": "Alerting",
+      "activeAt": "2026-12-18T04:58:20Z",
+      "value": "1e+00"
+    }
+  ]
+}
+(Rule state in the list: firing; alert instance state: Alerting.)
+
+5xx error rate observed in Prometheus at 05:00:39 UTC:
+100 * (sum(rate(http_requests_total{status_code=~"5.."}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001))
+= 52.18 %
+
+3. Recovery
+-----------
+$ kubectl scale deployment/db -n bookstore --replicas=1
+deployment.apps/db scaled
+$ kubectl rollout status deployment/db -n bookstore --timeout=120s
+deployment "db" successfully rolled out
+$ curl -s -o /dev/null -w "%{http_code}\n" http://localhost:30080/api/books
+200
+Normal traffic was resumed to /api/books.
+
+Recovery watcher output:
+05:09:21 state=firing health=ok
+05:09:36 state=inactive health=ok
+REACHED inactive
+
+Final Grafana API state at 05:10:20 UTC:
+{"name":"High HTTP 5xx Error Rate","state":"inactive","health":"ok","lastEvaluation":"2026-12-18T05:10:20Z","alerts":[{"state":"Normal","activeAt":"2026-12-18T05:09:20Z"}]}
+
+Screenshots:
+- screenshots/04-grafana-alert-firing.png  (alert list: Firing for 4m — High HTTP 5xx Error Rate)
+- screenshots/05-grafana-5xx-error-rate.png (dashboard during the error spike)

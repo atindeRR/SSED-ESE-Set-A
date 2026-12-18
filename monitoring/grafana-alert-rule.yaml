@@ -1,0 +1,75 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: bookstore-alerts
+    folder: Online Bookstore
+    interval: 30s
+    rules:
+      - uid: bookstore-high-5xx-rate
+        title: High HTTP 5xx Error Rate
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              datasource:
+                type: prometheus
+                uid: prometheus
+              editorMode: code
+              expr: |
+                (
+                  sum(rate(http_requests_total{status_code=~"5.."}[5m]))
+                  /
+                  clamp_min(sum(rate(http_requests_total[5m])), 0.001)
+                ) * 100
+                and on()
+                (sum(rate(http_requests_total[5m])) > 0.05)
+              instant: true
+              intervalMs: 1000
+              legendFormat: "5xx error rate (%)"
+              maxDataPoints: 43200
+              range: false
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              refId: B
+              reducer: last
+              settings:
+                mode: dropNN
+              type: reduce
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 5
+                    type: gt
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: B
+              refId: C
+              type: threshold
+        dashboardUid: online-bookstore
+        panelId: 5
+        noDataState: OK
+        execErrState: Error
+        for: 2m
+        annotations:
+          summary: HTTP 5xx error rate is above 5%
+          description: "The bookstore backend 5xx error rate is above 5% for more than 2 minutes (minimum traffic guard: 0.05 req/s)."
+        labels:
+          severity: warning
+          service: bookstore
+          namespace: bookstore
+        isPaused: false

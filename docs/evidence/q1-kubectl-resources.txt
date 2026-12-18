@@ -1,0 +1,35 @@
+$ kubectl get pods -n bookstore -o wide
+NAME                        READY   STATUS    RESTARTS      AGE     IP            NODE                      NOMINATED NODE   READINESS GATES
+backend-79d8677556-phvst    1/1     Running   2 (21m ago)   21m     10.244.0.22   bookstore-control-plane   <none>           <none>
+backend-79d8677556-vfg26    1/1     Running   2 (21m ago)   21m     10.244.0.21   bookstore-control-plane   <none>           <none>
+db-8f589cfcc-25kkj          1/1     Running   0             6m50s   10.244.0.29   bookstore-control-plane   <none>           <none>
+frontend-7c6f69ffd7-cklmw   1/1     Running   0             21m     10.244.0.23   bookstore-control-plane   <none>           <none>
+frontend-7c6f69ffd7-hdzj7   1/1     Running   0             21m     10.244.0.24   bookstore-control-plane   <none>           <none>
+
+$ kubectl get deployment,service,pvc,ingress,configmap,secret,hpa -n bookstore
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/backend    2/2     2            2           39m
+deployment.apps/db         1/1     1            1           39m
+deployment.apps/frontend   2/2     2            2           39m
+
+NAME               TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE
+service/backend    ClusterIP   10.96.10.99    <none>        3000/TCP       39m
+service/db         ClusterIP   10.96.5.235    <none>        5432/TCP       39m
+service/frontend   NodePort    10.96.236.61   <none>        80:30080/TCP   39m
+
+NAME                                 STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/postgres-pvc   Bound    pvc-4c63a212-2322-43d1-a586-25186ee6f6d6   1Gi        RWO            standard       <unset>                 39m
+
+NAME                                          CLASS   HOSTS             ADDRESS     PORTS   AGE
+ingress.networking.k8s.io/bookstore-ingress   nginx   bookstore.local   localhost   80      20m
+
+NAME                         DATA   AGE
+configmap/bookstore-config   5      39m
+configmap/kube-root-ca.crt   1      39m
+
+NAME                      TYPE     DATA   AGE
+secret/bookstore-secret   Opaque   2      39m
+
+NAME                                               REFERENCE             TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/backend-hpa    Deployment/backend    cpu: 47%/70%   2         6         2          39m
+horizontalpodautoscaler.autoscaling/frontend-hpa   Deployment/frontend   cpu: 11%/70%   2         5         2          39m

@@ -5,7 +5,17 @@ import client from 'prom-client';
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
-const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+
+// DATABASE_URL can be supplied directly (Docker Compose) or assembled from
+// ConfigMap/Secret values injected by Kubernetes (DB_HOST points at the
+// PostgreSQL Service DNS name, e.g. db.bookstore.svc.cluster.local).
+const databaseUrl = process.env.DATABASE_URL ||
+  `postgresql://${encodeURIComponent(process.env.POSTGRES_USER || 'bookstore')}:` +
+  `${encodeURIComponent(process.env.POSTGRES_PASSWORD || 'bookstore')}@` +
+  `${process.env.DB_HOST || 'db'}:${process.env.DB_PORT || '5432'}/` +
+  `${process.env.POSTGRES_DB || 'bookstore'}`;
+
+const pool = new pg.Pool({ connectionString: databaseUrl });
 app.use(cors());
 app.use(express.json());
 

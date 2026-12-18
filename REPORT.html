@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SSED Set A Report — Online Bookstore Deployment &amp; Monitoring</title>
+<style>
+  @page { size: A4; margin: 15mm 14mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.5pt; line-height: 1.5; color: #1b2430; margin: 0; }
+  h1 { font-size: 24pt; color: #172554; margin: 0 0 4pt; }
+  h2 { font-size: 15pt; color: #172554; border-bottom: 2px solid #2563eb; padding-bottom: 3pt; margin: 18pt 0 8pt; }
+  h3 { font-size: 12pt; color: #1e3a8a; margin: 12pt 0 4pt; }
+  p { margin: 4pt 0 6pt; }
+  code, pre { font-family: Consolas, "Courier New", monospace; font-size: 9pt; }
+  code { background: #eef2f7; padding: 1px 4px; border-radius: 3px; }
+  pre { background: #f4f6fb; border: 1px solid #d9e0ea; border-radius: 5px; padding: 7pt 9pt; white-space: pre-wrap; word-break: break-word; margin: 5pt 0 8pt; }
+  table { width: 100%; border-collapse: collapse; margin: 5pt 0 9pt; font-size: 9.5pt; }
+  th, td { border: 1px solid #cbd5e1; padding: 4pt 6pt; text-align: left; vertical-align: top; }
+  th { background: #e8eef8; color: #172554; }
+  .cover { text-align: center; padding: 30mm 10mm 10mm; page-break-after: always; }
+  .cover .sub { font-size: 14pt; color: #334155; margin-bottom: 22pt; }
+  .cover .meta { display: inline-block; text-align: left; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12pt 18pt; background: #f8fafc; font-size: 11pt; }
+  .cover .meta td { border: none; padding: 4pt 8pt; }
+  .page-break { page-break-before: always; }
+  figure { margin: 8pt 0 10pt; text-align: center; page-break-inside: avoid; }
+  figure img { max-width: 100%; max-height: 118mm; border: 1px solid #cbd5e1; border-radius: 4px; }
+  figcaption { font-size: 9pt; color: #475569; margin-top: 3pt; font-weight: 600; }
+  .small { font-size: 9pt; color: #475569; }
+  ul, ol { margin: 3pt 0 7pt 16pt; padding: 0; }
+  li { margin: 2pt 0; }
+  .ok { color: #15803d; font-weight: 600; }
+  .box { background: #f0f7ff; border-left: 4px solid #2563eb; padding: 7pt 10pt; margin: 7pt 0; }
+</style>
+</head>
+<body>
+
+<!-- ================= COVER ================= -->
+<div class="cover">
+  <div style="font-size:12pt;letter-spacing:2px;color:#2563eb;font-weight:600;margin-bottom:10pt;">SSED (AI316B) — END SEMESTER EXAMINATION — SET A</div>
+  <h1>Deployment and Monitoring of an<br>Online Bookstore</h1>
+  <div class="sub">Project Report<br>Containerization, Kubernetes Deployment, Prometheus Monitoring and Grafana Alerting</div>
+  <table class="meta">
+    <tr><td><b>Student Name</b></td><td>Paras Jain</td></tr>
+    <tr><td><b>University Roll Number</b></td><td>2400291520166</td></tr>
+    <tr><td><b>GitHub Repository (Fork)</b></td><td>https://github.com/Parasjain1234/SSED-ESE-Set-A</td></tr>
+    <tr><td><b>Pull Request</b></td><td>https://github.com/atindeRR/SSED-ESE-Set-A/pull/81</td></tr>
+    <tr><td><b>Application Stack</b></td><td>React + Vite, Node.js/Express, PostgreSQL 16</td></tr>
+    <tr><td><b>Platform</b></td><td>Docker, Docker Hub, Kind (Kubernetes v1.31.0), Prometheus, Grafana</td></tr>
+    <tr><td><b>Date</b></td><td>18 December 2026</td></tr>
+  </table>
+</div>
+
+<!-- ================= ABSTRACT ================= -->
+<h2>Abstract</h2>
+<p>This report documents the complete solution for Set A of the SSED (AI316B) end semester examination: <b>Deployment and Monitoring of an Online Bookstore</b>. The supplied three-tier application (React frontend, Node.js/Express backend and PostgreSQL database) was containerized, pushed to Docker Hub, and deployed on a Kubernetes cluster created with Kind. The deployment uses standard Kubernetes resources: a dedicated namespace, Deployments, ClusterIP and NodePort Services, an Ingress, a ConfigMap, a Secret, a PersistentVolumeClaim, health probes, resource requests/limits and HorizontalPodAutoscalers. For monitoring, Prometheus was deployed inside the cluster to scrape application, pod-availability and container CPU metrics. Grafana was connected to Prometheus with a custom dashboard named <i>Online Bookstore Monitoring</i> and an alert rule named <i>High HTTP 5xx Error Rate</i>. The alert was demonstrated using a controlled database outage and returned to normal after recovery. All deliverables, command outputs and screenshots are included in the forked repository and Pull Request.</p>
+
+<!-- ================= Q1 ================= -->
+<h2>1. Q1 — Containerization and Kubernetes Deployment (50 Marks)</h2>
+
+<h3>1.1 Application and Docker Images</h3>
+<p>The supplied application consists of a React/Vite frontend served by nginx, a Node.js/Express REST API with endpoints <code>/api/books</code>, <code>/api/orders</code>, <code>/health</code> and <code>/metrics</code>, and a PostgreSQL database.</p>
+<table>
+  <tr><th>Component</th><th>Dockerfile approach</th><th>Image</th></tr>
+  <tr><td>Frontend</td><td>Multi-stage build: Node 20 builds the Vite production bundle (<code>npm run build</code>); static files are copied into <code>nginx:1.27-alpine</code>. nginx serves the SPA and proxies <code>/api/</code>, <code>/health</code> and <code>/metrics</code> to <code>backend:3000</code>.</td><td><code>paras0201/bookstore-frontend:1.0.0</code><br>https://hub.docker.com/r/paras0201/bookstore-frontend</td></tr>
+  <tr><td>Backend</td><td>Multi-stage optimized Node 20 Alpine image: production dependencies only, non-root user, healthcheck on <code>/health</code>. <code>DATABASE_URL</code> is read from environment variables (or assembled from ConfigMap/Secret values).</td><td><code>paras0201/bookstore-backend:1.0.0</code><br>https://hub.docker.com/r/paras0201/bookstore-backend</td></tr>
+  <tr><td>Database</td><td>Official <code>postgres:16-alpine</code> with a PersistentVolumeClaim for data.</td><td><code>postgres:16-alpine</code></td></tr>
+</table>
+<pre>docker build -t paras0201/bookstore-backend:1.0.0 ./backend
+docker build -t paras0201/bookstore-frontend:1.0.0 ./frontend
+docker push paras0201/bookstore-backend:1.0.0
+docker push paras0201/bookstore-frontend:1.0.0</pre>
+
+<h3>1.2 Kubernetes Resources</h3>
+<table>
+  <tr><th>Requirement</th><th>Resource / File</th><th>Details</th></tr>
+  <tr><td>Namespace</td><td><code>k8s/00-namespace.yaml</code></td><td>Namespace <code>bookstore</code></td></tr>
+  <tr><td>Deployments</td><td><code>04-database.yaml</code>, <code>05-backend.yaml</code>, <code>06-frontend.yaml</code></td><td><code>db</code> (1 replica), <code>backend</code> (2 replicas), <code>frontend</code> (2 replicas)</td></tr>
+  <tr><td>ClusterIP Services</td><td>In <code>04-database.yaml</code>, <code>05-backend.yaml</code></td><td><code>db:5432</code>, <code>backend:3000</code></td></tr>
+  <tr><td>Frontend exposure</td><td><code>06-frontend.yaml</code>, <code>07-ingress.yaml</code></td><td>NodePort Service on 30080 and Ingress (class nginx) for host <code>bookstore.local</code></td></tr>
+  <tr><td>ConfigMap</td><td><code>01-configmap.yaml</code></td><td><code>bookstore-config</code>: <code>DB_HOST=db.bookstore.svc.cluster.local</code>, <code>DB_PORT=5432</code>, <code>POSTGRES_DB=bookstore</code>, <code>APP_PORT=3000</code>, <code>PORT=3000</code></td></tr>
+  <tr><td>Secret</td><td><code>02-secret.yaml</code></td><td><code>bookstore-secret</code>: <code>POSTGRES_USER</code> and <code>POSTGRES_PASSWORD</code></td></tr>
+  <tr><td>Persistent storage</td><td><code>03-database-pvc.yaml</code></td><td><code>postgres-pvc</code>, 1Gi, mounted at <code>/var/lib/postgresql/data</code>, Bound via default storage class</td></tr>
+  <tr><td>Requests and limits</td><td><code>05-backend.yaml</code>, <code>06-frontend.yaml</code></td><td>Backend: 100m/128Mi requests, 500m/256Mi limits. Frontend: 50m/64Mi requests, 250m/128Mi limits.</td></tr>
+  <tr><td>Health probes</td><td><code>05-backend.yaml</code></td><td>Readiness and liveness probes use <code>httpGet /health</code> on port 3000</td></tr>
+  <tr><td>Service DNS</td><td><code>01-configmap.yaml</code> + backend env</td><td><code>DATABASE_URL=postgresql://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@$(DB_HOST):$(DB_PORT)/$(POSTGRES_DB)</code> where <code>DB_HOST=db.bookstore.svc.cluster.local</code></td></tr>
+  <tr><td>Autoscaling (extra)</td><td><code>08-hpa.yaml</code></td><td>backend-hpa (2–6), frontend-hpa (2–5), CPU target 70%, metrics-server installed</td></tr>
+</table>
+
+<h3>1.3 Deployment and Verification</h3>
+<pre>$ kubectl get pods -n bookstore
+NAME                        READY   STATUS    RESTARTS   AGE
+backend-79d8677556-hh2p8    1/1     Running   0          20m
+backend-79d8677556-vfg26    1/1     Running   2          45m
+db-8f589cfcc-25kkj          1/1     Running   0          31m
+frontend-7c6f69ffd7-cklmw   1/1     Running   0          45m
+frontend-7c6f69ffd7-hdzj7   1/1     Running   0          45m
+
+$ kubectl get svc,pvc,ingress -n bookstore
+service/backend    ClusterIP   10.96.10.99    3000/TCP
+service/db         ClusterIP   10.96.5.235    5432/TCP
+service/frontend   NodePort    10.96.236.61   80:30080/TCP
+persistentvolumeclaim/postgres-pvc   Bound   1Gi   RWO   standard
+ingress/bookstore-ingress   nginx   bookstore.local   localhost   80</pre>
+<pre>$ curl -s http://localhost:30080/api/books
+[{"id":1,"title":"The Kubernetes Book","author":"Nigel Poulton","price":"29.99",...},
+ {"id":2,"title":"Designing Data-Intensive Applications","author":"Martin Kleppmann","price":"45.00",...}]
+
+$ curl -s -X POST http://localhost:30080/api/orders -H "Content-Type: application/json" -d '{"bookIds":[1]}'
+{"message":"Demo order accepted","bookIds":[1],"orderId":"ORD-1797570625018"}
+
+$ curl -I http://localhost:30080/                         -> HTTP/1.1 200 OK
+$ curl -I -H "Host: bookstore.local" http://localhost/   -> HTTP/1.1 200 OK</pre>
+<p><b>Application URLs:</b> http://bookstore.local/ (Ingress) and http://localhost:30080/ (NodePort). Backend metrics: http://localhost:30080/metrics.</p>
+<figure>
+  <img src="screenshots/01-frontend.png" alt="Online Bookstore frontend">
+  <figcaption>Figure 1 — Online Bookstore frontend loaded from the Kubernetes deployment (book catalogue visible)</figcaption>
+</figure>
+
+<!-- ================= Q2 ================= -->
+<div class="page-break"></div>
+<h2>2. Q2 — Monitoring, Dashboarding and Alerting (50 Marks)</h2>
+
+<h3>2.1 Application Metrics and Prometheus</h3>
+<p>The backend uses <code>prom-client</code> and exposes Prometheus metrics at <code>/metrics</code>. Metrics include the custom counter <code>http_requests_total{method, route, status_code}</code> and default process metrics. Prometheus runs in the <code>monitoring</code> namespace (<code>monitoring/01-prometheus.yaml</code>, config in <code>prometheus/prometheus.yml</code>) with scrape jobs for:</p>
+<ul>
+  <li><b>bookstore-backend</b> — Kubernetes endpoints discovery for the <code>backend</code> Service in namespace <code>bookstore</code>; scrapes each backend Pod directly at <code>:3000/metrics</code>.</li>
+  <li><b>kube-state-metrics</b> — pod availability/readiness metrics.</li>
+  <li><b>kubelet-cadvisor</b> — container CPU metrics via kubelet <code>/metrics/cadvisor</code>.</li>
+  <li><b>prometheus</b> — self-monitoring.</li>
+</ul>
+<pre>Target verification (all UP):
+bookstore-backend    http://10.244.0.21:3000/metrics   up
+bookstore-backend    http://10.244.0.22:3000/metrics   up
+kube-state-metrics   http://kube-state-metrics.monitoring.svc.cluster.local:8080/metrics   up
+kubelet-cadvisor     https://kubernetes.default.svc:443/api/v1/nodes/bookstore-control-plane/proxy/metrics/cadvisor   up
+prometheus           http://localhost:9090/metrics   up</pre>
+<figure>
+  <img src="screenshots/02-prometheus-targets.png" alt="Prometheus targets">
+  <figcaption>Figure 2 — Prometheus targets page showing all scrape targets UP (2 backend pods, kube-state-metrics, kubelet-cadvisor, prometheus)</figcaption>
+</figure>
+
+<h3>2.2 PromQL Queries</h3>
+<table>
+  <tr><th>Query</th><th>PromQL</th><th>Interpretation and observed result</th></tr>
+  <tr><td>Query 1 — HTTP request rate</td><td><code>sum(rate(http_requests_total[5m]))</code></td><td>Total HTTP requests per second handled by the backend. Observed: <b>1.33 req/s</b>.</td></tr>
+  <tr><td>Query 2 — Requests by status code</td><td><code>sum by (status_code) (http_requests_total)</code></td><td>Total requests grouped by status code. Observed: <b>200 = 2782</b>, <b>201 = 2</b>, <b>500 = 881</b> (the 500s came from the controlled alert test).</td></tr>
+  <tr><td>Query 3 — Container CPU usage</td><td><code>sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))</code></td><td>CPU cores used by containers in the <code>bookstore</code> namespace. Observed: <b>0.026 cores</b>.</td></tr>
+  <tr><td>Pod availability</td><td><code>kube_deployment_status_replicas_ready{namespace="bookstore", deployment="backend"}</code></td><td>Ready backend replicas. Observed: <b>2</b>.</td></tr>
+</table>
+
+<h3>2.3 Grafana Dashboard</h3>
+<p>Grafana (version 11.3.0, NodePort 30300, login admin/admin) is provisioned with Prometheus as the default data source (<code>uid: prometheus</code>, URL <code>http://prometheus.monitoring.svc.cluster.local:9090</code>). The dashboard <b>Online Bookstore Monitoring</b> (<code>uid: online-bookstore</code>) is exported to <code>monitoring/grafana-dashboard.json</code>.</p>
+<table>
+  <tr><th>Panel</th><th>Visualization</th><th>Query</th></tr>
+  <tr><td>HTTP Request Rate</td><td>Time series</td><td><code>sum(rate(http_requests_total[5m]))</code></td></tr>
+  <tr><td>HTTP Requests by Status Code</td><td>Time series with legend table</td><td><code>sum by (status_code) (http_requests_total)</code></td></tr>
+  <tr><td>Backend CPU Usage</td><td>Time series (total + per pod)</td><td><code>sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))</code></td></tr>
+  <tr><td>Backend Pod Availability</td><td>Stat</td><td><code>kube_deployment_status_replicas_ready{namespace="bookstore", deployment="backend"}</code></td></tr>
+  <tr><td>HTTP 5xx Error Rate (%)</td><td>Time series with 5% threshold</td><td>Alert expression below (with minimum-traffic guard)</td></tr>
+</table>
+<figure>
+  <img src="screenshots/03-grafana-dashboard.png" alt="Grafana dashboard">
+  <figcaption>Figure 3 — Grafana dashboard "Online Bookstore Monitoring" with collected data in all required panels</figcaption>
+</figure>
+
+<div class="page-break"></div>
+<h3>2.4 Alerting Rule</h3>
+<p>Grafana alert rule provisioned in folder <b>Online Bookstore</b>, group <b>bookstore-alerts</b>:</p>
+<table>
+  <tr><th>Property</th><th>Value</th></tr>
+  <tr><td>Rule name</td><td>High HTTP 5xx Error Rate (uid: <code>bookstore-high-5xx-rate</code>)</td></tr>
+  <tr><td>Condition</td><td>HTTP 5xx error rate &gt; 5% for 2 consecutive minutes (<code>for: 2m</code>)</td></tr>
+  <tr><td>Evaluation interval</td><td>30 seconds</td></tr>
+  <tr><td>No-data state</td><td>OK (Normal) — avoids false alerts when idle</td></tr>
+  <tr><td>Labels</td><td><code>severity=warning</code>, <code>service=bookstore</code>, <code>namespace=bookstore</code></td></tr>
+</table>
+<pre>(
+  sum(rate(http_requests_total{status_code=~"5.."}[5m]))
+  /
+  clamp_min(sum(rate(http_requests_total[5m])), 0.001)
+) * 100
+and on()
+(sum(rate(http_requests_total[5m])) &gt; 0.05)</pre>
+<p><b>Minimum-traffic guard:</b> the <code>and on()</code> clause returns a value only when total traffic is above <code>0.05 req/s</code> (about 15 requests per 5 minutes). With no traffic the query returns empty; together with <code>noDataState: OK</code>, the rule does not fire falsely when the bookstore is idle.</p>
+
+<h3>2.5 Controlled Alert Demonstration</h3>
+<ol>
+  <li>With normal traffic, the rule evaluated to <code>inactive</code> (Normal), health <code>ok</code>.</li>
+  <li>PostgreSQL was scaled to 0 replicas (<code>kubectl scale deployment/db -n bookstore --replicas=0</code>); <code>/api/books</code> then returned HTTP 500. A traffic loop sent 1200 requests at about 5 requests/second.</li>
+  <li>Observed state transitions: <b>inactive</b> (04:55:26 UTC) → <b>pending</b> (04:56:31 UTC) → <b>firing</b> (04:58:33 UTC; alert instance active at 04:58:20 UTC). 5xx error rate observed: <b>52.18%</b> at 05:00:39 UTC.</li>
+  <li>PostgreSQL was restored to 1 replica; <code>/api/books</code> returned 200 again, and normal traffic was resumed.</li>
+  <li>The rule returned to <b>inactive</b> (Normal) with health <code>ok</code> at 05:09:36 UTC.</li>
+</ol>
+<figure>
+  <img src="screenshots/04-grafana-alert-firing.png" alt="Grafana alert firing">
+  <figcaption>Figure 4 — Grafana alert list showing rule "High HTTP 5xx Error Rate" in Firing state (for 4m)</figcaption>
+</figure>
+<figure>
+  <img src="screenshots/05-grafana-5xx-error-rate.png" alt="Grafana 5xx error rate panel">
+  <figcaption>Figure 5 — Grafana dashboard during the controlled outage: HTTP 5xx error rate panel rises above the 5% threshold</figcaption>
+</figure>
+
+<!-- ================= CHECKLIST ================= -->
+<div class="page-break"></div>
+<h2>3. Deliverables Checklist</h2>
+<table>
+  <tr><th>Deliverable</th><th>Location</th><th>Status</th></tr>
+  <tr><td>Frontend and backend Dockerfiles</td><td><code>frontend/Dockerfile</code>, <code>backend/Dockerfile</code></td><td class="ok">Done</td></tr>
+  <tr><td>Docker image names and registry links</td><td>Docker Hub images under <code>paras0201/</code>; listed in README.md</td><td class="ok">Done</td></tr>
+  <tr><td>Namespace, Deployment, Service, ConfigMap, Secret, PVC, Ingress manifests</td><td><code>k8s/00-namespace.yaml</code> … <code>k8s/08-hpa.yaml</code></td><td class="ok">Done</td></tr>
+  <tr><td>Deployment evidence and test outputs</td><td><code>docs/evidence/q1-kubectl-resources.txt</code>, <code>q1-app-test.txt</code>, <code>q1-resources-probes.txt</code></td><td class="ok">Done</td></tr>
+  <tr><td>Backend metrics endpoint evidence</td><td><code>docs/evidence/q1-app-test.txt</code> (http_requests_total lines)</td><td class="ok">Done</td></tr>
+  <tr><td>Prometheus scrape configuration</td><td><code>prometheus/prometheus.yml</code>, <code>monitoring/01-prometheus.yaml</code></td><td class="ok">Done</td></tr>
+  <tr><td>PromQL queries and results</td><td><code>docs/evidence/q2-promql-results.txt</code>, Section 2.2 of this report</td><td class="ok">Done</td></tr>
+  <tr><td>Grafana dashboard JSON export</td><td><code>monitoring/grafana-dashboard.json</code></td><td class="ok">Done</td></tr>
+  <tr><td>Alert rule configuration and demonstration</td><td><code>monitoring/grafana-alert-rule.yaml</code>, <code>docs/evidence/q2-alert-demo.txt</code>, Figures 4–5</td><td class="ok">Done</td></tr>
+  <tr><td>Screenshots</td><td><code>screenshots/01-frontend.png</code> … <code>05-grafana-5xx-error-rate.png</code></td><td class="ok">Done</td></tr>
+  <tr><td>Pull Request with student details</td><td>https://github.com/atindeRR/SSED-ESE-Set-A/pull/81</td><td class="ok">Open / Mergeable</td></tr>
+</table>
+
+<h2>4. Reproducing the Setup</h2>
+<pre># Build and push images
+docker build -t paras0201/bookstore-backend:1.0.0 ./backend
+docker build -t paras0201/bookstore-frontend:1.0.0 ./frontend
+docker push paras0201/bookstore-backend:1.0.0
+docker push paras0201/bookstore-frontend:1.0.0
+
+# Create Kind cluster and install ingress-nginx + metrics-server
+kind create cluster --name bookstore --config k8s/kind-config.yaml
+kubectl label node bookstore-control-plane ingress-ready=true --overwrite
+kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/kind/deploy.yaml
+kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
+kubectl patch deployment metrics-server -n kube-system --type=json \
+  -p='[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--kubelet-insecure-tls"}]'
+
+# Deploy application
+kubectl apply -f k8s/00-namespace.yaml -f k8s/01-configmap.yaml -f k8s/02-secret.yaml \
+  -f k8s/03-database-pvc.yaml -f k8s/04-database.yaml -f k8s/05-backend.yaml \
+  -f k8s/06-frontend.yaml -f k8s/08-hpa.yaml
+kubectl wait --for=condition=Available deployment/ingress-nginx-controller -n ingress-nginx --timeout=180s
+kubectl apply -f k8s/07-ingress.yaml
+
+# Deploy monitoring stack
+kubectl apply -f monitoring/00-namespace.yaml -f monitoring/01-prometheus.yaml \
+  -f monitoring/02-kube-state-metrics.yaml -f monitoring/03-grafana.yaml</pre>
+<p><b>URLs:</b> Frontend (Ingress) http://bookstore.local/ · Frontend (NodePort) http://localhost:30080/ · Prometheus http://localhost:30090/ · Grafana http://localhost:30300/ (admin/admin).</p>
+<p><b>Alert reproduction:</b> run normal traffic, scale <code>deployment/db</code> to 0, send requests to <code>/api/books</code> for more than 2 minutes, then scale <code>deployment/db</code> back to 1 and resume normal traffic.</p>
+
+<h2>5. Conclusion</h2>
+<p>The Online Bookstore was successfully containerized with optimized multi-stage Dockerfiles and deployed on Kubernetes using standard, portable resources. Configuration and credentials are separated through ConfigMap and Secret, PostgreSQL data is persisted on a PVC, the backend communicates with the database through Kubernetes Service DNS, and health probes, resource limits and HPAs are configured. Prometheus scrapes application and infrastructure metrics; Grafana visualizes them in the <i>Online Bookstore Monitoring</i> dashboard; and the <i>High HTTP 5xx Error Rate</i> alert rule was proven to fire during a controlled failure and recover after the service was restored.</p>
+<p><b>Key links:</b> Fork repository — https://github.com/Parasjain1234/SSED-ESE-Set-A · Pull Request — https://github.com/atindeRR/SSED-ESE-Set-A/pull/81 · Frontend image — https://hub.docker.com/r/paras0201/bookstore-frontend · Backend image — https://hub.docker.com/r/paras0201/bookstore-backend</p>
+<p class="small">Full evidence outputs, README with verification steps, original question paper and all source files are available in the submitted GitHub repository.</p>
+
+</body>
+</html>

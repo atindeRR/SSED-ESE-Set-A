@@ -1,0 +1,62 @@
+Grafana dashboard search
+[
+  {
+    "title": "Online Bookstore",
+    "uid": "bg7m48b3qejggb",
+    "folderTitle": null,
+    "url": "/dashboards/f/bg7m48b3qejggb/online-bookstore"
+  },
+  {
+    "title": "Online Bookstore Monitoring",
+    "uid": "online-bookstore",
+    "folderTitle": "Online Bookstore",
+    "url": "/d/online-bookstore/online-bookstore-monitoring"
+  }
+]
+
+Grafana provisioned alert rules
+[
+  {
+    "uid": "bookstore-high-5xx-rate",
+    "title": "High HTTP 5xx Error Rate",
+    "for": "2m",
+    "condition": "C",
+    "noDataState": "OK",
+    "execErrState": "Error",
+    "labels": {
+      "namespace": "bookstore",
+      "service": "bookstore",
+      "severity": "warning"
+    },
+    "annotations": {
+      "description": "The bookstore backend 5xx error rate is above 5% for more than 2 minutes (minimum traffic guard: 0.05 req/s).",
+      "summary": "HTTP 5xx error rate is above 5%"
+    }
+  }
+]
+
+Grafana alert rule evaluation state (via Prometheus-compatible API)
+{
+  "name": "High HTTP 5xx Error Rate",
+  "state": "inactive",
+  "health": "ok",
+  "lastEvaluation": "2026-12-18T05:10:20Z",
+  "alerts": [
+    {
+      "labels": {
+        "alertname": "High HTTP 5xx Error Rate",
+        "grafana_folder": "Online Bookstore",
+        "namespace": "bookstore",
+        "service": "bookstore",
+        "severity": "warning"
+      },
+      "annotations": {
+        "description": "The bookstore backend 5xx error rate is above 5% for more than 2 minutes (minimum traffic guard: 0.05 req/s).",
+        "summary": "HTTP 5xx error rate is above 5%"
+      },
+      "state": "Normal",
+      "activeAt": "2026-12-18T05:09:20Z",
+      "value": ""
+    }
+  ]
+}

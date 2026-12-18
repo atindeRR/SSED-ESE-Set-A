@@ -1,0 +1,73 @@
+Query 1 — HTTP request rate
+sum(rate(http_requests_total[5m]))
+[
+  {
+    "metric": {},
+    "value": [
+      1797570626.206,
+      "1.3284452765505628"
+    ]
+  }
+]
+
+Query 2 — HTTP requests grouped by status code
+sum by (status_code) (http_requests_total)
+[
+  {
+    "metric": {
+      "status_code": "200"
+    },
+    "value": [
+      1797570626.232,
+      "2782"
+    ]
+  },
+  {
+    "metric": {
+      "status_code": "201"
+    },
+    "value": [
+      1797570626.232,
+      "2"
+    ]
+  },
+  {
+    "metric": {
+      "status_code": "500"
+    },
+    "value": [
+      1797570626.232,
+      "881"
+    ]
+  }
+]
+
+Query 3 — CPU usage for containers in the bookstore namespace
+sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+[
+  {
+    "metric": {},
+    "value": [
+      1797570626.252,
+      "0.026201817800385226"
+    ]
+  }
+]
+
+Backend pod availability (kube-state-metrics)
+kube_deployment_status_replicas_ready{namespace="bookstore", deployment="backend"}
+[
+  {
+    "metric": {
+      "__name__": "kube_deployment_status_replicas_ready",
+      "deployment": "backend",
+      "instance": "kube-state-metrics.monitoring.svc.cluster.local:8080",
+      "job": "kube-state-metrics",
+      "namespace": "bookstore"
+    },
+    "value": [
+      1797570626.273,
+      "2"
+    ]
+  }
+]
