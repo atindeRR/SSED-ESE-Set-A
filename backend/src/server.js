@@ -5,18 +5,30 @@ import client from 'prom-client';
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
-const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+const dbUser = process.env.DB_USER || process.env.POSTGRES_USER || 'bookstore';
+const dbPassword = process.env.DB_PASSWORD || process.env.POSTGRES_PASSWORD || 'change-me';
+const dbHost = process.env.DB_HOST || 'postgres';
+const dbPort = process.env.DB_PORT || '5432';
+const dbName = process.env.DB_NAME || process.env.POSTGRES_DB || 'bookstore';
+const connectionString =
+  process.env.DATABASE_URL ||
+  `postgresql://${encodeURIComponent(dbUser)}:${encodeURIComponent(dbPassword)}@${dbHost}:${dbPort}/${dbName}`;
+
+const pool = new pg.Pool({ connectionString });
 app.use(cors());
 app.use(express.json());
 
 client.collectDefaultMetrics();
 const httpRequests = new client.Counter({
-  name: 'http_requests_total', help: 'Total HTTP requests',
+  name: 'http_requests_total',
+  help: 'Total HTTP requests',
   labelNames: ['method', 'route', 'status_code']
 });
 app.use((req, res, next) => {
   res.on('finish', () => httpRequests.inc({
-    method: req.method, route: req.route?.path || req.path, status_code: String(res.statusCode)
+    method: req.method,
+    route: req.route?.path || req.path,
+    status_code: String(res.statusCode)
   }));
   next();
 });
