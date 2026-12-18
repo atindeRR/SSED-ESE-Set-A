@@ -1,0 +1,10 @@
+apiVersion: 1
+contactPoints:
+  - orgId: 1
+    name: grafana-default-email
+    receivers:
+      - uid: bookstore-email-receiver
+        type: email
+        settings:
+          addresses: admin@example.com
+          singleEmail: false

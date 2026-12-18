@@ -6,6 +6,7 @@ import client from 'prom-client';
 const app = express();
 const port = Number(process.env.PORT || 3000);
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+pool.on('error', (err) => console.error('Unexpected PostgreSQL pool error', err));
 app.use(cors());
 app.use(express.json());
 
@@ -59,5 +60,37 @@ app.use((err, _req, res, _next) => {
   console.error(err); res.status(500).json({ error: 'Internal server error' });
 });
 
-initDb().then(() => app.listen(port, '0.0.0.0', () => console.log(`Bookstore API on ${port}`)))
-  .catch(err => { console.error('Database initialization failed', err); process.exit(1); });
+let server;
+
+async function start() {
+  await initDb();
+  server = app.listen(port, '0.0.0.0', () => console.log(`Bookstore API on ${port}`));
+}
+
+let shuttingDown = false;
+async function shutdown(signal) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  console.log(`${signal} received, shutting down gracefully`);
+  const forceExit = setTimeout(() => {
+    console.error('Forced shutdown after timeout');
+    process.exit(1);
+  }, 10000);
+  forceExit.unref();
+  try {
+    if (server) {
+      await new Promise((resolve) => server.close(resolve));
+    }
+    await pool.end();
+    console.log('Shutdown complete');
+    process.exit(0);
+  } catch (err) {
+    console.error('Error during shutdown', err);
+    process.exit(1);
+  }
+}
+
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));
+
+start().catch(err => { console.error('Database initialization failed', err); process.exit(1); });

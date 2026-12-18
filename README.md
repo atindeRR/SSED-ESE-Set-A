@@ -212,4 +212,338 @@ An example error-rate expression, if the relevant metric labels are available:
 
 ---
 
+---
+
+# Q1 Part A — Docker Containerization (Student Notes)
+
+This section documents the Docker setup for the supplied Online Bookstore starter code.
+
+## Images
+
+| Image | Tag | Dockerfile | Base |
+|---|---|---|---|
+| `harshcode115/bookstore-frontend` | `1.0` | `frontend/Dockerfile` | `node:20-alpine` (build) + `nginx:1.27-alpine` (serve) |
+| `harshcode115/bookstore-backend` | `1.0` | `backend/Dockerfile` | `node:20-alpine` |
+
+The frontend uses a multi-stage build. The backend installs production dependencies only and runs as the non-root `node` user. Both folders have a `.dockerignore` file.
+
+## Build and tag
+
+Run from the repository root:
+
+```bash
+docker build -t harshcode115/bookstore-backend:1.0 ./backend
+docker build -t harshcode115/bookstore-frontend:1.0 ./frontend
+```
+
+Re-tag for another registry if needed:
+
+```bash
+docker tag harshcode115/bookstore-backend:1.0 <registry>/<user>/bookstore-backend:1.0
+docker tag harshcode115/bookstore-frontend:1.0 <registry>/<user>/bookstore-frontend:1.0
+```
+
+Push after login:
+
+```bash
+docker login
+docker push <registry>/<user>/bookstore-backend:1.0
+docker push <registry>/<user>/bookstore-frontend:1.0
+```
+
+## Configuration
+
+- Backend: `DATABASE_URL` (PostgreSQL connection string, for example `postgresql://bookstore:<password>@db:5432/bookstore`) and `PORT` (default `3000`). No credentials are written in source code. If `DATABASE_URL` is not set, `pg` uses the standard `PGHOST`, `PGUSER`, `PGPASSWORD`, `PGDATABASE` variables.
+- Frontend: `VITE_API_URL` is a build-time variable. The default `http://localhost:3000` is used for `npm run dev`. The Docker build passes `VITE_API_URL=""`, so the browser uses the same origin and nginx sends `/api/` and `/metrics` to `http://backend:3000` (see `frontend/nginx.conf`).
+- The backend handles `SIGTERM`/`SIGINT`: it stops accepting requests, closes the HTTP server, ends the PostgreSQL pool and exits.
+
+## Run with Docker Compose (local test)
+
+```bash
+cp .env.example .env        # then edit POSTGRES_PASSWORD in .env
+# Compose refuses to start if POSTGRES_PASSWORD is not set
+docker compose up -d --build
+docker compose ps
+```
+
+- Frontend: http://localhost:8088
+- Backend: http://localhost:3000
+- PostgreSQL: localhost:5432 (inside the Compose network the host name is `db`)
+
+Stop and remove the test database volume:
+
+```bash
+docker compose down -v
+```
+
+## Run containers without Compose
+
+```bash
+docker network create bookstore-net
+
+docker run -d --name bookstore-db --network bookstore-net \
+  -e POSTGRES_DB=bookstore -e POSTGRES_USER=bookstore -e POSTGRES_PASSWORD='<password>' \
+  postgres:16-alpine
+
+docker run -d --name bookstore-backend --network bookstore-net -p 3000:3000 \
+  -e DATABASE_URL='postgresql://bookstore:<password>@bookstore-db:5432/bookstore' \
+  harshcode115/bookstore-backend:1.0
+
+docker run -d --name bookstore-frontend --network bookstore-net -p 8088:80 \
+  harshcode115/bookstore-frontend:1.0
+```
+
+## Test
+
+```bash
+# Frontend page
+curl -i http://localhost:8088/
+
+# Backend directly
+curl http://localhost:3000/health
+curl http://localhost:3000/api/books
+curl -X POST http://localhost:3000/api/orders -H 'Content-Type: application/json' -d '{"bookIds":[1]}'
+curl http://localhost:3000/metrics
+
+# Through the frontend nginx proxy
+curl http://localhost:8088/api/books
+curl -X POST http://localhost:8088/api/orders -H 'Content-Type: application/json' -d '{"bookIds":[1]}'
+curl http://localhost:8088/metrics
+
+# Graceful shutdown check
+docker compose stop backend
+docker compose logs backend | tail -5
+```
+
+Expected results: `/health` returns `{"status":"ok"}`. `/api/books` returns the seeded book list. `POST /api/orders` returns `201` with `"Demo order accepted"`. `/metrics` returns Prometheus text, including `http_requests_total`.
+
+---
+
+# Submission Guide — Online Bookstore (Student Notes)
+
+## Student details
+
+- Name: Harsh Srivastava
+- University roll number: 202401100300115
+- GitHub repository (fork): https://github.com/HarshCode115/SSED-ESE-Set-A
+- Pull Request: `https://github.com/atindeRR/SSED-ESE-Set-A/pull/91`
+
+## Architecture
+
+```text
+                     Browser (http://localhost:8080 via port-forward or NodePort 30080)
+                                     |
+                                     v
+  frontend Service (NodePort 30080, ns bookstore)
+        -> frontend Deployment (nginx:1.27-alpine, React build)
+                                     |  nginx proxies /api/ and /metrics to http://backend:3000
+                                     v
+  backend Service (ClusterIP :3000, ns bookstore)
+        -> backend Deployment (2 pods, node:20-alpine, Express API)
+                                     |  DATABASE_URL = postgresql://...@database:5432/bookstore
+                                     v
+  database Service (ClusterIP :5432, ns bookstore)
+        -> database Deployment (postgres:16-alpine)
+                                     |
+               PersistentVolumeClaim bookstore-db-pvc (1Gi, ReadWriteOnce)
+
+  Monitoring (namespace monitoring)
+     Prometheus -> scrapes backend.bookstore.svc.cluster.local:3000/metrics,
+                   kube-state-metrics.kube-system.svc.cluster.local:8080/metrics,
+                   and kubelet cAdvisor
+     Grafana -> Prometheus data source, dashboard "Online Bookstore Monitoring", alert rule
+```
+
+## Technologies used
+
+- Frontend: React 18, Vite 5, nginx 1.27
+- Backend: Node.js 20, Express 4, `pg`, `prom-client`
+- Database: PostgreSQL 16
+- Containers: Docker, Docker Compose
+- Orchestration: Kubernetes (Docker Desktop Kubernetes v1.36.1)
+- Monitoring: Prometheus v2.54.1, kube-state-metrics v2.13.0, Grafana 11.2.2
+
+## Q1 — Docker containerization and Kubernetes deployment
+
+Docker build and local test steps are in the "Q1 Part A — Docker Containerization" section above.
+
+### Images
+
+- Backend: https://hub.docker.com/r/harshcode115/bookstore-backend — `harshcode115/bookstore-backend:1.0`
+- Frontend: https://hub.docker.com/r/harshcode115/bookstore-frontend — `harshcode115/bookstore-frontend:1.0`
+
+Both images are pushed to Docker Hub. Registry availability was verified with `docker manifest inspect` and `docker buildx imagetools inspect` (index digests: backend `sha256:c55402a560a66e7d0e12b551c0b41d2e5c847fc077a2516241246f2b267a2625`, frontend `sha256:791d0f6c08fd3d0b965518773768cf41d087f2e4e79d3ceef53f597b0e7db26d`).
+
+### Kubernetes manifests (`k8s/`)
+
+| File | Resources |
+|---|---|
+| `00-namespace.yaml` | Namespace `bookstore` |
+| `01-configmap.yaml` | ConfigMap `bookstore-config` (PORT, POSTGRES_DB, DB_HOST, DB_PORT) |
+| `02-secret.yaml` | Secret `bookstore-secret` (placeholder values only) |
+| `03-database-pvc.yaml` | PVC `bookstore-db-pvc` (1Gi) |
+| `04-database.yaml` | PostgreSQL Deployment + ClusterIP Service `database` (port 5432) |
+| `05-backend.yaml` | Backend Deployment (2 replicas, env from ConfigMap/Secret, CPU/memory requests and limits, liveness + readiness probes on `/health`) + ClusterIP Service `backend` (port 3000) |
+| `06-frontend.yaml` | Frontend Deployment (CPU/memory requests and limits) + NodePort Service `frontend` (port 80, nodePort 30080) |
+| `07-ingress.yaml` | Ingress `bookstore-ingress` (host `bookstore.local`, optional ingress controller) |
+| `08-hpa.yaml` | HPA `backend-hpa` (2–5 replicas, 60% CPU target; needs metrics-server) |
+
+### Deploy and verify
+
+```bash
+# Build, tag and push images
+docker build -t harshcode115/bookstore-backend:1.0 ./backend
+docker build -t harshcode115/bookstore-frontend:1.0 ./frontend
+docker push harshcode115/bookstore-backend:1.0
+docker push harshcode115/bookstore-frontend:1.0
+
+# Deploy
+kubectl apply -f k8s/
+kubectl wait --for=condition=available deployment/database deployment/backend deployment/frontend -n bookstore --timeout=180s
+
+# Verify
+kubectl get pods -n bookstore
+kubectl get svc -n bookstore
+kubectl get pvc -n bookstore
+kubectl get hpa -n bookstore
+
+# Access frontend (works on Docker Desktop Kubernetes)
+kubectl port-forward -n bookstore svc/frontend 8080:80
+```
+
+Open http://localhost:8080. On Docker Desktop Kubernetes the NodePort `localhost:30080` was not reachable in testing, so use `kubectl port-forward` or install an ingress controller and apply `k8s/07-ingress.yaml`.
+
+Smoke tests through the frontend:
+
+```bash
+curl -i http://localhost:8080/
+curl http://localhost:8080/api/books
+curl -X POST http://localhost:8080/api/orders -H 'Content-Type: application/json' -d '{"bookIds":[1]}'
+curl http://localhost:8080/metrics
+
+# Backend health directly (nginx does not proxy /health)
+kubectl port-forward -n bookstore svc/backend 3002:3000
+curl http://localhost:3002/health
+```
+
+Expected: page 200, books list with 2 seeded books, order returns `201` with `Demo order accepted`, metrics show `http_requests_total`, health returns `{"status":"ok"}`.
+
+Secrets: `k8s/02-secret.yaml` has placeholder values only. Replace them before a real deployment with `kubectl create secret generic bookstore-secret -n bookstore ...`. Never commit real credentials.
+
+## Q2 — Monitoring, dashboarding and alerting
+
+### Metrics in the backend
+
+The backend already uses `prom-client` in `backend/src/server.js`:
+
+- Default process metrics via `client.collectDefaultMetrics()`.
+- Counter `http_requests_total{method, route, status_code}` incremented when each HTTP response finishes.
+- Endpoint `GET /metrics` returns Prometheus text format.
+
+### Prometheus
+
+- Scrape configuration: `prometheus/prometheus.yml`.
+- Targets scraped: `bookstore-backend` (`backend.bookstore.svc.cluster.local:3000/metrics`), `kube-state-metrics`, `kubernetes-cadvisor`, `prometheus`.
+- Deploy monitoring stack:
+
+```bash
+bash monitoring/deploy-monitoring.sh
+kubectl get pods -n monitoring
+kubectl get pods -n kube-system -l app.kubernetes.io/name=kube-state-metrics
+kubectl port-forward -n monitoring svc/prometheus 9090:9090
+```
+
+Open http://localhost:9090/targets. All targets should show `UP`.
+
+### Required PromQL queries
+
+```promql
+# Query 1 — HTTP request rate
+sum(rate(http_requests_total[5m]))
+
+# Query 2 — HTTP requests grouped by status code
+sum by (status_code) (http_requests_total)
+
+# Query 3 — CPU usage for containers in the bookstore namespace
+sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+```
+
+### Grafana dashboard
+
+- Name: **Online Bookstore Monitoring** (uid `bookstore-monitoring`, folder `Online Bookstore`).
+- Exported JSON: `monitoring/grafana/bookstore-dashboard.json`.
+- Provisioning files: `monitoring/grafana/provisioning/`.
+- Access:
+
+```bash
+kubectl port-forward -n monitoring svc/grafana 3001:3000
+# http://localhost:3001  user: admin  password: from secret grafana-admin (placeholder change-me-grafana)
+```
+
+Panels:
+
+| Panel | Visualization | Query |
+|---|---|---|
+| HTTP Request Rate | Time series | `sum(rate(http_requests_total[5m]))` |
+| HTTP Requests by Status Code | Pie chart | `sum by (status_code) (http_requests_total)` |
+| Backend CPU Usage | Time series | `sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD", pod=~"backend-.*"}[5m]))` |
+| Backend Pod Availability | Stat | `kube_deployment_status_replicas_available{namespace="bookstore", deployment="backend"}` |
+
+### Alert rule
+
+- Name: `Online Bookstore HTTP 5xx error rate above 5%` (uid `bookstore-http-5xx-rate`, folder `Online Bookstore`).
+- File: `monitoring/grafana/provisioning/alerting/rules.yaml`.
+- Evaluation interval: `30s`. Pending period (`for`): `2m`.
+- Condition: 5xx error rate > 5% AND total traffic > 0.05 requests/sec (minimum-traffic guard avoids false alerts when traffic is zero).
+- 5xx rate query: `(sum(rate(http_requests_total{status_code=~"5.."}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total[5m])), 0.001) * 100`.
+- Contact point: `grafana-default-email` (SMTP is not configured; external email delivery is not required by Q2).
+
+Verification:
+
+```bash
+curl -u admin:change-me-grafana http://localhost:3001/api/prometheus/grafana/api/v1/rules
+```
+
+Generate normal traffic to make the dashboard panels show data:
+
+```bash
+for i in $(seq 1 30); do curl -s http://localhost:8080/api/books > /dev/null; curl -s -X POST http://localhost:8080/api/orders -H 'Content-Type: application/json' -d '{"bookIds":[1]}' > /dev/null; done
+```
+
+## Screenshots (evidence)
+
+All screenshots in `screenshots/` were captured from the running cluster and applications. No screenshots are illustrative or edited.
+
+| File | What it shows |
+|---|---|
+| `screenshots/01_frontend_homepage.png` | Frontend homepage with the book catalogue loaded through the Kubernetes frontend Service |
+| `screenshots/02_demo_order_success.png` | `GET /api/books` output and `POST /api/orders` returning `201 Created` with `Demo order accepted` |
+| `screenshots/03_kubectl_pods_svc_pvc.png` | `kubectl get pods,svc,pvc -n bookstore -o wide` (all Pods Running, PVC Bound) |
+| `screenshots/04_kubectl_deployments_services.png` | `kubectl get deployments,svc,ingress,hpa -n bookstore` |
+| `screenshots/05_docker_images_build_push.png` | Local images, `docker build` output and Docker Hub registry manifests with digests |
+| `screenshots/06a_backend_health.png` | Backend `/health` returning `{"status":"ok"}` |
+| `screenshots/06b_backend_metrics.png` | Backend `/metrics` with process metrics and `http_requests_total` |
+| `screenshots/07_prometheus_targets.png` | Prometheus targets: `bookstore-backend`, kube-state-metrics, cAdvisor and prometheus all `UP` |
+| `screenshots/08a_promql_request_rate.png` | Query 1: `sum(rate(http_requests_total[5m]))` with result |
+| `screenshots/08b_promql_by_status.png` | Query 2: `sum by (status_code) (http_requests_total)` with result |
+| `screenshots/08c_promql_cpu_usage.png` | Query 3: container CPU usage in the `bookstore` namespace with result |
+| `screenshots/09_grafana_dashboard.png` | Grafana dashboard `Online Bookstore Monitoring` with all four panels and data |
+| `screenshots/10_grafana_alert_rule.png` | Grafana alert rule list: 1 normal rule, evaluation interval 30s, provisioned |
+| `screenshots/10b_grafana_alert_rule_detail.png` | Alert rule detail: 5% threshold, traffic guard, Normal state, evaluated every 30s |
+| `screenshots/00_architecture.png` | Architecture diagram |
+
+![Frontend homepage](screenshots/01_frontend_homepage.png)
+![Prometheus targets](screenshots/07_prometheus_targets.png)
+![Grafana dashboard](screenshots/09_grafana_dashboard.png)
+
+## Submission checklist
+
+- [x] Student name and roll number filled in README and Word report
+- [x] Screenshots added in `screenshots/` and embedded in `ESE_Submission_Report.docx`
+- [x] Pull Request created from fork to instructor repository: https://github.com/atindeRR/SSED-ESE-Set-A/pull/91
+- [x] `ESE_Submission_Report.docx` updated with student details, verification results and screenshots
+- [ ] Pull Request reviewed and merged by the instructor (pending instructor action)
+
+---
+
 Best of Luck

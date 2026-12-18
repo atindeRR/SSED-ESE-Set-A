@@ -1,0 +1,70 @@
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: bookstore-http-alerts
+    folder: Online Bookstore
+    interval: 30s
+    rules:
+      - uid: bookstore-http-5xx-rate
+        title: Online Bookstore HTTP 5xx error rate above 5%
+        condition: C
+        data:
+          # Ref A: 5xx error percentage (clamped denominator avoids divide-by-zero)
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: prometheus
+            model:
+              refId: A
+              editorMode: code
+              expr: (sum(rate(http_requests_total{status_code=~"5.."}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total[5m])), 0.001) * 100
+              instant: true
+              range: false
+          # Ref B: total request rate (minimum-traffic guard)
+          - refId: B
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: prometheus
+            model:
+              refId: B
+              editorMode: code
+              expr: sum(rate(http_requests_total[5m]))
+              instant: true
+              range: false
+          # Ref C: error rate > 5% AND total traffic > 0.05 req/s
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: classic_conditions
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [5]
+                  operator:
+                    type: and
+                  query:
+                    params: [A]
+                  reducer:
+                    type: last
+                  type: query
+                - evaluator:
+                    type: gt
+                    params: [0.05]
+                  operator:
+                    type: and
+                  query:
+                    params: [B]
+                  reducer:
+                    type: last
+                  type: query
+        for: 2m
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: HTTP 5xx error rate is above 5% for 2 minutes
+          description: 5xx error rate is {{ $values.A.Value }}% with total traffic {{ $values.B.Value }} req/s. The check needs more than 0.05 req/s to avoid false alerts when the site is idle.
+        labels:
+          severity: warning
