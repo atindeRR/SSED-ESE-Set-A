@@ -1,0 +1,72 @@
+{
+    "status": "success",
+    "data": {
+        "groups": [
+            {
+                "name": "bookstore-alerts",
+                "file": "Online Bookstore",
+                "folderUid": "fg7m3bgos5gqof",
+                "rules": [
+                    {
+                        "state": "firing",
+                        "name": "Online Bookstore High HTTP 5xx Error Rate",
+                        "query": "(sum(rate(http_requests_total{status_code=~\"5..\"}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100 | sum(rate(http_requests_total[5m]))",
+                        "queriedDatasourceUIDs": [
+                            "eg7jk5hf2vcowf",
+                            "eg7jk5hf2vcowf"
+                        ],
+                        "duration": 120,
+                        "annotations": {
+                            "description": "Error percentage is {{ $values.A.Value }}% with total traffic {{ $values.B.Value }} req/s.",
+                            "summary": "HTTP 5xx error rate exceeded 5% for 2 consecutive minutes on Online Bookstore"
+                        },
+                        "activeAt": "2026-12-18T04:56:40Z",
+                        "alerts": [
+                            {
+                                "labels": {
+                                    "alertname": "Online Bookstore High HTTP 5xx Error Rate",
+                                    "grafana_folder": "Online Bookstore",
+                                    "service": "bookstore-backend",
+                                    "severity": "critical"
+                                },
+                                "annotations": {
+                                    "description": "Error percentage is 23.893805309734514% with total traffic 0.7929824561403508 req/s.",
+                                    "summary": "HTTP 5xx error rate exceeded 5% for 2 consecutive minutes on Online Bookstore"
+                                },
+                                "state": "Alerting",
+                                "activeAt": "2026-12-18T04:56:40Z",
+                                "value": "1e+00"
+                            }
+                        ],
+                        "totals": {
+                            "alerting": 1
+                        },
+                        "totalsFiltered": {
+                            "alerting": 1
+                        },
+                        "uid": "fg7m3bgrz0sn4d",
+                        "folderUid": "fg7m3bgos5gqof",
+                        "labels": {
+                            "service": "bookstore-backend",
+                            "severity": "critical"
+                        },
+                        "health": "ok",
+                        "type": "alerting",
+                        "lastEvaluation": "2026-12-18T04:56:40Z",
+                        "evaluationTime": 0.008780274,
+                        "isPaused": false
+                    }
+                ],
+                "totals": {
+                    "firing": 1
+                },
+                "interval": 30,
+                "lastEvaluation": "2026-12-18T04:56:40Z",
+                "evaluationTime": 0.008780274
+            }
+        ],
+        "totals": {
+            "firing": 1
+        }
+    }
+}

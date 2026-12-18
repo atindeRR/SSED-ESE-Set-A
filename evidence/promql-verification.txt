@@ -1,0 +1,14 @@
+=== Prometheus Active Targets (bookstore / cadvisor / kube-state-metrics) ===
+kubernetes-nodes-cadvisor |  |  | https://192.168.49.2:10250/metrics/cadvisor | up
+kubernetes-service-endpoints | monitoring | prometheus-kube-state-metrics | http://10.244.0.6:8081/metrics | up
+kubernetes-service-endpoints | bookstore | backend | http://10.244.0.8:3000/metrics | up
+kubernetes-service-endpoints | monitoring | prometheus-kube-state-metrics | http://10.244.0.6:8080/metrics | up
+
+=== Query 1: sum(rate(http_requests_total[5m])) ===
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1797569039.468,"0.7896284808317088"]}]}}
+=== Query 2: sum by (status_code) (http_requests_total) ===
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"status_code":"200"},"value":[1797569039.478,"277"]},{"metric":{"status_code":"201"},"value":[1797569039.478,"4"]},{"metric":{"status_code":"400"},"value":[1797569039.478,"1"]},{"metric":{"status_code":"500"},"value":[1797569039.478,"57"]}]}}
+=== Query 3: sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m])) ===
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1797569039.488,"0.02672062429506469"]}]}}
+=== Query 4 (Panel 4): sum(kube_pod_status_ready{namespace="bookstore", condition="true", pod=~"backend-.*"}) ===
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1797569039.499,"1"]}]}}

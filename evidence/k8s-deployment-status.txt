@@ -1,0 +1,79 @@
+=== kubectl get all,pvc -n bookstore ===
+NAME                            READY   STATUS    RESTARTS   AGE
+pod/backend-668c9544b7-nn7j4    1/1     Running   0          9m48s
+pod/frontend-8c9b97f58-xxfl9    1/1     Running   0          9m42s
+pod/postgres-6559d78784-v5f5q   1/1     Running   0          9m55s
+
+NAME               TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE
+service/backend    ClusterIP   10.102.109.220   <none>        3000/TCP       9m48s
+service/frontend   NodePort    10.99.23.112     <none>        80:30080/TCP   9m42s
+service/postgres   ClusterIP   10.102.223.85    <none>        5432/TCP       9m55s
+
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/backend    1/1     1            1           9m49s
+deployment.apps/frontend   1/1     1            1           9m42s
+deployment.apps/postgres   1/1     1            1           9m55s
+
+NAME                                  DESIRED   CURRENT   READY   AGE
+replicaset.apps/backend-668c9544b7    1         1         1       9m48s
+replicaset.apps/frontend-8c9b97f58    1         1         1       9m42s
+replicaset.apps/postgres-6559d78784   1         1         1       9m55s
+
+NAME                                 STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/postgres-pvc   Bound    pvc-eafe46c3-fd9c-462b-95b2-5396926ab803   1Gi        RWO            standard       <unset>                 9m55s
+
+=== kubectl get endpoints -n bookstore ===
+NAME       ENDPOINTS         AGE
+backend    10.244.0.8:3000   9m48s
+frontend   10.244.0.9:80     9m42s
+postgres   10.244.0.7:5432   9m54s
+
+=== kubectl describe pvc postgres-pvc -n bookstore ===
+Name:          postgres-pvc
+Namespace:     bookstore
+StorageClass:  standard
+Status:        Bound
+Volume:        pvc-eafe46c3-fd9c-462b-95b2-5396926ab803
+Labels:        app=postgres
+               app.kubernetes.io/part-of=online-bookstore
+Annotations:   pv.kubernetes.io/bind-completed: yes
+               pv.kubernetes.io/bound-by-controller: yes
+               volume.beta.kubernetes.io/storage-provisioner: k8s.io/minikube-hostpath
+               volume.kubernetes.io/storage-provisioner: k8s.io/minikube-hostpath
+Finalizers:    [kubernetes.io/pvc-protection]
+Capacity:      1Gi
+Access Modes:  RWO
+VolumeMode:    Filesystem
+Used By:       postgres-6559d78784-v5f5q
+Conditions:
+  Type     Status  LastProbeTime                     LastTransitionTime                Reason        Message
+  ----     ------  -----------------                 ------------------                ------        -------
+  Unused   False   Mon, 01 Jan 0001 00:00:00 +0000   Fri, 18 Dec 2026 04:34:04 +0000   PodUsingPVC   A pod is currently referencing this PVC
+Events:
+  Type    Reason                 Age    From                                                                    Message
+  ----    ------                 ----   ----                                                                    -------
+  Normal  ExternalProvisioning   9m56s  persistentvolume-controller                                             Waiting for a volume to be created either by the external provisioner 'k8s.io/minikube-hostpath' or manually by the system administrator. If volume creation is delayed, please verify that the provisioner is running and correctly registered.
+  Normal  Provisioning           9m56s  k8s.io/minikube-hostpath_minikube_d15fb5ed-be00-4141-91eb-c2a9422a97c1  External provisioner is provisioning volume for claim "bookstore/postgres-pvc"
+  Normal  ProvisioningSucceeded  9m56s  k8s.io/minikube-hostpath_minikube_d15fb5ed-be00-4141-91eb-c2a9422a97c1  Successfully provisioned volume pvc-eafe46c3-fd9c-462b-95b2-5396926ab803
+
+=== kubectl logs deployment/backend -n bookstore --tail=20 ===
+    at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    at async file:///app/src/server.js:76:20 {
+  length: 141,
+  severity: 'ERROR',
+  code: '22P02',
+  detail: undefined,
+  hint: undefined,
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: "unnamed portal parameter $3 = '...'",
+  schema: undefined,
+  table: undefined,
+  column: undefined,
+  dataType: undefined,
+  constraint: undefined,
+  file: 'numeric.c',
+  line: '800',
+  routine: 'numeric_in'
+}
