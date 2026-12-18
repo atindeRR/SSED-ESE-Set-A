@@ -1,0 +1,39 @@
+﻿=== Q2 MONITORING PODS & SERVICES ===
+NAME                                      READY   STATUS    RESTARTS        AGE   IP            NODE       NOMINATED NODE   READINESS GATES
+pod/grafana-6b5b96ff6f-mr4rz              1/1     Running   3 (9m12s ago)   75m   10.244.0.6    ssed-ese   <none>           <none>
+pod/kube-state-metrics-8449fdfccb-679bl   1/1     Running   4 (9m12s ago)   75m   10.244.0.9    ssed-ese   <none>           <none>
+pod/prometheus-5b6d4d877d-bq2dp           1/1     Running   3 (9m12s ago)   75m   10.244.0.11   ssed-ese   <none>           <none>
+
+NAME                         TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)          AGE   SELECTOR
+service/grafana              NodePort    10.107.197.143   <none>        3000:30300/TCP   75m   app=grafana
+service/kube-state-metrics   ClusterIP   10.108.129.146   <none>        8080/TCP         75m   app=kube-state-metrics
+service/prometheus           NodePort    10.100.45.132    <none>        9090:30090/TCP   75m   app=prometheus
+
+=== Q2 PROMETHEUS TARGETS ===
+
+job                 scrapeUrl                                                                       health
+---                 ---------                                                                       ------
+bookstore-backend   http://backend.bookstore.svc.cluster.local:3000/metrics                         up    
+kube-state-metrics  http://kube-state-metrics.monitoring.svc.cluster.local:8080/metrics             up    
+kubernetes-cadvisor https://kubernetes.default.svc:443/api/v1/nodes/ssed-ese/proxy/metrics/cadvisor up    
+prometheus          http://localhost:9090/metrics                                                   up    
+
+
+
+
+=== Q2 PROMQL QUERIES ===
+Query 1: sum(rate(http_requests_total[5m]))
+{"metric":{},"value":[1797572042.766,"1.2421052631578946"]}
+Query 2: sum by (status_code) (http_requests_total)
+[{"metric":{"status_code":"200"},"value":[1797572042.776,"357"]},{"metric":{"status_code":"201"},"value":[1797572042.776,"5"]},{"metric":{"status_code":"500"},"value":[1797572042.776,"84"]}]
+Query 3: sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+{"metric":{},"value":[1797572042.781,"0.019280576205471266"]}
+
+=== Q2 GRAFANA ALERT RULE ===
+{
+    "name":  "High Backend HTTP 5xx Error Rate",
+    "state":  "firing",
+    "lastEvaluation":  "2026-12-18T05:33:50Z",
+    "alertState":  "Alerting",
+    "activeAt":  "2026-12-18T05:31:50Z"
+}

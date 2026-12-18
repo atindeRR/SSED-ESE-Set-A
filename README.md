@@ -213,3 +213,98 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+# Solution Documentation — Setup, URLs & Verification (Set A)
+
+- **Student Name:** Taranjeet Singh Bagga
+- **University Roll Number:** 2400291520262
+- **Forked Repository:** https://github.com/Taran790/SSED-ESE-Set-A
+- **Docker Hub Images:**
+  - Frontend: `tarrrrannnnnn/bookstore-frontend:1.0` (`https://hub.docker.com/r/tarrrrannnnnn/bookstore-frontend`)
+  - Backend: `tarrrrannnnnn/bookstore-backend:1.0` (`https://hub.docker.com/r/tarrrrannnnnn/bookstore-backend`)
+
+## Q1: Containerization & Kubernetes Deployment
+
+### 1. Build & Push Container Images
+```powershell
+docker build -t tarrrrannnnnn/bookstore-backend:1.0 -t tarrrrannnnnn/bookstore-backend:latest ./backend
+docker build -t tarrrrannnnnn/bookstore-frontend:1.0 -t tarrrrannnnnn/bookstore-frontend:latest ./frontend
+docker push tarrrrannnnnn/bookstore-backend:1.0
+docker push tarrrrannnnnn/bookstore-frontend:1.0
+```
+
+### 2. Deploy to Kubernetes (`bookstore` Namespace)
+```powershell
+kubectl apply -f k8s/00-namespace.yaml
+kubectl apply -f k8s/01-configmap.yaml
+kubectl apply -f k8s/02-secret.yaml
+kubectl apply -f k8s/03-database-pvc.yaml
+kubectl apply -f k8s/04-database.yaml
+kubectl apply -f k8s/05-backend.yaml
+kubectl apply -f k8s/06-frontend.yaml
+kubectl apply -f k8s/07-ingress.yaml
+kubectl apply -f k8s/08-hpa.yaml
+```
+
+### 3. Application URLs & Verification
+- **Frontend NodePort:** `NodePort 30081` (`kubectl get svc -n bookstore`)
+- **Frontend Port-Forward URL:** `http://localhost:8088` via:
+  ```powershell
+  kubectl port-forward -n bookstore svc/frontend 8088:80
+  ```
+- **Ingress & HPA Verification Scope:**
+  - `k8s/07-ingress.yaml` (`bookstore-ingress` for `bookstore.local`) is configured and applied (`ADDRESS` remains empty because no Ingress controller is installed in the `ssed-ese` cluster). Per General Instruction 5, live application access was verified via `NodePort 30081` and `kubectl port-forward -n bookstore svc/frontend 8088:80`.
+  - `k8s/08-hpa.yaml` (`backend-hpa`, 1–3 replicas at 70% CPU) is configured and applied, and `metrics-server` reports live CPU utilization (`cpu: 10%/70%` at `1` replica); load-induced replica scaling (`1 -> N`) was not tested.
+- **API & Health Checks:**
+  - `GET http://localhost:8088/api/books` — returns seeded PostgreSQL book catalogue
+  - `POST http://localhost:8088/api/orders` — submits demo order and returns `201` with `orderId`
+  - `GET http://localhost:8088/metrics` — returns Prometheus metrics (`http_requests_total`, Node.js metrics)
+  - `GET http://127.0.0.1:3000/health` (in-cluster `backend` Pod) — returns `{"status":"ok"}`
+
+## Q2: Monitoring, Dashboarding & Alerting
+
+### 1. Deploy Prometheus, kube-state-metrics & Grafana (`monitoring` Namespace)
+```powershell
+kubectl create namespace monitoring --dry-run=client -o yaml | kubectl apply -f -
+kubectl create configmap prometheus-config --from-file=prometheus.yml=prometheus/prometheus.yml -n monitoring --dry-run=client -o yaml | kubectl apply -f -
+kubectl apply -f k8s/monitoring/00-monitoring-stack.yaml
+```
+
+### 2. Access Monitoring UIs & Reproduce Dashboard/Alerts
+- **Prometheus:** `http://localhost:9091` (`kubectl port-forward -n monitoring svc/prometheus 9091:9090`, NodePort `30090`)
+- **Grafana:** `http://localhost:3300` (`kubectl port-forward -n monitoring svc/grafana 3300:3000`, NodePort `30300`)
+- **Exported Dashboard JSON:** `grafana/online-bookstore-dashboard.json`
+- **Exported Alert Rule Provisioning YAML:** `grafana/alert-rule-5xx.yaml`
+- **Reproducing the Dashboard & Alert Rule:**
+  1. Log into Grafana (`admin`/`admin` in local demo config); the `Prometheus` datasource (`uid: prometheus`, `http://prometheus.monitoring.svc.cluster.local:9090`) is auto-provisioned via `k8s/monitoring/00-monitoring-stack.yaml`.
+  2. In Grafana, go to **Dashboards -> New -> Import** and upload `grafana/online-bookstore-dashboard.json` to recreate the **Online Bookstore Monitoring** dashboard with all four panels.
+  3. To provision the alert rule automatically, mount `grafana/alert-rule-5xx.yaml` at `/etc/grafana/provisioning/alerting/alert-rule-5xx.yaml` (or create it in **Alerting -> Alert rules** using the exact queries/thresholds in `grafana/alert-rule-5xx.yaml`).
+
+### 3. Required PromQL Queries and Interpretation
+1. **HTTP request rate:**
+   ```promql
+   sum(rate(http_requests_total[5m]))
+   ```
+   - *Interpretation:* `rate(http_requests_total[5m])` computes the per-second increase of the monotonic counter `http_requests_total` over a 5-minute sliding window for every `(method, route, status_code)` label set, and `sum(...)` totals those rates into overall backend throughput in requests/second (`req/s`). Under normal/test traffic, Prometheus returned `1.24 req/s` (`submission/verification/q2_verification.txt`).
+
+2. **HTTP requests grouped by status code:**
+   ```promql
+   sum by (status_code) (http_requests_total)
+   ```
+   - *Interpretation:* Aggregates cumulative HTTP requests since container start grouped by HTTP response `status_code`, separating healthy responses (`200` for `/api/books`, `/health`, `/metrics`; `201` for `POST /api/orders`) from server errors (`500`). Observed counts in verification: `200 -> 357` (later `409` in UI screenshot), `201 -> 5` (later `6`), and `500 -> 84`.
+
+3. **Container CPU usage in `bookstore`:**
+   ```promql
+   sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+   ```
+   - *Interpretation:* Sums the 5-minute per-second rate of cumulative CPU seconds consumed across application containers in the `bookstore` namespace (`postgres`, `backend`, `frontend`), excluding pod pause sandboxes (`container!="POD"`) and cgroup parent rollups (`container!=""`). Observed usage during testing was `0.0193` CPU cores (`~19m`).
+
+### 4. Alert Rule Configuration (`High Backend HTTP 5xx Error Rate`)
+- **Provisioning File:** `grafana/alert-rule-5xx.yaml`
+- **Condition:** `((sum(rate(http_requests_total{status_code=~"5.."}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100 > 5` **AND** `sum(rate(http_requests_total[5m])) > 0.05`
+- **Evaluation Interval / Pending Window:** Evaluated every `30s`, fires after `2m` consecutive breaches.
+- **False-Alert Prevention:** The minimum-traffic guard (`sum(rate(http_requests_total[5m])) > 0.05`, requiring >15 requests per 5 minutes) combined with `clamp_min(..., 0.001)` prevents division by zero and stops isolated single errors during idle periods from triggering false alerts.
+- **Controlled Firing Test:** Sending normal `GET /api/books` requests alongside controlled invalid `POST /api/books` payloads (`{"title":"AlertFiringTest","author":"Test","price":"invalid"}`, which returns HTTP `500`) sustained >5% 5xx errors for >2 minutes, transitioning the alert from `Normal` -> `Pending` -> `Firing` (`53.125%` 5xx at `0.78596 req/s`).
+
