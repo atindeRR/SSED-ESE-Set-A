@@ -77,6 +77,19 @@ spec:
               value: admin
             - name: GF_SECURITY_ADMIN_PASSWORD
               value: bookstore-admin
+          volumeMounts:
+            - name: provisioning
+              mountPath: /etc/grafana/provisioning/datasources/prometheus-datasource.yaml
+              subPath: prometheus-datasource.yaml
+              readOnly: true
+            - name: provisioning
+              mountPath: /etc/grafana/provisioning/alerting/bookstore-alerts.yaml
+              subPath: bookstore-alerts.yaml
+              readOnly: true
+      volumes:
+        - name: provisioning
+          configMap:
+            name: grafana-provisioning
 ---
 apiVersion: v1
 kind: Service

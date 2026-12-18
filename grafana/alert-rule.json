@@ -1,9 +1,9 @@
-{
+﻿{
     "id":  1,
-    "uid":  "cg7m4v01vsv7ke",
+    "uid":  "bookstore-http-5xx",
     "orgID":  1,
-    "folderUID":  "general",
-    "ruleGroup":  "Bookstore",
+    "folderUID":  "eg7mcbwidp98gf",
+    "ruleGroup":  "bookstore-errors",
     "title":  "Bookstore HTTP 5xx error rate above 5 percent",
     "condition":  "A",
     "data":  [
@@ -30,17 +30,17 @@
                                }
                  }
              ],
-    "updated":  "2026-12-18T04:57:36Z",
+    "updated":  "2026-12-18T06:19:57Z",
     "noDataState":  "NoData",
     "execErrState":  "Error",
     "for":  "2m",
     "annotations":  {
-                        "summary":  "HTTP 5xx percentage exceeds 5% while requests are present."
+                        "summary":  "Bookstore 5xx response rate is over 5 percent with traffic present."
                     },
     "labels":  {
                    "severity":  "warning"
                },
-    "provenance":  "api",
+    "provenance":  "file",
     "isPaused":  false,
     "notification_settings":  null,
     "record":  null
