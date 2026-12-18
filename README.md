@@ -222,14 +222,14 @@ Best of Luck
 
 - **Backend (`backend/Dockerfile`):** `node:20-alpine`, `npm install --omit=dev`, non-root `node` user, `PORT=3000`, `DATABASE_URL` injected via environment variables.
 - **Frontend (`frontend/Dockerfile`):** Multi-stage build (`node:20-alpine` builder → `nginx:1.27-alpine` runtime) with `frontend/nginx.conf` proxying `/api/` and `/metrics` to `http://backend:3000`.
-- **Docker Images (tagged for Docker Hub):**
-  - `atinderr/bookstore-backend:latest` (222 MB)
-  - `atinderr/bookstore-frontend:latest` (73.8 MB)
+- **Docker Images (Docker Hub):**
+  - `https://hub.docker.com/r/tensorbytes0202/bookstore-backend` (`tensorbytes0202/bookstore-backend:latest`, 222 MB)
+  - `https://hub.docker.com/r/tensorbytes0202/bookstore-frontend` (`tensorbytes0202/bookstore-frontend:latest`, 73.8 MB)
 
 ```powershell
 # Build & tag images
-docker build -t bookstore-backend:latest -t atinderr/bookstore-backend:latest ./backend
-docker build -t bookstore-frontend:latest -t atinderr/bookstore-frontend:latest ./frontend
+docker build -t bookstore-backend:latest -t tensorbytes0202/bookstore-backend:latest ./backend
+docker build -t bookstore-frontend:latest -t tensorbytes0202/bookstore-frontend:latest ./frontend
 
 # Run locally with Docker Compose
 docker compose up -d --build
@@ -279,16 +279,71 @@ kubectl apply -f monitoring/monitoring-stack.yaml
 - **Prometheus:** `kubectl port-forward -n monitoring svc/prometheus 19090:9090` → `http://localhost:19090/`
 - **Grafana:** `kubectl port-forward -n monitoring svc/grafana 13000:3000` → `http://localhost:13000/` (default `admin` / `admin`)
 
-### PromQL Queries
+### PromQL Queries & Explanations
 
-1. **HTTP Request Rate:** `sum(rate(http_requests_total[5m]))`
-2. **HTTP Requests by Status Code:** `sum by (status_code) (http_requests_total)`
-3. **Container CPU Usage (`bookstore` namespace):** `sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", pod!=""}[5m]))` *(adapted from `container!="", container!="POD"` because Minikube cgroupv2 cAdvisor emits pod-level series)*
-4. **Backend Pod Availability:** `kube_deployment_status_replicas_available{namespace="bookstore", deployment="backend"}`
+1. **HTTP Request Rate:**
+   ```promql
+   sum(rate(http_requests_total[5m]))
+   ```
+   Computes the total per-second rate of HTTP requests across all routes and status codes over a 5-minute window.
+2. **HTTP Requests by Status Code:**
+   ```promql
+   sum by (status_code) (http_requests_total)
+   ```
+   Aggregates cumulative HTTP request counts grouped by `status_code` (`200`, `201`, `500`), showing traffic distribution and error counts.
+3. **Container CPU Usage (`bookstore` namespace):**
+   - Question paper query:
+     ```promql
+     sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+     ```
+   - Adapted query used in Minikube (cgroupv2 cAdvisor emits pod-level series without a `container` label):
+     ```promql
+     sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", pod!=""}[5m]))
+     ```
+   Measures total CPU cores/second consumed by pods in the `bookstore` namespace.
+4. **Backend Pod Availability:**
+   ```promql
+   kube_deployment_status_replicas_available{namespace="bookstore", deployment="backend"}
+   ```
+   Tracks the number of available `backend` Deployment replicas via `kube-state-metrics` (value `1` when healthy).
 
-### Alert Rule
+### Grafana Dashboard & Alert Rule
 
-- **Rule Name:** `High HTTP 5xx Error Rate - Bookstore Backend`
-- **Expression:** `(sum(rate(http_requests_total{status_code=~"5.."}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100 > 5`
-- **Evaluation:** Every `30s`, pending `2m` (`for: 2m`), `noDataState: OK` (prevents false alerts when no traffic is served).
+- **Dashboard:** `Online Bookstore Monitoring` (`grafana/online-bookstore-dashboard.json`) with 4 panels: *HTTP Request Rate*, *HTTP Requests by Status Code*, *Backend CPU Usage*, and *Backend Pod Availability / Readiness*.
+- **Alert Rule:** `High HTTP 5xx Error Rate - Bookstore Backend`
+  - **Expression:** `(sum(rate(http_requests_total{status_code=~"5.."}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100 > 5`
+  - **Evaluation:** Every `30s`, pending `2m` (`for: 2m`), `noDataState: OK` (`clamp_min(..., 0.001)` + `noDataState: OK` prevents division-by-zero and false alerts when no traffic is served).
+  - **Verification:** Verified transition `inactive` → `pending` → `firing` under controlled HTTP 500s, and recovery back to `inactive` (`Normal`) once normal traffic resumed.
+
+## 4. Verification Commands & Evidence
+
+```powershell
+# Kubernetes verification
+kubectl get pods,svc,pvc,hpa,ingress -n bookstore
+kubectl get pods,svc -n monitoring
+kubectl top pods -n bookstore
+
+# Endpoint verification (with frontend port-forward on 18080)
+Invoke-RestMethod http://localhost:18080/api/books
+Invoke-RestMethod -Method Post -Uri http://localhost:18080/api/orders -ContentType "application/json" -Body '{"bookIds":[1]}'
+```
+
+### Screenshots (`screenshots/`)
+
+- `screenshots/01-frontend.png` — Online Bookstore frontend
+- `screenshots/02-prometheus-targets.png` — Prometheus targets (`UP`)
+- `screenshots/03-prometheus-query1-rate.png` — PromQL Query 1 (`http_requests_total` rate)
+- `screenshots/04-prometheus-query2-status.png` — PromQL Query 2 (requests by `status_code`)
+- `screenshots/05-prometheus-query3-cpu.png` — PromQL Query 3 (bookstore CPU usage)
+- `screenshots/06-grafana-dashboard.png` — Grafana `Online Bookstore Monitoring` dashboard (4 panels)
+- `screenshots/07-grafana-alert-rule.png` — Grafana alert rule configuration
+- `screenshots/08-grafana-alert-firing.png` — Grafana alert in **Firing** state
+- `screenshots/09-grafana-alert-resolved.png` — Grafana alert recovered to **Normal** state
+- `screenshots/10-k8s-status.png` — Kubernetes Pods, Services, PVC, HPA, and Ingress status
+
+## 5. GitHub Submission
+
+- **Fork Repository URL:** `https://github.com/tensorbytes0202/SSED-ESE-Set-A`
+- **Upstream Repository URL:** `https://github.com/atindeRR/SSED-ESE-Set-A`
+- **Pull Request URL:** *(Create PR from `tensorbytes0202/SSED-ESE-Set-A:main` → `atindeRR/SSED-ESE-Set-A:main` after pushing)*
 
