@@ -5,7 +5,12 @@ import client from 'prom-client';
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
-const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+const connectionString = process.env.DATABASE_URL || (
+  process.env.DB_HOST
+    ? `postgresql://${encodeURIComponent(process.env.POSTGRES_USER || 'bookstore')}:${encodeURIComponent(process.env.POSTGRES_PASSWORD || '')}@${process.env.DB_HOST}:${process.env.DB_PORT || 5432}/${process.env.POSTGRES_DB || 'bookstore'}`
+    : undefined
+);
+const pool = new pg.Pool({ connectionString });
 app.use(cors());
 app.use(express.json());
 
@@ -59,5 +64,18 @@ app.use((err, _req, res, _next) => {
   console.error(err); res.status(500).json({ error: 'Internal server error' });
 });
 
-initDb().then(() => app.listen(port, '0.0.0.0', () => console.log(`Bookstore API on ${port}`)))
+async function initDbWithRetry(retries = 15, delayMs = 2000) {
+  for (let attempt = 1; attempt <= retries; attempt++) {
+    try {
+      await initDb();
+      return;
+    } catch (err) {
+      console.error(`Database init attempt ${attempt}/${retries} failed:`, err.message);
+      if (attempt === retries) throw err;
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+    }
+  }
+}
+
+initDbWithRetry().then(() => app.listen(port, '0.0.0.0', () => console.log(`Bookstore API on ${port}`)))
   .catch(err => { console.error('Database initialization failed', err); process.exit(1); });

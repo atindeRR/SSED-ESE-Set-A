@@ -2,25 +2,37 @@ import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
 
+const API_BASE = import.meta.env.VITE_API_URL !== undefined
+  ? import.meta.env.VITE_API_URL
+  : 'http://localhost:3000';
+
 function App() {
   const [books, setBooks] = useState([]);
   const [message, setMessage] = useState('Loading catalogue...');
+  const [orderNotice, setOrderNotice] = useState('');
   async function load() {
     try {
-      const r = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:3000'}/api/books`);
+      const r = await fetch(`${API_BASE}/api/books`);
       if (!r.ok) throw new Error('API unavailable');
       setBooks(await r.json()); setMessage('');
     } catch { setMessage('Could not load books. Check that the backend is running.'); }
   }
   useEffect(() => { load(); }, []);
   async function order(book) {
-    const r = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:3000'}/api/orders`, {
-      method: 'POST', headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({bookIds:[book.id]})
-    });
-    const data = await r.json(); alert(data.message);
+    try {
+      const r = await fetch(`${API_BASE}/api/orders`, {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({bookIds:[book.id]})
+      });
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.error || 'Order failed');
+      setOrderNotice(`${data.message} (${data.orderId}) for "${book.title}"`);
+    } catch (err) {
+      setOrderNotice(`Order failed: ${err.message}`);
+    }
   }
   return <main><header><h1>Campus Bookstore</h1><p>Explore the starter catalogue</p></header>
+    {orderNotice && <div className="notice" role="status">{orderNotice}</div>}
     {message && <p>{message}</p>}<section className="grid">{books.map(b =>
       <article key={b.id}><h2>{b.title}</h2><p>by {b.author}</p>
         <strong>${Number(b.price).toFixed(2)}</strong>
