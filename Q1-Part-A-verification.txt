@@ -1,0 +1,17 @@
+localhost:5000/bookstore-frontend:1.0.0
+#18 naming to localhost:5000/bookstore-frontend:1.0.0 done
+#18 unpacking to localhost:5000/bookstore-frontend:1.0.0 0.1s done
+Local image sha256:e8afcd29a17e58b41d3db8d44ab79b63c1e3a8abe30fd93d2b39efd12f1f7184
+{"name":"bookstore-frontend","tags":["1.0.0"]}
+HTTP/1.1 200 OK
+Docker-Content-Digest: sha256:e8afcd29a17e58b41d3db8d44ab79b63c1e3a8abe30fd93d2b39efd12f1f7184
+PASS - registry digest matches local image
+localhost:5000/bookstore-backend:1.0.0
+#10 naming to localhost:5000/bookstore-backend:1.0.0 done
+#10 unpacking to localhost:5000/bookstore-backend:1.0.0
+#10 unpacking to localhost:5000/bookstore-backend:1.0.0 0.3s done
+Local image sha256:e1f5a3e1f471f5fd1c682748d9daa7ea4afa7692b6defe9d910ace2eda32cf4e
+{"name":"bookstore-backend","tags":["1.0.0"]}
+HTTP/1.1 200 OK
+Docker-Content-Digest: sha256:e1f5a3e1f471f5fd1c682748d9daa7ea4afa7692b6defe9d910ace2eda32cf4e
+PASS - registry digest matches local image

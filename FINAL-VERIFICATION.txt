@@ -1,0 +1,269 @@
+ONLINE BOOKSTORE | FINAL VERIFICATION
+Fork https://github.com/abhiishek892/SSED-ESE-Set-A
+Upstream https://github.com/atindeRR/SSED-ESE-Set-A
+GitHub repository metadata confirmed fork=true.
+Rubric weights identify requirements only. No marks are awarded or predicted here.
+
+Q1
+[Verified] Dockerfiles and builds (6) - reviewed frontend multi-stage Node/Nginx
+and backend production-only Node build with USER node. Existing build results
+and both local versioned images verified. No rebuild during the final audit.
+[Verified] Tagging and registry (4) - both 1.0.0 tags returned HTTP 200 and
+matched local digests. Original upload used the local Registry API.
+[Verified] Namespace, deployments and services (10) - bookstore Active,
+three available replicas across three deployments, two ClusterIPs and a NodePort.
+[Verified] ConfigMap and Secret (4) - three config entries and two credential
+keys. The backend builds DATABASE_URL using environment variables and Service DNS.
+[Verified] PVC and persistence configuration (4) - postgres-data Bound, 1Gi RWO.
+Mount /var/lib/postgresql/data, PGDATA subdirectory. SQL count returned 2.
+No disruptive database restart or disaster-recovery test performed.
+[Verified] NodePort and connectivity (4) - frontend 30081, tested via forwarded
+port 18081. No direct Windows-to-node reachability claim.
+[Verified] Resources and probes (4) - CPU/memory limits and requests for both
+application deployments. Both backend HTTP probes use /health.
+[Verified] Demonstration (4) - live frontend, two catalogue entries, demo order
+accepted with HTTP 201 and successful backend health check.
+[Local materials ready] Documentation and submission (4) - README, checklist,
+source, configs and evidence present. PR and Moodle submission pending.
+
+Q2
+[Verified] Metrics (6) - HTTP 200, process CPU, resident memory and counters by status.
+[Verified] Prometheus (6) - configuration matches active ConfigMap, promtool passed,
+both target jobs UP with 30 successful scrapes each over five minutes.
+[Verified] PromQL (8) - three nonempty query results below. README explains units,
+counter lifetime and distinctions between total and backend-only CPU.
+[Verified] Grafana (15) - data source health OK, dashboard matches local export,
+four populated query results. The fourth panel measures scrape availability only.
+[Verified] Alert (10) - live condition and timings match group.json. Current state
+inactive (Normal), health ok. Earlier controlled test evidence below comes from
+Q2-Part-C-verification.txt. No incident was repeated in this audit.
+[Verified locally] Documentation and evidence (5) - README and separate screenshot report,
+Prometheus config, dashboard JSON, alert rule, verification commands and checklist.
+
+Scope and limitations
+All 43 PNGs decoded and were reviewed as a contact sheet. All five earlier
+verification logs exist. The 18 initially missing Q1 captures were supplied as
+browser screenshots of source, actual command output or saved records. Q1 A
+connectivity uses today's deployment. Original build/push terminal screenshots
+were unavailable. Digest checks and build records provide evidence instead.
+Q2 D indexes existing evidence and this report. No extra dashboard or alert created.
+No fresh-cluster deployment performed. Used live APIs, server dry runs, script
+syntax, configuration comparisons and recorded evidence. The Secret is a template
+rendered at deploy time and was excluded from raw YAML dry runs.
+Working-tree text scan covered common token, key, credential URL, password and
+authorization patterns. Reviewed placeholder and stdin references. No live secrets
+identified in submission files. This is not a full Git history or OCR audit.
+The example environment file now contains blank credential fields.
+
+Registry and Docker Desktop snapshot
+
+localhost:5000/bookstore-backend:1.0.0 e1f5a3e1f471 255MB
+localhost:5000/bookstore-frontend:1.0.0 e8afcd29a17e 102MB
+
+http://127.0.0.1:5000/v2/bookstore-frontend/tags/list
+{"name":"bookstore-frontend","tags":["1.0.0"]}
+
+HTTP 200  Docker-Content-Digest: sha256:e8afcd29a17e58b41d3db8d44ab79b63c1e3a8abe30fd93d2b39efd12f1f7184
+
+http://127.0.0.1:5000/v2/bookstore-backend/tags/list
+{"name":"bookstore-backend","tags":["1.0.0"]}
+
+HTTP 200  Docker-Content-Digest: sha256:e1f5a3e1f471f5fd1c682748d9daa7ea4afa7692b6defe9d910ace2eda32cf4e
+
+localhost:5000/bookstore-frontend:1.0.0
+Local image  sha256:e8afcd29a17e58b41d3db8d44ab79b63c1e3a8abe30fd93d2b39efd12f1f7184
+Registry     sha256:e8afcd29a17e58b41d3db8d44ab79b63c1e3a8abe30fd93d2b39efd12f1f7184
+PASS - identical digests
+
+localhost:5000/bookstore-backend:1.0.0
+Local image  sha256:e1f5a3e1f471f5fd1c682748d9daa7ea4afa7692b6defe9d910ace2eda32cf4e
+Registry     sha256:e1f5a3e1f471f5fd1c682748d9daa7ea4afa7692b6defe9d910ace2eda32cf4e
+PASS - identical digests
+
+Final live checks 2026-12-18T05:40:58.133186+00:00
+Fri Dec 18 05:39:28 UTC 2026
+minikube
+localhost:5000/bookstore-frontend:1.0.0
+localhost:5000/bookstore-backend:1.0.0
+--- 1 ---
+NAME        STATUS   AGE
+bookstore   Active   72m
+--- 2 ---
+NAME                        READY   STATUS    RESTARTS   AGE
+backend-58fb6957c7-pt6ph    1/1     Running   0          72m
+frontend-66ff5ddfb5-bfmmv   1/1     Running   0          71m
+postgres-5965cc6649-t4zvt   1/1     Running   0          72m
+--- 3 ---
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+backend    1/1     1            1           72m
+frontend   1/1     1            1           71m
+postgres   1/1     1            1           72m
+--- 4 ---
+NAME       TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE
+backend    ClusterIP   10.104.188.122   <none>        3000/TCP       72m
+frontend   NodePort    10.102.181.124   <none>        80:30081/TCP   71m
+postgres   ClusterIP   10.108.115.223   <none>        5432/TCP       72m
+--- 5 ---
+NAME                         DATA   AGE
+configmap/bookstore-config   3      72m
+
+NAME                          TYPE     DATA   AGE
+secret/postgres-credentials   Opaque   2      72m
+--- 6 ---
+NAME            STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+postgres-data   Bound    pvc-0b39f2ff-c6ea-43af-9dc3-7b15f61ecdab   1Gi        RWO            standard       <unset>                 72m
+--- 7 ---
+APP        CPU-REQ   CPU-MAX   MEM-REQ   MEM-MAX
+frontend   50m       250m      32Mi      128Mi
+backend    100m      500m      128Mi     256Mi
+--- 8 ---
+    Liveness:   http-get http://:3000/health delay=15s timeout=1s period=10s #success=1 #failure=3
+    Readiness:  http-get http://:3000/health delay=0s timeout=1s period=5s #success=1 #failure=3
+--- 9 ---
+<script type="module" crossorigin src="/assets/index-Br_DyJ41.js"></script>
+--- 10 ---
+[
+    {
+        "id": 1,
+        "title": "The Kubernetes Book",
+        "author": "Nigel Poulton",
+        "price": "29.99",
+        "created_at": "2026-12-18T04:27:33.487Z"
+    },
+    {
+        "id": 2,
+        "title": "Designing Data-Intensive Applications",
+        "author": "Martin Kleppmann",
+        "price": "45.00",
+        "created_at": "2026-12-18T04:27:33.487Z"
+    }
+]
+--- 11 ---
+{"message":"Demo order accepted","bookIds":[1],"orderId":"ORD-1797572375325"}
+HTTP 201
+{"status":"ok"}
+
+NAME                            READY   STATUS    RESTARTS   AGE
+pod/backend-58fb6957c7-pt6ph    1/1     Running   0          73m
+pod/frontend-66ff5ddfb5-bfmmv   1/1     Running   0          73m
+pod/postgres-5965cc6649-t4zvt   1/1     Running   0          73m
+
+NAME               TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE
+service/backend    ClusterIP   10.104.188.122   <none>        3000/TCP       73m
+service/frontend   NodePort    10.102.181.124   <none>        80:30081/TCP   73m
+service/postgres   ClusterIP   10.108.115.223   <none>        5432/TCP       73m
+
+NAME                                  STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/postgres-data   Bound    pvc-0b39f2ff-c6ea-43af-9dc3-7b15f61ecdab   1Gi        RWO            standard       <unset>                 73m
+
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/backend    1/1     1            1           73m
+deployment.apps/frontend   1/1     1            1           73m
+deployment.apps/postgres   1/1     1            1           73m
+NAME                             READY   STATUS    RESTARTS   AGE
+pod/grafana-5b85759749-86xj9     1/1     Running   0          24m
+pod/prometheus-66dc9ddff-wrdwh   1/1     Running   0          37m
+
+NAME                 TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)    AGE
+service/grafana      ClusterIP   10.105.159.120   <none>        3000/TCP   24m
+service/prometheus   ClusterIP   10.111.111.86    <none>        9090/TCP   37m
+
+NAME                                    STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/grafana-data      Bound    pvc-4e2a2c37-40fd-464b-acd9-3577683956be   1Gi        RWO            standard       <unset>                 24m
+persistentvolumeclaim/prometheus-data   Bound    pvc-95249afe-6e60-46e7-8355-6666f4925d4a   2Gi        RWO            standard       <unset>                 37m
+
+NAME                         READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/grafana      1/1     1            1           24m
+deployment.apps/prometheus   1/1     1            1           37m
+PostgreSQL book count 2
+http://127.0.0.1:18081/ 200
+http://127.0.0.1:19090/targets 200
+http://127.0.0.1:13000/d/bookstore/online-bookstore-monitoring 200
+http://127.0.0.1:13000/alerting/grafana/bookstore-high-5xx/view 200
+Bookstore Q2 Part A 2026-12-18T05:41:00.098520+00:00
+http://127.0.0.1:18081/metrics 200
+process_cpu_seconds_total 30.879552999999987
+process_resident_memory_bytes 76824576
+http_requests_total{method="GET",route="/health",status_code="200"} 1320
+http_requests_total{method="GET",route="/api/books",status_code="200"} 121
+http_requests_total{method="POST",route="/api/orders",status_code="201"} 8
+http_requests_total{method="GET",route="/api/books",status_code="304"} 4
+http_requests_total{method="GET",route="/metrics",status_code="200"} 233
+http_requests_total{method="POST",route="/api/books",status_code="500"} 93
+http://backend.bookstore.svc.cluster.local:3000/metrics UP 2026-12-18T05:40:58.074074967Z
+https://192.168.49.2:10250/metrics/cadvisor UP 2026-12-18T05:40:59.151689878Z
+Successful scrapes in the last five minutes
+sum_over_time(up[5m])
+  {'instance': 'backend.bookstore.svc.cluster.local:3000', 'job': 'bookstore-backend'} 30
+  {'instance': '192.168.49.2:10250', 'job': 'kubelet-cadvisor'} 30
+PromQL instant results 2026-12-18T05:41:00.148498+00:00
+sum(rate(http_requests_total[5m]))
+  {} 0.42302493783596956
+sum by (status_code) (http_requests_total)
+  {'status_code': '200'} 1672
+  {'status_code': '201'} 8
+  {'status_code': '304'} 4
+  {'status_code': '500'} 93
+sum(rate(container_cpu_usage_seconds_total{namespace="bookstore",container!="",container!="POD"}[5m]))
+  {} 0.013171192489372442
+CPU breakdown in cores
+sum by (container) (rate(container_cpu_usage_seconds_total{namespace="bookstore",container!="",container!="POD"}[5m]))
+  {'container': 'backend'} 0.007984814267623477
+  {'container': 'frontend'} 0.00008639382247286608
+  {'container': 'postgres'} 0.005099985912516718
+HTTP rate includes health probes and metrics scrapes. Counts are cumulative.
+CPU is measured in cores. Rates use available samples within the last five minutes.
+2026-12-18T05:41:00.423174+00:00
+Grafana {'database': 'ok', 'version': '12.3.1', 'commit': '3a1c80ca7ce612f309fdc99338dd3c5e486339be'}
+OK Successfully queried the Prometheus API.
+http://prometheus.bookstore-monitoring.svc.cluster.local:9090
+Online Bookstore Monitoring http://127.0.0.1:13000/d/bookstore/online-bookstore-monitoring
+HTTP request rate | timeseries | reqps
+sum(rate(http_requests_total[5m]))
+{} 0.4230249378359694
+HTTP requests by status code | bargauge | short
+sum by (status_code) (http_requests_total)
+{'status_code': '200'} 1672
+{'status_code': '201'} 8
+{'status_code': '304'} 4
+{'status_code': '500'} 93
+Backend CPU usage | timeseries | cores
+sum(rate(container_cpu_usage_seconds_total{namespace="bookstore",container="backend"}[5m]))
+{} 0.007984814267623477
+Backend availability · Prometheus scrape | stat | none
+up{job="bookstore-backend"}
+{'__name__': 'up', 'instance': 'backend.bookstore.svc.cluster.local:3000', 'job': 'bookstore-backend'} 1
+UP measures Service scrape success, not individual Pod readiness.
+Export matches Grafana dashboard excluding instance ID
+Bookstore High HTTP 5xx Error Rate 30 seconds 2m ($A > 5) && ($B >= 0.5)
+Alert inactive ok 2026-12-18T05:40:40Z
+Historical incident excerpts from Q2-Part-C-verification.txt
+2026-12-18 05:23:15 UTC Normal | health=ok | evaluated=2026-12-18T05:23:10Z | live 5xx=0.000% traffic=0.403 req/s
+2026-12-18 05:25:11 UTC Pending | health=ok | evaluated=2026-12-18T05:25:10Z | live 5xx=10.897% traffic=0.521 req/s
+2026-12-18 05:27:13 UTC Firing | health=ok | evaluated=2026-12-18T05:27:10Z | live 5xx=20.258% traffic=0.682 req/s
+2026-12-18 05:36:43 UTC Normal | health=ok | evaluated=2026-12-18T05:36:40Z | live 5xx=0.000% traffic=0.406 req/s
+Current validation output
+Checking /etc/prometheus/prometheus.yml
+ SUCCESS: /etc/prometheus/prometheus.yml is valid prometheus config file syntax
+Prometheus source matches deployed ConfigMap
+namespace/bookstore unchanged (server dry run)
+configmap/bookstore-config unchanged (server dry run)
+Secret template keys ['POSTGRES_USER', 'POSTGRES_PASSWORD']
+persistentvolumeclaim/postgres-data unchanged (server dry run)
+service/postgres unchanged (server dry run)
+deployment.apps/postgres unchanged (server dry run)
+service/backend unchanged (server dry run)
+deployment.apps/backend unchanged (server dry run)
+service/frontend unchanged (server dry run)
+deployment.apps/frontend unchanged (server dry run)
+namespace/bookstore-monitoring unchanged (server dry run)
+serviceaccount/prometheus unchanged (server dry run)
+clusterrole.rbac.authorization.k8s.io/bookstore-kubelet-metrics unchanged (server dry run)
+clusterrolebinding.rbac.authorization.k8s.io/bookstore-kubelet-metrics unchanged (server dry run)
+persistentvolumeclaim/prometheus-data unchanged (server dry run)
+service/prometheus unchanged (server dry run)
+deployment.apps/prometheus unchanged (server dry run)
+persistentvolumeclaim/grafana-data unchanged (server dry run)
+service/grafana unchanged (server dry run)
+deployment.apps/grafana unchanged (server dry run)
+Deployment scripts pass bash syntax checks

@@ -1,0 +1,36 @@
+﻿Bookstore Q2 Part A 2026-12-18T05:09:05.668646+00:00
+GET /api/books 200 2 books
+GET /api/books 200 2 books
+GET /api/books 200 2 books
+GET /api/books 200 2 books
+POST /api/orders 201 {'message': 'Demo order accepted', 'bookIds': [1], 'orderId': 'ORD-1797570549745'}
+http://127.0.0.1:18081/metrics 200
+process_cpu_seconds_total 14.840915999999998
+process_resident_memory_bytes 83804160
+http_requests_total{method="GET",route="/health",status_code="200"} 751
+http_requests_total{method="GET",route="/api/books",status_code="200"} 12
+http_requests_total{method="POST",route="/api/orders",status_code="201"} 6
+http_requests_total{method="GET",route="/api/books",status_code="304"} 4
+http_requests_total{method="GET",route="/metrics",status_code="200"} 37
+http://backend.bookstore.svc.cluster.local:3000/metrics UP 2026-12-18T05:09:13.556246132Z
+https://192.168.49.2:10250/metrics/cadvisor UP 2026-12-18T05:09:14.633403439Z
+Successful scrapes in the last five minutes
+sum_over_time(up[5m])
+  {'instance': 'backend.bookstore.svc.cluster.local:3000', 'job': 'bookstore-backend'} 30
+  {'instance': '192.168.49.2:10250', 'job': 'kubelet-cadvisor'} 30
+PromQL instant results 2026-12-18T05:09:21.813122+00:00
+sum(rate(http_requests_total[5m]))
+  {} 0.45090318316995265
+sum by (status_code) (http_requests_total)
+  {'status_code': '200'} 796
+  {'status_code': '201'} 6
+  {'status_code': '304'} 4
+sum(rate(container_cpu_usage_seconds_total{namespace="bookstore",container!="",container!="POD"}[5m]))
+  {} 0.010322889213550294
+CPU breakdown in cores
+sum by (container) (rate(container_cpu_usage_seconds_total{namespace="bookstore",container!="",container!="POD"}[5m]))
+  {'container': 'backend'} 0.0064878531796965224
+  {'container': 'frontend'} 0.00007474308286354708
+  {'container': 'postgres'} 0.003760149810826978
+HTTP rate includes health probes and metrics scrapes. Counts are cumulative.
+CPU is measured in cores. Rates use available samples within the last five minutes.

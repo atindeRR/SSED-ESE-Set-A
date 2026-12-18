@@ -1,0 +1,26 @@
+﻿2026-12-18T05:17:00.953431+00:00
+Grafana {'database': 'ok', 'version': '12.3.1', 'commit': '3a1c80ca7ce612f309fdc99338dd3c5e486339be'}
+OK Successfully queried the Prometheus API.
+http://prometheus.bookstore-monitoring.svc.cluster.local:9090
+Online Bookstore Monitoring http://127.0.0.1:13000/d/bookstore/online-bookstore-monitoring
+GET /api/books 2 books
+GET /api/books 2 books
+GET /api/books 2 books
+GET /api/books 2 books
+GET /api/books 2 books
+POST /api/orders 201 {'message': 'Demo order accepted', 'bookIds': [1], 'orderId': 'ORD-1797571026075'}
+HTTP request rate | timeseries | reqps
+sum(rate(http_requests_total[5m]))
+{} 0.42671218263281424
+HTTP requests by status code | bargauge | short
+sum by (status_code) (http_requests_total)
+{'status_code': '200'} 998
+{'status_code': '201'} 7
+{'status_code': '304'} 4
+Backend CPU usage | timeseries | cores
+sum(rate(container_cpu_usage_seconds_total{namespace="bookstore",container="backend"}[5m]))
+{} 0.006466302167076937
+Backend availability · Prometheus scrape | stat | none
+up{job="bookstore-backend"}
+{'__name__': 'up', 'instance': 'backend.bookstore.svc.cluster.local:3000', 'job': 'bookstore-backend'} 1
+UP measures Service scrape success, not individual Pod readiness.

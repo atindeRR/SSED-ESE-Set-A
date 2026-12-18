@@ -1,0 +1,51 @@
+2026-12-18 05:23:15 UTC Normal | health=ok | evaluated=2026-12-18T05:23:10Z | live 5xx=0.000% traffic=0.403 req/s
+2026-12-18 05:23:38 UTC Baseline GET /api/books 200, 2 books
+2026-12-18 05:23:38 UTC GET /api/books 200 | POST /api/books invalid price -> HTTP 500 {"error":"Internal server error"} | test #1
+2026-12-18 05:23:38 UTC Normal | health=ok | evaluated=2026-12-18T05:23:10Z | live 5xx=0.000% traffic=0.402 req/s
+2026-12-18 05:23:43 UTC GET /api/books 200 | POST /api/books invalid price -> HTTP 500 {"error":"Internal server error"} | test #2
+2026-12-18 05:23:49 UTC GET /api/books 200 | POST /api/books invalid price -> HTTP 500 {"error":"Internal server error"} | test #3
+2026-12-18 05:24:09 UTC Normal | health=ok | evaluated=2026-12-18T05:23:40Z | live 5xx=4.340% traffic=0.446 req/s
+2026-12-18 05:24:28 UTC Normal | health=ok | evaluated=2026-12-18T05:24:10Z | live 5xx=6.695% traffic=0.472 req/s
+2026-12-18 05:24:40 UTC GET /api/books 200 | POST /api/books invalid price -> HTTP 500 {"error":"Internal server error"} | test #13
+2026-12-18 05:24:40 UTC Normal | health=ok | evaluated=2026-12-18T05:24:40Z | live 5xx=8.202% traffic=0.487 req/s
+2026-12-18 05:24:51 UTC Normal | health=ok | evaluated=2026-12-18T05:24:40Z | live 5xx=8.709% traffic=0.494 req/s
+2026-12-18 05:25:11 UTC Pending | health=ok | evaluated=2026-12-18T05:25:10Z | live 5xx=10.897% traffic=0.521 req/s
+2026-12-18 05:25:17 UTC Pending | health=ok | evaluated=2026-12-18T05:25:10Z | live 5xx=11.479% traffic=0.532 req/s
+2026-12-18 05:25:42 UTC GET /api/books 200 | POST /api/books invalid price -> HTTP 500 {"error":"Internal server error"} | test #25
+2026-12-18 05:25:42 UTC Pending | health=ok | evaluated=2026-12-18T05:25:40Z | live 5xx=13.781% traffic=0.563 req/s
+2026-12-18 05:26:13 UTC Pending | health=ok | evaluated=2026-12-18T05:26:10Z | live 5xx=16.253% traffic=0.604 req/s
+2026-12-18 05:26:18 UTC Pending | health=ok | evaluated=2026-12-18T05:26:10Z | live 5xx=16.545% traffic=0.614 req/s
+2026-12-18 05:26:44 UTC GET /api/books 200 | POST /api/books invalid price -> HTTP 500 {"error":"Internal server error"} | test #37
+2026-12-18 05:26:44 UTC Pending | health=ok | evaluated=2026-12-18T05:26:40Z | live 5xx=18.397% traffic=0.645 req/s
+2026-12-18 05:27:13 UTC Firing | health=ok | evaluated=2026-12-18T05:27:10Z | live 5xx=20.258% traffic=0.682 req/s
+2026-12-18 05:27:15 UTC Firing | health=ok | evaluated=2026-12-18T05:27:10Z | live 5xx=20.388% traffic=0.683 req/s
+2026-12-18 05:27:45 UTC GET /api/books 200 | POST /api/books invalid price -> HTTP 500 {"error":"Internal server error"} | test #49
+2026-12-18 05:27:45 UTC Firing | health=ok | evaluated=2026-12-18T05:27:40Z | live 5xx=21.873% traffic=0.730 req/s
+2026-12-18 05:28:16 UTC Firing | health=ok | evaluated=2026-12-18T05:28:10Z | live 5xx=23.112% traffic=0.766 req/s
+2026-12-18 05:28:47 UTC GET /api/books 200 | POST /api/books invalid price -> HTTP 500 {"error":"Internal server error"} | test #61
+2026-12-18 05:28:47 UTC Firing | health=ok | evaluated=2026-12-18T05:28:40Z | live 5xx=24.561% traffic=0.785 req/s
+2026-12-18 05:29:18 UTC Firing | health=ok | evaluated=2026-12-18T05:29:10Z | live 5xx=24.561% traffic=0.785 req/s
+2026-12-18 05:29:49 UTC GET /api/books 200 | POST /api/books invalid price -> HTTP 500 {"error":"Internal server error"} | test #73
+2026-12-18 05:29:49 UTC Firing | health=ok | evaluated=2026-12-18T05:29:40Z | live 5xx=24.783% traffic=0.792 req/s
+2026-12-18 05:30:20 UTC Firing | health=ok | evaluated=2026-12-18T05:30:10Z | live 5xx=24.783% traffic=0.792 req/s
+2026-12-18 05:30:50 UTC GET /api/books 200 | POST /api/books invalid price -> HTTP 500 {"error":"Internal server error"} | test #85
+2026-12-18 05:30:50 UTC Firing | health=ok | evaluated=2026-12-18T05:30:40Z | live 5xx=24.675% traffic=0.795 req/s
+2026-12-18 05:31:21 UTC Firing | health=ok | evaluated=2026-12-18T05:31:10Z | live 5xx=24.454% traffic=0.788 req/s
+2026-12-18 05:31:36 UTC Test stopped. GET /api/books 200, catalogue unchanged=True
+2026-12-18 05:31:36 UTC Firing | health=ok | evaluated=2026-12-18T05:31:10Z | live 5xx=24.434% traffic=0.787 req/s
+Bookstore High HTTP 5xx Error Rate
+Evaluation interval 30s | pending 2m
+((sum(rate(http_requests_total{status_code=~"5.."}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100) or vector(0)
+sum(rate(http_requests_total[5m]))
+($A > 5) && ($B >= 0.5)
+2026-12-18 05:32:02 UTC Firing | health=ok | evaluated=2026-12-18T05:31:40Z | live 5xx=23.214% traffic=0.771 req/s
+2026-12-18 05:32:33 UTC Firing | health=ok | evaluated=2026-12-18T05:32:10Z | live 5xx=21.698% traffic=0.729 req/s
+2026-12-18 05:33:03 UTC Firing | health=ok | evaluated=2026-12-18T05:32:40Z | live 5xx=20.297% traffic=0.695 req/s
+2026-12-18 05:33:34 UTC Firing | health=ok | evaluated=2026-12-18T05:33:10Z | live 5xx=18.421% traffic=0.653 req/s
+2026-12-18 05:34:04 UTC Firing | health=ok | evaluated=2026-12-18T05:33:40Z | live 5xx=16.292% traffic=0.612 req/s
+2026-12-18 05:34:35 UTC Firing | health=ok | evaluated=2026-12-18T05:34:10Z | live 5xx=13.855% traffic=0.571 req/s
+2026-12-18 05:35:05 UTC Firing | health=ok | evaluated=2026-12-18T05:34:40Z | live 5xx=11.039% traffic=0.530 req/s
+2026-12-18 05:35:36 UTC Firing | health=ok | evaluated=2026-12-18T05:35:10Z | live 5xx=6.767% traffic=0.474 req/s
+2026-12-18 05:36:15 UTC Normal | health=ok | evaluated=2026-12-18T05:36:10Z | live 5xx=3.150% traffic=0.437 req/s
+2026-12-18 05:36:43 UTC Normal | health=ok | evaluated=2026-12-18T05:36:40Z | live 5xx=0.000% traffic=0.406 req/s
+After recovery GET /api/books HTTP 200 | 2 books
