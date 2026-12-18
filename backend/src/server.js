@@ -6,6 +6,8 @@ import client from 'prom-client';
 const app = express();
 const port = Number(process.env.PORT || 3000);
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+// Without this handler an idle client dropped by PostgreSQL (e.g. DB Pod restart) crashes the process.
+pool.on('error', err => console.error('Idle PostgreSQL client error:', err.message));
 app.use(cors());
 app.use(express.json());
 
@@ -51,6 +53,12 @@ app.post('/api/books', async (req, res, next) => {
 app.post('/api/orders', (req, res) => res.status(201).json({
   message: 'Demo order accepted', bookIds: req.body.bookIds || [], orderId: `ORD-${Date.now()}`
 }));
+// Controlled fault injection for demonstrating the Grafana 5xx alert (Q2 Part C).
+// Disable by setting ENABLE_ERROR_SIMULATION=false.
+app.get('/api/simulate-error', (_req, res) => {
+  if (process.env.ENABLE_ERROR_SIMULATION === 'false') return res.status(404).json({ error: 'disabled' });
+  res.status(500).json({ error: 'Simulated internal server error' });
+});
 app.get('/metrics', async (_req, res) => {
   res.set('Content-Type', client.register.contentType);
   res.end(await client.register.metrics());
@@ -59,5 +67,17 @@ app.use((err, _req, res, _next) => {
   console.error(err); res.status(500).json({ error: 'Internal server error' });
 });
 
-initDb().then(() => app.listen(port, '0.0.0.0', () => console.log(`Bookstore API on ${port}`)))
+// Retry instead of exiting so the API survives the database starting later than the backend.
+async function initDbWithRetry(attempts = 30, delayMs = 2000) {
+  for (let i = 1; ; i++) {
+    try { return await initDb(); }
+    catch (err) {
+      if (i >= attempts) throw err;
+      console.error(`Database not ready (attempt ${i}/${attempts}): ${err.message}`);
+      await new Promise(r => setTimeout(r, delayMs));
+    }
+  }
+}
+
+initDbWithRetry().then(() => app.listen(port, '0.0.0.0', () => console.log(`Bookstore API on ${port}`)))
   .catch(err => { console.error('Database initialization failed', err); process.exit(1); });
