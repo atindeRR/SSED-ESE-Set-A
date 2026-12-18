@@ -6,6 +6,9 @@ import client from 'prom-client';
 const app = express();
 const port = Number(process.env.PORT || 3000);
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+pool.on('error', (err) => {
+  console.error('Unexpected PostgreSQL pool error:', err.message);
+});
 app.use(cors());
 app.use(express.json());
 
@@ -51,6 +54,9 @@ app.post('/api/books', async (req, res, next) => {
 app.post('/api/orders', (req, res) => res.status(201).json({
   message: 'Demo order accepted', bookIds: req.body.bookIds || [], orderId: `ORD-${Date.now()}`
 }));
+app.get('/api/simulate-error', (_req, res) => {
+  res.status(500).json({ error: 'Simulated internal server error for alert testing' });
+});
 app.get('/metrics', async (_req, res) => {
   res.set('Content-Type', client.register.contentType);
   res.end(await client.register.metrics());
