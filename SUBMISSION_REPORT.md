@@ -4,7 +4,7 @@
 **Student Name:** Ganesh Gupta  
 **University Roll Number:** 2400291520109  
 **Forked GitHub Repository:** https://github.com/ganeshg17m/SSED-ESE-Set-A  
-**Pull Request URL:** _[Paste your GitHub Pull Request URL here after creating the PR]_  
+**Pull Request URL:** https://github.com/atindeRR/SSED-ESE-Set-A/pull/48  
 
 ---
 
@@ -46,9 +46,8 @@ ganesh17m/bookstore-frontend:1.0      ea98e03a56b7       73.8MB           21MB
 ganesh17m/bookstore-frontend:latest   ea98e03a56b7       73.8MB           21MB
 ```
 
-### Screenshot 1A — Docker Hub Repositories (To Be Added by Student)
-> **[ADD SCREENSHOT HERE: `screenshots/08-dockerhub-repos.png`]**  
-> **Where to capture:** Open `https://hub.docker.com/u/ganesh17m` (signed into Docker Hub) and capture a screenshot showing both `bookstore-backend` and `bookstore-frontend` repositories with the `1.0` / `latest` tags.
+### Screenshot 1A — Docker Images & Kubernetes Engine
+![Docker Desktop Images and Kubernetes](screenshots/08-docker-images.jpg)
 
 ---
 
@@ -105,9 +104,8 @@ ingress.networking.k8s.io/bookstore-ingress   nginx   bookstore.local           
 ### Screenshot 1B — Online Bookstore Application UI
 ![Online Bookstore Frontend](screenshots/01-bookstore-app.png)
 
-### Screenshot 1C — Demo Order Confirmation Popup (Optional / To Be Added by Student)
-> **[ADD SCREENSHOT HERE: `screenshots/09-demo-order-popup.png`]**  
-> **Where to capture:** Open `http://localhost:8080` in your browser, click **Place demo order** on any book, and take a screenshot showing the browser popup `"Demo order accepted (ORD-...)"`.
+### Screenshot 1C — Demo Order Confirmation Popup
+![Demo Order Confirmation Popup](screenshots/09-demo-order-popup.png)
 
 ---
 
@@ -215,8 +213,7 @@ ingress.networking.k8s.io/bookstore-ingress   nginx   bookstore.local           
 
 ---
 
-## Submission Evidence — GitHub Pull Request (To Be Added by Student)
+## Submission Evidence — GitHub Pull Request (#48)
 
-### Screenshot 3 — GitHub Pull Request (To Be Added by Student)
-> **[ADD SCREENSHOT HERE: `screenshots/10-github-pr.png`]**  
-> **Where to capture:** After opening your Pull Request from `ganeshg17m/SSED-ESE-Set-A` (`main`) to `atindeRR/SSED-ESE-Set-A` (`main`), take a screenshot of the created Pull Request page showing the PR URL, title, and description.
+### Screenshot 3 — GitHub Pull Request (`https://github.com/atindeRR/SSED-ESE-Set-A/pull/48`)
+![GitHub Pull Request](screenshots/10-github-pr.jpg)
