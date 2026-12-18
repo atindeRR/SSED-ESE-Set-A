@@ -30,7 +30,7 @@ I port-forwarded the frontend with `kubectl port-forward svc/frontend 8080:80 -n
 - `GET /health` returned `{"status":"ok"}`.
 - `GET /metrics` returned Prometheus metrics including `http_requests_total`.
 
-I also deployed Prometheus and Grafana in Minikube. Prometheus reported the `bookstore-backend` target as `up`, and Grafana returned a healthy database status with version `11.4.0`. These monitoring resources are defined in `k8s/09-monitoring.yaml`.
+I also deployed Prometheus and Grafana in Minikube. Prometheus reported the `bookstore-backend` target as `up`, and Grafana returned a healthy database status with version `11.4.0`. I configured the Prometheus data source, imported the four-panel `Online Bookstore Monitoring` dashboard, and created the `Bookstore HTTP 5xx rate above 5%` alert with a two-minute duration. These monitoring resources are defined in `k8s/09-monitoring.yaml`.
 
 ## Reproduction commands
 
