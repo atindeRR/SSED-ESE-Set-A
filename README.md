@@ -127,10 +127,19 @@ Use the Prometheus targets page, query page, Grafana dashboard and alert rules p
 - [GitHub pull request screenshot](evidence/18-github-pull-request.jpg)
 - [Browser demo order confirmation](evidence/19-demo-order-confirmation.jpg)
 - [Runtime container IDs, image tags and registry manifests](evidence/20-container-runtime-and-registry.txt)
+- [GitHub project file tree](evidence/21-github-project-files.jpg)
+- [Backend files](evidence/22-github-backend-files.jpg)
+- [Backend source](evidence/23-github-backend-source.jpg)
+- [Frontend files](evidence/24-github-frontend-files.jpg)
+- [Frontend source](evidence/25-github-frontend-source.jpg)
+- [Kubernetes manifests](evidence/26-github-kubernetes-manifests.jpg)
+- [Prometheus configuration](evidence/27-github-prometheus-config.jpg)
+- [Grafana configuration files](evidence/28-github-grafana-files.jpg)
 
 ## Question paper
 
 The original assignment requirements are preserved in QUESTION-PAPER.md.
+
 
 
 
