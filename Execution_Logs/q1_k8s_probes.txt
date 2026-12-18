@@ -1,0 +1,15 @@
+>     Image:      prashastha17/bookstore-backend:1.0
+      Port:       3000/TCP
+      Host Port:  0/TCP
+>     Limits:
+        cpu:     500m
+        memory:  256Mi
+>     Requests:
+        cpu:      100m
+        memory:   128Mi
+>     Liveness:   http-get http://:3000/health delay=15s timeout=1s period=10s #success=1 #failure=3
+>     Readiness:  http-get http://:3000/health delay=5s timeout=1s period=5s #success=1 #failure=3
+>     Environment:
+        PORT:          <set to the key 'PORT' of config map 'bookstore-config'>      Optional: false
+        DATABASE_URL:  <set to the key 'DATABASE_URL' in secret 'bookstore-secret'>  Optional: false
+      Mounts:          <none>

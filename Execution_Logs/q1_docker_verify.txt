@@ -1,0 +1,9 @@
+IMAGE                                 ID             DISK USAGE   CONTENT SIZE   EXTRA
+prashastha17/bookstore-backend:1.0    3ad9244e2057        219MB         52.5MB        
+prashastha17/bookstore-frontend:1.0   979f18ee03ed       73.8MB           21MB        
+
+   "mediaType": "application/vnd.oci.image.index.v1+json",
+         "mediaType": "application/vnd.oci.image.manifest.v1+json",
+         "digest": "sha256:1ca2f5fe6c1af5fc0c6c89b66c543a63f869b10b87197aa8bda87293318535c6",
+         "mediaType": "application/vnd.oci.image.manifest.v1+json",
+         "digest": "sha256:43a3f237fb9a52dc16022a14577e1b5737b0f584474beade9704ea2d0fb9885d",

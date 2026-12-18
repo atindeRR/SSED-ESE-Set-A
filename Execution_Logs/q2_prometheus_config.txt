@@ -1,0 +1,35 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  - job_name: 'bookstore-backend'
+    metrics_path: /metrics
+    static_configs:
+      - targets: ['backend.bookstore.svc.cluster.local:3000']
+        labels:
+          namespace: 'bookstore'
+          service: 'backend'
+
+NAME                                                                 AGE
+servicemonitor.monitoring.coreos.com/bookstore-backend-monitor       12m
+servicemonitor.monitoring.coreos.com/monitoring-apiserver            12m
+servicemonitor.monitoring.coreos.com/monitoring-coredns              12m
+servicemonitor.monitoring.coreos.com/monitoring-grafana              12m
+servicemonitor.monitoring.coreos.com/monitoring-kube-state-metrics   12m
+servicemonitor.monitoring.coreos.com/monitoring-kubelet              12m
+servicemonitor.monitoring.coreos.com/monitoring-operator             12m
+servicemonitor.monitoring.coreos.com/monitoring-prometheus           12m
+
+NAME                                                     VERSION              DESIRED   READY   RECONCILED   AVAILABLE   AGE
+prometheus.monitoring.coreos.com/monitoring-prometheus   v3.17.0-distroless   1         1       True         True        12m
+
+NAME                                                READY   STATUS    RESTARTS   AGE
+pod/monitoring-grafana-5c65dff5c9-ft62c             3/3     Running   0          12m
+pod/monitoring-kube-state-metrics-ff7ff689b-zgrpq   1/1     Running   0          12m
+pod/monitoring-operator-6f47668996-w6c7b            1/1     Running   0          12m
+pod/prometheus-monitoring-prometheus-0              2/2     Running   0          12m
