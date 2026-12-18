@@ -213,3 +213,28 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+## Q1: Kubernetes Deployment
+
+### Architecture
+
+The Online Bookstore runs in the `bookstore` Kubernetes namespace. The React frontend is served by Nginx; Nginx routes `/api` requests to the Node.js backend. The backend uses PostgreSQL. Kubernetes Services provide internal access to the database and backend, while the frontend is exposed through a NodePort Service.
+
+### Images
+
+- Backend: `bookstore-backend:1.0.0`
+- Frontend: `bookstore-frontend:1.0.1`
+
+These images were built locally and loaded into Minikube.
+
+### Deploy
+
+Start Minikube, then apply the Kubernetes manifests in order:
+
+```bash
+kubectl apply -f k8s/00-namespace.yaml
+kubectl apply -f k8s/01-configmap.yaml
+kubectl apply -f k8s/03-database-pvc.yaml
+kubectl apply -f k8s/04-database.yaml
+kubectl apply -f k8s/05-backend.yaml
+kubectl apply -f k8s/06-frontend.yaml
