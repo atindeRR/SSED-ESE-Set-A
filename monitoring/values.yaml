@@ -1,0 +1,35 @@
+# Values for the kube-prometheus-stack Helm chart
+# (Prometheus + Grafana + kube-state-metrics + node exporter)
+alertmanager:
+  enabled: false # Grafana handles the alert; email is not required
+
+grafana:
+  adminPassword: admin
+  sidecar:
+    dashboards:
+      enabled: true # loads ConfigMaps labelled grafana_dashboard=1
+    alerts:
+      enabled: true # loads ConfigMaps labelled grafana_alert=1
+      searchNamespace: ALL
+
+prometheus:
+  prometheusSpec:
+    scrapeInterval: 15s
+    # Same job as prometheus/prometheus.yml
+    additionalScrapeConfigs:
+        - job_name: bookstore-backend
+          metrics_path: /metrics
+          scrape_interval: 15s
+          kubernetes_sd_configs:
+            - role: endpoints
+              namespaces:
+                names: [bookstore]
+          relabel_configs:
+            # keep only the endpoints of the Service named "backend"
+            - source_labels: [__meta_kubernetes_service_name]
+              regex: backend
+              action: keep
+            - source_labels: [__meta_kubernetes_namespace]
+              target_label: namespace
+            - source_labels: [__meta_kubernetes_pod_name]
+              target_label: pod

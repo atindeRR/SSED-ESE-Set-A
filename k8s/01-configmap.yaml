@@ -1,0 +1,11 @@
+# Non-sensitive settings
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bookstore-config
+  namespace: bookstore
+data:
+  DB_HOST: postgres # Kubernetes Service DNS name of the database
+  DB_PORT: "5432"
+  DB_NAME: bookstore
+  PORT: "3000"

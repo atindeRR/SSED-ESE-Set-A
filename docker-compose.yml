@@ -1,0 +1,21 @@
+# Optional local test before Kubernetes: docker compose up -d --build, then http://localhost:8080
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: bookstore
+      POSTGRES_USER: bookstore
+      POSTGRES_PASSWORD: change-me
+    volumes: [dbdata:/var/lib/postgresql/data]
+  backend:
+    build: ./backend
+    environment:
+      PORT: "3000"
+      DATABASE_URL: postgresql://bookstore:change-me@db:5432/bookstore
+    depends_on: [db]
+  frontend:
+    build: ./frontend
+    ports: ["8080:80"]
+    depends_on: [backend]
+volumes:
+  dbdata:
