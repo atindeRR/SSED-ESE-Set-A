@@ -1,0 +1,68 @@
+
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: cadvisor
+  namespace: bookstore
+spec:
+  selector:
+    matchLabels:
+      app: cadvisor
+  template:
+    metadata:
+      labels:
+        app: cadvisor
+    spec:
+      hostNetwork: true
+      hostPID: true
+      containers:
+        - name: cadvisor
+          image: ssed-registry:5000/cadvisor:v0.52.1
+          imagePullPolicy: IfNotPresent
+          args:
+            - --port=8080
+            - --housekeeping_interval=10s
+          ports:
+            - name: metrics
+              containerPort: 8080
+              hostPort: 8080
+          securityContext:
+            privileged: true
+          volumeMounts:
+            - name: rootfs
+              mountPath: /rootfs
+              readOnly: true
+            - name: run
+              mountPath: /var/run
+            - name: sys
+              mountPath: /sys
+              readOnly: true
+            - name: containerd
+              mountPath: /var/lib/containerd
+              readOnly: true
+      volumes:
+        - name: rootfs
+          hostPath:
+            path: /
+        - name: run
+          hostPath:
+            path: /var/run
+        - name: sys
+          hostPath:
+            path: /sys
+        - name: containerd
+          hostPath:
+            path: /var/lib/containerd
+apiVersion: v1
+kind: Service
+metadata:
+  name: cadvisor
+  namespace: bookstore
+spec:
+  selector:
+    app: cadvisor
+  ports:
+    - name: metrics
+      port: 8080
+      targetPort: 8080
+  type: ClusterIP

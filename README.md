@@ -213,3 +213,245 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+
+---
+
+# Actual Implementation — Online Bookstore
+
+## 1. Project Overview
+
+The Online Bookstore was containerized using Docker and deployed on a Kubernetes cluster using Kind.
+
+The application consists of:
+
+- **Frontend:** React + Vite, served using Nginx.
+- **Backend:** Node.js + Express REST API.
+- **Database:** PostgreSQL.
+- **Monitoring:** Prometheus and Grafana.
+- **Container metrics:** cAdvisor and Kubernetes kubelet metrics.
+
+## 2. Docker Images and Registry
+
+Both application images have been successfully pushed to Docker Hub.
+
+| Component | Docker Hub Image |
+|---|---|
+| Backend | `ananya081/bookstore-backend:v1` |
+| Frontend | `ananya081/bookstore-frontend:v2` |
+
+Docker Hub repositories:
+
+- [Backend Image](https://hub.docker.com/r/ananya081/bookstore-backend)
+- [Frontend Image](https://hub.docker.com/r/ananya081/bookstore-frontend)
+
+The frontend uses a multi-stage Docker build: Node.js builds the React application, and Nginx serves the production build.
+
+## 3. Kubernetes Deployment
+
+**Cluster:** Kind  
+**Cluster name:** `bookstore`  
+**Namespace:** `bookstore`
+
+Kubernetes manifests are stored in the `k8s/` directory.
+
+| File | Purpose |
+|---|---|
+| `00-namespace.yaml` | Creates bookstore namespace |
+| `01-configmap.yaml` | Non-sensitive application configuration |
+| `02-secret.yaml` | PostgreSQL credentials |
+| `03-database-pvc.yaml` | Persistent storage claim |
+| `04-database.yaml` | PostgreSQL Deployment and Service |
+| `05-backend.yaml` | Backend Deployment and ClusterIP Service |
+| `06-frontend.yaml` | Frontend Deployment and NodePort Service |
+| `09-prometheus.yaml` | Prometheus Deployment and Service |
+| `10-cadvisor.yaml` | cAdvisor monitoring deployment |
+| `11-grafana.yaml` | Grafana Deployment and Service |
+
+### Deployment Commands
+
+```powershell
+kubectl apply -f k8s/00-namespace.yaml
+kubectl apply -f k8s/01-configmap.yaml
+kubectl apply -f k8s/02-secret.yaml
+kubectl apply -f k8s/03-database-pvc.yaml
+kubectl apply -f k8s/04-database.yaml
+kubectl apply -f k8s/05-backend.yaml
+kubectl apply -f k8s/06-frontend.yaml
+kubectl apply -f k8s/09-prometheus.yaml
+kubectl apply -f k8s/10-cadvisor.yaml
+kubectl apply -f k8s/11-grafana.yaml
+```
+
+The Prometheus service account also requires permission to access Kubernetes node metrics. The corresponding ClusterRole and ClusterRoleBinding were configured in the cluster.
+
+### Resource Verification
+
+```powershell
+kubectl get pods -n bookstore
+kubectl get services -n bookstore
+kubectl get pvc -n bookstore
+```
+
+The application and monitoring pods were verified as Running and Ready.
+
+The PostgreSQL PVC was verified as Bound with 1 GiB of storage.
+
+## 4. Application Access and Testing
+
+The frontend is exposed through a NodePort Service on port `30080`.
+
+For local access, use:
+
+```powershell
+kubectl port-forward svc/frontend 8080:80 -n bookstore
+```
+
+**Application URL:** http://localhost:8080
+
+The following application functionality was tested:
+
+- Book catalogue retrieval through the backend API.
+- Successful demo order submission.
+- Backend health endpoint at `/health`.
+
+The frontend communicates with the backend through the `/api/` route, which is reverse-proxied by Nginx.
+
+## 5. Prometheus Monitoring
+
+Prometheus is configured using:
+
+`prometheus/prometheus.yml`
+
+It scrapes the backend metrics endpoint and Kubernetes container metrics.
+
+### Access Prometheus
+
+```powershell
+kubectl port-forward svc/prometheus 9090:9090 -n bookstore
+```
+
+**Prometheus URL:** http://localhost:9090
+
+The backend scrape target was verified as UP.
+
+### PromQL Queries
+
+**Query 1 — HTTP Request Rate**
+
+```promql
+sum(rate(http_requests_total[5m]))
+```
+
+Calculates the total HTTP requests per second over a five-minute window.
+
+**Query 2 — HTTP Requests by Status Code**
+
+```promql
+sum by (status_code) (http_requests_total)
+```
+
+Groups HTTP request counts by HTTP response status code.
+
+**Query 3 — Container CPU Usage**
+
+```promql
+sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+```
+
+Calculates the CPU usage rate of containers in the bookstore namespace.
+
+All three queries were executed successfully in Prometheus.
+
+## 6. Grafana Dashboard
+
+Grafana is connected to Prometheus as its data source.
+
+### Access Grafana
+
+```powershell
+kubectl port-forward svc/grafana 3000:3000 -n bookstore
+```
+
+**Grafana URL:** http://localhost:3000
+
+Prometheus data source URL:
+
+`http://prometheus.bookstore.svc.cluster.local:9090`
+
+### Dashboard
+
+**Dashboard Name:** Online Bookstore Monitoring
+
+The dashboard contains:
+
+1. HTTP Request Rate — Time series.
+2. HTTP Requests by Status Code — Bar chart.
+3. Backend CPU Usage — Time series.
+4. Backend Availability — Stat panel showing Prometheus scrape status.
+
+Dashboard export:
+
+`grafana/online-bookstore-dashboard.json`
+
+## 7. Grafana Alerting
+
+**Alert Rule:** `BookstoreHigh5xxErrorRate`
+
+The alert monitors the percentage of HTTP 5xx responses.
+
+### Alert Expression
+
+```promql
+(
+  100 * sum(rate(http_requests_total{status_code=~"5.."}[5m]))
+  / clamp_min(sum(rate(http_requests_total[5m])), 0.001)
+) > 5
+and
+sum(rate(http_requests_total[5m])) > 0.05
+```
+
+Configuration:
+
+- Error-rate threshold: Greater than 5%.
+- Minimum traffic threshold: Greater than 0.05 requests/second.
+- Pending period: 2 minutes.
+- Evaluation interval: 30 seconds.
+- Evaluation group: `bookstore-alerts`.
+
+The rule was created successfully and its evaluation status was verified in Grafana.
+
+## 8. Project Verification
+
+Useful verification commands:
+
+```powershell
+kubectl get pods -n bookstore
+kubectl get services -n bookstore
+kubectl get pvc -n bookstore
+kubectl get deployments -n bookstore
+kubectl get configmaps -n bookstore
+kubectl get secrets -n bookstore
+```
+
+## 9. Evidence and Screenshots
+
+The following evidence should be included in the repository under `evidence/`:
+
+| Evidence | Description |
+|---|---|
+| Q1-01 | Kubernetes cluster and namespace |
+| Q1-02 | Application pods running |
+| Q1-03 | Kubernetes Services and PVC |
+| Q1-04 | Book catalogue displayed |
+| Q1-05 | Successful demo order |
+| Q1-06 | Docker Hub frontend and backend images |
+| Q2-01 | Backend `/metrics` endpoint |
+| Q2-02 | Prometheus targets showing UP |
+| Q2-03 | HTTP request rate query |
+| Q2-04 | HTTP status-code query |
+| Q2-05 | Container CPU query |
+| Q2-06 | Grafana dashboard with all panels |
+| Q2-07 | Grafana alert rule configuration and evaluation status |
+
+**Note:** The URLs above use local port-forwarding and are accessible while the Kubernetes cluster and port-forward sessions are running. They are not public deployment URLs.
