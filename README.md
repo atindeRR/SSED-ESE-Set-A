@@ -1,3 +1,159 @@
+# Online Bookstore — Kubernetes Deployment & Monitoring Solution (Set A)
+
+- **Student Name:** Tushar Sharma
+- **University Roll Number:** `2400291520265`
+- **Forked Repository:** https://github.com/Tusharsharma692/SSED-ESE-Set-A
+- **Cluster:** Kind (`ssed-lab`) with NGINX Ingress Controller & `kube-prometheus-stack`
+
+---
+
+## Application URLs & Container Images
+
+| Component | URL / Image |
+|---|---|
+| **Frontend (Ingress)** | `http://localhost/` |
+| **Frontend (NodePort)** | `http://localhost:30080/` |
+| **Backend API (`/api/books`, `/api/orders`, `/health`, `/metrics`)** | `http://localhost/api/books`, `http://localhost/metrics` (proxied via Nginx/Ingress to `backend.bookstore.svc.cluster.local:3000`) |
+| **Prometheus UI** | `http://localhost:9090` (`kubectl port-forward -n monitoring svc/monitoring-kube-prometheus-prometheus 9090:9090`) |
+| **Grafana UI** | `http://localhost:3001` (`kubectl port-forward -n monitoring svc/monitoring-grafana 3001:80`, credentials: `admin` / `admin`) |
+| **Backend Docker Image** | `tusharsharma0091/bookstore-backend:1.0.0` ([Docker Hub](https://hub.docker.com/r/tusharsharma0091/bookstore-backend)) |
+| **Frontend Docker Image** | `tusharsharma0091/bookstore-frontend:1.0.0` ([Docker Hub](https://hub.docker.com/r/tusharsharma0091/bookstore-frontend)) |
+
+---
+
+## Q1. Containerization & Kubernetes Deployment
+
+### 1. Dockerfiles & Image Build / Push
+- **Backend (`backend/Dockerfile`):** Uses `node:20-alpine`, installs production dependencies (`npm install --omit=dev`), runs as non-root `node` user, exposes port `3000`, and reads `DATABASE_URL` and `PORT` from environment variables.
+- **Frontend (`frontend/Dockerfile`):** Multi-stage build — Stage 1 (`node:20-alpine`) builds the Vite React bundle with relative API base path (`VITE_API_URL=""` via `frontend/src/main.jsx`), and Stage 2 (`nginx:1.27-alpine`) serves static assets and proxies `/api/` and `/metrics` to `backend:3000` (`frontend/nginx.conf`).
+- **Docker Compose (`docker-compose.yml`):** Provided for local multi-container verification (`db`, `backend`, `frontend`).
+
+```powershell
+docker build -t tusharsharma0091/bookstore-backend:1.0.0 -t tusharsharma0091/bookstore-backend:latest ./backend
+docker build -t tusharsharma0091/bookstore-frontend:1.0.0 -t tusharsharma0091/bookstore-frontend:latest ./frontend
+docker push tusharsharma0091/bookstore-backend:1.0.0
+docker push tusharsharma0091/bookstore-backend:latest
+docker push tusharsharma0091/bookstore-frontend:1.0.0
+docker push tusharsharma0091/bookstore-frontend:latest
+```
+
+### 2. Kubernetes Manifests (`k8s/`)
+| File | Resource(s) | Key Configuration |
+|---|---|---|
+| `k8s/00-namespace.yaml` | `Namespace/bookstore` | Dedicated namespace for all bookstore workloads |
+| `k8s/01-configmap.yaml` | `ConfigMap/bookstore-config` | `DB_HOST=postgres.bookstore.svc.cluster.local`, `DB_PORT=5432`, `POSTGRES_DB=bookstore`, `PORT=3000` |
+| `k8s/02-secret.yaml` | `Secret/bookstore-secret` | `POSTGRES_USER` and `POSTGRES_PASSWORD` |
+| `k8s/03-database-pvc.yaml` | `PersistentVolumeClaim/postgres-pvc` | `1Gi` `ReadWriteOnce` persistent storage |
+| `k8s/04-database.yaml` | `Deployment/postgres`, `Service/postgres` | `postgres:16-alpine` mounted on `postgres-pvc`, `pg_isready` probes, `ClusterIP` on `5432` |
+| `k8s/05-backend.yaml` | `Deployment/backend`, `Service/backend` | `DATABASE_URL` built from ConfigMap + Secret using K8s Service DNS, CPU/memory requests & limits, `/health` liveness & readiness probes, Prometheus scrape annotations, `ClusterIP` on `3000` |
+| `k8s/06-frontend.yaml` | `Deployment/frontend`, `Service/frontend` | CPU/memory requests & limits, HTTP probes, `NodePort` (`80:30080`) |
+| `k8s/07-ingress.yaml` | `Ingress/bookstore-ingress` | `ingressClassName: nginx` routing `/` to `frontend:80` |
+| `k8s/08-hpa.yaml` | `HorizontalPodAutoscaler/backend-hpa` | Scales `backend` between `1` and `3` replicas at `70%` CPU |
+
+### 3. Deployment Verification
+```text
+$ kubectl get pods,svc,pvc,ingress,hpa -n bookstore
+NAME                            READY   STATUS    RESTARTS      AGE
+pod/backend-767dcc9796-ms996    1/1     Running   6 (18m ago)   21m
+pod/frontend-674db646d4-pc9v8   1/1     Running   0             21m
+pod/postgres-658bd5f469-dkzns   1/1     Running   0             21m
+
+NAME               TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+service/backend    ClusterIP   10.96.252.45    <none>        3000/TCP       21m
+service/frontend   NodePort    10.96.187.108   <none>        80:30080/TCP   21m
+service/postgres   ClusterIP   10.96.168.122   <none>        5432/TCP       21m
+
+NAME                                 STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS
+persistentvolumeclaim/postgres-pvc   Bound    pvc-ed4d771c-a233-470e-b4d3-4ecb61ea5f2a   1Gi        RWO            standard
+
+NAME                                          CLASS   HOSTS   ADDRESS     PORTS   AGE
+ingress.networking.k8s.io/bookstore-ingress   nginx   *       localhost   80      16m
+```
+
+- **Books API (`GET http://localhost/api/books`):** Returns seeded books (`The Kubernetes Book`, `Designing Data-Intensive Applications`) from PostgreSQL.
+- **Orders API (`POST http://localhost/api/orders`):** Returns `{"message":"Demo order accepted","bookIds":[1],"orderId":"ORD-..."}`.
+
+| Bookstore Catalogue | Demo Order Confirmation |
+|---|---|
+| ![Bookstore Catalogue](screenshots/01-bookstore-catalogue.png) | ![Demo Order](screenshots/02-bookstore-order.png) |
+
+---
+
+## Q2. Monitoring, Dashboarding & Alerting
+
+### 1. Backend Metrics & Prometheus Scrape Setup
+The backend (`backend/src/server.js`) uses `prom-client` to expose Node.js/process metrics and `http_requests_total{method, route, status_code}` at `/metrics`:
+```text
+# HELP http_requests_total Total HTTP requests
+# TYPE http_requests_total counter
+http_requests_total{method="GET",route="/health",status_code="200"} 279
+http_requests_total{method="GET",route="/api/books",status_code="200"} 43
+http_requests_total{method="POST",route="/api/orders",status_code="201"} 12
+http_requests_total{method="GET",route="/metrics",status_code="200"} 40
+http_requests_total{method="POST",route="/api/books",status_code="500"} 155
+```
+
+- **Prometheus Configuration (`prometheus/prometheus.yml`):** Configures `job_name: bookstore-backend` scraping `backend.bookstore.svc.cluster.local:3000/metrics`.
+- **Cluster Monitoring Stack:** Deployed `prometheus-community/kube-prometheus-stack` in the `monitoring` namespace (Prometheus, `kube-state-metrics`, cAdvisor kubelet scraping, and Grafana) with `additionalScrapeConfigs` matching `prometheus/prometheus.yml`.
+
+```powershell
+helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+helm repo update
+helm upgrade --install monitoring prometheus-community/kube-prometheus-stack `
+  --namespace monitoring --create-namespace `
+  --set prometheus.prometheusSpec.scrapeInterval=15s `
+  --set grafana.adminPassword=admin
+```
+
+![Prometheus Target UP](screenshots/03-prometheus-targets.png)
+
+### 2. PromQL Queries & Interpretation
+
+1. **HTTP Request Rate:**
+   ```promql
+   sum(rate(http_requests_total[5m]))
+   ```
+   Computes the per-second rate of change of `http_requests_total` over a 5-minute sliding window across all routes/status codes and sums them to give overall backend throughput (requests/second).
+   ![Query 1](screenshots/04-promql-query1-http-rate.png)
+
+2. **HTTP Requests Grouped by Status Code:**
+   ```promql
+   sum by (status_code) (http_requests_total)
+   ```
+   Aggregates total cumulative requests by the `status_code` label (`200`, `201`, `500`), enabling immediate visibility into successful responses vs. client/server errors.
+   ![Query 2](screenshots/05-promql-query2-status-code.png)
+
+3. **Container CPU Usage in `bookstore` Namespace:**
+   ```promql
+   sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+   ```
+   Calculates total CPU cores consumed by application containers in the `bookstore` namespace (excluding empty and pause `POD` cgroups) using cAdvisor metrics over a 5-minute window.
+   ![Query 3](screenshots/06-promql-query3-container-cpu.png)
+
+### 3. Grafana Dashboard (`grafana/online-bookstore-monitoring.json`)
+Imported dashboard **Online Bookstore Monitoring** connected to the Prometheus datasource with 5 panels:
+1. **HTTP Request Rate Over Time** (`sum(rate(http_requests_total[5m]))`) — Time series (`req/s`).
+2. **HTTP Requests by Status Code** (`sum by (status_code) (http_requests_total)`) — Time series with status code breakdown table.
+3. **Backend CPU Usage** (`container_cpu_usage_seconds_total` for `container="backend"` & total `bookstore` namespace) — Time series (cores).
+4. **Backend Pod Availability / Readiness** (`sum(kube_pod_status_ready{namespace="bookstore", pod=~"backend-.*", condition="true"})`) — Stat panel powered by `kube-state-metrics`.
+5. **HTTP 5xx Error Rate (%)** — Time series with a `5%` threshold indicator.
+
+![Grafana Dashboard](screenshots/07-grafana-dashboard.png)
+
+### 4. Grafana Alert Rule (`grafana/alert-rule.json`)
+- **Rule Name:** `High HTTP 5xx Error Rate - Online Bookstore` (Folder: `Bookstore Alerts`, Group: `bookstore-alerts`)
+- **Evaluation Interval / Pending Period:** Evaluated every `30s`, fires after `for: 2m` (2 consecutive minutes).
+- **Queries & Minimum-Traffic Guard:**
+  - **Query A (5xx %):** `((sum(rate(http_requests_total{status_code=~"5.."}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100`
+  - **Query B (Total Traffic req/s):** `sum(rate(http_requests_total[5m]))`
+  - **Condition C:** `$A > 5 && $B >= 0.05`
+  - **Why this avoids false alerts:** `clamp_min(..., 0.001)` prevents division by zero, `or vector(0)` prevents `NoData` when zero 5xx errors exist, and `$B >= 0.05` ensures the alert never fires during idle/low-traffic periods (e.g., if only 1–2 stray failed requests happen when no users are active).
+- **Controlled Test Demonstration:** Sustained HTTP `500` responses were triggered via invalid numeric payload requests to `POST /api/books`, pushing the 5xx rate above `50%` at `>0.5 req/s` for over 2 minutes and transitioning the alert rule to **`Firing`**.
+
+![Grafana Alert Firing](screenshots/08-grafana-alert-rule.png)
+
+---
+
 # SET A — ESE Question Paper SSED (AI316B)
 
 ## Task: Deployment of Fullstack Applications in Kubernetes
