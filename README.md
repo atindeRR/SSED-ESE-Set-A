@@ -213,3 +213,119 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+# Solution & Deployment Guide
+
+## Student & Submission Details
+
+| Field | Details |
+|---|---|
+| Name | Shivam Kumar |
+| University Roll Number | `202401100300233` |
+| Forked Repository | https://github.com/shivamishra12/SSED-ESE-Set-A |
+| Upstream Repository | https://github.com/atindeRR/SSED-ESE-Set-A |
+| Cluster | Kind (`bookstore-cluster`, Kubernetes `v1.37.0`) |
+
+## 1. Architecture & Components
+
+- **Frontend (`frontend/`):** React + Vite multi-stage build ([frontend/Dockerfile](frontend/Dockerfile)) served by Nginx ([frontend/nginx.conf](frontend/nginx.conf)), which proxies `/api/`, `/health`, and `/metrics` to `http://backend:3000` via Kubernetes Service DNS.
+- **Backend (`backend/`):** Node.js 20 Alpine Express API ([backend/Dockerfile](backend/Dockerfile), [backend/src/server.js](backend/src/server.js)) running as non-root `appuser` on port `3000`, instrumented with `prom-client` (`http_requests_total` and default Node.js process metrics), DB connection retry logic, `/health` DB connectivity check, and `/api/simulate-error` for controlled 5xx alert verification.
+- **Database:** PostgreSQL 16 (`postgres:16-alpine`) backed by a `1Gi` `PersistentVolumeClaim` (`postgres-pvc`).
+- **Monitoring Stack (`monitoring` namespace):**
+  - **Prometheus:** Scrapes `bookstore-backend` (`backend.bookstore.svc.cluster.local:3000/metrics`), `kube-state-metrics`, and Kubernetes kubelet cAdvisor (`/metrics/cadvisor`).
+  - **kube-state-metrics:** Exposes Kubernetes Pod/Deployment readiness metrics.
+  - **Grafana:** Provisioned with the Prometheus datasource, the **Online Bookstore Monitoring** dashboard ([grafana/online-bookstore-monitoring.json](grafana/online-bookstore-monitoring.json)), and the **High HTTP 5xx Error Rate (>5% for 2m)** alert rule ([grafana/alert-rule.yaml](grafana/alert-rule.yaml)).
+
+## 2. Container Images
+
+| Component | Image Tag | Registry Link | Dockerfile |
+|---|---|---|---|
+| Backend API | `shivammishra12/bookstore-backend:v1` | https://hub.docker.com/r/shivammishra12/bookstore-backend | [backend/Dockerfile](backend/Dockerfile) |
+| Frontend UI | `shivammishra12/bookstore-frontend:v1` | https://hub.docker.com/r/shivammishra12/bookstore-frontend | [frontend/Dockerfile](frontend/Dockerfile) |
+
+Build and push commands:
+
+```bash
+docker build -t shivammishra12/bookstore-backend:v1 ./backend
+docker build -t shivammishra12/bookstore-frontend:v1 ./frontend
+docker push shivammishra12/bookstore-backend:v1
+docker push shivammishra12/bookstore-frontend:v1
+```
+
+## 3. Kubernetes Manifests (`k8s/`)
+
+- [k8s/00-namespace.yaml](k8s/00-namespace.yaml): `bookstore` namespace
+- [k8s/01-configmap.yaml](k8s/01-configmap.yaml): `bookstore-config` (`DB_HOST=postgres.bookstore.svc.cluster.local`, `DB_PORT=5432`, `DB_NAME=bookstore`, `PORT=3000`)
+- [k8s/02-secret.yaml](k8s/02-secret.yaml): `bookstore-secret` (`POSTGRES_USER`, `POSTGRES_PASSWORD`)
+- [k8s/03-database-pvc.yaml](k8s/03-database-pvc.yaml): `postgres-pvc` (`1Gi`, `ReadWriteOnce`)
+- [k8s/04-database.yaml](k8s/04-database.yaml): PostgreSQL `Deployment` and `ClusterIP` `Service` (`postgres`)
+- [k8s/05-backend.yaml](k8s/05-backend.yaml): Backend `Deployment` (CPU/memory requests & limits, `/health` liveness & readiness probes, `DATABASE_URL` injected from ConfigMap + Secret) and `ClusterIP` `Service` (`backend`)
+- [k8s/06-frontend.yaml](k8s/06-frontend.yaml): Frontend `Deployment` (requests/limits, probes) and `NodePort` `Service` (`30080`)
+- [k8s/07-ingress.yaml](k8s/07-ingress.yaml): NGINX `Ingress` (`bookstore-ingress`) routing `/` to `frontend:80`
+- [k8s/08-hpa.yaml](k8s/08-hpa.yaml): `HorizontalPodAutoscaler` (`backend-hpa`, 1–3 replicas at 75% CPU)
+- [k8s/09-monitoring.yaml](k8s/09-monitoring.yaml): `monitoring` namespace, Prometheus (with RBAC for cAdvisor), `kube-state-metrics`, and Grafana (with datasource, dashboard, and alert rule provisioning)
+- [k8s/10-grafana-dashboard-cm.yaml](k8s/10-grafana-dashboard-cm.yaml): ConfigMap holding [grafana/online-bookstore-monitoring.json](grafana/online-bookstore-monitoring.json)
+
+## 4. Reproduce Setup (Kind Cluster)
+
+```bash
+# 1. Load images into Kind cluster (if built locally)
+kind load docker-image shivammishra12/bookstore-backend:v1 --name bookstore-cluster
+kind load docker-image shivammishra12/bookstore-frontend:v1 --name bookstore-cluster
+
+# 2. Install NGINX Ingress Controller for Kind
+kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx/main/deploy/static/provider/kind/deploy.yaml
+
+# 3. Deploy Bookstore and Monitoring stacks
+kubectl apply -f k8s/
+
+# 4. Verify resources
+kubectl get pods,svc,pvc,ingress -n bookstore
+kubectl get pods,svc -n monitoring
+```
+
+## 5. Application & Monitoring URLs
+
+| Service | Access URL | Notes |
+|---|---|---|
+| Bookstore Frontend (Ingress) | http://localhost | Routes `/` via `bookstore-ingress` |
+| Bookstore Frontend (NodePort) | http://localhost:30080 | Direct NodePort access |
+| Backend Health | http://localhost/health | Checks PostgreSQL connectivity |
+| Backend Metrics | http://localhost/metrics | Proxied Prometheus metrics |
+| Prometheus UI | http://localhost:30090 | Targets & PromQL console |
+| Grafana UI | http://localhost:30300 | Default login: `admin` / `admin` |
+
+## 6. PromQL Queries & Explanations
+
+1. **HTTP Request Rate (`sum(rate(http_requests_total[5m]))`):**
+   Computes the per-second rate of incoming HTTP requests across all routes and status codes averaged over a 5-minute sliding window. Observed value during verification: `~0.449 req/s`.
+2. **HTTP Requests by Status Code (`sum by (status_code) (http_requests_total)`):**
+   Aggregates total cumulative HTTP responses grouped by HTTP status code (`200`, `201`, `500`), enabling immediate visibility into successful requests vs. server errors.
+3. **Container CPU Usage in `bookstore` Namespace (`sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))`):**
+   Measures total CPU cores consumed per second by application containers in the `bookstore` namespace (excluding cgroup parent/pause `POD` containers). Observed value during verification: `~0.0209 cores`.
+
+## 7. Grafana Dashboard & Alerting
+
+- **Dashboard:** `Online Bookstore Monitoring` ([grafana/online-bookstore-monitoring.json](grafana/online-bookstore-monitoring.json)) includes:
+  1. *HTTP Request Rate Over Time* (`sum(rate(http_requests_total[5m]))`)
+  2. *HTTP Requests Grouped by Status Code* (`sum by (status_code) (http_requests_total)`)
+  3. *Backend CPU Usage* (`container_cpu_usage_seconds_total` for `backend` and `bookstore` namespace)
+  4. *Backend Pod Availability / Readiness* (`sum(kube_pod_status_ready{namespace="bookstore", condition="true", pod=~"backend-.*"})`)
+- **Alert Rule:** `High HTTP 5xx Error Rate (>5% for 2m)` ([grafana/alert-rule.yaml](grafana/alert-rule.yaml)), evaluated every `30s` with a `2m` pending window (`for: 2m`):
+  - **Query A (5xx %):** `((sum(rate(http_requests_total{status_code=~"5.."}[2m])) or vector(0)) / clamp_min(sum(rate(http_requests_total[2m])), 0.001)) * 100`
+  - **Query B (Traffic volume):** `sum(rate(http_requests_total[2m]))`
+  - **Condition C:** Fires only when `A > 5` **AND** `B > 0.05` req/s. The minimum-traffic condition (`B > 0.05`) prevents false positives during idle periods when few or no requests are served.
+  - **Controlled Test:** Triggered `GET /api/simulate-error` alongside `GET /api/books` for ~2.5 minutes; Grafana transitioned the rule from `Pending` (`C0=32.07%, C1=0.60 req/s`) -> `Alerting` (`C0=52.38%, C1=1.00 req/s`) -> `Normal` (`C0=0.37%`) once traffic recovered.
+
+## 8. Verification Screenshots
+
+- [Campus Bookstore UI & Demo Order](screenshots/01-bookstore-app.png)
+- [Prometheus Targets UP](screenshots/02-prometheus-targets.png)
+- [PromQL Query 1 — Request Rate](screenshots/03-prometheus-query1.png)
+- [PromQL Query 2 — Status Codes](screenshots/04-prometheus-query2.png)
+- [PromQL Query 3 — Container CPU Usage](screenshots/05-prometheus-query3.png)
+- [Grafana Dashboard — Online Bookstore Monitoring](screenshots/06-grafana-dashboard.png)
+- [Grafana Alert Rule — Firing & Recovery History](screenshots/07-grafana-alert-rule.png)
+
