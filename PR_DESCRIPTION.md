@@ -1,7 +1,7 @@
 # Pull Request Description (Copy into GitHub PR)
 
-**Student Name:** `<YOUR NAME>`  
-**University Roll Number:** `<YOUR ROLL NUMBER>`  
+**Student Name:** `Shubham Kumar`  
+**University Roll Number:** `202401100300244`  
 **Course / Exam:** SSED (AI316B) — Set A ESE  
 **Forked Repository URL:** `https://github.com/shubh0034/SSED-ESE-Set-A`
 
