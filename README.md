@@ -60,7 +60,6 @@ Everything is in `k8s/`, applied in filename order with `kubectl apply -f k8s/`:
 | `05-backend.yaml` | Backend Deployment + ClusterIP Service |
 | `06-frontend.yaml` | Frontend Deployment + ClusterIP Service |
 | `07-ingress.yaml` | Ingress for the frontend (ingress-nginx) |
-| `08-hpa.yaml` | HPA for the backend (see note at the bottom, not applied) |
 
 Things I want to point out:
 
@@ -204,6 +203,5 @@ So if you edit `prometheus/prometheus.yml` or the Grafana files, regenerate the 
 
 ## Notes
 
-- I used Docker Desktop's built-in Kubernetes since the paper allows "Minikube, Kind, or any available Kubernetes cluster". Prometheus and Grafana are exposed as LoadBalancer services because Docker Desktop maps those ports to localhost directly (9090 was also taken on my machine by an old container, which I removed).
-- `k8s/08-hpa.yaml` is there for completeness but I did not apply it: it needs metrics-server, which is not installed in this cluster and is not part of the graded tasks.
+- I used Docker Desktop's built-in Kubernetes since the paper allows "Minikube, Kind, or any available Kubernetes cluster". Prometheus and Grafana are exposed as LoadBalancer services because Docker Desktop maps those ports to localhost directly.
 - All screenshots are numbered in the order of the story: 01 frontend, 02 Prometheus targets, 03–05 the three PromQL queries, 06 dashboard, 07–12 the alert lifecycle.
