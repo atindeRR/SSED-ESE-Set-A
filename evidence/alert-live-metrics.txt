@@ -1,0 +1,29 @@
+Fri Dec 18 04:25:55 UTC 2026
+Prometheus evaluation of the provisioned Grafana alert expression (percent)
+[
+  {
+    "metric": {},
+    "value": [
+      1797567955.741,
+      "57.07087927008116"
+    ]
+  }
+]
+
+Live HTTP 503 counter from the demo route
+[
+  {
+    "metric": {
+      "__name__": "http_requests_total",
+      "instance": "backend.bookstore.svc.cluster.local:3000",
+      "job": "bookstore-backend",
+      "method": "GET",
+      "route": "/_alert-demo",
+      "status_code": "503"
+    },
+    "value": [
+      1797567955.752,
+      "354"
+    ]
+  }
+]

@@ -1,0 +1,19 @@
+# Optional. Apply explicitly if the cluster has an nginx Ingress controller.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: bookstore
+  namespace: bookstore
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: bookstore.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port:
+                  name: http

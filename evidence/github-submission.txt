@@ -1,0 +1,14 @@
+{
+  "baseRefName": "main",
+  "headRefName": "codex/set-a-bookstore",
+  "headRefOid": "7804330a3f9095c1263f050c113b0e29ef15a4b2",
+  "headRepositoryOwner": {
+    "id": "U_kgDOC00UGA",
+    "name": "Abhishek Tripathi",
+    "login": "AbhishekTripathi2005"
+  },
+  "isDraft": true,
+  "number": 3,
+  "state": "OPEN",
+  "url": "https://github.com/atindeRR/SSED-ESE-Set-A/pull/3"
+}

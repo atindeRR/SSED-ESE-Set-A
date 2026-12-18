@@ -1,0 +1,6 @@
+The push refers to repository [docker.io/abhishektri2005/bookstore-backend]
+87b4ea1ca778: Pushed
+3925fb430759: Pushed
+84c7aade4c69: Pushed
+026be7eeac0f: Pushed
+v1.0: digest: sha256:1123db73e3eedfdc21a86f24b8e9a19c2123c3ca226f15cfe86011b3e8e9d877 size: 856

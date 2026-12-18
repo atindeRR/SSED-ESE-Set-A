@@ -1,0 +1,1 @@
+Sent 240 catalogue requests and 24 validation requests.

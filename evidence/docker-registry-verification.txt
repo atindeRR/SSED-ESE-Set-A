@@ -1,0 +1,6 @@
+abhishektri2005/bookstore-frontend:v1.0
+HTTP/2 200
+docker-content-digest: sha256:93f94b9ad4496c71b7c04e1b55c29f3d848463f65119b848f2d5ecd80366fe08
+abhishektri2005/bookstore-backend:v1.0
+HTTP/2 200
+docker-content-digest: sha256:1123db73e3eedfdc21a86f24b8e9a19c2123c3ca226f15cfe86011b3e8e9d877

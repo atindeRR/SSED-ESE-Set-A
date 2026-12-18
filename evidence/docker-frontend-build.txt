@@ -1,0 +1,84 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 312B 0.0s done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/nginx:1.28-alpine
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:22-alpine
+#3 DONE 0.1s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 75B 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 DONE 0.0s
+
+#6 [stage-1 1/3] FROM docker.io/library/nginx:1.28-alpine@sha256:a8b39bd9cf0f83869a2162827a0caf6137ddf759d50a171451b335cecc87d236
+#6 resolve docker.io/library/nginx:1.28-alpine@sha256:a8b39bd9cf0f83869a2162827a0caf6137ddf759d50a171451b335cecc87d236 0.1s done
+#6 CACHED
+
+#7 [build 1/6] FROM docker.io/library/node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400
+#7 resolve docker.io/library/node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 0.1s done
+#7 DONE 0.1s
+
+#8 [build 2/6] WORKDIR /app
+#8 CACHED
+
+#5 [internal] load build context
+#5 transferring context: 60.14kB 0.1s done
+#5 DONE 0.1s
+
+#9 [build 3/6] COPY package.json package-lock.json ./
+#9 DONE 0.1s
+
+#10 [stage-1 2/3] COPY nginx.conf /etc/nginx/conf.d/default.conf
+#10 DONE 0.1s
+
+#11 [build 4/6] RUN npm ci --no-audit --no-fund
+#11 69.03
+#11 69.03 added 63 packages in 1m
+#11 69.03 npm notice
+#11 69.03 npm notice New major version of npm available! 10.9.9 -> 12.2.3
+#11 69.03 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#11 69.03 npm notice To update run: npm install -g npm@12.2.3
+#11 69.03 npm notice
+#11 DONE 69.1s
+
+#12 [build 5/6] COPY . .
+#12 DONE -0.4s
+
+#13 [build 6/6] RUN npm run build
+#13 0.624
+#13 0.624 > bookstore-frontend@1.0.0 build
+#13 0.624 > vite build
+#13 0.624
+#13 0.869 vite v5.4.21 building for production...
+#13 0.924 transforming...
+#13 1.395 ✓ 30 modules transformed.
+#13 1.477 rendering chunks...
+#13 1.483 computing gzip size...
+#13 1.491 dist/index.html                   0.17 kB │ gzip:  0.15 kB
+#13 1.491 dist/assets/index-B8Obe3SH.css    0.55 kB │ gzip:  0.33 kB
+#13 1.491 dist/assets/index-DJ0XGU3U.js   143.45 kB │ gzip: 46.27 kB
+#13 1.491 ✓ built in 596ms
+#13 DONE 1.6s
+
+#14 [stage-1 3/3] COPY --from=build /app/dist /usr/share/nginx/html
+#14 DONE 0.1s
+
+#15 exporting to image
+#15 exporting layers
+#15 exporting layers 0.2s done
+#15 exporting manifest sha256:cfe6e1f6c458142b3d6e786b696290ee3c9ad2a531e38f359c98622771b778ba 0.0s done
+#15 exporting config sha256:4be93684920504378fa024b8729000781957f0814fabbd51de4cb81f3c5dfb03 0.0s done
+#15 exporting attestation manifest sha256:f0d92d12c0107b749c0926b3f87c38059756892c726c270afed6ca200dd0fb1b 0.0s done
+#15 exporting manifest list sha256:93f94b9ad4496c71b7c04e1b55c29f3d848463f65119b848f2d5ecd80366fe08
+#15 exporting manifest list sha256:93f94b9ad4496c71b7c04e1b55c29f3d848463f65119b848f2d5ecd80366fe08 0.0s done
+#15 naming to docker.io/abhishektri2005/bookstore-frontend:v1.0 done
+#15 unpacking to docker.io/abhishektri2005/bookstore-frontend:v1.0 0.1s done
+#15 DONE 0.4s
+abhishektri2005/bookstore-frontend:v1.0 sha256:93f94b9ad4496c71b7c04e1b55c29f3d848463f65119b848f2d5ecd80366fe08 92708471 bytes

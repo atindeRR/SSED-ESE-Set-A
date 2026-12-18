@@ -1,0 +1,56 @@
+namespace/bookstore-monitoring created
+secret/grafana-admin created
+configmap/kubelet-ca created
+configmap/prometheus-config created
+configmap/grafana-datasource created
+configmap/grafana-dashboard-provider created
+configmap/grafana-dashboard created
+configmap/grafana-alerts created
+serviceaccount/prometheus created
+clusterrole.rbac.authorization.k8s.io/bookstore-prometheus-kubelet-metrics created
+clusterrolebinding.rbac.authorization.k8s.io/bookstore-prometheus-kubelet-metrics created
+service/prometheus created
+deployment.apps/prometheus created
+serviceaccount/kube-state-metrics created
+role.rbac.authorization.k8s.io/bookstore-pod-metrics created
+rolebinding.rbac.authorization.k8s.io/bookstore-pod-metrics created
+service/kube-state-metrics created
+deployment.apps/kube-state-metrics created
+service/grafana created
+deployment.apps/grafana created
+Waiting for deployment "prometheus" rollout to finish: 0 of 1 updated replicas are available...
+Waiting for deployment spec update to be observed...
+Waiting for deployment spec update to be observed...
+Waiting for deployment "prometheus" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "prometheus" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "prometheus" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "prometheus" rollout to finish: 1 old replicas are pending termination...
+deployment "prometheus" successfully rolled out
+Waiting for deployment "kube-state-metrics" rollout to finish: 0 of 1 updated replicas are available...
+deployment "kube-state-metrics" successfully rolled out
+Waiting for deployment "grafana" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "grafana" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "grafana" rollout to finish: 1 old replicas are pending termination...
+deployment "grafana" successfully rolled out
+namespace/bookstore-monitoring unchanged
+configmap/kubelet-ca configured
+configmap/prometheus-config unchanged
+configmap/grafana-datasource unchanged
+configmap/grafana-dashboard-provider unchanged
+configmap/grafana-dashboard unchanged
+configmap/grafana-alerts unchanged
+serviceaccount/prometheus unchanged
+clusterrole.rbac.authorization.k8s.io/bookstore-prometheus-kubelet-metrics unchanged
+clusterrolebinding.rbac.authorization.k8s.io/bookstore-prometheus-kubelet-metrics unchanged
+service/prometheus unchanged
+deployment.apps/prometheus unchanged
+serviceaccount/kube-state-metrics unchanged
+role.rbac.authorization.k8s.io/bookstore-pod-metrics unchanged
+rolebinding.rbac.authorization.k8s.io/bookstore-pod-metrics unchanged
+service/kube-state-metrics unchanged
+deployment.apps/kube-state-metrics unchanged
+service/grafana unchanged
+deployment.apps/grafana unchanged
+deployment "prometheus" successfully rolled out
+deployment "kube-state-metrics" successfully rolled out
+deployment "grafana" successfully rolled out

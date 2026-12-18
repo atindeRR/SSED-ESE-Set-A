@@ -1,0 +1,319 @@
+Set A verification at 2026-12-18 04:21:52 UTC
+NAME                            READY   STATUS    RESTARTS      AGE
+pod/backend-587fff76fc-2cc2b    1/1     Running   2 (64s ago)   3m13s
+pod/frontend-796b54d4fb-g2z6m   1/1     Running   0             3m13s
+pod/postgres-96d6c996-ksrbz     1/1     Running   0             2m31s
+
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/backend    1/1     1            1           6m
+deployment.apps/frontend   1/1     1            1           6m
+deployment.apps/postgres   1/1     1            1           6m
+
+NAME               TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE
+service/backend    ClusterIP   10.111.41.118    <none>        3000/TCP       6m
+service/frontend   NodePort    10.105.94.14     <none>        80:31213/TCP   5m37s
+service/postgres   ClusterIP   10.104.103.113   <none>        5432/TCP       6m
+
+NAME                                  STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/postgres-data   Bound    pvc-6746300e-2b80-4d17-b102-21d31d7963e1   1Gi        RWO            standard       <unset>                 6m
+apiVersion: v1
+data:
+  PORT: "3000"
+  POSTGRES_DB: bookstore
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: "5432"
+kind: ConfigMap
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"v1","data":{"PORT":"3000","POSTGRES_DB":"bookstore","POSTGRES_HOST":"postgres","POSTGRES_PORT":"5432"},"kind":"ConfigMap","metadata":{"annotations":{},"name":"bookstore-config","namespace":"bookstore"}}
+  creationTimestamp: "2026-12-18T04:15:51Z"
+  name: bookstore-config
+  namespace: bookstore
+  resourceVersion: "22566"
+  uid: 1c94c189-c183-4ea5-97f0-dadbd4f45bf4
+Name:         bookstore-db
+Namespace:    bookstore
+Labels:       <none>
+Annotations:  <none>
+
+Type:  Opaque
+
+Data
+====
+POSTGRES_PASSWORD:  48 bytes
+POSTGRES_USER:      9 bytes
+deployment "postgres" successfully rolled out
+deployment "backend" successfully rolled out
+deployment "frontend" successfully rolled out
+NAME                                      READY   STATUS    RESTARTS   AGE
+pod/grafana-f4d446568-l7m8g               1/1     Running   0          3m15s
+pod/kube-state-metrics-67475768dd-h2cqf   1/1     Running   0          110s
+pod/prometheus-6584ff884c-prrnb           1/1     Running   0          67s
+
+NAME                                 READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/grafana              1/1     1            1           6m26s
+deployment.apps/kube-state-metrics   1/1     1            1           6m26s
+deployment.apps/prometheus           1/1     1            1           6m27s
+
+NAME                         TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)    AGE
+service/grafana              ClusterIP   10.105.164.227   <none>        3000/TCP   6m26s
+service/kube-state-metrics   ClusterIP   10.106.254.228   <none>        8080/TCP   6m26s
+service/prometheus           ClusterIP   10.102.107.138   <none>        9090/TCP   6m27s
+
+Catalogue and order through http://127.0.0.1:8080
+[
+  {
+    "id": 1,
+    "title": "The Kubernetes Book",
+    "author": "Nigel Poulton",
+    "price": "29.99",
+    "created_at": "2026-12-18T04:19:10.347Z"
+  },
+  {
+    "id": 2,
+    "title": "Designing Data-Intensive Applications",
+    "author": "Martin Kleppmann",
+    "price": "45.00",
+    "created_at": "2026-12-18T04:19:10.347Z"
+  }
+]
+HTTP 201
+{
+  "message": "Demo order accepted",
+  "bookIds": [
+    1
+  ],
+  "orderId": "ORD-1797567714821"
+}
+
+Backend health and metrics from the backend Pod
+{"status":"ok"}
+process_cpu_seconds_total 0.65721
+process_resident_memory_bytes 73236480
+http_requests_total{method="GET",route="/health",status_code="200"} 21
+http_requests_total{method="GET",route="/api/books",status_code="200"} 23
+http_requests_total{method="GET",route="/metrics",status_code="200"} 4
+http_requests_total{method="POST",route="/api/books",status_code="400"} 2
+http_requests_total{method="POST",route="/api/orders",status_code="201"} 1
+
+Prometheus targets
+[
+  {
+    "job": "bookstore-backend",
+    "url": "http://backend.bookstore.svc.cluster.local:3000/metrics",
+    "health": "up",
+    "lastError": ""
+  },
+  {
+    "job": "kube-state-metrics",
+    "url": "http://kube-state-metrics.bookstore-monitoring.svc.cluster.local:8080/metrics",
+    "health": "up",
+    "lastError": ""
+  },
+  {
+    "job": "kubelet-cadvisor",
+    "url": "https://192.168.49.2:10250/metrics/cadvisor",
+    "health": "up",
+    "lastError": ""
+  }
+]
+
+sum(rate(http_requests_total[5m]))
+[
+  {
+    "metric": {},
+    "value": [
+      1797567715.505,
+      "0.1315775054324207"
+    ]
+  }
+]
+
+sum by (status_code) (http_requests_total)
+[
+  {
+    "metric": {
+      "status_code": "200"
+    },
+    "value": [
+      1797567715.519,
+      "38"
+    ]
+  },
+  {
+    "metric": {
+      "status_code": "400"
+    },
+    "value": [
+      1797567715.519,
+      "1"
+    ]
+  }
+]
+
+sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+[
+  {
+    "metric": {},
+    "value": [
+      1797567715.532,
+      "0.002765097777777778"
+    ]
+  }
+]
+
+sum(rate(container_cpu_usage_seconds_total{namespace="bookstore",container="backend"}[5m]))
+[
+  {
+    "metric": {},
+    "value": [
+      1797567715.548,
+      "0.001315737777777778"
+    ]
+  }
+]
+
+sum(kube_pod_status_ready{namespace="bookstore",condition="true"} and on (namespace,pod) kube_pod_labels{namespace="bookstore",label_app="backend"})
+[
+  {
+    "metric": {},
+    "value": [
+      1797567715.563,
+      "1"
+    ]
+  }
+]
+
+Grafana data source, dashboard and alert
+{
+  "database": "ok",
+  "version": "12.1.1",
+  "commit": "df5de8219b41d1e639e003bf5f3a85913761d167"
+}
+{
+  "details": {
+    "application": "Prometheus",
+    "features": {
+      "rulerApiEnabled": false
+    }
+  },
+  "message": "Successfully queried the Prometheus API.",
+  "status": "OK"
+}
+{
+  "title": "Online Bookstore Monitoring",
+  "uid": "bookstore-monitoring",
+  "panels": [
+    "HTTP request rate",
+    "HTTP requests by status code",
+    "Backend CPU usage",
+    "Backend Pods ready"
+  ]
+}
+{
+  "title": "Bookstore High HTTP 5xx Error Rate",
+  "uid": "bookstore-http-5xx",
+  "ruleGroup": "Bookstore HTTP",
+  "condition": "B",
+  "for": "2m",
+  "noDataState": "OK",
+  "data": [
+    {
+      "refId": "A",
+      "queryType": "",
+      "relativeTimeRange": {
+        "from": 300,
+        "to": 0
+      },
+      "datasourceUid": "bookstore-prometheus",
+      "model": {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "bookstore-prometheus"
+        },
+        "editorMode": "code",
+        "expr": "(\n  100 * (sum(rate(http_requests_total{route!~\"/health|/metrics\",status_code=~\"5..\"}[5m])) or vector(0))\n  / clamp_min(sum(rate(http_requests_total{route!~\"/health|/metrics\"}[5m])), 0.001)\n) * (sum(rate(http_requests_total{route!~\"/health|/metrics\"}[5m])) >= bool 0.05) or vector(0)",
+        "instant": true,
+        "intervalMs": 15000,
+        "maxDataPoints": 43200,
+        "range": false,
+        "refId": "A"
+      }
+    },
+    {
+      "refId": "B",
+      "queryType": "",
+      "relativeTimeRange": {
+        "from": 0,
+        "to": 0
+      },
+      "datasourceUid": "__expr__",
+      "model": {
+        "conditions": [
+          {
+            "evaluator": {
+              "params": [
+                5
+              ],
+              "type": "gt"
+            },
+            "operator": {
+              "type": "and"
+            },
+            "query": {
+              "params": [
+                "B"
+              ]
+            },
+            "reducer": {
+              "params": [],
+              "type": "last"
+            },
+            "type": "query"
+          }
+        ],
+        "datasource": {
+          "type": "__expr__",
+          "uid": "__expr__"
+        },
+        "expression": "A",
+        "intervalMs": 1000,
+        "maxDataPoints": 43200,
+        "refId": "B",
+        "type": "threshold"
+      }
+    }
+  ]
+}
+{
+  "name": "Bookstore HTTP",
+  "interval": 30,
+  "rules": [
+    {
+      "name": "Bookstore High HTTP 5xx Error Rate",
+      "state": "inactive",
+      "health": "ok",
+      "lastEvaluation": "2026-12-18T04:21:40Z",
+      "alerts": [
+        {
+          "labels": {
+            "alertname": "Bookstore High HTTP 5xx Error Rate",
+            "grafana_folder": "Bookstore",
+            "service": "bookstore",
+            "severity": "warning"
+          },
+          "annotations": {
+            "description": "Evaluates five-minute rates when application traffic is at least 0.05 requests per second.",
+            "summary": "Bookstore 5xx error rate has exceeded 5% for two minutes."
+          },
+          "state": "Normal",
+          "activeAt": "2026-12-18T04:19:40Z",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}
+
+All deployment and monitoring checks passed.

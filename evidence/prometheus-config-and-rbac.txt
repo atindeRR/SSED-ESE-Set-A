@@ -1,0 +1,14 @@
+Prometheus config syntax:
+Checking /etc/prometheus/prometheus.yml
+ SUCCESS: /etc/prometheus/prometheus.yml is valid prometheus config file syntax
+
+
+Kubelet metrics permission:
+Warning: resource 'nodes' is not namespace scoped
+
+yes
+
+Kubelet proxy permission:
+Warning: resource 'nodes' is not namespace scoped
+
+no

@@ -213,3 +213,70 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+## Set A implementation
+
+Abhishek Tripathi · University roll number `202401100300010` · CSE AI, Section A
+
+The React frontend is built with Vite and served by Nginx. Browser requests to `/api/` pass through Nginx to the `backend` ClusterIP Service. The API uses PostgreSQL through the `postgres` ClusterIP Service and initializes the catalogue after it can authenticate. PostgreSQL mounts `postgres-data` and uses a single, recreate-on-update Deployment. The demo order endpoint returns an order ID and the submitted book IDs.
+
+| Resource | URL |
+|---|---|
+| GitHub fork | [AbhishekTripathi2005/SSED-ESE-Set-A](https://github.com/AbhishekTripathi2005/SSED-ESE-Set-A) |
+| Examination pull request | [atindeRR/SSED-ESE-Set-A #3](https://github.com/atindeRR/SSED-ESE-Set-A/pull/3) |
+| Frontend image | [abhishektri2005/bookstore-frontend:v1.0](https://hub.docker.com/r/abhishektri2005/bookstore-frontend/tags) |
+| Backend image | [abhishektri2005/bookstore-backend:v1.0](https://hub.docker.com/r/abhishektri2005/bookstore-backend/tags) |
+| Application | [http://127.0.0.1:8080](http://127.0.0.1:8080/) |
+| Prometheus targets | [http://127.0.0.1:9090/targets](http://127.0.0.1:9090/targets) |
+| Grafana dashboard | [Online Bookstore Monitoring](http://127.0.0.1:3001/d/bookstore-monitoring/online-bookstore-monitoring) |
+
+The loopback URLs work on the machine running the cluster while the port-forwards are active. The verified frontend NodePort from WSL was [http://192.168.49.2:31213](http://192.168.49.2:31213/). After redeploying, get the node IP with `minikube -p minikube ip` and the assigned port with `kubectl -n bookstore get service frontend`. The deploy script uses the `minikube` context by default. Set `KUBE_CONTEXT` explicitly to deploy elsewhere.
+
+### Build and run with Docker Compose
+
+Run the commands in WSL from the repository root. For a fresh Compose deployment, generate a local hex password and keep `.env` for subsequent starts of the same PostgreSQL volume.
+
+```bash
+if [ ! -e .env ]; then
+  (umask 077; printf 'POSTGRES_PASSWORD=%s\n' "$(openssl rand -hex 24)" > .env)
+fi
+docker compose -p ssed-set-a up -d --build --wait
+curl --fail http://127.0.0.1:8081/api/books
+```
+
+Compose exposes only Nginx on `127.0.0.1:8081`. The Dockerfiles install dependencies from the committed npm lockfiles. To build the two tagged images directly, run `docker build -t abhishektri2005/bookstore-frontend:v1.0 frontend` and `docker build -t abhishektri2005/bookstore-backend:v1.0 backend`.
+
+### Deploy and verify on Minikube
+
+```bash
+minikube start -p minikube
+bash scripts/deploy.sh all
+bash scripts/port-forward.sh
+```
+
+Keep the port-forward terminal open. In a second WSL terminal, run the following commands. Allow at least two Prometheus scrapes before verification.
+
+```bash
+bash scripts/generate-traffic.sh 40 1
+bash scripts/verify.sh
+```
+
+`deploy.sh` renders the database Secret template with a generated password on first deployment and reuses the existing Secret on later runs. Keep the Secret and PVC together across redeployments. The `bookstore-config` ConfigMap provides the database hostname, database name and both application and database ports. The backend builds `DATABASE_URL` from the Secret and ConfigMap. For an existing Nginx Ingress controller, run `ENABLE_INGRESS=1 bash scripts/deploy.sh app` and resolve `bookstore.local` to that controller's address.
+
+### Monitoring and PromQL
+
+Prometheus scrapes the API in `bookstore` and discovers kubelet cAdvisor endpoints for container CPU. It verifies the serving certificate with Minikube's dedicated kubelet CA and authenticates using its service account, which has `get` on `nodes/metrics` and can list and watch nodes. On another Kubernetes context, set `KUBELET_CA_FILE` to the kubelet serving CA bundle. That cluster's node addresses must match its kubelet certificates and its kubelets must support token authentication and webhook authorization. kube-state-metrics lists and watches Pods in `bookstore` for the dashboard readiness panel. Grafana and Prometheus use local forwards to their ClusterIP Services. Restart their Deployments after changing startup configuration in the provisioning files. Prometheus history and the Grafana local runtime database are ephemeral across Pod replacement.
+
+| Query | Interpretation |
+|---|---|
+| `sum(rate(http_requests_total[5m]))` | Backend HTTP requests per second over the last five minutes, including probes and scrapes. |
+| `sum by (status_code) (http_requests_total)` | Current cumulative HTTP responses grouped by status code. A backend process restart resets its counters. |
+| `sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))` | Total CPU use in cores for the application containers. A value of `0.025` equals 25 millicores. |
+
+The [dashboard JSON](grafana/bookstore-dashboard.json) is provisioned on startup. To import it manually in another Grafana, first configure a Prometheus data source with the UID `bookstore-prometheus`, then import the JSON. The CPU panel selects the backend container. The readiness panel counts Kubernetes Pods labeled `app=backend` whose Ready condition is true.
+
+The [Grafana-managed alert](grafana/alerts.yaml) calculates the share of real application responses with `status_code` in `5xx` over five minutes. It excludes `/health` and `/metrics` and requires at least `0.05` requests per second before the 5% threshold can trigger. Grafana evaluates it every 30 seconds and fires after two continuous minutes above threshold. To reproduce the controlled test on the local exam cluster, keep the Grafana forward open and run `bash scripts/demo-alert.sh`. The script enables the test route in the backend temporarily, calls it from loopback inside the Pod, records the rule's state, and removes the test setting on exit. Expect two backend rollouts during the demo.
+
+See the [submission report](SUBMISSION.md) and [live verification evidence](evidence/) for the recorded results.
