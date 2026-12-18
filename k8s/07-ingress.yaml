@@ -1,0 +1,22 @@
+# Optional Ingress manifest (requires an Ingress controller such as ingress-nginx).
+# On Docker Desktop without an Ingress controller installed, the frontend is exposed
+# directly via NodePort on http://localhost:30080 (defined in k8s/06-frontend.yaml).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: bookstore-ingress
+  namespace: bookstore
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+spec:
+  rules:
+    - host: bookstore.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port:
+                  number: 80
