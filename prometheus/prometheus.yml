@@ -1,0 +1,24 @@
+# Scrape job for the Online Bookstore backend.
+# Prometheus discovers the Endpoints of Service "backend" in namespace "bookstore"
+# (one target per backend Pod) and scrapes /metrics on the port named "http" (3000).
+# The same job is embedded in prometheus/monitoring-values.yaml, which is how it is
+# loaded into the Prometheus installed by kube-prometheus-stack.
+scrape_configs:
+  - job_name: bookstore-backend
+    metrics_path: /metrics
+    scrape_interval: 15s
+    kubernetes_sd_configs:
+      - role: endpoints
+        namespaces:
+          names: [bookstore]
+    relabel_configs:
+      - source_labels: [__meta_kubernetes_service_name]
+        action: keep
+        regex: backend
+      - source_labels: [__meta_kubernetes_endpoint_port_name]
+        action: keep
+        regex: http
+      - source_labels: [__meta_kubernetes_namespace]
+        target_label: namespace
+      - source_labels: [__meta_kubernetes_pod_name]
+        target_label: pod

@@ -6,6 +6,8 @@ import client from 'prom-client';
 const app = express();
 const port = Number(process.env.PORT || 3000);
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+// Without this, an idle-connection error (e.g. the DB going away) crashes the whole process
+pool.on('error', err => console.error('Idle PostgreSQL client error', err.message));
 app.use(cors());
 app.use(express.json());
 

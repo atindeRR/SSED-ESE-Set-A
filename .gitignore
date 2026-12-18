@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+# Real secrets never go in Git; only the *.example template does
+k8s/secret.local.yaml
+
+# Evidence is submitted separately (Moodle), not in Git
+docs/screenshots/
+docs/*.pdf

@@ -1,0 +1,11 @@
+# Non-sensitive settings only. Passwords live in the Secret.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bookstore-config
+  namespace: bookstore
+data:
+  PORT: "3000"
+  DB_HOST: postgres.bookstore.svc.cluster.local   # Kubernetes Service DNS name of the database
+  DB_PORT: "5432"
+  DB_NAME: bookstore
