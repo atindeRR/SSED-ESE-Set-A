@@ -200,5 +200,24 @@ Exported JSON: [monitoring/grafana-alert-rule.json](monitoring/grafana-alert-rul
 - **Controlled Incident Verification:** Sent controlled invalid requests (`POST /api/books` with non-numeric `price`) alongside normal `GET /api/books` traffic. The 5xx rate rose above 5% (8.66%–13.57%) with total traffic >0.7 req/s, transitioning the rule from `Normal` → `Pending` → **`Firing`** after 2 minutes.
 
 Screenshots:
+- Alert rules list (`Pending` before 2m threshold): [07-grafana-alert-rule.png](screenshots/07-grafana-alert-rule.png)
 - Alert rules list (`Firing`): [07-grafana-alert-firing.png](screenshots/07-grafana-alert-firing.png)
 - Alert rule evaluation details: [08-grafana-alert-detail.png](screenshots/08-grafana-alert-detail.png)
+
+---
+
+## Command & Installation Evidence Screenshots
+
+Every installation, build, deployment, verification, and Git command executed is documented in `screenshots/`:
+
+| Screenshot | Description |
+|---|---|
+| [cmd-01-tools-and-minikube.png](screenshots/cmd-01-tools-and-minikube.png) | Docker, kubectl, Minikube versions, cluster status, addons, and node status |
+| [cmd-02-docker-build-and-push.png](screenshots/cmd-02-docker-build-and-push.png) | Multi-stage Docker builds, image sizes, and Docker Hub pushes (`1.0.0`) |
+| [cmd-03-k8s-bookstore-deploy.png](screenshots/cmd-03-k8s-bookstore-deploy.png) | `kubectl apply -f k8s/` and all `bookstore` pods, services, PVC, Ingress, HPA, ConfigMap, Secret |
+| [cmd-04-bookstore-api-health-metrics.png](screenshots/cmd-04-bookstore-api-health-metrics.png) | Live `GET /api/books`, `POST /api/orders`, `GET /health`, and `GET /metrics` responses |
+| [cmd-05-monitoring-stack-deploy.png](screenshots/cmd-05-monitoring-stack-deploy.png) | Prometheus, `kube-state-metrics`, and Grafana deployment in `monitoring` namespace |
+| [cmd-06-prometheus-targets-promql.png](screenshots/cmd-06-prometheus-targets-promql.png) | Prometheus targets (`UP`) and CLI verification of all PromQL queries |
+| [cmd-07-grafana-api-and-alert.png](screenshots/cmd-07-grafana-api-and-alert.png) | Grafana Prometheus datasource, dashboard UID, and alert rule evaluation status |
+| [cmd-08-docker-compose-and-git.png](screenshots/cmd-08-docker-compose-and-git.png) | `docker compose config` validation, Git remote, status, and commit log |
+
