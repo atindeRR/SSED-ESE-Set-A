@@ -1,0 +1,37 @@
+$ kubectl get ns bookstore && echo "---" && kubectl get all -n bookstore -o wide && echo "---" && kubectl get pvc,configmap,secrets -n bookstore
+
+NAME        STATUS   AGE
+bookstore   Active   58m
+---
+NAME                            READY   STATUS    RESTARTS   AGE     IP            NODE       NOMINATED NODE   READINESS GATES
+pod/backend-7fd6fd8f85-h65hq    1/1     Running   0          8m25s   10.244.0.23   minikube   <none>           <none>
+pod/frontend-88b7f5456-57ppq    1/1     Running   0          55m     10.244.0.13   minikube   <none>           <none>
+pod/postgres-689bfc97b4-zvjp8   1/1     Running   0          34m     10.244.0.21   minikube   <none>           <none>
+
+NAME               TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE   SELECTOR
+service/backend    ClusterIP   10.97.138.94   <none>        3000/TCP       55m   app=backend
+service/frontend   NodePort    10.96.67.67    <none>        80:30080/TCP   55m   app=frontend
+service/postgres   ClusterIP   10.97.59.224   <none>        5432/TCP       58m   app=postgres
+
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                                    SELECTOR
+deployment.apps/backend    1/1     1            1           55m   backend      himanibhatt07/bookstore-backend:v1.0.1    app=backend
+deployment.apps/frontend   1/1     1            1           55m   frontend     himanibhatt07/bookstore-frontend:v1.0.0   app=frontend
+deployment.apps/postgres   1/1     1            1           58m   postgres     postgres:16-alpine                        app=postgres
+
+NAME                                  DESIRED   CURRENT   READY   AGE   CONTAINERS   IMAGES                                    SELECTOR
+replicaset.apps/backend-75c6c7bcd     0         0         0       55m   backend      himanibhatt07/bookstore-backend:v1.0.0    app=backend,pod-template-hash=75c6c7bcd
+replicaset.apps/backend-7fd6fd8f85    1         1         1       35m   backend      himanibhatt07/bookstore-backend:v1.0.1    app=backend,pod-template-hash=7fd6fd8f85
+replicaset.apps/backend-8c4f7c9d7     0         0         0       12m   backend      himanibhatt07/bookstore-backend:v1.0.1    app=backend,pod-template-hash=8c4f7c9d7
+replicaset.apps/backend-dddcc59d8     0         0         0       47m   backend      himanibhatt07/bookstore-backend:v1.0.0    app=backend,pod-template-hash=dddcc59d8
+replicaset.apps/frontend-88b7f5456    1         1         1       55m   frontend     himanibhatt07/bookstore-frontend:v1.0.0   app=frontend,pod-template-hash=88b7f5456
+replicaset.apps/postgres-689bfc97b4   1         1         1       58m   postgres     postgres:16-alpine                        app=postgres,pod-template-hash=689bfc97b4
+---
+NAME                                 STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/postgres-pvc   Bound    pvc-113716af-6ac5-4db5-927b-8c1b6b6f261b   1Gi        RWO            standard       <unset>                 58m
+
+NAME                         DATA   AGE
+configmap/bookstore-config   4      58m
+configmap/kube-root-ca.crt   1      58m
+
+NAME                     TYPE     DATA   AGE
+secret/postgres-secret   Opaque   2      58m

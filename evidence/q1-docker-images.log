@@ -1,0 +1,8 @@
+$ docker images --format "table {{.Repository}}\t{{.Tag}}\t{{.ID}}\t{{.Size}}" | grep -E "REPOSITORY|bookstore"
+
+REPOSITORY                               TAG                      IMAGE ID       SIZE
+himanibhatt07/bookstore-backend          latest                   9916cbf7639e   266MB
+himanibhatt07/bookstore-backend          v1.0.1                   9916cbf7639e   266MB
+himanibhatt07/bookstore-backend          v1.0.0                   867f3865d638   266MB
+himanibhatt07/bookstore-frontend         latest                   b7d727cff194   97.2MB
+himanibhatt07/bookstore-frontend         v1.0.0                   b7d727cff194   97.2MB

@@ -1,0 +1,11 @@
+$ kubectl cluster-info && echo "---" && kubectl get nodes -o wide && echo "---" && kubectl config current-context
+
+Kubernetes control plane is running at https://127.0.0.1:65208
+CoreDNS is running at https://127.0.0.1:65208/api/v1/namespaces/kube-system/services/kube-dns:dns/proxy
+
+To further debug and diagnose cluster problems, use 'kubectl cluster-info dump'.
+---
+NAME       STATUS   ROLES           AGE   VERSION   INTERNAL-IP    EXTERNAL-IP   OS-IMAGE                         KERNEL-VERSION             CONTAINER-RUNTIME
+minikube   Ready    control-plane   43d   v1.37.0   192.168.49.2   <none>        Debian GNU/Linux 12 (bookworm)   6.12.76-linuxkit (arm64)   containerd://2.3.4
+---
+minikube

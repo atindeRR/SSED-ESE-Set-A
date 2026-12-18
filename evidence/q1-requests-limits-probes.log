@@ -1,0 +1,132 @@
+$ kubectl describe deployments -n bookstore
+
+Name:                   backend
+Namespace:              bookstore
+CreationTimestamp:      Fri, 18 Dec 2026 10:18:22 +0530
+Labels:                 app=backend
+Annotations:            deployment.kubernetes.io/revision: 5
+Selector:               app=backend
+Replicas:               1 desired | 1 updated | 1 total | 1 available | 0 unavailable
+StrategyType:           RollingUpdate
+MinReadySeconds:        0
+RollingUpdateStrategy:  25% max unavailable, 25% max surge
+Pod Template:
+  Labels:  app=backend
+  Containers:
+   backend:
+    Image:      himanibhatt07/bookstore-backend:v1.0.1
+    Port:       3000/TCP (http)
+    Host Port:  0/TCP (http)
+    Limits:
+      cpu:     500m
+      memory:  256Mi
+    Requests:
+      cpu:      100m
+      memory:   128Mi
+    Liveness:   http-get http://:3000/health delay=15s timeout=1s period=15s successThreshold=1 failureThreshold=6
+    Readiness:  http-get http://:3000/health delay=5s timeout=1s period=10s successThreshold=1 failureThreshold=3
+    Environment:
+      PORT:               <set to the key 'PORT' of config map 'bookstore-config'>           Optional: false
+      POSTGRES_HOST:      <set to the key 'POSTGRES_HOST' of config map 'bookstore-config'>  Optional: false
+      POSTGRES_PORT:      <set to the key 'POSTGRES_PORT' of config map 'bookstore-config'>  Optional: false
+      POSTGRES_DB:        <set to the key 'POSTGRES_DB' of config map 'bookstore-config'>    Optional: false
+      POSTGRES_USER:      <set to the key 'POSTGRES_USER' in secret 'postgres-secret'>       Optional: false
+      POSTGRES_PASSWORD:  <set to the key 'POSTGRES_PASSWORD' in secret 'postgres-secret'>   Optional: false
+      DATABASE_URL:       postgresql://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@$(POSTGRES_HOST):$(POSTGRES_PORT)/$(POSTGRES_DB)
+    Mounts:               <none>
+  Volumes:                <none>
+  Node-Selectors:         <none>
+  Tolerations:            <none>
+Conditions:
+  Type           Status  Reason
+  ----           ------  ------
+  Available      True    MinimumReplicasAvailable
+  Progressing    True    NewReplicaSetAvailable
+OldReplicaSets:  backend-75c6c7bcd (0/0 replicas created), backend-dddcc59d8 (0/0 replicas created), backend-8c4f7c9d7 (0/0 replicas created)
+NewReplicaSet:   backend-7fd6fd8f85 (1/1 replicas created)
+
+
+Name:                   frontend
+Namespace:              bookstore
+CreationTimestamp:      Fri, 18 Dec 2026 10:18:22 +0530
+Labels:                 app=frontend
+Annotations:            deployment.kubernetes.io/revision: 1
+Selector:               app=frontend
+Replicas:               1 desired | 1 updated | 1 total | 1 available | 0 unavailable
+StrategyType:           RollingUpdate
+MinReadySeconds:        0
+RollingUpdateStrategy:  25% max unavailable, 25% max surge
+Pod Template:
+  Labels:  app=frontend
+  Containers:
+   frontend:
+    Image:      himanibhatt07/bookstore-frontend:v1.0.0
+    Port:       80/TCP (http)
+    Host Port:  0/TCP (http)
+    Limits:
+      cpu:     250m
+      memory:  128Mi
+    Requests:
+      cpu:         50m
+      memory:      64Mi
+    Liveness:      http-get http://:80/ delay=10s timeout=1s period=15s successThreshold=1 failureThreshold=3
+    Readiness:     http-get http://:80/ delay=3s timeout=1s period=10s successThreshold=1 failureThreshold=3
+    Environment:   <none>
+    Mounts:        <none>
+  Volumes:         <none>
+  Node-Selectors:  <none>
+  Tolerations:     <none>
+Conditions:
+  Type           Status  Reason
+  ----           ------  ------
+  Available      True    MinimumReplicasAvailable
+  Progressing    True    NewReplicaSetAvailable
+OldReplicaSets:  <none>
+NewReplicaSet:   frontend-88b7f5456 (1/1 replicas created)
+
+
+Name:               postgres
+Namespace:          bookstore
+CreationTimestamp:  Fri, 18 Dec 2026 10:14:37 +0530
+Labels:             app=postgres
+Annotations:        deployment.kubernetes.io/revision: 1
+Selector:           app=postgres
+Replicas:           1 desired | 1 updated | 1 total | 1 available | 0 unavailable
+StrategyType:       Recreate
+MinReadySeconds:    0
+Pod Template:
+  Labels:  app=postgres
+  Containers:
+   postgres:
+    Image:      postgres:16-alpine
+    Port:       5432/TCP (postgres)
+    Host Port:  0/TCP (postgres)
+    Limits:
+      cpu:     500m
+      memory:  512Mi
+    Requests:
+      cpu:      100m
+      memory:   256Mi
+    Liveness:   exec [sh -c pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"] delay=15s timeout=1s period=15s successThreshold=1 failureThreshold=6
+    Readiness:  exec [sh -c pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"] delay=5s timeout=1s period=5s successThreshold=1 failureThreshold=6
+    Environment:
+      POSTGRES_DB:        <set to the key 'POSTGRES_DB' of config map 'bookstore-config'>   Optional: false
+      POSTGRES_USER:      <set to the key 'POSTGRES_USER' in secret 'postgres-secret'>      Optional: false
+      POSTGRES_PASSWORD:  <set to the key 'POSTGRES_PASSWORD' in secret 'postgres-secret'>  Optional: false
+      PGDATA:             /var/lib/postgresql/data/pgdata
+    Mounts:
+      /var/lib/postgresql/data from postgres-storage (rw)
+  Volumes:
+   postgres-storage:
+    Type:          PersistentVolumeClaim (a reference to a PersistentVolumeClaim in the same namespace)
+    ClaimName:     postgres-pvc
+    ReadOnly:      false
+  Node-Selectors:  <none>
+  Tolerations:     <none>
+Conditions:
+  Type           Status  Reason
+  ----           ------  ------
+  Progressing    True    NewReplicaSetAvailable
+  Available      True    MinimumReplicasAvailable
+OldReplicaSets:  <none>
+NewReplicaSet:   postgres-689bfc97b4 (1/1 replicas created)

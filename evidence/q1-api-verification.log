@@ -1,0 +1,39 @@
+$ curl -i -s http://127.0.0.1:8088/health && echo "\n---" && curl -i -s http://127.0.0.1:8088/api/books && echo "\n---" && curl -i -s -X POST http://127.0.0.1:8088/api/orders -H "Content-Type: application/json" -d "{\"bookIds\":[1]}" && echo "\n---" && curl -s http://127.0.0.1:8088/api/orders
+
+HTTP/1.1 200 OK
+Server: nginx/1.27.5
+Date: Fri, 18 Dec 2026 05:43:33 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 38
+Connection: keep-alive
+X-Powered-By: Express
+Access-Control-Allow-Origin: *
+ETag: W/"26-G5LxOYyjFUYa+WPP6EvZ1P788Mo"
+
+{"status":"ok","database":"connected"}
+---
+HTTP/1.1 200 OK
+Server: nginx/1.27.5
+Date: Fri, 18 Dec 2026 05:43:33 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 382
+Connection: keep-alive
+X-Powered-By: Express
+Access-Control-Allow-Origin: *
+ETag: W/"17e-J7c61v2KBySZP2kkWmFoZQbFHrE"
+
+[{"id":1,"title":"The Kubernetes Book","author":"Nigel Poulton","price":"29.99","created_at":"2026-12-18T04:55:42.360Z"},{"id":2,"title":"Designing Data-Intensive Applications","author":"Martin Kleppmann","price":"45.00","created_at":"2026-12-18T04:55:42.360Z"},{"id":3,"title":"Kubernetes Patterns","author":"Bilgin Ibryam","price":"39.99","created_at":"2026-12-18T04:59:22.455Z"}]
+---
+HTTP/1.1 201 Created
+Server: nginx/1.27.5
+Date: Fri, 18 Dec 2026 05:43:33 GMT
+Content-Type: application/json; charset=utf-8
+Content-Length: 77
+Connection: keep-alive
+X-Powered-By: Express
+Access-Control-Allow-Origin: *
+ETag: W/"4d-fdU8oolfjS4ifzJvt2Vu5oIbYGI"
+
+{"message":"Demo order accepted","bookIds":[1],"orderId":"ORD-1797572613098"}
+---
+[{"id":6,"order_id":"ORD-1797572613098","book_ids":[1],"created_at":"2026-12-18T05:43:33.099Z"},{"id":5,"order_id":"ORD-1797571080942","book_ids":[1],"created_at":"2026-12-18T05:18:00.943Z"},{"id":4,"order_id":"ORD-1797570920974","book_ids":[1],"created_at":"2026-12-18T05:15:20.975Z"},{"id":3,"order_id":"ORD-1797570915894","book_ids":[1],"created_at":"2026-12-18T05:15:15.895Z"},{"id":2,"order_id":"ORD-1797570910810","book_ids":[1],"created_at":"2026-12-18T05:15:10.811Z"},{"id":1,"order_id":"ORD-1797569962325","book_ids":[1],"created_at":"2026-12-18T04:59:22.326Z"}]

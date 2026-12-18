@@ -1,0 +1,55 @@
+$ docker buildx imagetools inspect himanibhatt07/bookstore-frontend:v1.0.0 && echo "---" && docker buildx imagetools inspect himanibhatt07/bookstore-backend:v1.0.1
+
+Name:      docker.io/himanibhatt07/bookstore-frontend:v1.0.0
+MediaType: application/vnd.oci.image.index.v1+json
+Digest:    sha256:b7d727cff19481316711b41139c63705ec25dd0379cfb779ae8dde848fcea492
+           
+Manifests: 
+  Name:        docker.io/himanibhatt07/bookstore-frontend:v1.0.0@sha256:410f0decf2a27915c8017e7306221d91d7106e8b788e20d50ad3b914f7bf6a7e
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/arm64
+               
+  Name:        docker.io/himanibhatt07/bookstore-frontend:v1.0.0@sha256:564dbb32fe172ecb3529025f71d50cfe66215ccbe0f994e836e2be005afa624d
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/amd64
+               
+  Name:        docker.io/himanibhatt07/bookstore-frontend:v1.0.0@sha256:ed8c3462bcd84dbcfa159e8e74530707f3a8079ad212fb40c7b67625dec7292c
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    vnd.docker.reference.digest: sha256:410f0decf2a27915c8017e7306221d91d7106e8b788e20d50ad3b914f7bf6a7e
+    vnd.docker.reference.type:   attestation-manifest
+               
+  Name:        docker.io/himanibhatt07/bookstore-frontend:v1.0.0@sha256:3f8190459c0d79fae2642233906ce90f52ef3cdf43c4e261055240f017c91894
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    vnd.docker.reference.digest: sha256:564dbb32fe172ecb3529025f71d50cfe66215ccbe0f994e836e2be005afa624d
+    vnd.docker.reference.type:   attestation-manifest
+---
+Name:      docker.io/himanibhatt07/bookstore-backend:v1.0.1
+MediaType: application/vnd.oci.image.index.v1+json
+Digest:    sha256:9916cbf7639e31e02dc7bec8307f9f02481830ad64e72d17a2415e131779b080
+           
+Manifests: 
+  Name:        docker.io/himanibhatt07/bookstore-backend:v1.0.1@sha256:4ec25c5abbf949ac23ff74c26341e7e07c2b911eeaf3d1edb15ed4e211bfdcd5
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/arm64
+               
+  Name:        docker.io/himanibhatt07/bookstore-backend:v1.0.1@sha256:60c8b83f9d713000508e7ff2b37cd8d84c4ae69706e7dc49561882220fc9a44c
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/amd64
+               
+  Name:        docker.io/himanibhatt07/bookstore-backend:v1.0.1@sha256:e26930dd9732b79156a0925e4107b9613358a633a07022a4448d7b0bd53905d5
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    vnd.docker.reference.digest: sha256:4ec25c5abbf949ac23ff74c26341e7e07c2b911eeaf3d1edb15ed4e211bfdcd5
+    vnd.docker.reference.type:   attestation-manifest
+               
+  Name:        docker.io/himanibhatt07/bookstore-backend:v1.0.1@sha256:9534e8936e9cfdfaa7ab89e8dfc95b66660a5138d76ee8627edd35b82beaafba
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    vnd.docker.reference.digest: sha256:60c8b83f9d713000508e7ff2b37cd8d84c4ae69706e7dc49561882220fc9a44c
+    vnd.docker.reference.type:   attestation-manifest

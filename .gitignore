@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+k8s/02-secret.yaml
+*.log
+!evidence/*.log
+*.zip
+.DS_Store

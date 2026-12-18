@@ -1,0 +1,21 @@
+$ kubectl get all -n monitoring -o wide
+
+NAME                                      READY   STATUS    RESTARTS   AGE   IP            NODE       NOMINATED NODE   READINESS GATES
+pod/grafana-d445dcc5d-2btpq               1/1     Running   0          34m   10.244.0.20   minikube   <none>           <none>
+pod/kube-state-metrics-77cc6d45f6-hc97l   1/1     Running   0          34m   10.244.0.19   minikube   <none>           <none>
+pod/prometheus-7445c6d49f-hpttx           1/1     Running   0          34m   10.244.0.18   minikube   <none>           <none>
+
+NAME                         TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)             AGE   SELECTOR
+service/grafana              NodePort    10.107.8.19     <none>        3000:30300/TCP      34m   app=grafana
+service/kube-state-metrics   ClusterIP   10.110.4.140    <none>        8080/TCP,8081/TCP   34m   app=kube-state-metrics
+service/prometheus           NodePort    10.104.89.111   <none>        9090:30090/TCP      34m   app=prometheus
+
+NAME                                 READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS           IMAGES                                                          SELECTOR
+deployment.apps/grafana              1/1     1            1           34m   grafana              grafana/grafana:11.3.0                                          app=grafana
+deployment.apps/kube-state-metrics   1/1     1            1           34m   kube-state-metrics   registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.13.0   app=kube-state-metrics
+deployment.apps/prometheus           1/1     1            1           34m   prometheus           prom/prometheus:v2.55.1                                         app=prometheus
+
+NAME                                            DESIRED   CURRENT   READY   AGE   CONTAINERS           IMAGES                                                          SELECTOR
+replicaset.apps/grafana-d445dcc5d               1         1         1       34m   grafana              grafana/grafana:11.3.0                                          app=grafana,pod-template-hash=d445dcc5d
+replicaset.apps/kube-state-metrics-77cc6d45f6   1         1         1       34m   kube-state-metrics   registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.13.0   app=kube-state-metrics,pod-template-hash=77cc6d45f6
+replicaset.apps/prometheus-7445c6d49f           1         1         1       34m   prometheus           prom/prometheus:v2.55.1                                         app=prometheus,pod-template-hash=7445c6d49f
