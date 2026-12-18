@@ -232,7 +232,7 @@ Read [evidence/README.md](evidence/README.md). Replace the following placeholder
 | Student name / university roll number | Shivam Agarwal / 202401100300231 |
 | Fork URL | https://github.com/shivamagarwal2005/SSED-ESE-Set-A |
 | Instructor repository URL | https://github.com/atindeRR/SSED-ESE-Set-A |
-| Pull request URL | Pending |
+| Pull request URL | https://github.com/atindeRR/SSED-ESE-Set-A/pull/231 |
 | Backend registry URL | https://hub.docker.com/r/shivam03082005/bookstore-backend |
 | Frontend registry URL | https://hub.docker.com/r/shivam03082005/bookstore-frontend |
 | Application URL and access method | http://localhost:8081 (local port-forward) |
@@ -263,4 +263,5 @@ kubectl delete -k .
 ```
 
 WARNING: The final command deletes the namespace and PVC; it may permanently delete database data. To pause without deleting, use minikube stop.
+
 
