@@ -5,7 +5,21 @@ import client from 'prom-client';
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
-const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+
+function buildPoolConfig() {
+  if (process.env.DATABASE_URL) {
+    return { connectionString: process.env.DATABASE_URL };
+  }
+  return {
+    host: process.env.DB_HOST || 'localhost',
+    port: Number(process.env.DB_PORT || 5432),
+    database: process.env.POSTGRES_DB || process.env.DB_NAME || 'bookstore',
+    user: process.env.POSTGRES_USER || process.env.DB_USER || 'bookstore',
+    password: process.env.POSTGRES_PASSWORD || process.env.DB_PASSWORD || 'change-me'
+  };
+}
+
+const pool = new pg.Pool(buildPoolConfig());
 app.use(cors());
 app.use(express.json());
 
@@ -21,16 +35,25 @@ app.use((req, res, next) => {
   next();
 });
 
-async function initDb() {
-  await pool.query(`CREATE TABLE IF NOT EXISTS books (
-    id SERIAL PRIMARY KEY, title TEXT NOT NULL, author TEXT NOT NULL,
-    price NUMERIC(10,2) NOT NULL DEFAULT 0, created_at TIMESTAMPTZ DEFAULT NOW()
-  )`);
-  const count = await pool.query('SELECT COUNT(*) FROM books');
-  if (Number(count.rows[0].count) === 0) {
-    await pool.query(`INSERT INTO books(title,author,price) VALUES
-      ('The Kubernetes Book','Nigel Poulton',29.99),
-      ('Designing Data-Intensive Applications','Martin Kleppmann',45.00)`);
+async function initDb(retries = 15, delayMs = 3000) {
+  for (let attempt = 1; attempt <= retries; attempt++) {
+    try {
+      await pool.query(`CREATE TABLE IF NOT EXISTS books (
+        id SERIAL PRIMARY KEY, title TEXT NOT NULL, author TEXT NOT NULL,
+        price NUMERIC(10,2) NOT NULL DEFAULT 0, created_at TIMESTAMPTZ DEFAULT NOW()
+      )`);
+      const count = await pool.query('SELECT COUNT(*) FROM books');
+      if (Number(count.rows[0].count) === 0) {
+        await pool.query(`INSERT INTO books(title,author,price) VALUES
+          ('The Kubernetes Book','Nigel Poulton',29.99),
+          ('Designing Data-Intensive Applications','Martin Kleppmann',45.00)`);
+      }
+      return;
+    } catch (err) {
+      console.error(`Database initialization attempt ${attempt}/${retries} failed:`, err.message);
+      if (attempt === retries) throw err;
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+    }
   }
 }
 
