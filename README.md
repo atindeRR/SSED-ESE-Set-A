@@ -112,13 +112,14 @@ kubectl port-forward -n monitoring svc/prometheus 19090:9090
 kubectl port-forward -n monitoring svc/grafana 13030:3000
 ```
 
-| Service | Local Port-Forward URL | Cluster NodePort | Credentials |
+| Service | Access URL | Cluster Service / NodePort | Credentials |
 |---|---|---|---|
-| Campus Bookstore Frontend | `http://localhost:18080` | `:30080` | None |
-| Prometheus UI | `http://localhost:19090` | `:30090` | None |
-| Grafana UI | `http://localhost:13030` | `:30030` | `admin` / `admin` |
+| Campus Bookstore Frontend (Ingress) | `http://localhost` (`Host: bookstore.local`) | `bookstore-ingress` (`nginx`) | None |
+| Campus Bookstore Frontend (Port-Forward) | `http://localhost:18080` | `frontend` (`:30080`) | None |
+| Prometheus UI | `http://localhost:19090` | `prometheus` (`:30090`) | None |
+| Grafana UI | `http://localhost:13030` | `grafana` (`:30030`) | `admin` / `admin` |
 
-> **Note on Ingress & Secrets:** `k8s/07-ingress.yaml` is provided for environments with an NGINX Ingress controller; in Docker Desktop `kind` mode without an Ingress controller, `NodePort` + `kubectl port-forward` is used. `k8s/02-secret.yaml` contains non-production demo placeholder credentials matching `.env.example`; override them before any non-local use.
+> **Note on Ingress, Metrics Server & Secrets:** `ingress-nginx` (Kind provider) and `metrics-server` (`--kubelet-insecure-tls`) are installed in the cluster so `bookstore-ingress` (`ADDRESS: localhost`) routes `/`, `/api`, and `/metrics` for `Host: bookstore.local`, and `backend-hpa` reports live CPU utilization (`cpu: 7%/70%`). `k8s/02-secret.yaml` contains non-production demo placeholder credentials matching `.env.example`; override them before any non-local use.
 
 ---
 
@@ -127,14 +128,18 @@ kubectl port-forward -n monitoring svc/grafana 13030:3000
 ### Q1 Verification
 
 ```bash
-kubectl get pods,svc,pvc,ingress,cm,secret -n bookstore
-curl -s http://localhost:18080/health
-curl -s http://localhost:18080/api/books
-curl -s -X POST http://localhost:18080/api/orders -H "Content-Type: application/json" -d '{"bookIds":[1]}'
+kubectl get pods,svc,pvc,ingress,hpa,cm,secret -n bookstore
+kubectl top nodes
+kubectl top pods -n bookstore
+curl -s -H "Host: bookstore.local" http://localhost/health
+curl -s -H "Host: bookstore.local" http://localhost/api/books
+curl -s -X POST -H "Host: bookstore.local" -H "Content-Type: application/json" -d '{"bookIds":[1]}' http://localhost/api/orders
 curl -s http://localhost:18080/metrics | head -n 20
 ```
 
 - All Pods (`backend`, `frontend`, `postgres`) reached `1/1 Running`.
+- `bookstore-ingress` (`CLASS: nginx`, `HOSTS: bookstore.local`, `ADDRESS: localhost`) routed `/`, `/health`, `/api/books`, `/api/orders`, and `/metrics` (`200`/`201`).
+- `backend-hpa` reported live CPU utilization (`cpu: 7%/70%`), with `kubectl top pods -n bookstore` showing `backend 7m`, `frontend 1m`, `postgres 5m`.
 - `postgres-pvc` (`1Gi`, `RWO`, `standard`) bound cleanly and preserved newly inserted book records (`Site Reliability Engineering`) across `kubectl delete pod -n bookstore -l app=postgres`.
 
 ### Q2 PromQL Queries
@@ -151,14 +156,9 @@ curl -s http://localhost:18080/metrics | head -n 20
 
 ---
 
-## Remaining Manual Submission Steps (GitHub Fork & PR)
+## GitHub Fork & Pull Request Status
 
-Because this exam workspace cloned the starter repository without interactive GitHub account selection or your university roll number:
-
-1. Fork `https://github.com/atindeRR/SSED-ESE-Set-A` to your GitHub account.
-2. Point `origin` to your fork and push:
-   ```bash
-   git remote set-url origin https://github.com/<your-username>/SSED-ESE-Set-A.git
-   git push -u origin main
-   ```
-3. Open a Pull Request to `atindeRR/SSED-ESE-Set-A` including your **Name**, **University Roll Number**, **Docker Hub image links**, **Application URL**, and **summary of completed tasks**.
+- **Forked Repository (`origin`):** `https://github.com/saumyagupta34/SSED-ESE-Set-A`
+- **Upstream Repository (`upstream`):** `https://github.com/atindeRR/SSED-ESE-Set-A`
+- **Branch Status:** `main` pushed to `origin/main`.
+- **Pull Request:** Open a Pull Request from `saumyagupta34/SSED-ESE-Set-A:main` to `atindeRR/SSED-ESE-Set-A:main` with your **Name**, **University Roll Number**, **Docker Hub image links**, **Application URL**, and **summary of completed tasks**.

@@ -15,9 +15,9 @@
 | **Q1.B — ConfigMap & Secret** | 4 | **PASSED** | `bookstore-config` (`DB_HOST=postgres.bookstore.svc.cluster.local`, `DB_PORT=5432`, `DB_NAME=bookstore`, `PORT=3000`) and `postgres-secret` (`POSTGRES_USER`, `POSTGRES_PASSWORD`, demo placeholder matching `.env.example`). |
 | **Q1.B — PostgreSQL PVC & Persistence** | 4 | **PASSED** | `postgres-pvc` (`1Gi`, `RWO`, `standard` StorageClass) `Bound`. Verified persistence across `kubectl delete pod -n bookstore -l app=postgres`: book #4 (`Site Reliability Engineering`) remained intact. |
 | **Q1.B — Connectivity, Probes, Requests/Limits** | 8 | **PASSED** | CPU/memory requests & limits configured on all Deployments; `/health` DB-backed liveness & readiness probes active; frontend catalogue load and `POST /api/orders` verified in browser. |
-| **Q1.B — Ingress (Optional where available)** | — | **PARTIAL / N/A** | `k8s/07-ingress.yaml` created and applied, but Docker Desktop `kind` mode has no Ingress controller installed; exposed via `NodePort` (`30080`) and `kubectl port-forward` (`http://localhost:18080`) per instructions. |
-| **Q1.B — HPA (`08-hpa.yaml`)** | — | **SKIPPED (Metrics Server)** | `backend-hpa` applied, reports `cpu: <unknown>/70%` because Kubernetes `metrics-server` is not installed by default on Docker Desktop Kind. |
-| **Q1 — Documentation & Submission** | 4 | **PARTIAL (User Action)** | `README.md`, `REPORT.md`, `REPORT.docx`, and local git commits completed. **GitHub Fork & Pull Request** to `atindeRR/SSED-ESE-Set-A` requires student GitHub fork & university roll number. |
+| **Q1.B — Ingress (`07-ingress.yaml`)** | — | **PASSED** | Installed `ingress-nginx` (`1/1 Running`), removed `rewrite-target` conflict, and verified `bookstore-ingress` (`ADDRESS: localhost`) routing `/`, `/health`, `/api/books`, `/api/orders`, and `/metrics` for `Host: bookstore.local`. |
+| **Q1.B — HPA (`08-hpa.yaml`)** | — | **PASSED** | Installed `metrics-server` (`--kubelet-insecure-tls`, `1/1 Running`); `kubectl top pods -n bookstore` (`backend 7m`, `frontend 1m`, `postgres 5m`) and `backend-hpa` now report `cpu: 7%/70%`. |
+| **Q1 — Documentation & Submission** | 4 | **PARTIAL (PR Pending)** | `README.md`, `REPORT.md`, `REPORT.docx`, GitHub fork (`https://github.com/saumyagupta34/SSED-ESE-Set-A`), and `origin/main` push completed. PR to `atindeRR/SSED-ESE-Set-A` awaits student roll number confirmation. |
 | **Q2.A — Backend `/metrics` & Prometheus Scrape** | 12 | **PASSED** | `prom-client` exposes `http_requests_total` and Node default metrics at `/metrics`; Prometheus (`monitoring` namespace) targets `bookstore-backend`, `kube-state-metrics`, and `kubernetes-cadvisor` are all `UP`. |
 | **Q2.A — Three PromQL Queries & Explanation** | 8 | **PASSED** | Executed and captured all 3 PromQL queries in Prometheus UI and via `/api/v1/query` with live series data. |
 | **Q2.B — Grafana Datasource & Dashboard (4 Panels)** | 15 | **PASSED** | Provisioned `Prometheus` datasource and `Online Bookstore Monitoring` dashboard (`grafana/online-bookstore-dashboard.json`) with all 4 panels populated with real data. |
@@ -35,12 +35,16 @@
   - `saumyaa0318/bookstore-backend:1.0.0` (`sha256:a3bbc0a8285ea57e0a9ac4c642d9f2a4d7cdf8656058457bb107f45d39af4922`, `219MB`)
   - `saumyaa0318/bookstore-frontend:1.0.0` (`sha256:1de58134afcbcf3802eb0bad07c40f44f667ec353e83e5acb5916eab8d4b63ff`, `73.8MB`)
 
-### Kubernetes Deployment & Persistence
-- Applied manifests `k8s/00-namespace.yaml` through `k8s/08-hpa.yaml`.
-- **Verification (`http://localhost:18080`):**
+### Kubernetes Deployment, Ingress, HPA & Persistence
+- Applied manifests `k8s/00-namespace.yaml` through `k8s/08-hpa.yaml`, plus `ingress-nginx` (Kind provider) and `metrics-server` (`--kubelet-insecure-tls`).
+- **Verification (`http://localhost` with `Host: bookstore.local`, and `http://localhost:18080`):**
   - `GET /health` -> `200 {"status":"ok","db":"connected"}`
-  - `GET /api/books` -> `200` returning seeded books + persisted book #4 (`Site Reliability Engineering`) after PostgreSQL pod deletion & recreation.
-  - `POST /api/orders` -> `201 {"message":"Demo order accepted","bookIds":[1],"orderId":"ORD-1797570162959"}`
+  - `GET /api/books` -> `200` returning 4 books (including persisted book #4 `Site Reliability Engineering` after PostgreSQL pod deletion & recreation).
+  - `POST /api/orders` -> `201 {"message":"Demo order accepted","bookIds":[1],"orderId":"ORD-1797571855608"}`
+  - `GET /metrics` via Ingress -> `200`
+  - `kubectl get ingress -n bookstore` -> `bookstore-ingress   nginx   bookstore.local   localhost   80`
+  - `kubectl get hpa -n bookstore` -> `backend-hpa   Deployment/backend   cpu: 7%/70%   1   3   1`
+  - `kubectl top pods -n bookstore` -> `backend 7m / 23Mi`, `frontend 1m / 13Mi`, `postgres 5m / 21Mi`
 
 ![Campus Bookstore UI and Order Confirmation](screenshots/01-bookstore-ui-order.png)
 
@@ -110,6 +114,6 @@
 
 ## 4. Caveats & Remaining Manual Steps
 
-1. **GitHub Fork & Pull Request:** Local repository commits are ready in `SSED-ESE-Set-A`, but forking `atindeRR/SSED-ESE-Set-A` to the student's GitHub account, pushing, and opening the PR with **Name & University Roll Number** must be completed by the student.
-2. **Ingress vs NodePort/Port-Forward:** Docker Desktop `kind` mode does not ship an Ingress controller; `NodePort` (`30080`) + `kubectl port-forward` was used as allowed by the exam instructions.
+1. **GitHub Pull Request:** Fork `https://github.com/saumyagupta34/SSED-ESE-Set-A` is configured and pushed; opening the Pull Request to `atindeRR/SSED-ESE-Set-A` awaits confirmation of the student's **University Roll Number** for the PR description.
+2. **Cluster Addons Installed for Verification:** `ingress-nginx` (Kind provider) and `metrics-server` (`--kubelet-insecure-tls`) were installed into the cluster (`ingress-nginx` and `kube-system` namespaces) so Ingress routing and HPA CPU metrics work end-to-end.
 3. **Demo Secrets:** `k8s/02-secret.yaml` and `monitoring/03-grafana.yaml` use demo credentials (`bookstore`/`change-me` and `admin`/`admin`) for local verification; replace them before any shared/production deployment.
