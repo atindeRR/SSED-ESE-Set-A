@@ -213,3 +213,81 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+
+---
+
+## Solution, Setup & Verification Guide
+
+### 1. Fork & Configure Git Remote
+> **Important:** Fork `https://github.com/atindeRR/SSED-ESE-Set-A` to your own GitHub account first, then point your local clone to your fork:
+```powershell
+git remote set-url origin https://github.com/<YOUR_GITHUB_USERNAME>/SSED-ESE-Set-A.git
+```
+
+### 2. Build and Push Docker Images
+Start **Docker Desktop** (with **Kubernetes** enabled in Settings -> Kubernetes), then run:
+```powershell
+docker login
+
+# Build & push backend
+docker build -t <DOCKERHUB_USERNAME>/bookstore-backend:1.0.0 ./backend
+docker push <DOCKERHUB_USERNAME>/bookstore-backend:1.0.0
+
+# Build & push frontend (multi-stage build)
+docker build -t <DOCKERHUB_USERNAME>/bookstore-frontend:1.0.0 ./frontend
+docker push <DOCKERHUB_USERNAME>/bookstore-frontend:1.0.0
+```
+
+### 3. Deploy to Kubernetes (Q1)
+Replace `<DOCKERHUB_USERNAME>` in `k8s/05-backend.yaml` and `k8s/06-frontend.yaml`, then apply the manifests:
+```powershell
+kubectl apply -f k8s/00-namespace.yaml
+kubectl apply -f k8s/01-configmap.yaml
+kubectl apply -f k8s/02-secret.yaml
+kubectl apply -f k8s/03-database-pvc.yaml
+kubectl apply -f k8s/04-database.yaml
+kubectl apply -f k8s/05-backend.yaml
+kubectl apply -f k8s/06-frontend.yaml
+kubectl apply -f k8s/07-ingress.yaml
+kubectl apply -f k8s/08-hpa.yaml
+```
+
+Verify the deployment:
+```powershell
+kubectl get pods -n bookstore
+kubectl get svc -n bookstore
+kubectl get pvc -n bookstore
+```
+
+Access the application:
+- **NodePort:** `http://localhost:30080`
+- **Port-forward (alternative):** `kubectl port-forward -n bookstore svc/frontend 8080:80` -> `http://localhost:8080`
+
+### 4. Deploy Prometheus & Grafana (Q2)
+```powershell
+kubectl apply -f k8s/monitoring.yaml
+kubectl get pods -n monitoring
+```
+- **Prometheus UI:** `http://localhost:30090` (Check **Status -> Targets** to verify `bookstore-backend` is `UP`)
+- **Grafana UI:** `http://localhost:30300` (Login: `admin` / `admin`)
+  1. Import `monitoring/grafana-dashboard.json` (**Dashboards -> Import**).
+  2. Create the **5xx Error Rate** alert rule (**Alerting -> Alert rules -> New alert rule**):
+     - Expression:
+       ```promql
+       (
+         sum(rate(http_requests_total{status_code=~"5.."}[5m]))
+         /
+         clamp_min(sum(rate(http_requests_total[5m])), 0.001)
+       ) * 100
+       ```
+     - Condition: `IS ABOVE 5` for `2m` (with minimum traffic check `sum(rate(http_requests_total[5m])) > 0.05` to avoid false alerts when idle).
+  3. Trigger controlled 5xx traffic for testing:
+     ```powershell
+     1..30 | ForEach-Object { curl.exe -s http://localhost:30080/api/error | Out-Null }
+     ```
+
+### 5. PromQL Query Explanations
+1. **`sum(rate(http_requests_total[5m]))`**: Total per-second HTTP request rate across all endpoints and status codes averaged over the last 5 minutes.
+2. **`sum by (status_code) (http_requests_total)`**: Cumulative count of HTTP requests grouped by HTTP status code (`200`, `201`, `400`, `500`, etc.).
+3. **`sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))`**: Total CPU cores used per second by application containers in the `bookstore` namespace (excluding the pause `POD` container).
