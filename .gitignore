@@ -1,0 +1,15 @@
+# Environment and local credential files
+.env
+.env.*
+!.env.example
+.env.k8s
+
+# Kubernetes Secret manifest (metadata template only; never commit credentials)
+k8s/02-secret.yaml
+
+# Dependencies and build outputs
+node_modules/
+dist/
+
+
+.vscode/

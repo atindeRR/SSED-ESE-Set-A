@@ -1,0 +1,18 @@
+# External access for frontend via NodePort (no Ingress controller required).
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+  namespace: bookstore
+  labels:
+    app: frontend
+spec:
+  type: NodePort
+  selector:
+    app: frontend
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80
+      nodePort: 30080
+

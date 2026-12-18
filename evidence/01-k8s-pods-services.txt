@@ -1,0 +1,19 @@
+﻿$ kubectl get pods,svc -n bookstore
+NAME                            READY   STATUS    RESTARTS   AGE
+pod/backend-7cdf5cff7b-9zjv7    1/1     Running   0          39m
+pod/db-6df8bccf6c-c4c4m         1/1     Running   0          43m
+pod/frontend-5bd4475fd5-xdvph   1/1     Running   0          37m
+
+NAME               TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+service/backend    ClusterIP   10.96.129.178   <none>        3000/TCP       41m
+service/db         ClusterIP   10.96.156.84    <none>        5432/TCP       47m
+service/frontend   NodePort    10.96.203.229   <none>        80:30080/TCP   37m
+
+$ kubectl get pods,svc -n monitoring
+NAME                             READY   STATUS    RESTARTS   AGE
+pod/grafana-66684fcc9d-t5vqm     1/1     Running   0          2m32s
+pod/prometheus-795bb698c-q4th4   1/1     Running   0          7m6s
+
+NAME                 TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)    AGE
+service/grafana      ClusterIP   10.96.84.248   <none>        3000/TCP   26m
+service/prometheus   ClusterIP   10.96.1.39     <none>        9090/TCP   30m

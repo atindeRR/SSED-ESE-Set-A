@@ -1,0 +1,7 @@
+﻿$ kubectl get pvc -n bookstore
+NAME           STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+postgres-pvc   Bound    pvc-2a550e5b-3e04-4925-90b1-5b8274b7bd1e   1Gi        RWO            standard       <unset>                 48m
+
+$ kubectl get pv
+NAME                                       CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS   CLAIM                    STORAGECLASS   VOLUMEATTRIBUTESCLASS   REASON   AGE
+pvc-2a550e5b-3e04-4925-90b1-5b8274b7bd1e   1Gi        RWO            Delete           Bound    bookstore/postgres-pvc   standard       <unset>                          47m
