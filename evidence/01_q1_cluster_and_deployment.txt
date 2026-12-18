@@ -1,0 +1,36 @@
+﻿# Q1.5 Cluster and deployment status
+# Date: 2026-12-18T10:19:52.9683820+05:30
+
+$ kubectl get nodes -o wide
+NAME                 STATUS   ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                       KERNEL-VERSION                             CONTAINER-RUNTIME
+ssed-control-plane   Ready    control-plane   16m   v1.37.0   172.21.0.2    <none>        Debian GNU/Linux 13 (trixie)   6.6.87.2-microsoft-standard-WSL2 (amd64)   containerd://2.3.4
+
+$ kubectl get pods,svc,pvc,ingress -n bookstore
+NAME                            READY   STATUS        RESTARTS   AGE
+pod/backend-55b7c5f944-fhdnx    0/1     Terminating   0          28s
+pod/backend-6c8fc77d64-229j5    1/1     Running       0          27s
+pod/frontend-dd9b5d5d6-j8lrr    1/1     Running       0          7m39s
+pod/postgres-656849bb9c-kg5cq   1/1     Running       0          7m39s
+
+NAME               TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+service/backend    ClusterIP   10.96.68.224    <none>        3000/TCP       7m39s
+service/frontend   NodePort    10.96.253.21    <none>        80:30080/TCP   7m39s
+service/postgres   ClusterIP   10.96.194.171   <none>        5432/TCP       7m39s
+
+NAME                                  STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/postgres-data   Bound    pvc-6b5b8860-3cd7-46a6-850e-5af60db948c5   1Gi        RWO            standard       <unset>                 7m39s
+
+NAME                                  CLASS   HOSTS             ADDRESS        PORTS   AGE
+ingress.networking.k8s.io/bookstore   nginx   bookstore.local   10.96.157.50   80      7m39s
+
+$ kubectl get pvc -n bookstore -o wide
+NAME            STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE     VOLUMEMODE
+postgres-data   Bound    pvc-6b5b8860-3cd7-46a6-850e-5af60db948c5   1Gi        RWO            standard       <unset>                 7m40s   Filesystem
+
+$ kubectl describe pvc postgres-data -n bookstore | Select-String Status,Volume,StorageClass
+
+StorageClass:  standard
+Status:        Bound
+Volume:        pvc-6b5b8860-3cd7-46a6-850e-5af60db948c5
+
+
