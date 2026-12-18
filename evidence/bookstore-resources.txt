@@ -1,0 +1,26 @@
+NAME                            READY   STATUS    RESTARTS   AGE   IP            NODE                           NOMINATED NODE   READINESS GATES
+pod/backend-688c89f9c4-bvsbh    1/1     Running   0          54s   10.244.0.22   bookstore-exam-control-plane   <none>           <none>
+pod/frontend-78f784c9c-8t8rc    1/1     Running   0          54s   10.244.0.23   bookstore-exam-control-plane   <none>           <none>
+pod/frontend-78f784c9c-n94zh    1/1     Running   0          42s   10.244.0.24   bookstore-exam-control-plane   <none>           <none>
+pod/postgres-6764cd895d-qthjt   1/1     Running   0          43m   10.244.0.15   bookstore-exam-control-plane   <none>           <none>
+
+NAME               TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE   SELECTOR
+service/backend    ClusterIP   10.96.251.174   <none>        3000/TCP       43m   app=backend
+service/frontend   NodePort    10.96.182.210   <none>        80:30080/TCP   43m   app=frontend
+service/postgres   ClusterIP   10.96.185.131   <none>        5432/TCP       43m   app=postgres
+
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                              SELECTOR
+deployment.apps/backend    1/1     1            1           43m   backend      akashkush24/bookstore-backend:v1    app=backend
+deployment.apps/frontend   2/2     2            2           43m   frontend     akashkush24/bookstore-frontend:v1   app=frontend
+deployment.apps/postgres   1/1     1            1           43m   postgres     postgres:16-alpine                  app=postgres
+
+NAME                                  DESIRED   CURRENT   READY   AGE   CONTAINERS   IMAGES                                          SELECTOR
+replicaset.apps/backend-67c8cd6785    0         0         0       35m   backend      local/bookstore-backend:v1                      app=backend,pod-template-hash=67c8cd6785
+replicaset.apps/backend-688c89f9c4    1         1         1       54s   backend      akashkush24/bookstore-backend:v1                app=backend,pod-template-hash=688c89f9c4
+replicaset.apps/backend-69f674746d    0         0         0       33m   backend      local/bookstore-backend:v1                      app=backend,pod-template-hash=69f674746d
+replicaset.apps/backend-6f9d4c6c45    0         0         0       43m   backend      local/bookstore-backend:v1                      app=backend,pod-template-hash=6f9d4c6c45
+replicaset.apps/backend-8456584588    0         0         0       43m   backend      your-dockerhub-username/bookstore-backend:v1    app=backend,pod-template-hash=8456584588
+replicaset.apps/frontend-5577697987   0         0         0       43m   frontend     local/bookstore-frontend:v1                     app=frontend,pod-template-hash=5577697987
+replicaset.apps/frontend-78f784c9c    2         2         2       54s   frontend     akashkush24/bookstore-frontend:v1               app=frontend,pod-template-hash=78f784c9c
+replicaset.apps/frontend-84df565574   0         0         0       43m   frontend     your-dockerhub-username/bookstore-frontend:v1   app=frontend,pod-template-hash=84df565574
+replicaset.apps/postgres-6764cd895d   1         1         1       43m   postgres     postgres:16-alpine                              app=postgres,pod-template-hash=6764cd895d

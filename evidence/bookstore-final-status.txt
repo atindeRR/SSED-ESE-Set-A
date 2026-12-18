@@ -1,0 +1,14 @@
+NAME                            READY   STATUS        RESTARTS   AGE     IP            NODE                           NOMINATED NODE   READINESS GATES
+pod/backend-688c89f9c4-5h862    1/1     Running       0          33s     10.244.0.26   bookstore-exam-control-plane   <none>           <none>
+pod/backend-76c494cd6c-qjbgm    1/1     Terminating   0          5m38s   10.244.0.25   bookstore-exam-control-plane   <none>           <none>
+pod/frontend-78f784c9c-8t8rc    1/1     Running       0          20m     10.244.0.23   bookstore-exam-control-plane   <none>           <none>
+pod/frontend-78f784c9c-n94zh    1/1     Running       0          19m     10.244.0.24   bookstore-exam-control-plane   <none>           <none>
+pod/postgres-6764cd895d-qthjt   1/1     Running       0          62m     10.244.0.15   bookstore-exam-control-plane   <none>           <none>
+
+NAME               TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE   SELECTOR
+service/backend    ClusterIP   10.96.251.174   <none>        3000/TCP       62m   app=backend
+service/frontend   NodePort    10.96.182.210   <none>        80:30080/TCP   62m   app=frontend
+service/postgres   ClusterIP   10.96.185.131   <none>        5432/TCP       62m   app=postgres
+
+NAME                                 STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE   VOLUMEMODE
+persistentvolumeclaim/postgres-pvc   Bound    pvc-b2599f9c-11a3-4d16-8e0d-509f075a1452   1Gi        RWO            standard       <unset>                 62m   Filesystem
