@@ -6,6 +6,8 @@ import client from 'prom-client';
 const app = express();
 const port = Number(process.env.PORT || 3000);
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+// Keep the API alive if an idle DB connection drops (e.g. PostgreSQL Pod restart); requests return 500 instead
+pool.on('error', err => console.error('PostgreSQL pool error:', err.message));
 app.use(cors());
 app.use(express.json());
 

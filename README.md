@@ -213,3 +213,79 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+# Submission — Adyanshi Singh (Roll No. 202401100300023, Section A)
+
+## Docker images (Docker Hub)
+| Image | Link |
+|---|---|
+| `adyanshisingh/bookstore-frontend:1.0.0` | https://hub.docker.com/r/adyanshisingh/bookstore-frontend |
+| `adyanshisingh/bookstore-backend:1.0.1` | https://hub.docker.com/r/adyanshisingh/bookstore-backend |
+
+Backend `1.0.1` = `1.0.0` plus a PostgreSQL pool error handler, so the API returns HTTP 500 instead of crashing when the database Pod restarts.
+
+## Application URLs (Minikube, Docker driver)
+| What | URL | How |
+|---|---|---|
+| Frontend via Ingress | http://127.0.0.1/ | `minikube tunnel` (ingress-nginx addon) |
+| Frontend via NodePort | `minikube service frontend -n bookstore --url` | NodePort `30080` |
+| API | http://127.0.0.1/api/books, POST http://127.0.0.1/api/orders | proxied by the frontend Nginx to Service `backend:3000` |
+| Prometheus | http://localhost:9090 | `kubectl -n monitoring port-forward svc/prometheus 9090:9090` |
+| Grafana | http://localhost:3000 (user `admin`) | `kubectl -n monitoring port-forward svc/grafana 3000:3000` |
+
+## Setup
+```bash
+# Q1 — images
+docker build -t adyanshisingh/bookstore-frontend:1.0.0 frontend
+docker build -t adyanshisingh/bookstore-backend:1.0.1 backend
+docker push adyanshisingh/bookstore-frontend:1.0.0
+docker push adyanshisingh/bookstore-backend:1.0.1
+
+# Q1 — Kubernetes
+minikube start --driver=docker
+minikube addons enable ingress
+minikube addons enable metrics-server            # for the backend HPA (08-hpa.yaml)
+cp k8s/02-secret.yaml.example k8s/02-secret.yaml # set a strong password (file is git-ignored)
+kubectl apply -f k8s/
+minikube tunnel                                  # keep running; app at http://127.0.0.1/
+
+# Q2 — monitoring (Namespace "monitoring")
+kubectl apply -f prometheus/prometheus-k8s.yaml
+kubectl -n monitoring create configmap prometheus-config --from-file=prometheus.yml=prometheus/prometheus.yml
+kubectl -n monitoring create secret generic grafana-admin --from-literal=admin-password=<choose-one>
+kubectl apply -f grafana/grafana-k8s.yaml
+# Import grafana/online-bookstore-dashboard.json (Dashboards > New > Import)
+# Import grafana/alert-rule-5xx.yaml (Alerting > Alert rules > Import / file provisioning)
+```
+
+## Verification
+```bash
+kubectl get pods,svc,pvc,ingress -n bookstore     # all Running/Ready, PVC Bound
+curl http://127.0.0.1/api/books                   # book catalogue (JSON)
+curl -X POST -H "Content-Type: application/json" -d '{"bookIds":[1]}' http://127.0.0.1/api/orders   # 201 "Demo order accepted"
+curl http://127.0.0.1/metrics                     # http_requests_total + process_* metrics
+# Prometheus > Status > Target health: bookstore-backend 2/2 UP
+```
+
+## Files
+| Path | Content |
+|---|---|
+| `frontend/Dockerfile`, `backend/Dockerfile` | multi-stage frontend (node → nginx), slim non-root backend |
+| `k8s/00`–`08` | Namespace, ConfigMap, Secret template, PVC, PostgreSQL, backend, frontend (NodePort), Ingress, HPA |
+| `prometheus/prometheus.yml` | scrape config (backend Service endpoints in `bookstore`, cAdvisor, kube-state-metrics) |
+| `prometheus/prometheus-k8s.yaml` | Prometheus + kube-state-metrics Deployments, RBAC, Services |
+| `grafana/grafana-k8s.yaml` | Grafana + provisioned Prometheus data source |
+| `grafana/online-bookstore-dashboard.json` | dashboard export "Online Bookstore Monitoring" (4 panels) |
+| `grafana/alert-rule-5xx.yaml` | alert rule export (5xx > 5% for 2 m, 30 s evaluation) |
+
+## PromQL used
+```promql
+sum(rate(http_requests_total[5m]))
+sum by (status_code) (http_requests_total)
+sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+(sum(rate(http_requests_total{job="bookstore-backend", status_code=~"5.."}[5m])) or vector(0))
+  / clamp_min(sum(rate(http_requests_total{job="bookstore-backend"}[5m])), 0.001) * 100
+```
+Alert condition: `$A > 5 && $B > 0.1`, where B = `/api/*` request rate. The minimum-traffic guard stops idle periods (only probes/scrapes) from triggering it. Tested by scaling PostgreSQL to 0: Normal → Pending → Firing after 2 minutes.

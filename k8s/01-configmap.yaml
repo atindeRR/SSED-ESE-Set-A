@@ -1,0 +1,11 @@
+# Non-sensitive settings. DB_HOST uses the PostgreSQL Service DNS name.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bookstore-config
+  namespace: bookstore
+data:
+  DB_HOST: postgres.bookstore.svc.cluster.local
+  DB_PORT: "5432"
+  DB_NAME: bookstore
+  PORT: "3000"

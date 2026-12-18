@@ -1,0 +1,30 @@
+# Local test stack (same images as Kubernetes). Usage: cp .env.example .env && docker compose up -d
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes: [db_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+  backend:
+    build: ./backend
+    image: adyanshisingh/bookstore-backend:1.0.1
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      PORT: ${PORT}
+    depends_on:
+      db: { condition: service_healthy }
+    restart: unless-stopped
+  frontend:
+    build: ./frontend
+    image: adyanshisingh/bookstore-frontend:1.0.0
+    ports: ["8088:80"]
+    depends_on: [backend]
+    restart: unless-stopped
+volumes:
+  db_data:
