@@ -5,7 +5,10 @@ import client from 'prom-client';
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
-const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 3000 });
+// Without this listener an idle client losing its connection (e.g. PostgreSQL restarting)
+// emits an unhandled 'error' event and crashes the whole API process.
+pool.on('error', err => console.error('PostgreSQL pool error (will reconnect):', err.message));
 app.use(cors());
 app.use(express.json());
 
@@ -59,5 +62,15 @@ app.use((err, _req, res, _next) => {
   console.error(err); res.status(500).json({ error: 'Internal server error' });
 });
 
-initDb().then(() => app.listen(port, '0.0.0.0', () => console.log(`Bookstore API on ${port}`)))
-  .catch(err => { console.error('Database initialization failed', err); process.exit(1); });
+// Start serving immediately (so /health and /metrics work) and keep retrying the database
+// initialisation instead of exiting: a database outage then shows up as HTTP 500s on the
+// API (visible in metrics and alerts) rather than as a crash-looping pod.
+async function initDbWithRetry() {
+  for (;;) {
+    try { await initDb(); console.log('Database ready'); return; }
+    catch (err) { console.error('Database initialization failed, retrying in 5s:', err.message);
+      await new Promise(r => setTimeout(r, 5000)); }
+  }
+}
+app.listen(port, '0.0.0.0', () => console.log(`Bookstore API on ${port}`));
+initDbWithRetry();
