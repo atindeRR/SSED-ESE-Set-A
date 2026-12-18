@@ -1,6 +1,6 @@
 # Submission links
 
-Avinash Kumar, university roll number 202401100300079. [Student fork](https://github.com/avinash9-7/SSED-ESE-Set-A). The mandatory instructor PR URL is pending.
+Avinash Kumar, university roll number 202401100300079. [Student fork](https://github.com/avinash9-7/SSED-ESE-Set-A). [Pull request #139](https://github.com/atindeRR/SSED-ESE-Set-A/pull/139) to the instructor repository.
 
 ## Documents and lab access
 
