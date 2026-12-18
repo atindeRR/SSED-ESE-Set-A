@@ -1,0 +1,17 @@
+$ kubectl get deployments -n bookstore
+NAME                 READY   UP-TO-DATE   AVAILABLE   AGE
+backend              1/1     1            1           8m55s
+frontend             1/1     1            1           8m54s
+grafana              1/1     1            1           6m17s
+kube-state-metrics   1/1     1            1           6m17s
+postgres             1/1     1            1           8m35s
+prometheus           1/1     1            1           6m17s
+
+$ kubectl get endpointslices -n bookstore
+NAME                       ADDRESSTYPE   PORTS   ENDPOINTS     AGE
+backend-stj7x              IPv4          3000    10.244.0.5    8m55s
+frontend-4qjfm             IPv4          8080    10.244.0.6    8m53s
+grafana-b68mh              IPv4          3000    10.244.0.12   6m18s
+kube-state-metrics-4rbl9   IPv4          8080    10.244.0.10   6m18s
+postgres-sstlv             IPv4          5432    10.244.0.13   8m35s
+prometheus-hckmv           IPv4          9090    10.244.0.11   6m18s

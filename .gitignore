@@ -1,0 +1,9 @@
+node_modules/
+*.log
+dist/
+.env
+.env.local
+*.config
+*.kubeconfig
+*.private.yaml
+.DS_Store

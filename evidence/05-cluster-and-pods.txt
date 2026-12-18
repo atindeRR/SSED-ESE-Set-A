@@ -1,0 +1,19 @@
+$ kubectl config current-context
+kind-set-a-books
+
+$ kubectl get nodes
+NAME                        STATUS   ROLES           AGE   VERSION
+set-a-books-control-plane   Ready    control-plane   13m   v1.34.0
+
+$ kubectl get namespace bookstore
+NAME        STATUS   AGE
+bookstore   Active   8m54s
+
+$ kubectl get pods -n bookstore
+NAME                                  READY   STATUS    RESTARTS   AGE
+backend-9cffb6b8f-vdslk               1/1     Running   0          8m51s
+frontend-785f45457b-456pf             1/1     Running   0          8m51s
+grafana-75977cc8d7-8chpl              1/1     Running   0          2m16s
+kube-state-metrics-7674b4f7b7-zmqtf   1/1     Running   0          6m14s
+postgres-5d584899cf-dwptf             1/1     Running   0          118s
+prometheus-869c5fb8b8-tkscn           1/1     Running   0          6m14s

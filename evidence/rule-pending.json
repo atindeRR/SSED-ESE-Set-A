@@ -1,0 +1,48 @@
+{
+  "state": "pending",
+  "name": "Bookstore HTTP 5xx above 5 percent",
+  "query": "100 * (sum(rate(http_requests_total{status_code=~\"5..\"}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total[5m])) or vector(0), 0.001) * ((sum(rate(http_requests_total[5m])) or vector(0)) >= bool 0.1)",
+  "queriedDatasourceUIDs": [
+    "bookstore-prom"
+  ],
+  "duration": 120,
+  "annotations": {
+    "description": "Five-minute 5xx percentage. Traffic must reach 0.1 requests per second.",
+    "summary": "More than 5% of bookstore requests failed for two minutes."
+  },
+  "alerts": [
+    {
+      "labels": {
+        "alertname": "Bookstore HTTP 5xx above 5 percent",
+        "grafana_folder": "Bookstore",
+        "service": "backend",
+        "severity": "warning"
+      },
+      "annotations": {
+        "description": "Five-minute 5xx percentage. Traffic must reach 0.1 requests per second.",
+        "summary": "More than 5% of bookstore requests failed for two minutes."
+      },
+      "state": "Pending",
+      "activeAt": "2026-12-18T04:24:20Z",
+      "value": "1e+00"
+    }
+  ],
+  "totals": {
+    "pending": 1
+  },
+  "totalsFiltered": {
+    "pending": 1
+  },
+  "uid": "bookstore-5xx",
+  "folderUid": "eg7m1x7me9g5cd",
+  "labels": {
+    "service": "backend",
+    "severity": "warning"
+  },
+  "health": "ok",
+  "type": "alerting",
+  "lastEvaluation": "2026-12-18T04:24:20Z",
+  "evaluationTime": 0.006369622,
+  "isPaused": false,
+  "provenance": "file"
+}

@@ -1,0 +1,17 @@
+# 1. Application requests per second over the previous five minutes
+sum(rate(http_requests_total[5m]))
+
+# 2. Cumulative responses by HTTP status since process start
+sum by (status_code) (http_requests_total)
+
+# 3. CPU cores used across the bookstore namespace
+sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+
+# 4. CPU cores used by the backend alone
+sum(rate(container_cpu_usage_seconds_total{namespace="bookstore",container="backend"}[5m]))
+
+# 5. Number of ready backend pods
+sum(kube_pod_status_ready{namespace="bookstore",pod=~"backend-.*",condition="true"})
+
+# 6. Guarded HTTP 5xx percentage
+100 * (sum(rate(http_requests_total{status_code=~"5.."}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total[5m])) or vector(0), 0.001) * ((sum(rate(http_requests_total[5m])) or vector(0)) >= bool 0.1)

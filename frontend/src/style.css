@@ -1,6 +1,36 @@
-*{box-sizing:border-box}body{margin:0;background:#f4f6fb;color:#182033;font:16px system-ui}
-main{max-width:1000px;margin:auto;padding:32px}header{padding:24px;border-radius:16px;background:#172554;color:white}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:24px}
-article{background:white;border:1px solid #e3e7ef;border-radius:12px;padding:20px}
-button{display:block;margin-top:18px;padding:10px 14px;border:0;border-radius:8px;background:#2563eb;color:white;cursor:pointer}
-footer{margin-top:30px;color:#667085}
+*{box-sizing:border-box}
+body{margin:0;background:#faf8f3;color:#163a35;font:16px system-ui,sans-serif}
+.wrap{max-width:1110px;padding:0 5%;margin:auto}
+header{background:#103c35;color:#fffbed}
+header .wrap,.shelf,.buy,[role=status]{display:flex;align-items:center;gap:12px}
+header .wrap{height:76px;font:bold 24px Georgia,serif}
+header svg{color:#f3c65e}
+header span{margin-left:auto;font:600 12px system-ui;letter-spacing:2px;text-transform:uppercase;color:#f1d698}
+.shelf{margin:32px 0 24px;justify-content:space-between;align-items:baseline}
+.shelf span,footer,.info p{color:#536967}
+h1,h2,p{margin:0}
+h1{font:normal clamp(34px,4vw,46px) Georgia,serif;letter-spacing:-1px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+article{border:1px solid #dbdfd7;border-radius:12px;overflow:hidden;background:white;display:flex;flex-direction:column}
+.display{background:#e1ebe7;display:grid;place-items:center;height:240px}
+article:nth-child(even) .display{background:#f5e6db}
+.cover{width:139px;height:190px;position:relative;display:flex;flex-direction:column;padding:15px 10px 12px 15px;box-shadow:3px 3px 0 #fff9e8,4px 4px 0 #988876,5px 9px 15px #22302a3d;border-radius:2px 4px 4px 2px;overflow:hidden}
+.cover:before{content:'';position:absolute;inset:0 auto 0 4px;width:3px;border-left:1px solid #ffffff42;background:#0002}
+.blue{background:#164882;color:#f5f6e7}
+.coral{background:#a63725;color:#fff5d7}
+.cover strong{font:700 17px/1.04 Georgia,serif;overflow-wrap:anywhere}
+.cover svg{flex:1;width:100%;min-height:0;color:#9ee4dd}
+.coral svg{color:#ffca70;width:125%;margin-left:-12%}
+.cover small{font-size:10px}
+.info{padding:21px 24px 24px;display:flex;flex-direction:column;flex:1}
+h2{font:bold 23px/1.2 Georgia,serif}
+.info p{margin:6px 0 22px;font-size:15px}
+.buy{justify-content:space-between;margin-top:auto;font-size:21px}
+button{cursor:pointer;background:#12574b;color:white;border-radius:7px;border:0;font:600 15px system-ui;padding:12px 18px}
+button:hover{background:#083a32}
+button:disabled{opacity:.55;cursor:wait}
+[role=status]{margin-top:20px;background:#dff2e3;padding:13px 18px;border-radius:8px;color:#114733;flex-wrap:wrap}
+[role=status] button{margin-left:auto;background:transparent;color:inherit;padding:0 4px;font-size:22px}
+[role=alert]{color:#92290b;padding:0 0 18px}
+footer{margin:20px 0 30px;font-size:14px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}header span{display:none}.info{padding:18px}.display{height:225px}.buy button{padding:12px}.shelf{margin:24px 0 18px}[role=status]{display:grid;grid-template-columns:1fr auto}[role=status] span{grid-row:2}[role=status] button{grid-row:1;grid-column:2}}

@@ -1,0 +1,27 @@
+$ kubectl describe deployment frontend -n bookstore
+Name:                   frontend
+Namespace:              bookstore
+Replicas:               1 desired | 1 updated | 1 total | 1 available | 0 unavailable
+    Image:      mohdsaif2884/ssed-bookstore-frontend:1.0.0
+    Limits:
+      cpu:     250m
+      memory:  96Mi
+    Requests:
+      cpu:         25m
+      memory:      32Mi
+    Readiness:     http-get http://:http/ delay=0s timeout=3s period=5s #success=1 #failure=3
+
+$ kubectl describe deployment backend -n bookstore
+Name:                   backend
+Namespace:              bookstore
+Replicas:               1 desired | 1 updated | 1 total | 1 available | 0 unavailable
+    Image:      mohdsaif2884/ssed-bookstore-backend:1.0.0
+    Limits:
+      cpu:     500m
+      memory:  256Mi
+    Requests:
+      cpu:      75m
+      memory:   96Mi
+    Liveness:   http-get http://:http/health delay=0s timeout=4s period=15s #success=1 #failure=3
+    Readiness:  http-get http://:http/health%3Fready=1 delay=0s timeout=5s period=5s #success=1 #failure=3
+    Startup:    http-get http://:http/health delay=0s timeout=3s period=3s #success=1 #failure=45

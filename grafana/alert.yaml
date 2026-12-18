@@ -1,0 +1,46 @@
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: Bookstore HTTP checks
+    folder: Bookstore
+    interval: 10s
+    rules:
+      - uid: bookstore-5xx
+        title: Bookstore HTTP 5xx above 5 percent
+        condition: C
+        for: 2m
+        noDataState: OK
+        execErrState: Error
+        isPaused: false
+        labels: {severity: warning, service: backend}
+        annotations:
+          summary: "More than 5% of bookstore requests failed for two minutes."
+          description: "Five-minute 5xx percentage. Traffic must reach 0.1 requests per second."
+        data:
+          - refId: A
+            relativeTimeRange: {from: 600, to: 0}
+            datasourceUid: bookstore-prom
+            model:
+              refId: A
+              datasource: {type: prometheus, uid: bookstore-prom}
+              editorMode: code
+              instant: true
+              range: false
+              intervalMs: 10000
+              maxDataPoints: 43200
+              expr: >-
+                100 * (sum(rate(http_requests_total{status_code=~"5.."}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total[5m])) or vector(0), 0.001) * ((sum(rate(http_requests_total[5m])) or vector(0)) >= bool 0.1)
+          - refId: C
+            datasourceUid: __expr__
+            relativeTimeRange: {from: 0, to: 0}
+            model:
+              refId: C
+              datasource: {type: __expr__, uid: __expr__}
+              type: threshold
+              expression: A
+              conditions:
+                - type: query
+                  evaluator: {type: gt, params: [5]}
+                  operator: {type: and}
+                  query: {params: [C]}
+                  reducer: {type: last, params: []}

@@ -1,0 +1,2 @@
+# Optional autoscaling is outside Set A. One backend replica keeps the
+# Service scrape target stable. No metrics-server installation is required.

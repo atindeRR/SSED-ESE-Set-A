@@ -1,0 +1,12 @@
+$ kubectl get svc -n bookstore
+NAME                 TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)          AGE
+backend              ClusterIP   10.96.26.233    <none>        3000/TCP         8m52s
+frontend             NodePort    10.96.212.51    <none>        80:30080/TCP     8m50s
+grafana              NodePort    10.96.204.219   <none>        3000:30310/TCP   6m15s
+kube-state-metrics   ClusterIP   10.96.118.169   <none>        8080/TCP         6m15s
+postgres             ClusterIP   10.96.88.14     <none>        5432/TCP         8m32s
+prometheus           NodePort    10.96.160.92    <none>        9090:30090/TCP   6m15s
+
+$ kubectl get pvc -n bookstore -o custom-columns=NAME:.metadata.name,STATUS:.status.phase,SIZE:.status.capacity.storage,CLASS:.spec.storageClassName
+NAME            STATUS   SIZE   CLASS
+postgres-data   Bound    1Gi    standard

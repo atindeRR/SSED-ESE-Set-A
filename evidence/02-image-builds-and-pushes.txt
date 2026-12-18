@@ -1,0 +1,28 @@
+docker build --provenance=false -t mohdsaif2884/ssed-bookstore-frontend:1.0.0 frontend
+#16 exporting manifest sha256:5f634e223096cb9b3c7608d1f710c39aa2957272d8cf27f889ba41dcc496e09e 0.0s done
+#16 naming to docker.io/mohdsaif2884/ssed-bookstore-frontend:1.0.0
+#16 naming to docker.io/mohdsaif2884/ssed-bookstore-frontend:1.0.0 0.0s done
+
+docker push mohdsaif2884/ssed-bookstore-frontend:1.0.0
+The push refers to repository [docker.io/mohdsaif2884/ssed-bookstore-frontend]
+7c75d0ef526b: Pushed
+88a923f4011e: Pushed
+589002ba0eae: Pushed
+1.0.0: digest: sha256:5f634e223096cb9b3c7608d1f710c39aa2957272d8cf27f889ba41dcc496e09e size: 2376
+
+docker build --provenance=false -t mohdsaif2884/ssed-bookstore-backend:1.0.0 backend
+#10 exporting manifest sha256:3ae2f1ee0fa6d95eee3a53271a913eeb24b821a6b2afcc450c375db1cb0f41b2 0.1s done
+#10 naming to docker.io/mohdsaif2884/ssed-bookstore-backend:1.0.0
+#10 naming to docker.io/mohdsaif2884/ssed-bookstore-backend:1.0.0 0.0s done
+
+docker push mohdsaif2884/ssed-bookstore-backend:1.0.0
+The push refers to repository [docker.io/mohdsaif2884/ssed-bookstore-backend]
+b010ad9adf5f: Pushed
+3b6dec123ea2: Pushed
+db5ff6970cbb: Pushed
+34f7e5454db8: Pushed
+6ad852d79824: Pushed
+f72369116cc4: Pushed
+da0a1c98e295: Pushed
+25ad975b7712: Pushed
+1.0.0: digest: sha256:3ae2f1ee0fa6d95eee3a53271a913eeb24b821a6b2afcc450c375db1cb0f41b2 size: 1812

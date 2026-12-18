@@ -1,0 +1,9 @@
+# NodePort is the selected exposure option. No Ingress controller is required.
+apiVersion: v1
+kind: Service
+metadata: {name: frontend, namespace: bookstore}
+spec:
+  selector: {app: frontend}
+  type: NodePort
+  ports:
+    - {name: http, port: 80, targetPort: http, nodePort: 30080}

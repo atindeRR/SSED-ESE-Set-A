@@ -1,0 +1,22 @@
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: Bookstore HTTP checks
+    folder: Bookstore
+    interval: 10s
+    rules:
+      - uid: bookstore-5xx
+        title: Bookstore HTTP 5xx above 5 percent
+        condition: C
+        for: 2m
+        noDataState: OK
+        execErrState: Error
+        isPaused: false
+        labels: {severity: warning, service: backend}
+        annotations:
+          summary: "More than 5% of bookstore requests failed for two minutes."
+          description: "Five-minute 5xx percentage. Traffic must reach 0.1 requests per second."
+
+              type: threshold
+              expression: A
+                  evaluator: {type: gt, params: [5]}

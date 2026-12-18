@@ -1,0 +1,19 @@
+NAME                       READY   STATUS    RESTARTS   AGE
+postgres-fdc755ffb-jtm24   1/1     Running   0          6m30s
+ id | book_ids |          created_at
+----+----------+-------------------------------
+  1 | {1}      | 2026-12-18 04:22:41.934006+00
+(1 row)
+
+deployment.apps/postgres restarted
+Waiting for deployment "postgres" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "postgres" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "postgres" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "postgres" rollout to finish: 0 of 1 updated replicas are available...
+deployment "postgres" successfully rolled out
+NAME                        READY   STATUS    RESTARTS   AGE
+postgres-5d584899cf-dwptf   1/1     Running   0          4s
+ id | book_ids |          created_at
+----+----------+-------------------------------
+  1 | {1}      | 2026-12-18 04:22:41.934006+00
+(1 row)
