@@ -1,0 +1,47 @@
+Name:                   backend
+Namespace:              bookstore
+CreationTimestamp:      Fri, 18 Dec 2026 09:46:26 +0530
+Labels:                 <none>
+Annotations:            deployment.kubernetes.io/revision: 2
+Selector:               app=backend
+Replicas:               1 desired | 1 updated | 1 total | 1 available | 0 unavailable
+StrategyType:           RollingUpdate
+MinReadySeconds:        0
+RollingUpdateStrategy:  25% max unavailable, 25% max surge
+Pod Template:
+  Labels:  app=backend
+  Containers:
+   backend:
+    Image:      salonisingh2448/bookstore-backend:v2
+    Port:       3000/TCP (http)
+    Host Port:  0/TCP (http)
+    Limits:
+      cpu:     500m
+      memory:  256Mi
+    Requests:
+      cpu:      100m
+      memory:   128Mi
+    Liveness:   http-get http://:http/health delay=20s timeout=3s period=10s #success=1 #failure=3
+    Readiness:  http-get http://:http/health delay=10s timeout=3s period=5s #success=1 #failure=3
+    Environment Variables from:
+      bookstore-config  ConfigMap  Optional: false
+    Environment:
+      DB_USER:      <set to the key 'DB_USER' in secret 'bookstore-secret'>      Optional: false
+      DB_PASSWORD:  <set to the key 'DB_PASSWORD' in secret 'bookstore-secret'>  Optional: false
+    Mounts:         <none>
+  Volumes:          <none>
+  Node-Selectors:   <none>
+  Tolerations:      <none>
+Conditions:
+  Type           Status  Reason
+  ----           ------  ------
+  Available      True    MinimumReplicasAvailable
+  Progressing    True    NewReplicaSetAvailable
+OldReplicaSets:  backend-cbcd79c59 (0/0 replicas created)
+NewReplicaSet:   backend-7b64d57c49 (1/1 replicas created)
+Events:
+  Type    Reason             Age   From                   Message
+  ----    ------             ----  ----                   -------
+  Normal  ScalingReplicaSet  59m   deployment-controller  Scaled up replica set backend-cbcd79c59 from 0 to 1
+  Normal  ScalingReplicaSet  20m   deployment-controller  Scaled up replica set backend-7b64d57c49 from 0 to 1
+  Normal  ScalingReplicaSet  20m   deployment-controller  Scaled down replica set backend-cbcd79c59 from 1 to 0

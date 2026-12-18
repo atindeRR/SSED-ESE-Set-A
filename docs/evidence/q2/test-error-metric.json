@@ -1,0 +1,22 @@
+{
+    "status":  "success",
+    "data":  {
+                 "resultType":  "vector",
+                 "result":  [
+                                {
+                                    "metric":  {
+                                                   "__name__":  "http_requests_total",
+                                                   "instance":  "backend.bookstore.svc.cluster.local:3000",
+                                                   "job":  "bookstore-backend",
+                                                   "method":  "GET",
+                                                   "route":  "/api/test-error",
+                                                   "status_code":  "500"
+                                               },
+                                    "value":  [
+                                                  1797571089.967,
+                                                  "31"
+                                              ]
+                                }
+                            ]
+             }
+}

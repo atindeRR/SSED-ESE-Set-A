@@ -1,0 +1,152 @@
+{
+    "status":  "success",
+    "data":  {
+                 "activeTargets":  [
+                                       {
+                                           "discoveredLabels":  {
+                                                                    "__address__":  "backend.bookstore.svc.cluster.local:3000",
+                                                                    "__metrics_path__":  "/metrics",
+                                                                    "__scheme__":  "http",
+                                                                    "__scrape_interval__":  "15s",
+                                                                    "__scrape_timeout__":  "10s",
+                                                                    "job":  "bookstore-backend"
+                                                                },
+                                           "labels":  {
+                                                          "instance":  "backend.bookstore.svc.cluster.local:3000",
+                                                          "job":  "bookstore-backend"
+                                                      },
+                                           "scrapePool":  "bookstore-backend",
+                                           "scrapeUrl":  "http://backend.bookstore.svc.cluster.local:3000/metrics",
+                                           "globalUrl":  "http://backend.bookstore.svc.cluster.local:3000/metrics",
+                                           "lastError":  "",
+                                           "lastScrape":  "2026-12-18T05:08:27.09464548Z",
+                                           "lastScrapeDuration":  0.020011236,
+                                           "health":  "up",
+                                           "scrapeInterval":  "15s",
+                                           "scrapeTimeout":  "10s"
+                                       },
+                                       {
+                                           "discoveredLabels":  {
+                                                                    "__address__":  "172.23.0.2:10250",
+                                                                    "__meta_kubernetes_node_address_Hostname":  "ssed-kind-control-plane",
+                                                                    "__meta_kubernetes_node_address_InternalIP":  "172.23.0.2",
+                                                                    "__meta_kubernetes_node_annotation_node_alpha_kubernetes_io_ttl":  "0",
+                                                                    "__meta_kubernetes_node_annotation_volumes_kubernetes_io_controller_managed_attach_detach":  "true",
+                                                                    "__meta_kubernetes_node_annotationpresent_node_alpha_kubernetes_io_ttl":  "true",
+                                                                    "__meta_kubernetes_node_annotationpresent_volumes_kubernetes_io_controller_managed_attach_detach":  "true",
+                                                                    "__meta_kubernetes_node_label_beta_kubernetes_io_arch":  "amd64",
+                                                                    "__meta_kubernetes_node_label_beta_kubernetes_io_os":  "linux",
+                                                                    "__meta_kubernetes_node_label_ingress_ready":  "true",
+                                                                    "__meta_kubernetes_node_label_kubernetes_io_arch":  "amd64",
+                                                                    "__meta_kubernetes_node_label_kubernetes_io_hostname":  "ssed-kind-control-plane",
+                                                                    "__meta_kubernetes_node_label_kubernetes_io_os":  "linux",
+                                                                    "__meta_kubernetes_node_labelpresent_beta_kubernetes_io_arch":  "true",
+                                                                    "__meta_kubernetes_node_labelpresent_beta_kubernetes_io_os":  "true",
+                                                                    "__meta_kubernetes_node_labelpresent_ingress_ready":  "true",
+                                                                    "__meta_kubernetes_node_labelpresent_kubernetes_io_arch":  "true",
+                                                                    "__meta_kubernetes_node_labelpresent_kubernetes_io_hostname":  "true",
+                                                                    "__meta_kubernetes_node_labelpresent_kubernetes_io_os":  "true",
+                                                                    "__meta_kubernetes_node_labelpresent_node_role_kubernetes_io_control_plane":  "true",
+                                                                    "__meta_kubernetes_node_name":  "ssed-kind-control-plane",
+                                                                    "__meta_kubernetes_node_provider_id":  "kind://docker/ssed-kind/ssed-kind-control-plane",
+                                                                    "__metrics_path__":  "/metrics",
+                                                                    "__scheme__":  "https",
+                                                                    "__scrape_interval__":  "15s",
+                                                                    "__scrape_timeout__":  "10s",
+                                                                    "instance":  "ssed-kind-control-plane",
+                                                                    "job":  "cadvisor"
+                                                                },
+                                           "labels":  {
+                                                          "instance":  "ssed-kind-control-plane",
+                                                          "job":  "cadvisor"
+                                                      },
+                                           "scrapePool":  "cadvisor",
+                                           "scrapeUrl":  "https://172.23.0.2:10250/metrics/cadvisor",
+                                           "globalUrl":  "https://172.23.0.2:10250/metrics/cadvisor",
+                                           "lastError":  "",
+                                           "lastScrape":  "2026-12-18T05:08:28.639715801Z",
+                                           "lastScrapeDuration":  0.209351545,
+                                           "health":  "up",
+                                           "scrapeInterval":  "15s",
+                                           "scrapeTimeout":  "10s"
+                                       },
+                                       {
+                                           "discoveredLabels":  {
+                                                                    "__address__":  "kube-state-metrics.monitoring.svc:8080",
+                                                                    "__meta_kubernetes_namespace":  "monitoring",
+                                                                    "__meta_kubernetes_service_annotation_kubectl_kubernetes_io_last_applied_configuration":  "{\"apiVersion\":\"v1\",\"kind\":\"Service\",\"metadata\":{\"annotations\":{},\"name\":\"kube-state-metrics\",\"namespace\":\"monitoring\"},\"spec\":{\"ports\":[{\"name\":\"metrics\",\"port\":8080,\"targetPort\":\"metrics\"}],\"selector\":{\"app\":\"kube-state-metrics\"}}}\n",
+                                                                    "__meta_kubernetes_service_annotationpresent_kubectl_kubernetes_io_last_applied_configuration":  "true",
+                                                                    "__meta_kubernetes_service_cluster_ip":  "10.96.175.231",
+                                                                    "__meta_kubernetes_service_name":  "kube-state-metrics",
+                                                                    "__meta_kubernetes_service_port_name":  "metrics",
+                                                                    "__meta_kubernetes_service_port_number":  "8080",
+                                                                    "__meta_kubernetes_service_port_protocol":  "TCP",
+                                                                    "__meta_kubernetes_service_type":  "ClusterIP",
+                                                                    "__metrics_path__":  "/metrics",
+                                                                    "__scheme__":  "http",
+                                                                    "__scrape_interval__":  "15s",
+                                                                    "__scrape_timeout__":  "10s",
+                                                                    "job":  "kube-state-metrics"
+                                                                },
+                                           "labels":  {
+                                                          "instance":  "kube-state-metrics.monitoring.svc:8080",
+                                                          "job":  "kube-state-metrics"
+                                                      },
+                                           "scrapePool":  "kube-state-metrics",
+                                           "scrapeUrl":  "http://kube-state-metrics.monitoring.svc:8080/metrics",
+                                           "globalUrl":  "http://kube-state-metrics.monitoring.svc:8080/metrics",
+                                           "lastError":  "",
+                                           "lastScrape":  "2026-12-18T05:08:28.456517879Z",
+                                           "lastScrapeDuration":  0.035478481,
+                                           "health":  "up",
+                                           "scrapeInterval":  "15s",
+                                           "scrapeTimeout":  "10s"
+                                       }
+                                   ],
+                 "droppedTargets":  [
+                                        {
+                                            "discoveredLabels":  {
+                                                                     "__address__":  "prometheus.monitoring.svc:9090",
+                                                                     "__meta_kubernetes_namespace":  "monitoring",
+                                                                     "__meta_kubernetes_service_annotation_kubectl_kubernetes_io_last_applied_configuration":  "{\"apiVersion\":\"v1\",\"kind\":\"Service\",\"metadata\":{\"annotations\":{},\"name\":\"prometheus\",\"namespace\":\"monitoring\"},\"spec\":{\"ports\":[{\"name\":\"web\",\"port\":9090,\"targetPort\":\"web\"}],\"selector\":{\"app\":\"prometheus\"}}}\n",
+                                                                     "__meta_kubernetes_service_annotationpresent_kubectl_kubernetes_io_last_applied_configuration":  "true",
+                                                                     "__meta_kubernetes_service_cluster_ip":  "10.96.239.220",
+                                                                     "__meta_kubernetes_service_name":  "prometheus",
+                                                                     "__meta_kubernetes_service_port_name":  "web",
+                                                                     "__meta_kubernetes_service_port_number":  "9090",
+                                                                     "__meta_kubernetes_service_port_protocol":  "TCP",
+                                                                     "__meta_kubernetes_service_type":  "ClusterIP",
+                                                                     "__metrics_path__":  "/metrics",
+                                                                     "__scheme__":  "http",
+                                                                     "__scrape_interval__":  "15s",
+                                                                     "__scrape_timeout__":  "10s",
+                                                                     "job":  "kube-state-metrics"
+                                                                 }
+                                        },
+                                        {
+                                            "discoveredLabels":  {
+                                                                     "__address__":  "grafana.monitoring.svc:3000",
+                                                                     "__meta_kubernetes_namespace":  "monitoring",
+                                                                     "__meta_kubernetes_service_annotation_kubectl_kubernetes_io_last_applied_configuration":  "{\"apiVersion\":\"v1\",\"kind\":\"Service\",\"metadata\":{\"annotations\":{},\"name\":\"grafana\",\"namespace\":\"monitoring\"},\"spec\":{\"ports\":[{\"name\":\"http\",\"port\":3000,\"targetPort\":\"http\"}],\"selector\":{\"app\":\"grafana\"},\"type\":\"NodePort\"}}\n",
+                                                                     "__meta_kubernetes_service_annotationpresent_kubectl_kubernetes_io_last_applied_configuration":  "true",
+                                                                     "__meta_kubernetes_service_cluster_ip":  "10.96.43.253",
+                                                                     "__meta_kubernetes_service_name":  "grafana",
+                                                                     "__meta_kubernetes_service_port_name":  "http",
+                                                                     "__meta_kubernetes_service_port_number":  "3000",
+                                                                     "__meta_kubernetes_service_port_protocol":  "TCP",
+                                                                     "__meta_kubernetes_service_type":  "NodePort",
+                                                                     "__metrics_path__":  "/metrics",
+                                                                     "__scheme__":  "http",
+                                                                     "__scrape_interval__":  "15s",
+                                                                     "__scrape_timeout__":  "10s",
+                                                                     "job":  "kube-state-metrics"
+                                                                 }
+                                        }
+                                    ],
+                 "droppedTargetCounts":  {
+                                             "bookstore-backend":  0,
+                                             "cadvisor":  0,
+                                             "kube-state-metrics":  2
+                                         }
+             }
+}
