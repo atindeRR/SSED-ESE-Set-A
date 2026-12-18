@@ -6,6 +6,7 @@ import client from 'prom-client';
 const app = express();
 const port = Number(process.env.PORT || 3000);
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+pool.on('error', (err) => console.error('Postgres pool error:', err.message));
 app.use(cors());
 app.use(express.json());
 
@@ -35,6 +36,7 @@ async function initDb() {
 }
 
 app.get('/health', (_req, res) => res.json({ status: 'ok' }));
+app.get('/api/test-error', (_req, res) => res.status(500).json({ error: 'Simulated error for alert test' }));
 app.get('/api/books', async (_req, res, next) => {
   try { res.json((await pool.query('SELECT * FROM books ORDER BY id')).rows); }
   catch (e) { next(e); }
