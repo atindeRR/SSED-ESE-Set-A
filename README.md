@@ -129,11 +129,12 @@ Run the four-minute traffic command for the firing demonstration. After it compl
 
 Application screenshots in `docs/screenshots/`:
 
-- Q1: `q1-pods.png`, `q1-order-success.png`, `q1-catalogue-ui.png`, `q1-backend-health.png`
-- Q2: `q2-prom-targets-up.png`, `q2-promql-1.png`, `q2-promql-2.png`, `q2-promql-3.png`, `q2-dashboard-all-panels.png`, `q2-backend-metrics.png`, `q2-grafana-login.png`
+- Q1: `q1-pods.png`, `q1-svc-pvc.png`, `q1-order-success.png`, `q1-catalogue-ui.png`, `q1-backend-health.png`
+- Q2: `q2-prom-targets-up.png`, `q2-promql-1.png`, `q2-promql-2.png`, `q2-promql-3.png`, `q2-dashboard-all-panels.png`, `q2-backend-metrics.png`, `q2-grafana-login.png`, `q2-alert-firing.png`
 - Repository and registry context: `fork-repository.png`, `pull-request.png`, `dockerhub-backend.png`, `dockerhub-frontend.png`, `docker-desktop-kind.png`
+- Supplementary alerting evidence: `q2-alerting-overview.png`, `q2-traffic-test.png`
 
-Still required for the final evidence set: `q1-svc-pvc.png`, `q2-alert-rule.png`, `q2-alert-firing.png`, and `q2-alert-normal.png`.
+Still required for the final evidence set: `q2-alert-rule.png` and `q2-alert-normal.png`. The firing screenshot shows the Grafana alert list with one rule firing; expand the rule group if recapturing to show the rule title and state together.
 
 `q2-targets-pre-fix.png` records cAdvisor before its scrape configuration was corrected. Do not use it as final target evidence; use `q2-prom-targets-up.png`.
 
