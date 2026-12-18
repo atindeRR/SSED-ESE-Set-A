@@ -1,0 +1,59 @@
+# Grafana alert rule (file-provisioning format).
+# Loaded by the Grafana sidecar from a ConfigMap labelled grafana_alert=1 (see README).
+# Evaluated every 30s; must stay above 5% for 2m (= 2 consecutive minutes) before it fires.
+# Minimum-traffic guard: 'and on() (total rate > 0.1)' returns no data when idle, and noDataState=OK
+# so 'no traffic' is treated as healthy, not as an alert.
+apiVersion: 1
+groups:
+- orgId: 1
+  name: bookstore-alerts
+  folder: Online Bookstore
+  interval: 30s
+  rules:
+  - uid: bookstore-5xx-rate
+    title: Bookstore Backend HTTP 5xx Error Rate > 5%
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: "(\n  sum(rate(http_requests_total{job=\"bookstore-backend\", status_code=~\"5..\"}[5m]))\n  /\n  clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[5m])), 0.001)\n) * 100\n\
+          and on()\n(sum(rate(http_requests_total{job=\"bookstore-backend\"}[5m])) > 0.1)"
+        instant: true
+        intervalMs: 1000
+        maxDataPoints: 43200
+    - refId: B
+      datasourceUid: __expr__
+      model:
+        refId: B
+        type: reduce
+        expression: A
+        reducer: last
+        settings:
+          mode: dropNN
+    - refId: C
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: B
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 5
+    for: 2m
+    noDataState: OK
+    execErrState: Error
+    labels:
+      severity: critical
+      app: bookstore
+      namespace: bookstore
+    annotations:
+      summary: Backend 5xx error rate is {{ humanize $values.B.Value }}% (threshold 5%)
+      description: More than 5% of bookstore backend requests returned HTTP 5xx for 2 minutes. Only fires when traffic is above 0.1 req/s, so an idle app does not alert.
+    isPaused: false

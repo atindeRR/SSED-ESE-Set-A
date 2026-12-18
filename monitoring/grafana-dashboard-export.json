@@ -1,0 +1,330 @@
+{
+    "meta": {
+        "type": "db",
+        "canSave": true,
+        "canEdit": true,
+        "canAdmin": true,
+        "canStar": true,
+        "canDelete": true,
+        "slug": "online-bookstore-monitoring",
+        "url": "/d/online-bookstore/online-bookstore-monitoring",
+        "expires": "0001-01-01T00:00:00Z",
+        "created": "2026-12-18T05:33:40Z",
+        "updated": "2026-12-18T05:33:40Z",
+        "updatedBy": "Anonymous",
+        "createdBy": "Anonymous",
+        "version": 1,
+        "hasAcl": false,
+        "isFolder": false,
+        "apiVersion": "v0alpha1",
+        "folderId": 0,
+        "folderUid": "",
+        "folderTitle": "General",
+        "folderUrl": "",
+        "provisioned": true,
+        "provisionedExternalId": "online-bookstore.json",
+        "annotationsPermissions": {
+            "dashboard": {
+                "canAdd": true,
+                "canEdit": true,
+                "canDelete": true
+            }
+        }
+    },
+    "dashboard": {
+        "annotations": {
+            "list": []
+        },
+        "id": 3595202114596864,
+        "panels": [
+            {
+                "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                },
+                "description": "Requests per second served by the backend, averaged over 5 minutes.",
+                "fieldConfig": {
+                    "defaults": {
+                        "custom": {
+                            "fillOpacity": 15,
+                            "lineWidth": 2
+                        },
+                        "unit": "reqps"
+                    },
+                    "overrides": []
+                },
+                "gridPos": {
+                    "h": 8,
+                    "w": 12,
+                    "x": 0,
+                    "y": 0
+                },
+                "id": 1,
+                "options": {
+                    "legend": {
+                        "displayMode": "list",
+                        "placement": "bottom"
+                    },
+                    "tooltip": {
+                        "mode": "multi"
+                    }
+                },
+                "targets": [
+                    {
+                        "datasource": {
+                            "type": "prometheus",
+                            "uid": "prometheus"
+                        },
+                        "expr": "sum(rate(http_requests_total{job=\"bookstore-backend\"}[5m]))",
+                        "legendFormat": "Total req/s",
+                        "refId": "A"
+                    }
+                ],
+                "title": "HTTP Request Rate (req/s)",
+                "type": "timeseries"
+            },
+            {
+                "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                },
+                "description": "Total requests counted since the backend Pods started, split by HTTP status code.",
+                "fieldConfig": {
+                    "defaults": {
+                        "color": {
+                            "mode": "thresholds"
+                        },
+                        "thresholds": {
+                            "mode": "absolute",
+                            "steps": [
+                                {
+                                    "color": "green",
+                                    "value": null
+                                }
+                            ]
+                        },
+                        "unit": "short"
+                    },
+                    "overrides": [
+                        {
+                            "matcher": {
+                                "id": "byRegexp",
+                                "options": "4.."
+                            },
+                            "properties": [
+                                {
+                                    "id": "color",
+                                    "value": {
+                                        "fixedColor": "orange",
+                                        "mode": "fixed"
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "matcher": {
+                                "id": "byRegexp",
+                                "options": "5.."
+                            },
+                            "properties": [
+                                {
+                                    "id": "color",
+                                    "value": {
+                                        "fixedColor": "red",
+                                        "mode": "fixed"
+                                    }
+                                }
+                            ]
+                        }
+                    ]
+                },
+                "gridPos": {
+                    "h": 8,
+                    "w": 12,
+                    "x": 12,
+                    "y": 0
+                },
+                "id": 2,
+                "options": {
+                    "displayMode": "gradient",
+                    "orientation": "horizontal",
+                    "reduceOptions": {
+                        "calcs": [
+                            "lastNotNull"
+                        ],
+                        "fields": "",
+                        "values": false
+                    },
+                    "showUnfilled": true
+                },
+                "targets": [
+                    {
+                        "datasource": {
+                            "type": "prometheus",
+                            "uid": "prometheus"
+                        },
+                        "expr": "sum by (status_code) (http_requests_total{job=\"bookstore-backend\"})",
+                        "instant": true,
+                        "legendFormat": "{{status_code}}",
+                        "range": false,
+                        "refId": "A"
+                    }
+                ],
+                "title": "HTTP Requests by Status Code (total)",
+                "type": "bargauge"
+            },
+            {
+                "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                },
+                "description": "CPU used by all backend containers (cAdvisor). 0.1 = 10% of one core. Limit per Pod is 0.5.",
+                "fieldConfig": {
+                    "defaults": {
+                        "custom": {
+                            "fillOpacity": 15,
+                            "lineWidth": 2
+                        },
+                        "decimals": 3,
+                        "unit": "short"
+                    },
+                    "overrides": []
+                },
+                "gridPos": {
+                    "h": 8,
+                    "w": 12,
+                    "x": 0,
+                    "y": 8
+                },
+                "id": 3,
+                "options": {
+                    "legend": {
+                        "displayMode": "list",
+                        "placement": "bottom"
+                    },
+                    "tooltip": {
+                        "mode": "multi"
+                    }
+                },
+                "targets": [
+                    {
+                        "datasource": {
+                            "type": "prometheus",
+                            "uid": "prometheus"
+                        },
+                        "expr": "sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"bookstore\", pod=~\"backend-.*\", container=\"backend\"}[5m]))",
+                        "legendFormat": "{{pod}}",
+                        "refId": "A"
+                    },
+                    {
+                        "datasource": {
+                            "type": "prometheus",
+                            "uid": "prometheus"
+                        },
+                        "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"bookstore\", container!=\"\", container!=\"POD\"}[5m]))",
+                        "legendFormat": "All bookstore containers",
+                        "refId": "B"
+                    }
+                ],
+                "title": "Backend CPU Usage (cores)",
+                "type": "timeseries"
+            },
+            {
+                "datasource": {
+                    "type": "prometheus",
+                    "uid": "prometheus"
+                },
+                "description": "From kube-state-metrics. Green when all desired backend replicas are available.",
+                "fieldConfig": {
+                    "defaults": {
+                        "color": {
+                            "mode": "thresholds"
+                        },
+                        "thresholds": {
+                            "mode": "absolute",
+                            "steps": [
+                                {
+                                    "color": "red",
+                                    "value": null
+                                },
+                                {
+                                    "color": "green",
+                                    "value": 1
+                                }
+                            ]
+                        },
+                        "unit": "short"
+                    },
+                    "overrides": []
+                },
+                "gridPos": {
+                    "h": 8,
+                    "w": 12,
+                    "x": 12,
+                    "y": 8
+                },
+                "id": 4,
+                "options": {
+                    "colorMode": "background",
+                    "graphMode": "area",
+                    "reduceOptions": {
+                        "calcs": [
+                            "lastNotNull"
+                        ],
+                        "fields": "",
+                        "values": false
+                    },
+                    "textMode": "value_and_name"
+                },
+                "targets": [
+                    {
+                        "datasource": {
+                            "type": "prometheus",
+                            "uid": "prometheus"
+                        },
+                        "expr": "kube_deployment_status_replicas_available{namespace=\"bookstore\", deployment=\"backend\"}",
+                        "legendFormat": "Available",
+                        "refId": "A"
+                    },
+                    {
+                        "datasource": {
+                            "type": "prometheus",
+                            "uid": "prometheus"
+                        },
+                        "expr": "kube_deployment_spec_replicas{namespace=\"bookstore\", deployment=\"backend\"}",
+                        "legendFormat": "Desired",
+                        "refId": "B"
+                    },
+                    {
+                        "datasource": {
+                            "type": "prometheus",
+                            "uid": "prometheus"
+                        },
+                        "expr": "sum(kube_pod_status_ready{namespace=\"bookstore\", pod=~\"backend-.*\", condition=\"true\"})",
+                        "legendFormat": "Ready Pods",
+                        "refId": "C"
+                    }
+                ],
+                "title": "Backend Pods Available / Desired",
+                "type": "stat"
+            }
+        ],
+        "refresh": "10s",
+        "schemaVersion": 39,
+        "tags": [
+            "bookstore",
+            "ssed"
+        ],
+        "templating": {
+            "list": []
+        },
+        "time": {
+            "from": "now-30m",
+            "to": "now"
+        },
+        "timezone": "browser",
+        "title": "Online Bookstore Monitoring",
+        "uid": "online-bookstore",
+        "version": 1
+    }
+}

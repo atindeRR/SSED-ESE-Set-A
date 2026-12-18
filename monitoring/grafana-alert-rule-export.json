@@ -1,0 +1,93 @@
+[
+    {
+        "id": 1,
+        "uid": "bookstore-5xx-rate",
+        "orgID": 1,
+        "folderUID": "cg7m8hi31ckjkc",
+        "ruleGroup": "bookstore-alerts",
+        "title": "Bookstore Backend HTTP 5xx Error Rate > 5%",
+        "condition": "C",
+        "data": [
+            {
+                "refId": "A",
+                "queryType": "",
+                "relativeTimeRange": {
+                    "from": 600,
+                    "to": 0
+                },
+                "datasourceUid": "prometheus",
+                "model": {
+                    "expr": "(\n  sum(rate(http_requests_total{job=\"bookstore-backend\", status_code=~\"5..\"}[5m]))\n  /\n  clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[5m])), 0.001)\n) * 100\nand on()\n(sum(rate(http_requests_total{job=\"bookstore-backend\"}[5m])) > 0.1)",
+                    "instant": true,
+                    "intervalMs": 1000,
+                    "maxDataPoints": 43200,
+                    "refId": "A"
+                }
+            },
+            {
+                "refId": "B",
+                "queryType": "",
+                "relativeTimeRange": {
+                    "from": 0,
+                    "to": 0
+                },
+                "datasourceUid": "__expr__",
+                "model": {
+                    "expression": "A",
+                    "intervalMs": 1000,
+                    "maxDataPoints": 43200,
+                    "reducer": "last",
+                    "refId": "B",
+                    "settings": {
+                        "mode": "dropNN"
+                    },
+                    "type": "reduce"
+                }
+            },
+            {
+                "refId": "C",
+                "queryType": "",
+                "relativeTimeRange": {
+                    "from": 0,
+                    "to": 0
+                },
+                "datasourceUid": "__expr__",
+                "model": {
+                    "conditions": [
+                        {
+                            "evaluator": {
+                                "params": [
+                                    5
+                                ],
+                                "type": "gt"
+                            }
+                        }
+                    ],
+                    "expression": "B",
+                    "intervalMs": 1000,
+                    "maxDataPoints": 43200,
+                    "refId": "C",
+                    "type": "threshold"
+                }
+            }
+        ],
+        "updated": "2026-12-18T05:36:52Z",
+        "noDataState": "OK",
+        "execErrState": "Error",
+        "annotations": {
+            "description": "More than 5% of bookstore backend requests returned HTTP 5xx for 2 minutes. Only fires when traffic is above 0.1 req/s, so an idle app does not alert.",
+            "summary": "Backend 5xx error rate is {{ humanize $values.B.Value }}% (threshold 5%)"
+        },
+        "labels": {
+            "app": "bookstore",
+            "namespace": "bookstore",
+            "severity": "critical"
+        },
+        "provenance": "file",
+        "isPaused": false,
+        "notification_settings": null,
+        "record": null,
+        "for": "2m",
+        "keep_firing_for": "0s"
+    }
+]

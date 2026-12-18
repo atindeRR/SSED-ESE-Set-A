@@ -1,0 +1,45 @@
+# Helm values for kube-prometheus-stack (Prometheus + Grafana + kube-state-metrics + node-exporter).
+# Install:  helm install monitoring prometheus-community/kube-prometheus-stack -n monitoring --create-namespace -f monitoring/kube-prometheus-values.yaml
+# The scrape job below is the same 'bookstore-backend' job as prometheus/prometheus.yml.
+prometheus:
+  prometheusSpec:
+    scrapeInterval: 15s
+    additionalScrapeConfigs:
+    - job_name: bookstore-backend
+      metrics_path: /metrics
+      kubernetes_sd_configs:
+      - role: endpoints
+        namespaces:
+          names:
+          - bookstore
+      relabel_configs:
+      - source_labels:
+        - __meta_kubernetes_service_name
+        regex: backend
+        action: keep
+      - source_labels:
+        - __meta_kubernetes_endpoint_port_name
+        regex: http
+        action: keep
+      - source_labels:
+        - __meta_kubernetes_namespace
+        target_label: namespace
+      - source_labels:
+        - __meta_kubernetes_pod_name
+        target_label: pod
+      - source_labels:
+        - __meta_kubernetes_service_name
+        target_label: service
+grafana:
+  adminPassword: admin123
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      labelValue: '1'
+    alerts:
+      enabled: true
+      label: grafana_alert
+      labelValue: '1'
+alertmanager:
+  enabled: true

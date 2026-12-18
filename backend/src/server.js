@@ -51,6 +51,8 @@ app.post('/api/books', async (req, res, next) => {
 app.post('/api/orders', (req, res) => res.status(201).json({
   message: 'Demo order accepted', bookIds: req.body.bookIds || [], orderId: `ORD-${Date.now()}`
 }));
+// Q2 Part C test route: returns HTTP 500 on purpose so the 5xx alert can be demonstrated.
+app.get('/api/simulate-error', (_req, res) => res.status(500).json({ error: 'Simulated failure for alert testing' }));
 app.get('/metrics', async (_req, res) => {
   res.set('Content-Type', client.register.contentType);
   res.end(await client.register.metrics());
