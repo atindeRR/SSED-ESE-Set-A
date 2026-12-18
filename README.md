@@ -213,3 +213,213 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+# Implementation, Deployment & Monitoring Guide
+
+## Repository Structure
+
+```text
+.
+├── backend/
+│   ├── Dockerfile                 # Optimized Node.js 20 Alpine backend image (non-root user + healthcheck)
+│   ├── .dockerignore
+│   ├── package.json
+│   └── src/server.js              # Express API, PostgreSQL integration, /health & Prometheus /metrics
+├── frontend/
+│   ├── Dockerfile                 # Multi-stage build: Vite build -> Nginx 1.27 Alpine runtime
+│   ├── .dockerignore
+│   ├── nginx.conf                 # Serves SPA and reverse-proxies /api/, /health, /metrics to backend:3000
+│   ├── vite.config.js
+│   └── src/
+├── k8s/
+│   ├── 00-namespace.yaml          # Namespace: bookstore
+│   ├── 01-configmap.yaml          # ConfigMap: DB_HOST, DB_PORT, DB_NAME, PORT
+│   ├── 02-secret.yaml             # Secret: PostgreSQL credentials
+│   ├── 03-database-pvc.yaml       # PersistentVolumeClaim: postgres-pvc (1Gi, ReadWriteOnce)
+│   ├── 04-database.yaml           # PostgreSQL Deployment + ClusterIP Service (db:5432)
+│   ├── 05-backend.yaml            # Backend Deployment + ClusterIP Service (backend:3000) + Probes + Limits
+│   ├── 06-frontend.yaml           # Frontend Deployment + NodePort Service (30080) + Probes + Limits
+│   ├── 07-ingress.yaml            # Standard networking.k8s.io/v1 Ingress (bookstore.local)
+│   ├── 08-hpa.yaml                # HorizontalPodAutoscaler for backend
+│   └── 09-monitoring.yaml         # Prometheus + Grafana Kubernetes manifests (NodePort 30090 / 30300)
+├── prometheus/
+│   ├── prometheus.yml             # Kubernetes Prometheus scrape configuration (bookstore namespace)
+│   └── prometheus.docker.yml      # Docker Compose Prometheus scrape configuration
+├── grafana/
+│   ├── dashboards/
+│   │   └── online-bookstore-monitoring.json   # Exported Grafana dashboard JSON
+│   └── provisioning/
+│       ├── datasources/prometheus.yml
+│       ├── dashboards/dashboards.yml
+│       └── alerting/alert-rules.yml           # HTTP 5xx > 5% for 2m alert rule with min-traffic guard
+└── docker-compose.yml             # Full local stack (PostgreSQL, Backend, Frontend, Prometheus, Grafana)
+```
+
+---
+
+## Q1 — Containerization & Deployment
+
+### Prerequisites
+
+- Docker & Docker Compose v2
+- Kubernetes cluster (Minikube, Kind, or Docker Desktop Kubernetes) + `kubectl` (for Part B)
+- Node.js 20+ (optional, only for running frontend/backend outside containers)
+
+### Option 1: Local Development (Without Docker)
+
+1. Ensure PostgreSQL is running and copy `.env.example` to `.env` with your `DATABASE_URL`.
+2. Start backend:
+   ```bash
+   cd backend
+   npm install
+   npm start
+   ```
+3. Start frontend (proxies `/api`, `/health`, and `/metrics` to `http://localhost:3000`):
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+
+### Part A — Docker Build, Tag & Registry Push
+
+1. **Build images:**
+   ```bash
+   docker build -t mahijindal/bookstore-backend:1.0.0 ./backend
+   docker build -t mahijindal/bookstore-frontend:1.0.0 ./frontend
+   ```
+2. **Push images to Docker Hub (requires `docker login`):**
+   ```bash
+   docker push mahijindal/bookstore-backend:1.0.0
+   docker push mahijindal/bookstore-frontend:1.0.0
+   ```
+3. **Run and verify the full stack locally with Docker Compose:**
+   ```bash
+   docker compose up -d --build
+   docker compose ps
+   ```
+   To stop and clean up later:
+   ```bash
+   docker compose down
+   ```
+
+**Local Docker Compose URLs:**
+- **Frontend:** `http://localhost:8080`
+- **Backend API & Health:** `http://localhost:3000/health`, `http://localhost:8080/api/books`
+- **Backend Metrics:** `http://localhost:3000/metrics`
+- **Prometheus:** `http://localhost:9090`
+- **Grafana:** `http://localhost:3001` (credentials: `admin` / `admin`)
+
+### Part B — Kubernetes Deployment
+
+1. **Apply application manifests:**
+   ```bash
+   kubectl apply -f k8s/00-namespace.yaml
+   kubectl apply -f k8s/01-configmap.yaml
+   kubectl apply -f k8s/02-secret.yaml
+   kubectl apply -f k8s/03-database-pvc.yaml
+   kubectl apply -f k8s/04-database.yaml
+   kubectl apply -f k8s/05-backend.yaml
+   kubectl apply -f k8s/06-frontend.yaml
+   kubectl apply -f k8s/07-ingress.yaml
+   kubectl apply -f k8s/08-hpa.yaml
+   ```
+2. **Verify Kubernetes resources:**
+   ```bash
+   kubectl get pods -n bookstore
+   kubectl get svc -n bookstore
+   kubectl get pvc -n bookstore
+   kubectl get ingress -n bookstore
+   ```
+3. **Access the application in Kubernetes:**
+   - **NodePort:** `http://<NODE_IP>:30080`
+   - **Port-Forward:** `kubectl port-forward -n bookstore svc/frontend 8080:80` -> `http://localhost:8080`
+   - **Ingress:** Map `<INGRESS_IP> bookstore.local` in `/etc/hosts` -> `http://bookstore.local`
+
+**Backend-to-Database Service DNS:**
+`backend` constructs `DATABASE_URL` using ConfigMap `DB_HOST=db.bookstore.svc.cluster.local`, `DB_PORT=5432`, `DB_NAME=bookstore` and Secret `DB_USER` / `DB_PASSWORD`.
+
+**Smoke Test Commands:**
+```bash
+curl -s http://localhost:8080/health
+curl -s http://localhost:8080/api/books
+curl -s -X POST http://localhost:8080/api/orders -H "Content-Type: application/json" -d '{"bookIds":[1]}'
+```
+
+---
+
+## Q2 — Monitoring, Dashboarding & Alerting
+
+### Part A — Prometheus Setup & PromQL Queries
+
+To deploy Prometheus & Grafana in Kubernetes:
+```bash
+kubectl apply -f k8s/09-monitoring.yaml
+```
+- **Prometheus (NodePort):** `http://<NODE_IP>:30090` (or `kubectl port-forward -n bookstore svc/prometheus 9090:9090`)
+- **Grafana (NodePort):** `http://<NODE_IP>:30300` (or `kubectl port-forward -n bookstore svc/grafana 3001:3000`)
+
+**PromQL Queries & Explanations:**
+1. **HTTP request rate:**
+   ```promql
+   sum(rate(http_requests_total[5m]))
+   ```
+   Computes the aggregate per-second rate of HTTP requests across all routes, methods, and status codes over a 5-minute sliding window.
+
+2. **HTTP requests grouped by status code:**
+   ```promql
+   sum by (status_code) (http_requests_total)
+   ```
+   Aggregates total cumulative HTTP requests grouped by `status_code` (`200`, `201`, `400`, `500`, etc.) to monitor response status distribution.
+
+3. **CPU usage for containers in the `bookstore` namespace:**
+   ```promql
+   sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+   ```
+   Computes total CPU core utilization across all application containers in the `bookstore` namespace (excluding pause `POD` containers). On Docker hosts without cAdvisor, `sum(rate(process_cpu_seconds_total{job="bookstore-backend"}[5m]))` tracks Node.js process CPU directly.
+
+### Part B — Grafana Dashboard
+
+Provisioned automatically via `grafana/provisioning/` and exported at [online-bookstore-monitoring.json](grafana/dashboards/online-bookstore-monitoring.json):
+- **Dashboard Name:** `Online Bookstore Monitoring`
+- **Panels:**
+  1. **HTTP Request Rate Over Time** (`sum(rate(http_requests_total[5m]))`)
+  2. **HTTP Requests Grouped by Status Code** (`sum by (status_code) (http_requests_total)`)
+  3. **Backend CPU Usage** (`container_cpu_usage_seconds_total` + `process_cpu_seconds_total` fallback)
+  4. **Backend Pod Availability / Readiness** (`kube_deployment_status_replicas_available` or `up{job="bookstore-backend"}`)
+  5. **HTTP 5xx Error Rate (%) - Alert Threshold** (visualizes the 5% SLA threshold)
+
+### Part C — Alerting Rule & Controlled Verification
+
+Provisioned at [alert-rules.yml](grafana/provisioning/alerting/alert-rules.yml):
+- **Rule Name:** `High HTTP 5xx Error Rate - Online Bookstore`
+- **Evaluation Interval:** `1m` | **Pending Duration (`for`):** `2m`
+- **Expression A (5xx Error Rate %):**
+  ```promql
+  (sum(rate(http_requests_total{status_code=~"5.."}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total[5m])), 0.001) * 100
+  ```
+- **Expression B (Minimum-Traffic Guard):**
+  ```promql
+  sum(rate(http_requests_total[5m])) or vector(0)
+  ```
+- **Alert Condition C:** `$A > 5 && $B > 0.05`
+  Requiring total traffic above `0.05 req/s` (`$B > 0.05`) combined with `clamp_min(..., 0.001)` prevents false alerts when the service is idle or when an isolated error occurs at near-zero traffic.
+
+**Controlled Alert Test:**
+Generate periodic `500` responses across multiple scrape intervals using `/api/simulate-error`:
+```bash
+for i in $(seq 1 12); do curl -s http://localhost:8080/api/simulate-error > /dev/null; sleep 15; done
+```
+Observe the alert transition `Normal` -> `Pending` -> `Firing` in Grafana (`Alerting -> Alert rules`).
+
+---
+
+## Submission Documentation
+
+For the complete project report, architecture summary, PromQL explanations, evidence checklist, and submission placeholders, see [SUBMISSION.md](SUBMISSION.md).
+
+- **Forked GitHub Repository:** https://github.com/Mahijindal321/SSED-ESE-Set-A
+- **Pull Request URL:** `<PULL_REQUEST_URL>`
+- **Student Name / Roll Number:** `<YOUR_NAME>` / `<YOUR_ROLL_NUMBER>`
