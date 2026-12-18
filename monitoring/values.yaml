@@ -1,0 +1,17 @@
+alertmanager:
+  enabled: false
+defaultRules:
+  create: false
+grafana:
+  defaultDashboardsEnabled: false
+  sidecar:
+    datasources:
+      uid: prometheus
+prometheus:
+  prometheusSpec:
+    retention: 6h
+    scrapeInterval: 15s
+    additionalScrapeConfigsSecret:
+      enabled: true
+      name: bookstore-scrapes
+      key: jobs.yaml

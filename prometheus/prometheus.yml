@@ -1,0 +1,7 @@
+# Additional scrape jobs appended to the chart-managed Prometheus configuration.
+- job_name: bookstore-api
+  scrape_interval: 15s
+  metrics_path: /metrics
+  static_configs:
+    - targets: ["backend.bookstore.svc.cluster.local:3000"]
+      labels: {namespace: bookstore}

@@ -213,3 +213,19 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+## Deployment and evidence
+
+See [Set A deployment instructions](SET-A-STEPS.md) for build commands, local URLs, verification, monitoring and PDF evidence.
+
+### Set A demonstration
+
+Aman Upadhyay | 202401100300032
+
+| Component | Local address |
+|---|---|
+| Campus Bookstore | http://localhost:18080 |
+| Prometheus | http://localhost:19090 |
+| Grafana | http://localhost:13000 |
+
+The frontend and backend use the image tags `untamed12wukong/bookstore-frontend:v1` and `untamed12wukong/bookstore-backend:v1`. The fork uses a NodePort frontend and local port-forwards for the demonstration. See [deployment and verification steps](SET-A-STEPS.md), [live dashboard export](monitoring/bookstore-dashboard-export.json), [PromQL explanations](monitoring/queries.md), [alert provisioning](monitoring/alert-values.yaml), and [the screenshot report](evidence/SET-A-202401100300032.pdf).
