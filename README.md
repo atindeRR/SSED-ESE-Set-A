@@ -212,4 +212,94 @@ An example error-rate expression, if the relevant metric labels are available:
 
 ---
 
+## Implementation and Deployment Guide
+
+### Docker images
+
+- `docker.io/aniruddha1801/bookstore-backend:latest`
+- `docker.io/aniruddha1801/bookstore-frontend:latest`
+
+Build and run locally:
+
+```bash
+docker compose up --build -d
+docker compose ps
+curl http://localhost:8080/api/books
+curl http://localhost:8080/health
+curl http://localhost:8080/metrics
+```
+
+### Kubernetes
+
+Apply in dependency order or all manifests:
+
+```bash
+kubectl apply -f k8s/
+kubectl get pods,pvc,svc -n bookstore
+kubectl rollout status deployment/postgres -n bookstore
+kubectl rollout status deployment/backend -n bookstore
+kubectl rollout status deployment/frontend -n bookstore
+```
+
+Application: `http://localhost:30080`  
+Prometheus: `http://localhost:30090`  
+Grafana: `http://localhost:30300` (admin/admin)
+
+The PostgreSQL credentials are supplied as a local Secret manifest. Replace `change-me` and avoid committing production credentials.
+
+### Functional verification
+
+```bash
+curl http://localhost:30080/health
+curl http://localhost:30080/api/books
+curl -X POST http://localhost:30080/api/orders \
+  -H 'Content-Type: application/json' \
+  -d '{"bookIds":[1]}'
+curl http://localhost:30080/metrics
+```
+
+### Monitoring queries
+
+```promql
+sum(rate(http_requests_total[5m]))
+sum by (status_code) (http_requests_total)
+sum(rate(container_cpu_usage_seconds_total{namespace="bookstore",container!="",container!="POD"}[5m]))
+```
+
+The third query requires cAdvisor/kubelet container metrics. If unavailable in Docker Desktop, the exported backend-process CPU query `sum(rate(process_cpu_seconds_total{job="bookstore-backend"}[5m]))` is used in the dashboard.
+
+### 5xx alert expression
+
+```promql
+(
+  sum(rate(http_requests_total{status_code=~"5.."}[5m]))
+  /
+  clamp_min(sum(rate(http_requests_total[5m])), 0.001)
+) * 100 > 5
+ and on ()
+ sum(rate(http_requests_total[5m])) > 0.001
+```
+
+Evaluate approximately once per minute. Use a 2-minute pending period. Grafana alert setup must be confirmed in the UI because this repository exports the dashboard JSON but Grafana provisioning does not create UI alert rules from the dashboard JSON.
+
+### Container CPU metrics (verified)
+
+Docker Desktop's kubelet exposes cAdvisor metrics through the Kubernetes API node proxy:
+
+```text
+/api/v1/nodes/docker-desktop/proxy/metrics/cadvisor
+```
+
+Prometheus scrapes this endpoint over HTTPS using the `prometheus` service-account bearer token and Kubernetes CA certificate. The job is `docker-desktop-cadvisor` and the target is `UP`.
+
+Docker Desktop cAdvisor returns pod-level CPU series for this environment and does not consistently provide a native `container` label. Prometheus applies `metric_relabel_configs` to copy the pod name into `container`, allowing the required query to operate:
+
+```promql
+sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+```
+
+Verified successfully against Prometheus: the exact query above returns actual CPU-rate data for the `bookstore` namespace. The exact value changes with runtime activity. The Grafana panel is named `Bookstore Container CPU Usage`, uses this exact query, and displays CPU cores as the unit.
+
+---
+
 Best of Luck

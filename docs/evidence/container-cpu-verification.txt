@@ -1,0 +1,17 @@
+Container CPU verification - 2026-12-18
+
+cAdvisor target: docker-desktop-cadvisor
+Prometheus target health: up
+Scrape endpoint: https://kubernetes.default.svc:443/api/v1/nodes/docker-desktop/proxy/metrics/cadvisor
+cAdvisor metric: container_cpu_usage_seconds_total
+Bookstore series count: 5
+
+Required Query 3:
+sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+
+Verified result:
+status=success
+resultType=vector
+value=0.028800698001428288 cores (latest sampled value)
+
+The Docker Desktop cAdvisor endpoint exposes pod-level CPU series. Prometheus metric relabeling copies pod to container so the required Prometheus selector can match the five bookstore pods. Grafana panel `Bookstore Container CPU Usage` uses this exact query and displays the unit as CPU cores.

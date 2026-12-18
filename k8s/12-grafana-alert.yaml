@@ -1,0 +1,62 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-alert-provisioning
+  namespace: bookstore
+data:
+  bookstore-alert.yaml: |
+    apiVersion: 1
+    groups:
+      - orgId: 1
+        name: Bookstore alerts
+        folder: Bookstore
+        interval: 1m
+        rules:
+          - uid: BookstoreHighHTTP5xxErrorRate
+            title: BookstoreHighHTTP5xxErrorRate
+            condition: C
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 300
+                  to: 0
+                datasourceUid: prometheus
+                model:
+                  expr: '((sum(rate(http_requests_total{status_code=~"5.."}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100)'
+                  intervalMs: 60000
+                  maxDataPoints: 43200
+                  refId: A
+              - refId: B
+                relativeTimeRange:
+                  from: 300
+                  to: 0
+                datasourceUid: __expr__
+                model:
+                  type: reduce
+                  expression: A
+                  reducer: last
+                  refId: B
+              - refId: C
+                relativeTimeRange:
+                  from: 300
+                  to: 0
+                datasourceUid: __expr__
+                model:
+                  type: threshold
+                  expression: B
+                  conditions:
+                    - evaluator:
+                        params: [5]
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params: [C]
+                      type: query
+                  refId: C
+            for: 2m
+            annotations:
+              summary: 'Bookstore HTTP 5xx error rate is above 5%'
+              description: 'More than 5% of HTTP requests are returning 5xx responses while request volume is non-zero.'
+            labels:
+              severity: warning
