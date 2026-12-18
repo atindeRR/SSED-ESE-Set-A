@@ -1,0 +1,110 @@
+{
+    "id": 1,
+    "uid": "bookstore-http-errors",
+    "orgID": 1,
+    "folderUID": "bookstore-alerts",
+    "ruleGroup": "Bookstore Alerts",
+    "title": "Bookstore High HTTP 5xx Error Rate",
+    "condition": "C",
+    "data": [
+        {
+            "refId": "A",
+            "queryType": "",
+            "relativeTimeRange": {
+                "from": 300,
+                "to": 0
+            },
+            "datasourceUid": "bookstore-prometheus",
+            "model": {
+                "datasource": {
+                    "type": "prometheus",
+                    "uid": "bookstore-prometheus"
+                },
+                "expr": "100 * (\n(sum(rate(http_requests_total{status_code=~\"5..\"}[5m])) or vector(0))\n/\nclamp_min(sum(rate(http_requests_total[5m])), 0.001)\n) * (sum(rate(http_requests_total[5m])) >= bool 0.1)",
+                "instant": true,
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "range": false,
+                "refId": "A"
+            }
+        },
+        {
+            "refId": "B",
+            "queryType": "",
+            "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+            },
+            "datasourceUid": "__expr__",
+            "model": {
+                "datasource": {
+                    "type": "__expr__",
+                    "uid": "__expr__"
+                },
+                "expression": "A",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "reducer": "last",
+                "refId": "B",
+                "type": "reduce"
+            }
+        },
+        {
+            "refId": "C",
+            "queryType": "",
+            "relativeTimeRange": {
+                "from": 0,
+                "to": 0
+            },
+            "datasourceUid": "__expr__",
+            "model": {
+                "conditions": [
+                    {
+                        "evaluator": {
+                            "params": [
+                                5
+                            ],
+                            "type": "gt"
+                        },
+                        "operator": {
+                            "type": "and"
+                        },
+                        "query": {
+                            "params": [
+                                "C"
+                            ]
+                        },
+                        "reducer": {
+                            "type": "last"
+                        },
+                        "type": "query"
+                    }
+                ],
+                "datasource": {
+                    "type": "__expr__",
+                    "uid": "__expr__"
+                },
+                "expression": "B",
+                "intervalMs": 1000,
+                "maxDataPoints": 43200,
+                "refId": "C",
+                "type": "threshold"
+            }
+        }
+    ],
+    "updated": "2026-12-18T04:52:37Z",
+    "noDataState": "NoData",
+    "execErrState": "Error",
+    "annotations": {
+        "summary": "HTTP 5xx error rate exceeds 5% for 2 minutes"
+    },
+    "labels": {
+        "severity": "critical"
+    },
+    "provenance": "api",
+    "isPaused": false,
+    "notification_settings": null,
+    "record": null,
+    "for": "2m",
+    "keep_firing_for": "0s"
+}

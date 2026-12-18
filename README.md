@@ -213,3 +213,355 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+## Project Implementation
+
+The Online Bookstore application is deployed using
+Docker, Kubernetes, Prometheus and Grafana.
+
+### Docker Hub Images
+
+- utkarshgupta0912/bookstore-backend:1.0.0
+- utkarshgupta0912/bookstore-frontend:1.0.0
+
+### Kubernetes Deployment
+
+    minikube start --driver=docker
+
+    kubectl apply -f k8s/00-namespace.yaml
+    kubectl apply -f k8s/01-configmap.yaml
+    kubectl apply -f k8s/02-secret.yaml
+    kubectl apply -f k8s/03-database-pvc.yaml
+    kubectl apply -f k8s/04-database.yaml
+    kubectl rollout status deployment/postgres -n bookstore
+    kubectl apply -f k8s/05-backend.yaml
+    kubectl apply -f k8s/06-frontend.yaml
+
+    kubectl get pods,svc,pvc -n bookstore
+
+### Monitoring Setup
+
+Prepare the monitoring images:
+
+    docker pull prom/prometheus:latest
+    docker tag prom/prometheus:latest prom/prometheus:exam-local
+    minikube image load prom/prometheus:exam-local
+
+    docker pull grafana/grafana:latest
+    docker tag grafana/grafana:latest grafana/grafana:exam-local
+    minikube image load grafana/grafana:exam-local
+
+    kubectl create namespace bookstore-monitoring --dry-run=client -o yaml | kubectl apply -f -
+
+    kubectl apply -f prometheus/configmap.yaml
+    kubectl apply -f prometheus/deployment.yaml
+
+    kubectl create configmap grafana-datasource -n bookstore-monitoring --from-file=grafana/datasource.yaml --dry-run=client -o yaml | kubectl apply -f -
+    kubectl create configmap grafana-provider -n bookstore-monitoring --from-file=grafana/provider.yaml --dry-run=client -o yaml | kubectl apply -f -
+    kubectl create configmap grafana-dashboard -n bookstore-monitoring --from-file=grafana/dashboard.json --dry-run=client -o yaml | kubectl apply -f -
+
+    kubectl apply -f grafana/deployment.yaml
+    kubectl get pods,svc -n bookstore-monitoring
+
+### Access the Services
+
+Run the port-forward commands in separate terminals:
+
+    kubectl port-forward -n bookstore svc/frontend 8085:80
+    kubectl port-forward -n bookstore svc/backend 33001:3000
+    kubectl port-forward -n bookstore-monitoring svc/prometheus 19090:9090
+    kubectl port-forward -n bookstore-monitoring svc/grafana 23000:3000
+
+- Frontend: http://127.0.0.1:8085
+- Backend: http://127.0.0.1:33001
+- Prometheus: http://127.0.0.1:19090
+- Grafana: http://127.0.0.1:23000
+
+### Monitoring and Alerting
+
+Prometheus collects backend and container metrics.
+Grafana displays HTTP request rate, HTTP status codes,
+backend CPU usage and backend scrape availability.
+
+The alert rule fires when the HTTP 5xx error rate exceeds
+5 percent for 2 minutes, with a minimum request rate
+of 0.1 requests per second.
+
+The dashboard and alert rule exports are available in
+the grafana directory.
+
+### Testing Results
+
+- Kubernetes application pods running successfully.
+- PostgreSQL persistent volume bound.
+- Book catalogue and demo order tested successfully.
+- Both Prometheus scrape targets UP.
+- Grafana dashboard displaying live metrics.
+- Alert tested in Normal, Pending and Firing states.
+
+
+---
+
+## Project Implementation
+
+The Online Bookstore application is deployed using
+Docker, Kubernetes, Prometheus and Grafana.
+
+### Docker Hub Images
+
+- utkarshgupta0912/bookstore-backend:1.0.0
+- utkarshgupta0912/bookstore-frontend:1.0.0
+
+### Kubernetes Deployment
+
+    minikube start --driver=docker
+
+    kubectl apply -f k8s/00-namespace.yaml
+    kubectl apply -f k8s/01-configmap.yaml
+    kubectl apply -f k8s/02-secret.yaml
+    kubectl apply -f k8s/03-database-pvc.yaml
+    kubectl apply -f k8s/04-database.yaml
+    kubectl rollout status deployment/postgres -n bookstore
+    kubectl apply -f k8s/05-backend.yaml
+    kubectl apply -f k8s/06-frontend.yaml
+
+    kubectl get pods,svc,pvc -n bookstore
+
+### Monitoring Setup
+
+Prepare the monitoring images:
+
+    docker pull prom/prometheus:latest
+    docker tag prom/prometheus:latest prom/prometheus:exam-local
+    minikube image load prom/prometheus:exam-local
+
+    docker pull grafana/grafana:latest
+    docker tag grafana/grafana:latest grafana/grafana:exam-local
+    minikube image load grafana/grafana:exam-local
+
+    kubectl create namespace bookstore-monitoring --dry-run=client -o yaml | kubectl apply -f -
+
+    kubectl apply -f prometheus/configmap.yaml
+    kubectl apply -f prometheus/deployment.yaml
+
+    kubectl create configmap grafana-datasource -n bookstore-monitoring --from-file=grafana/datasource.yaml --dry-run=client -o yaml | kubectl apply -f -
+    kubectl create configmap grafana-provider -n bookstore-monitoring --from-file=grafana/provider.yaml --dry-run=client -o yaml | kubectl apply -f -
+    kubectl create configmap grafana-dashboard -n bookstore-monitoring --from-file=grafana/dashboard.json --dry-run=client -o yaml | kubectl apply -f -
+
+    kubectl apply -f grafana/deployment.yaml
+    kubectl get pods,svc -n bookstore-monitoring
+
+### Access the Services
+
+Run the port-forward commands in separate terminals:
+
+    kubectl port-forward -n bookstore svc/frontend 8085:80
+    kubectl port-forward -n bookstore svc/backend 33001:3000
+    kubectl port-forward -n bookstore-monitoring svc/prometheus 19090:9090
+    kubectl port-forward -n bookstore-monitoring svc/grafana 23000:3000
+
+- Frontend: http://127.0.0.1:8085
+- Backend: http://127.0.0.1:33001
+- Prometheus: http://127.0.0.1:19090
+- Grafana: http://127.0.0.1:23000
+
+### Monitoring and Alerting
+
+Prometheus collects backend and container metrics.
+Grafana displays HTTP request rate, HTTP status codes,
+backend CPU usage and backend scrape availability.
+
+The alert rule fires when the HTTP 5xx error rate exceeds
+5 percent for 2 minutes, with a minimum request rate
+of 0.1 requests per second.
+
+The dashboard and alert rule exports are available in
+the grafana directory.
+
+### Testing Results
+
+- Kubernetes application pods running successfully.
+- PostgreSQL persistent volume bound.
+- Book catalogue and demo order tested successfully.
+- Both Prometheus scrape targets UP.
+- Grafana dashboard displaying live metrics.
+- Alert tested in Normal, Pending and Firing states.
+
+
+---
+
+## Project Implementation
+
+The Online Bookstore application is deployed using
+Docker, Kubernetes, Prometheus and Grafana.
+
+### Docker Hub Images
+
+- utkarshgupta0912/bookstore-backend:1.0.0
+- utkarshgupta0912/bookstore-frontend:1.0.0
+
+### Kubernetes Deployment
+
+    minikube start --driver=docker
+
+    kubectl apply -f k8s/00-namespace.yaml
+    kubectl apply -f k8s/01-configmap.yaml
+    kubectl apply -f k8s/02-secret.yaml
+    kubectl apply -f k8s/03-database-pvc.yaml
+    kubectl apply -f k8s/04-database.yaml
+    kubectl rollout status deployment/postgres -n bookstore
+    kubectl apply -f k8s/05-backend.yaml
+    kubectl apply -f k8s/06-frontend.yaml
+
+    kubectl get pods,svc,pvc -n bookstore
+
+### Monitoring Setup
+
+Prepare the monitoring images:
+
+    docker pull prom/prometheus:latest
+    docker tag prom/prometheus:latest prom/prometheus:exam-local
+    minikube image load prom/prometheus:exam-local
+
+    docker pull grafana/grafana:latest
+    docker tag grafana/grafana:latest grafana/grafana:exam-local
+    minikube image load grafana/grafana:exam-local
+
+    kubectl create namespace bookstore-monitoring --dry-run=client -o yaml | kubectl apply -f -
+
+    kubectl apply -f prometheus/configmap.yaml
+    kubectl apply -f prometheus/deployment.yaml
+
+    kubectl create configmap grafana-datasource -n bookstore-monitoring --from-file=grafana/datasource.yaml --dry-run=client -o yaml | kubectl apply -f -
+    kubectl create configmap grafana-provider -n bookstore-monitoring --from-file=grafana/provider.yaml --dry-run=client -o yaml | kubectl apply -f -
+    kubectl create configmap grafana-dashboard -n bookstore-monitoring --from-file=grafana/dashboard.json --dry-run=client -o yaml | kubectl apply -f -
+
+    kubectl apply -f grafana/deployment.yaml
+    kubectl get pods,svc -n bookstore-monitoring
+
+### Access the Services
+
+Run the port-forward commands in separate terminals:
+
+    kubectl port-forward -n bookstore svc/frontend 8085:80
+    kubectl port-forward -n bookstore svc/backend 33001:3000
+    kubectl port-forward -n bookstore-monitoring svc/prometheus 19090:9090
+    kubectl port-forward -n bookstore-monitoring svc/grafana 23000:3000
+
+- Frontend: http://127.0.0.1:8085
+- Backend: http://127.0.0.1:33001
+- Prometheus: http://127.0.0.1:19090
+- Grafana: http://127.0.0.1:23000
+
+### Monitoring and Alerting
+
+Prometheus collects backend and container metrics.
+Grafana displays HTTP request rate, HTTP status codes,
+backend CPU usage and backend scrape availability.
+
+The alert rule fires when the HTTP 5xx error rate exceeds
+5 percent for 2 minutes, with a minimum request rate
+of 0.1 requests per second.
+
+The dashboard and alert rule exports are available in
+the grafana directory.
+
+### Testing Results
+
+- Kubernetes application pods running successfully.
+- PostgreSQL persistent volume bound.
+- Book catalogue and demo order tested successfully.
+- Both Prometheus scrape targets UP.
+- Grafana dashboard displaying live metrics.
+- Alert tested in Normal, Pending and Firing states.
+
+
+---
+
+## Project Implementation
+
+The Online Bookstore application is deployed using
+Docker, Kubernetes, Prometheus and Grafana.
+
+### Docker Hub Images
+
+- utkarshgupta0912/bookstore-backend:1.0.0
+- utkarshgupta0912/bookstore-frontend:1.0.0
+
+### Kubernetes Deployment
+
+    minikube start --driver=docker
+
+    kubectl apply -f k8s/00-namespace.yaml
+    kubectl apply -f k8s/01-configmap.yaml
+    kubectl apply -f k8s/02-secret.yaml
+    kubectl apply -f k8s/03-database-pvc.yaml
+    kubectl apply -f k8s/04-database.yaml
+    kubectl rollout status deployment/postgres -n bookstore
+    kubectl apply -f k8s/05-backend.yaml
+    kubectl apply -f k8s/06-frontend.yaml
+
+    kubectl get pods,svc,pvc -n bookstore
+
+### Monitoring Setup
+
+Prepare the monitoring images:
+
+    docker pull prom/prometheus:latest
+    docker tag prom/prometheus:latest prom/prometheus:exam-local
+    minikube image load prom/prometheus:exam-local
+
+    docker pull grafana/grafana:latest
+    docker tag grafana/grafana:latest grafana/grafana:exam-local
+    minikube image load grafana/grafana:exam-local
+
+    kubectl create namespace bookstore-monitoring --dry-run=client -o yaml | kubectl apply -f -
+
+    kubectl apply -f prometheus/configmap.yaml
+    kubectl apply -f prometheus/deployment.yaml
+
+    kubectl create configmap grafana-datasource -n bookstore-monitoring --from-file=grafana/datasource.yaml --dry-run=client -o yaml | kubectl apply -f -
+    kubectl create configmap grafana-provider -n bookstore-monitoring --from-file=grafana/provider.yaml --dry-run=client -o yaml | kubectl apply -f -
+    kubectl create configmap grafana-dashboard -n bookstore-monitoring --from-file=grafana/dashboard.json --dry-run=client -o yaml | kubectl apply -f -
+
+    kubectl apply -f grafana/deployment.yaml
+    kubectl get pods,svc -n bookstore-monitoring
+
+### Access the Services
+
+Run the port-forward commands in separate terminals:
+
+    kubectl port-forward -n bookstore svc/frontend 8085:80
+    kubectl port-forward -n bookstore svc/backend 33001:3000
+    kubectl port-forward -n bookstore-monitoring svc/prometheus 19090:9090
+    kubectl port-forward -n bookstore-monitoring svc/grafana 23000:3000
+
+- Frontend: http://127.0.0.1:8085
+- Backend: http://127.0.0.1:33001
+- Prometheus: http://127.0.0.1:19090
+- Grafana: http://127.0.0.1:23000
+
+### Monitoring and Alerting
+
+Prometheus collects backend and container metrics.
+Grafana displays HTTP request rate, HTTP status codes,
+backend CPU usage and backend scrape availability.
+
+The alert rule fires when the HTTP 5xx error rate exceeds
+5 percent for 2 minutes, with a minimum request rate
+of 0.1 requests per second.
+
+The dashboard and alert rule exports are available in
+the grafana directory.
+
+### Testing Results
+
+- Kubernetes application pods running successfully.
+- PostgreSQL persistent volume bound.
+- Book catalogue and demo order tested successfully.
+- Both Prometheus scrape targets UP.
+- Grafana dashboard displaying live metrics.
+- Alert tested in Normal, Pending and Firing states.
+

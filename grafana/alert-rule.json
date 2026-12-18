@@ -1,0 +1,95 @@
+{
+  "uid": "bookstore-http-errors",
+  "title": "Bookstore High HTTP 5xx Error Rate",
+  "folderUID": "bookstore-alerts",
+  "ruleGroup": "Bookstore Alerts",
+  "orgID": 1,
+  "condition": "C",
+  "for": "2m",
+  "noDataState": "NoData",
+  "execErrState": "Error",
+  "annotations": {
+    "summary": "HTTP 5xx error rate exceeds 5% for 2 minutes"
+  },
+  "labels": {
+    "severity": "critical"
+  },
+  "isPaused": false,
+  "data": [
+    {
+      "refId": "A",
+      "relativeTimeRange": {
+        "from": 300,
+        "to": 0
+      },
+      "datasourceUid": "bookstore-prometheus",
+      "model": {
+        "refId": "A",
+        "expr": "100 * (\n(sum(rate(http_requests_total{status_code=~\"5..\"}[5m])) or vector(0))\n/\nclamp_min(sum(rate(http_requests_total[5m])), 0.001)\n) * (sum(rate(http_requests_total[5m])) >= bool 0.1)",
+        "instant": true,
+        "range": false,
+        "datasource": {
+          "type": "prometheus",
+          "uid": "bookstore-prometheus"
+        }
+      }
+    },
+    {
+      "refId": "B",
+      "relativeTimeRange": {
+        "from": 0,
+        "to": 0
+      },
+      "datasourceUid": "__expr__",
+      "model": {
+        "refId": "B",
+        "type": "reduce",
+        "expression": "A",
+        "reducer": "last",
+        "datasource": {
+          "type": "__expr__",
+          "uid": "__expr__"
+        }
+      }
+    },
+    {
+      "refId": "C",
+      "relativeTimeRange": {
+        "from": 0,
+        "to": 0
+      },
+      "datasourceUid": "__expr__",
+      "model": {
+        "refId": "C",
+        "type": "threshold",
+        "expression": "B",
+        "datasource": {
+          "type": "__expr__",
+          "uid": "__expr__"
+        },
+        "conditions": [
+          {
+            "evaluator": {
+              "type": "gt",
+              "params": [
+                5
+              ]
+            },
+            "operator": {
+              "type": "and"
+            },
+            "query": {
+              "params": [
+                "C"
+              ]
+            },
+            "reducer": {
+              "type": "last"
+            },
+            "type": "query"
+          }
+        ]
+      }
+    }
+  ]
+}
