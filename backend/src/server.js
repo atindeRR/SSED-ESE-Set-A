@@ -31,8 +31,14 @@ async function initDb(retries = 10, delayMs = 3000) {
       const count = await pool.query('SELECT COUNT(*) FROM books');
       if (Number(count.rows[0].count) === 0) {
         await pool.query(`INSERT INTO books(title,author,price) VALUES
-          ('The Kubernetes Book','Nigel Poulton',29.99),
-          ('Designing Data-Intensive Applications','Martin Kleppmann',45.00)`);
+          ('Godan','Deepak Kumar',18.99),
+          ('Gaban','Ashok Yadav',15.50),
+          ('Madhushala','Krishna Maurya',12.99),
+          ('Rashmirathi','Nilesh',16.50),
+          ('Gunahon Ka Devta','Nikhil',19.99),
+          ('Raag Darbari','Aman',21.00),
+          ('Nirmala','Pratyush',14.50),
+          ('Karmabhoomi','Tejas',17.99)`);
       }
       return;
     } catch (err) {

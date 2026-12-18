@@ -127,7 +127,7 @@ persistentvolumeclaim/postgres-pvc   Bound    pvc-27cc5a93-3b75-4625-8ca1-a54b3a
 kubectl port-forward -n bookstore svc/frontend 8080:80
 
 curl -s http://localhost:8080/api/books
-# [{"id":1,"title":"The Kubernetes Book","author":"Nigel Poulton","price":"29.99",...},{"id":2,"title":"Designing Data-Intensive Applications","author":"Martin Kleppmann","price":"45.00",...}]
+# [{"id":1,"title":"Godan","author":"Deepak Kumar","price":"18.99",...},{"id":2,"title":"Gaban","author":"Ashok Yadav","price":"15.50",...}, ...]
 
 curl -s -X POST http://localhost:8080/api/orders \
   -H 'Content-Type: application/json' \
