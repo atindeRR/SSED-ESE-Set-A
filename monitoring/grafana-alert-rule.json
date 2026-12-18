@@ -1,0 +1,108 @@
+﻿{
+    "execErrState":  "OK",
+    "annotations":  {
+                        "summary":  "Online Bookstore HTTP 5xx error rate exceeded 5% for 2 minutes",
+                        "description":  "HTTP 5xx error percentage is above 5% with active request traffic."
+                    },
+    "data":  [
+                 {
+                     "datasourceUid":  "prometheus",
+                     "model":  {
+                                   "datasource":  {
+                                                      "type":  "prometheus",
+                                                      "uid":  "prometheus"
+                                                  },
+                                   "refId":  "A",
+                                   "maxDataPoints":  43200,
+                                   "instant":  true,
+                                   "intervalMs":  1000,
+                                   "expr":  "((sum(rate(http_requests_total{status_code=~\"5..\"}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100",
+                                   "range":  false,
+                                   "editorMode":  "code"
+                               },
+                     "relativeTimeRange":  {
+                                               "to":  0,
+                                               "from":  300
+                                           },
+                     "refId":  "A",
+                     "queryType":  ""
+                 },
+                 {
+                     "datasourceUid":  "prometheus",
+                     "model":  {
+                                   "datasource":  {
+                                                      "type":  "prometheus",
+                                                      "uid":  "prometheus"
+                                                  },
+                                   "refId":  "B",
+                                   "maxDataPoints":  43200,
+                                   "instant":  true,
+                                   "intervalMs":  1000,
+                                   "expr":  "sum(rate(http_requests_total[5m]))",
+                                   "range":  false,
+                                   "editorMode":  "code"
+                               },
+                     "relativeTimeRange":  {
+                                               "to":  0,
+                                               "from":  300
+                                           },
+                     "refId":  "B",
+                     "queryType":  ""
+                 },
+                 {
+                     "datasourceUid":  "__expr__",
+                     "model":  {
+                                   "intervalMs":  1000,
+                                   "refId":  "C",
+                                   "maxDataPoints":  43200,
+                                   "datasource":  {
+                                                      "type":  "__expr__",
+                                                      "uid":  "__expr__"
+                                                  },
+                                   "conditions":  [
+                                                      {
+                                                          "evaluator":  {
+                                                                            "params":  [
+
+                                                                                       ],
+                                                                            "type":  "gt"
+                                                                        },
+                                                          "operator":  {
+                                                                           "type":  "and"
+                                                                       },
+                                                          "query":  {
+                                                                        "params":  [
+                                                                                       "C"
+                                                                                   ]
+                                                                    },
+                                                          "reducer":  {
+                                                                          "params":  [
+
+                                                                                     ],
+                                                                          "type":  "last"
+                                                                      },
+                                                          "type":  "query"
+                                                      }
+                                                  ],
+                                   "type":  "math",
+                                   "expression":  "$A \u003e 5 \u0026\u0026 $B \u003e 0.01"
+                               },
+                     "relativeTimeRange":  {
+                                               "to":  0,
+                                               "from":  300
+                                           },
+                     "refId":  "C",
+                     "queryType":  ""
+                 }
+             ],
+    "folderUID":  "bookstore-alerts-folder",
+    "ruleGroup":  "bookstore-5xx-alerts",
+    "labels":  {
+                   "service":  "bookstore-backend",
+                   "severity":  "critical"
+               },
+    "noDataState":  "OK",
+    "condition":  "C",
+    "title":  "Bookstore High HTTP 5xx Error Rate",
+    "for":  "2m"
+}
