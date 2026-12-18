@@ -1,0 +1,71 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: bookstore-alerts
+    folder: Online Bookstore
+    interval: 30s
+    rules:
+      - uid: bookstore-high-5xx-error-rate
+        title: High HTTP 5xx Error Rate (>5% for 2m)
+        condition: C
+        for: 2m
+        noDataState: OK
+        execErrState: Alerting
+        annotations:
+          summary: "Online Bookstore HTTP 5xx error rate exceeded 5%"
+          description: "The backend 5xx error rate in the bookstore namespace exceeded 5% for 2 consecutive minutes with active traffic (>0.05 req/s)."
+        labels:
+          severity: critical
+          service: bookstore-backend
+          namespace: bookstore
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: prometheus
+            model:
+              expr: '((sum(rate(http_requests_total{status_code=~"5.."}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100'
+              instant: true
+              intervalMs: 15000
+              maxDataPoints: 43200
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: prometheus
+            model:
+              expr: "sum(rate(http_requests_total[5m])) or vector(0)"
+              instant: true
+              intervalMs: 15000
+              maxDataPoints: 43200
+              refId: B
+          - refId: C
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params: []
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: "$A > 5 && $B > 0.05"
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: C
+              type: math
