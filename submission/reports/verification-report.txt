@@ -1,6 +1,6 @@
 ======================================================================
 SSED End-Semester Examination (Set A) - Verification Report
-Timestamp: 2026-12-18T04:50:49Z
+Timestamp: 2026-12-18T05:08:57Z
 ======================================================================
 [PASSED] CHK-01 - Required project files exist: All required files present and non-empty
 [PASSED] CHK-02 - Dockerfiles valid: Backend and multi-stage frontend Dockerfiles validated
@@ -12,7 +12,7 @@ Timestamp: 2026-12-18T04:50:49Z
 [PASSED] CHK-08 - PostgreSQL PVC Bound: postgres-pvc phase=Bound
 [PASSED] CHK-09 - Backend /health returns 200: {"status":"ok"}
 [PASSED] CHK-10 - /api/books returns valid JSON: HTTP 200 with 2 book(s)
-[PASSED] CHK-11 - /api/orders returns HTTP 201: HTTP 201 orderId=ORD-1797569461801
+[PASSED] CHK-11 - /api/orders returns HTTP 201: HTTP 201 orderId=ORD-1797570545950
 [PASSED] CHK-12 - /metrics returns Prometheus metrics: Contains http_requests_total and process_cpu_* metrics
 [PASSED] CHK-13 - Prometheus bookstore-backend target UP: 2 active UP target(s)
 [PASSED] CHK-14 - PromQL queries return valid responses: Query1=success, Query2=success, Query3_series=1
