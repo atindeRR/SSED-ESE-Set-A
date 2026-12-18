@@ -1,0 +1,83 @@
+{
+  "id": 1,
+  "uid": "dg7m5kbaw5r0gf",
+  "orgID": 1,
+  "folderUID": "bookstore-alerts",
+  "ruleGroup": "bookstore-5xx-alerts",
+  "title": "Bookstore High 5xx Error Rate",
+  "condition": "B",
+  "data": [
+    {
+      "refId": "A",
+      "queryType": "",
+      "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+      },
+      "datasourceUid": "prometheus",
+      "model": {
+        "expr": "(sum(rate(http_requests_total{status_code=~\"5..\"}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100",
+        "instant": true,
+        "intervalMs": 1000,
+        "maxDataPoints": 43200,
+        "range": false,
+        "refId": "A"
+      }
+    },
+    {
+      "refId": "B",
+      "queryType": "",
+      "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+      },
+      "datasourceUid": "__expr__",
+      "model": {
+        "conditions": [
+          {
+            "evaluator": {
+              "params": [
+                5
+              ],
+              "type": "gt"
+            },
+            "operator": {
+              "type": "and"
+            },
+            "query": {
+              "params": [
+                "B"
+              ]
+            },
+            "reducer": {
+              "params": [],
+              "type": "last"
+            },
+            "type": "query"
+          }
+        ],
+        "expression": "A",
+        "intervalMs": 1000,
+        "maxDataPoints": 43200,
+        "refId": "B",
+        "type": "threshold"
+      }
+    }
+  ],
+  "updated": "2026-12-18T05:04:13Z",
+  "noDataState": "OK",
+  "execErrState": "Alerting",
+  "annotations": {
+    "description": "5xx error percentage over total traffic (guarded by clamp_min(..., 0.001) to avoid divide-by-zero and false alerts at idle) exceeded 5% for 2 consecutive minutes.",
+    "summary": "Bookstore HTTP 5xx error rate exceeds 5% for 2 minutes"
+  },
+  "labels": {
+    "service": "bookstore-backend",
+    "severity": "critical"
+  },
+  "isPaused": false,
+  "notification_settings": null,
+  "record": null,
+  "for": "2m",
+  "keep_firing_for": "0s"
+}

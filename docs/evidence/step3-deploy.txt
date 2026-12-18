@@ -1,0 +1,22 @@
+NAME                            READY   STATUS    RESTARTS      AGE     IP           NODE        NOMINATED NODE   READINESS GATES
+pod/backend-5548458b4f-hbk4z    1/1     Running   3 (89s ago)   2m6s    10.244.0.7   bookstore   <none>           <none>
+pod/frontend-86cbcccd5c-q42zc   1/1     Running   0             4m18s   10.244.0.6   bookstore   <none>           <none>
+pod/postgres-58886669d9-hwvd9   1/1     Running   0             89s     10.244.0.9   bookstore   <none>           <none>
+
+NAME               TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE     SELECTOR
+service/backend    ClusterIP   10.96.176.87   <none>        3000/TCP       4m18s   app=bookstore-backend
+service/frontend   NodePort    10.99.48.219   <none>        80:30080/TCP   4m18s   app=bookstore-frontend
+service/postgres   ClusterIP   10.106.20.8    <none>        5432/TCP       4m18s   app=postgres
+
+NAME                                 STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE     VOLUMEMODE
+persistentvolumeclaim/postgres-pvc   Bound    pvc-72cfe927-1fcb-4870-b151-ba195e0e2ca4   1Gi        RWO            standard       <unset>                 4m19s   Filesystem
+
+NAME                                              REFERENCE            TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/backend-hpa   Deployment/backend   cpu: <unknown>/75%   1         3         1          4m18s
+
+NAME                                          CLASS    HOSTS             ADDRESS   PORTS   AGE
+ingress.networking.k8s.io/bookstore-ingress   <none>   bookstore.local             80      4m18s
+NAME                        CPU(cores)   MEMORY(bytes)   
+backend-5548458b4f-hbk4z    27m          15Mi            
+frontend-86cbcccd5c-q42zc   1m           14Mi            
+postgres-58886669d9-hwvd9   14m          19Mi            

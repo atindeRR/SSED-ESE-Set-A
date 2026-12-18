@@ -1,0 +1,17 @@
+=== PROMETHEUS TARGETS (bookstore) ===
+{
+  "scrapePool": "serviceMonitor/bookstore/bookstore-backend-monitor/0",
+  "health": "up",
+  "scrapeUrl": "http://10.244.0.7:3000/metrics",
+  "lastScrape": "2026-12-18T05:00:18.205879773Z",
+  "lastError": "",
+  "labels": {
+    "container": "backend",
+    "endpoint": "http",
+    "instance": "10.244.0.7:3000",
+    "job": "backend",
+    "namespace": "bookstore",
+    "pod": "backend-5548458b4f-hbk4z",
+    "service": "backend"
+  }
+}

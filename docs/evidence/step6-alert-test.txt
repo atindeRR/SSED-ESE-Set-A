@@ -1,0 +1,29 @@
+=== STEP 6B: CONTROLLED 5XX TEST ===
+2026-12-18T05:05:16Z Scaling postgres to 0
+Sample 500 response from GET /api/books:
+HTTP/1.1 504 Gateway Time-out
+Server: nginx/1.27.5
+Date: Fri, 18 Dec 2026 05:06:20 GMT
+Content-Type: text/html
+Content-Length: 167
+Connection: keep-alive
+
+<html>
+<head><title>504 Gateway Time-out</title></head>
+<body>
+<center><h1>504 Gateway Time-out</h1></center>
+<hr><center>nginx/1.27.5</center>
+
+2026-12-18T05:06:41Z | err_pct=15.18632465809839% | {"state":"inactive","health":"ok","activeAt":"2026-12-18T05:04:20Z","alertState":"Normal (NoData)","value":""}
+2026-12-18T05:07:02Z | err_pct=27.185916784904386% | {"state":"pending","health":"ok","activeAt":"2026-12-18T05:04:20Z","alertState":"Normal (NoData)","value":""}
+2026-12-18T05:07:22Z | err_pct=35.47463468001148% | {"state":"pending","health":"ok","activeAt":"2026-12-18T05:06:50Z","alertState":"Pending","value":"1e+00"}
+2026-12-18T05:07:43Z | err_pct=42.322914123394476% | {"state":"pending","health":"ok","activeAt":"2026-12-18T05:06:50Z","alertState":"Pending","value":"1e+00"}
+2026-12-18T05:08:03Z | err_pct=48.10859996318469% | {"state":"pending","health":"ok","activeAt":"2026-12-18T05:06:50Z","alertState":"Pending","value":"1e+00"}
+2026-12-18T05:08:24Z | err_pct=52.96037650321317% | {"state":"pending","health":"ok","activeAt":"2026-12-18T05:06:50Z","alertState":"Pending","value":"1e+00"}
+2026-12-18T05:08:45Z | err_pct=57.926958164071664% | {"state":"pending","health":"ok","activeAt":"2026-12-18T05:06:50Z","alertState":"Pending","value":"1e+00"}
+2026-12-18T05:09:05Z | err_pct=59.91205153641249% | {"state":"firing","health":"ok","activeAt":"2026-12-18T05:08:50Z","alertState":"Alerting","value":"1e+00"}
+--- hey 5xx summary ---
+  Total:	165.0163 secs
+  Requests/sec:	0.9999
+  [500]	165 responses
+FIRED=1

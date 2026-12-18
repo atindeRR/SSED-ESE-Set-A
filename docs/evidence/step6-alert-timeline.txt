@@ -1,0 +1,32 @@
+=== INITIAL RULE STATE (NORMAL) ===
+{
+  "name": "bookstore-5xx-alerts",
+  "interval": 30,
+  "rules": [
+    {
+      "name": "Bookstore High 5xx Error Rate",
+      "state": "inactive",
+      "health": "ok",
+      "lastEvaluation": "2026-12-18T05:04:20Z",
+      "alerts": [
+        {
+          "labels": {
+            "alertname": "Bookstore High 5xx Error Rate",
+            "datasource_uid": "prometheus",
+            "grafana_folder": "Bookstore Alerts",
+            "ref_id": "A",
+            "service": "bookstore-backend",
+            "severity": "critical"
+          },
+          "annotations": {
+            "description": "5xx error percentage over total traffic (guarded by clamp_min(..., 0.001) to avoid divide-by-zero and false alerts at idle) exceeded 5% for 2 consecutive minutes.",
+            "summary": "Bookstore HTTP 5xx error rate exceeds 5% for 2 minutes"
+          },
+          "state": "Normal (NoData)",
+          "activeAt": "2026-12-18T05:04:20Z",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

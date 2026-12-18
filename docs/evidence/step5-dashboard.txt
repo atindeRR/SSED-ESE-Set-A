@@ -1,0 +1,95 @@
+=== VERIFY PROMETHEUS DATASOURCE HEALTH VIA GRAFANA ===
+{
+  "details": {
+    "application": "Prometheus",
+    "features": {
+      "rulerApiEnabled": false
+    }
+  },
+  "message": "Successfully queried the Prometheus API.",
+  "status": "OK"
+}
+=== VERIFY ALL 4 PANEL QUERIES VIA GRAFANA /api/ds/query ===
+{
+  "results": [
+    {
+      "panel": "P1",
+      "status": 200,
+      "frames": 1,
+      "sample": [
+        [
+          1797570100454
+        ],
+        [
+          0.14585325366972232
+        ]
+      ]
+    },
+    {
+      "panel": "P2",
+      "status": 200,
+      "frames": 3,
+      "sample": [
+        [
+          1797570100455
+        ],
+        [
+          290
+        ]
+      ]
+    },
+    {
+      "panel": "P3",
+      "status": 200,
+      "frames": 1,
+      "sample": [
+        [
+          1797570100502
+        ],
+        [
+          0.012897751388888889
+        ]
+      ]
+    },
+    {
+      "panel": "P4",
+      "status": 200,
+      "frames": 1,
+      "sample": [
+        [
+          1797570100502
+        ],
+        [
+          1
+        ]
+      ]
+    }
+  ]
+}
+{
+  "uid": "bookstore-monitoring",
+  "title": "Online Bookstore Monitoring",
+  "panelCount": 4,
+  "panels": [
+    {
+      "id": 1,
+      "title": "HTTP Request Rate Over Time",
+      "type": "timeseries"
+    },
+    {
+      "id": 2,
+      "title": "HTTP Requests by Status Code",
+      "type": "timeseries"
+    },
+    {
+      "id": 3,
+      "title": "Backend CPU Usage",
+      "type": "timeseries"
+    },
+    {
+      "id": 4,
+      "title": "Backend Pod Readiness",
+      "type": "stat"
+    }
+  ]
+}

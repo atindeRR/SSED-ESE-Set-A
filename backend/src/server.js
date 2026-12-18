@@ -6,6 +6,7 @@ import client from 'prom-client';
 const app = express();
 const port = Number(process.env.PORT || 3000);
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+pool.on('error', (err) => console.error('PostgreSQL pool error:', err.message));
 app.use(cors());
 app.use(express.json());
 

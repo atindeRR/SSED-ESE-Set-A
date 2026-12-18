@@ -1,0 +1,6 @@
+# TYPE process_cpu_seconds_total counter
+process_cpu_seconds_total 1.047008
+# TYPE http_requests_total counter
+http_requests_total{method="GET",route="/health",status_code="200"} 40
+http_requests_total{method="GET",route="/api/books",status_code="200"} 2
+http_requests_total{method="POST",route="/api/orders",status_code="201"} 1
