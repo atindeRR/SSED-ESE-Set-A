@@ -213,3 +213,52 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+## Implementation, Reproduction & Submission Guide
+
+* **Student:** Yash Bansal (`202401100300283`)
+* **Forked GitHub Repository:** https://github.com/yash-Bansal10/SSED-ESE-Set-A
+* **Docker Hub Images:**
+  * Frontend: https://hub.docker.com/r/yashbansal22/bookstore-frontend (`yashbansal22/bookstore-frontend:1.0.0`)
+  * Backend: https://hub.docker.com/r/yashbansal22/bookstore-backend (`yashbansal22/bookstore-backend:1.0.0`)
+
+### 1. Application & Monitoring URLs
+* **Bookstore UI (Kubernetes Ingress):** `http://127.0.0.1:8888` *(via `kubectl port-forward -n ingress-nginx svc/ingress-nginx-controller 8888:80` or `minikube tunnel`)* / NodePort `30080`
+* **Bookstore API Endpoints:** `/api/books`, `/api/orders`, `/health`, `/metrics`
+* **Prometheus UI:** `http://127.0.0.1:9090` *(via `kubectl port-forward -n monitoring svc/prometheus 9090:9090` or NodePort `30090`)*
+* **Grafana UI:** `http://127.0.0.1:3002` *(via `kubectl port-forward -n monitoring svc/grafana 3002:3000` or NodePort `30300`, credentials `admin` / `admin`)*
+
+### 2. Reproducing Q1 (Docker & Kubernetes Deployment)
+```bash
+# Optional local Docker Compose test
+docker compose up -d
+
+# Minikube Kubernetes deployment (namespace: bookstore)
+minikube start --driver=docker --cpus=2 --memory=2200
+minikube addons enable ingress
+minikube addons enable metrics-server
+
+kubectl apply -f ./k8s/
+kubectl get pods,svc,pvc,ingress,hpa -n bookstore
+```
+
+### 3. Reproducing Q2 (Prometheus, Grafana Dashboard & 5xx Alert)
+```bash
+kubectl create namespace monitoring --dry-run=client -o yaml | kubectl apply -f -
+kubectl create configmap prometheus-config -n monitoring --from-file=prometheus.yml=./prometheus/prometheus.yml --dry-run=client -o yaml | kubectl apply -f -
+kubectl apply -f ./monitoring/k8s-monitoring.yaml
+kubectl get pods,svc -n monitoring
+```
+* Import [monitoring/online-bookstore-dashboard.json](./monitoring/online-bookstore-dashboard.json) into Grafana (`Dashboards -> New -> Import`) for the 4-panel **Online Bookstore Monitoring** dashboard.
+* Configure the Prometheus datasource (`http://prometheus.monitoring.svc.cluster.local:9090`) and import/review [monitoring/grafana-alert-rule.json](./monitoring/grafana-alert-rule.json) (`HTTP 5xx > 5% for 2m` with `sum(rate(http_requests_total[5m])) > 0.05` minimum-traffic guard).
+
+### 4. PromQL Queries & Explanations
+1. **HTTP Request Rate:** `sum(rate(http_requests_total[5m]))` — Per-second HTTP request rate across all endpoints over a 5m window.
+2. **Requests by Status Code:** `sum by (status_code) (http_requests_total)` — Cumulative HTTP request count grouped by `status_code` (`200`, `201`, `304`, `404`, `500`).
+3. **Bookstore Namespace CPU Usage:** `sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))` — Total CPU core usage for application containers in `bookstore` (excluding pause containers).
+
+### 5. Evidence Screenshots
+All deployment, PromQL, Grafana dashboard, and firing alert screenshots are saved in [`./screenshots/`](./screenshots/).
+
