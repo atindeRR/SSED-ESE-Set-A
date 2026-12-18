@@ -1,3 +1,79 @@
+# Online Bookstore — Kubernetes Deployment & Monitoring Submission
+
+- **Student Name:** Ayush Prasad
+- **University Roll Number:** 202401100300086
+- **GitHub Fork:** https://github.com/ayushprasad07/SSED-ESE-Set-A
+- **Docker Hub Images:**
+  - Backend: `ayushprasad07/bookstore-backend:1.0` (`https://hub.docker.com/r/ayushprasad07/bookstore-backend`)
+  - Frontend: `ayushprasad07/bookstore-frontend:1.0` (`https://hub.docker.com/r/ayushprasad07/bookstore-frontend`)
+
+## Application & Monitoring URLs (Local Minikube)
+
+| Service | Namespace | Access Type | Local / Port-Forward URL |
+|---|---|---|---|
+| Online Bookstore Frontend | `bookstore` | NodePort (`30080`) / Ingress | `http://127.0.0.1:18080` (via `kubectl port-forward -n bookstore svc/frontend 18080:80`) |
+| Bookstore Backend API | `bookstore` | ClusterIP (`3000`) | Proxied via Frontend `/api/*`, `/health`, `/metrics` |
+| PostgreSQL Database | `bookstore` | ClusterIP (`5432`) | Internal Kubernetes DNS: `postgres.bookstore.svc.cluster.local:5432` |
+| Prometheus | `monitoring` | NodePort (`30090`) | `http://127.0.0.1:19090` (via `kubectl port-forward -n monitoring svc/prometheus 19090:9090`) |
+| Grafana (`admin` / `admin`) | `monitoring` | NodePort (`30300`) | `http://127.0.0.1:13000` (via `kubectl port-forward -n monitoring svc/grafana 13000:3000`) |
+
+## Quick Reproduction Steps
+
+### 1. Build & Push Docker Images (Q1 Part A)
+```bash
+docker build -t ayushprasad07/bookstore-backend:1.0 ./backend
+docker build -t ayushprasad07/bookstore-frontend:1.0 ./frontend
+docker push ayushprasad07/bookstore-backend:1.0
+docker push ayushprasad07/bookstore-frontend:1.0
+```
+
+### 2. Deploy Application & Monitoring to Minikube (Q1 Part B & Q2)
+```bash
+minikube start --driver=docker --cpus=2 --memory=3072
+minikube addons enable metrics-server
+minikube addons enable ingress
+
+kubectl apply -f k8s/
+kubectl apply -f monitoring/
+
+kubectl get pods,svc,pvc,ingress,hpa -n bookstore
+kubectl get pods,svc -n monitoring
+```
+
+### 3. Verify Application Endpoints
+```bash
+kubectl port-forward -n bookstore svc/frontend 18080:80
+curl -s http://127.0.0.1:18080/health
+curl -s http://127.0.0.1:18080/api/books
+curl -s -X POST -H "Content-Type: application/json" -d '{"bookIds":[1]}' http://127.0.0.1:18080/api/orders
+curl -s http://127.0.0.1:18080/metrics | head -n 20
+```
+
+### 4. PromQL Queries & Alerting (Q2)
+- **Query 1 (HTTP request rate):** `sum(rate(http_requests_total[5m]))` — Measures overall backend HTTP request throughput (requests/sec) over a 5-minute rate window.
+- **Query 2 (Requests by status code):** `sum by (status_code) (http_requests_total)` — Breaks down cumulative HTTP responses by status code (`200`, `201`, `500`) to track success vs. error volume.
+- **Query 3 (Namespace CPU usage):** `sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))` — Aggregates cAdvisor container CPU core usage across all application containers in the `bookstore` namespace.
+- **Grafana Dashboard:** Exported at `grafana/online-bookstore-dashboard.json` (auto-provisioned as **Online Bookstore Monitoring** with all 4 panels, including `kube-state-metrics` Pod readiness).
+- **Grafana Alert Rule:** Provisioned at `grafana/bookstore-alert-rule.yaml` (**High HTTP 5xx Error Rate (>5%)**). Evaluated every `30s` with `for: 2m` and a minimum-traffic guard (`sum(rate(http_requests_total[5m])) > 0.05`) so idle periods do not trigger false positives.
+
+## Evidence Screenshots (`output/`)
+All terminal and UI screenshots are stored in `output/`:
+- `01-backend-docker-build.png` — Backend Docker build & inspect output
+- `02-docker-images-and-push.png` — Frontend Docker build & Docker Hub push verification
+- `03-k8s-deployment-status.png` — `bookstore` namespace Pods, Services, PVC, Ingress, and HPA
+- `04-api-and-metrics-test.png` — `/health`, `/api/books`, `/api/orders`, and `/metrics` verification
+- `05-bookstore-frontend-ui.png` — Live Campus Bookstore React UI loaded from PostgreSQL
+- `06-prometheus-targets.png` — Prometheus targets showing `bookstore-backend`, `kube-state-metrics`, and `kubernetes-cadvisor` `UP`
+- `07-prometheus-query1-rate.png` — PromQL Query 1 graph
+- `08-prometheus-query2-status.png` — PromQL Query 2 table
+- `09-prometheus-query3-cpu.png` — PromQL Query 3 graph
+- `10-grafana-dashboard.png` — Grafana **Online Bookstore Monitoring** dashboard (all 4 panels with live data)
+- `11-grafana-alert-firing.png` — Grafana Alert Rule view showing **Firing** state
+- `12-monitoring-and-alert-cli.png` — `monitoring` namespace pods/services and firing alert API evaluation JSON
+- `13-ci-validation-checks.png` — Local CI validation checks (`node --check`, `vite build`, `docker compose config`, `kubeconform`, `promtool`)
+
+---
+
 # SET A — ESE Question Paper SSED (AI316B)
 
 ## Task: Deployment of Fullstack Applications in Kubernetes

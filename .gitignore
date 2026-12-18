@@ -1,0 +1,8 @@
+.env*
+!.env.example
+.DS_Store
+.vscode*
+node_modules*
+*.tgz
+dist/
+output/
