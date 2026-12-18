@@ -213,3 +213,149 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+# Completed Implementation
+
+## Project Overview
+The Online Bookstore uses React, Node.js, PostgreSQL,
+Kubernetes, Prometheus and Grafana.
+
+## Application URLs
+- Bookstore: http://localhost:8082
+- Prometheus: http://localhost:9091
+- Grafana: http://localhost:3003
+
+These URLs require local Kubernetes port-forwarding.
+
+## Docker Images
+- https://hub.docker.com/r/rishabhd01/bookstore-backend
+- https://hub.docker.com/r/rishabhd01/bookstore-frontend
+
+Both application images use tag 1.0.0.
+
+## Build and Push
+
+```bash
+docker build -t rishabhd01/bookstore-backend:1.0.0 ./backend
+docker build -t rishabhd01/bookstore-frontend:1.0.0 ./frontend
+docker push rishabhd01/bookstore-backend:1.0.0
+docker push rishabhd01/bookstore-frontend:1.0.0
+```
+
+## Kubernetes Setup
+
+```bash
+minikube start --driver=docker
+kubectl apply -f k8s/00-namespace.yaml
+kubectl apply -f k8s/01-configmap.yaml
+
+if ! kubectl get secret bookstore-secret -n bookstore >/dev/null 2>&1; then
+  DB_PASSWORD=$(openssl rand -hex 16)
+  sed "s/REPLACE_WITH_GENERATED_PASSWORD/$DB_PASSWORD/" k8s/02-secret.yaml | kubectl apply -f -
+  unset DB_PASSWORD
+fi
+
+kubectl apply -f k8s/03-database-pvc.yaml
+kubectl apply -f k8s/04-database.yaml
+kubectl rollout status deployment/postgres -n bookstore
+kubectl apply -f k8s/05-backend.yaml
+kubectl apply -f k8s/06-frontend.yaml
+kubectl get pods,svc,pvc -n bookstore
+```
+
+Frontend is exposed using NodePort 30081.
+The Ingress and HPA alternatives are not required for this implementation.
+
+## Prometheus Setup
+
+```bash
+kubectl create configmap prometheus-config -n bookstore --from-file=prometheus/prometheus.yml --dry-run=client -o yaml | kubectl apply -f -
+kubectl apply -f prometheus/kube-state-metrics.yaml
+kubectl apply -f prometheus/deployment.yaml
+```
+
+Prometheus collects backend HTTP metrics, container CPU metrics
+and Kubernetes Pod readiness metrics.
+
+## Grafana Setup
+
+```bash
+kubectl create configmap grafana-datasource -n bookstore --from-file=grafana/datasource.yaml --dry-run=client -o yaml | kubectl apply -f -
+kubectl create configmap grafana-provider -n bookstore --from-file=grafana/dashboard-provider.yaml --dry-run=client -o yaml | kubectl apply -f -
+kubectl create configmap grafana-dashboard -n bookstore --from-file=grafana/dashboard.json --dry-run=client -o yaml | kubectl apply -f -
+kubectl create configmap grafana-alerts -n bookstore --from-file=grafana/alert-rule.yaml --dry-run=client -o yaml | kubectl apply -f -
+kubectl apply -f grafana/deployment.yaml
+```
+
+## Access Applications
+
+Run these commands in separate terminals:
+
+```bash
+kubectl port-forward -n bookstore svc/frontend 8082:80
+kubectl port-forward -n bookstore svc/prometheus 9091:9090
+kubectl port-forward -n bookstore svc/grafana 3003:3000
+```
+
+## Application Verification
+
+- All three application Pods were Running and Ready.
+- PostgreSQL PVC was Bound.
+- Book catalogue was displayed successfully.
+- Demo order returned HTTP 201 Created.
+
+## PromQL Queries
+
+### HTTP request rate
+
+```promql
+sum(rate(http_requests_total[5m]))
+```
+
+Measures average HTTP requests per second.
+
+### HTTP requests grouped by status code
+
+```promql
+sum by (status_code) (http_requests_total)
+```
+
+Displays total requests grouped by HTTP response status.
+
+### Container CPU usage
+
+```promql
+sum(rate(container_cpu_usage_seconds_total{namespace="bookstore",container!="",container!="POD"}[5m]))
+```
+
+Measures combined container CPU usage in CPU cores.
+
+## Grafana Dashboard
+
+Dashboard name: Online Bookstore Monitoring
+
+Panels:
+1. HTTP request rate
+2. HTTP requests by status code
+3. Backend CPU usage
+4. Ready backend Pods
+
+Dashboard export: grafana/dashboard-export.json
+
+## Alerting
+
+Alert: Bookstore High HTTP 5xx Error Rate
+
+- Threshold: Greater than 5 percent
+- Pending duration: 2 minutes
+- Evaluation interval: 30 seconds
+- Minimum traffic: 10 API requests in 5 minutes
+
+Health probes and metrics scrapes are excluded from the calculation.
+Controlled invalid-price requests generated HTTP 500 responses.
+The Grafana alert successfully transitioned to Firing.
+
+Alert configuration: grafana/alert-rule.yaml
+
