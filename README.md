@@ -17,6 +17,7 @@ The supplied React/Vite catalogue uses Nginx to proxy same-origin API calls to t
 | Alert rules | http://localhost:3001/alerting/list |
 
 Fork: https://github.com/vivvvekk/SSED-ESE-Set-A
+Pull request: https://github.com/atindeRR/SSED-ESE-Set-A/pull/1
 
 ## Q1 — Build, publish and deploy
 
@@ -113,5 +114,6 @@ Use the Prometheus targets page, query page, Grafana dashboard and alert rules p
 ## Question paper
 
 The original assignment requirements are preserved in QUESTION-PAPER.md.
+
 
 
