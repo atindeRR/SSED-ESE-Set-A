@@ -1,3 +1,5 @@
+> **Note:** The complete project implementation and documentation for Q1 and Q2 are provided below the original question paper in this README.
+
 # SET A — ESE Question Paper SSED (AI316B)
 
 ## Task: Deployment of Fullstack Applications in Kubernetes
@@ -213,3 +215,163 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+# Online Bookstore - Implementation Documentation
+
+## Student Details
+- Name: Roushan Kumar
+- GitHub: Roushan74
+- Docker Hub: kumarroushan18
+- Kubernetes namespace: bookstore
+
+## Application URLs
+- Repository: https://github.com/Roushan74/SSED-ESE-Set-A
+- Frontend: http://localhost:8085
+- Books API: http://localhost:8085/api/books
+- Orders API: http://localhost:8085/api/orders
+- Metrics: http://localhost:8085/metrics
+- Prometheus: http://localhost:9090
+- Grafana: http://localhost:3005
+- Dashboard: http://localhost:3005/d/bookstore-monitoring/online-bookstore-monitoring
+
+Local URLs require active port-forward sessions.
+
+## Docker Images
+- https://hub.docker.com/r/kumarroushan18/bookstore-frontend
+- https://hub.docker.com/r/kumarroushan18/bookstore-backend
+
+Image version: 1.0.0
+
+## Q1: Docker and Kubernetes Deployment
+
+Architecture: React/Nginx -> Express Backend -> PostgreSQL.
+
+Build commands:
+
+    docker build -t bookstore-frontend:1.0.0 ./frontend
+    docker build -t bookstore-backend:1.0.0 ./backend
+
+Deployment commands:
+
+    minikube start --driver=docker --cpus=2 --memory=3000
+    kubectl apply -f k8s/00-namespace.yaml
+    kubectl apply -f k8s/01-configmap.yaml
+    kubectl apply -f k8s/02-secret.yaml
+    kubectl apply -f k8s/03-database-pvc.yaml
+    kubectl apply -f k8s/04-database.yaml
+    kubectl rollout status deployment/postgres -n bookstore
+    kubectl apply -f k8s/05-backend.yaml
+    kubectl rollout status deployment/backend -n bookstore
+    kubectl apply -f k8s/06-frontend.yaml
+
+If Docker Hub rate limiting occurs, load locally available
+tagged images using minikube image load.
+
+The deployment includes ConfigMap, Secret, ClusterIP Services,
+NodePort, 1Gi PostgreSQL PVC, resource limits and health probes.
+Unnecessary service account token mounting is disabled.
+Database credentials are for local demonstration only.
+
+Verification:
+
+    kubectl get pods,svc,pvc -n bookstore
+    kubectl port-forward -n bookstore svc/frontend 8085:80
+
+Open the application URL, check the catalogue and place a demo order.
+
+## Q2: Prometheus and Grafana Monitoring
+
+Setup:
+
+    kubectl apply -f prometheus/rbac.yaml
+    kubectl apply -f prometheus/kube-state-metrics.yaml
+    kubectl create configmap prometheus-config -n bookstore --from-file=prometheus/prometheus.yml --dry-run=client -o yaml | kubectl apply -f -
+    kubectl apply -f prometheus/deployment.yaml
+    kubectl create secret generic grafana-secret -n bookstore --from-literal=password="$(openssl rand -hex 12)"
+    kubectl apply -f grafana/deployment.yaml
+
+Run port-forward commands in separate terminals:
+
+    kubectl port-forward -n bookstore svc/prometheus 9090:9090
+    kubectl port-forward -n bookstore svc/grafana 3005:3000
+
+Grafana username: admin. Retrieve its generated password
+from grafana-secret locally.
+
+Grafana Prometheus data source:
+http://prometheus.bookstore.svc.cluster.local:9090
+
+Import grafana/dashboard.json and select Prometheus.
+
+## PromQL Queries
+
+1. HTTP request rate:
+
+    sum(rate(http_requests_total[5m]))
+
+Shows average HTTP requests per second.
+
+2. Requests by status code:
+
+    sum by (status_code) (http_requests_total)
+
+Shows total requests grouped by HTTP status code.
+
+3. Container CPU usage:
+
+    sum(rate(container_cpu_usage_seconds_total{namespace="bookstore",container!="",container!="POD"}[5m]))
+
+Shows combined container CPU usage in CPU cores.
+
+## Grafana Dashboard
+
+Dashboard: Online Bookstore Monitoring
+
+- HTTP Request Rate
+- HTTP Requests by Status Code
+- Backend CPU Usage
+- Backend Ready Pods
+
+Dashboard export: grafana/dashboard-export.json
+
+## Grafana Alert Rule
+
+Name: Bookstore High HTTP 5xx Error Rate
+
+- Threshold: Above 5 percent
+- Pending period: 2 minutes
+- Evaluation interval: 1 minute
+- Minimum traffic: 0.1 requests per second
+
+The minimum traffic condition reduces false alerts at low traffic.
+
+Alert configuration: grafana/alert-rules.yaml
+
+For a new Grafana instance, update the exported data source UID
+or recreate the rule with the exported query and settings.
+
+Controlled testing uses invalid prices in POST /api/books,
+which produces HTTP 500 errors without inserting invalid books.
+
+## Limitations
+
+This is a local Minikube demonstration.
+PostgreSQL uses persistent storage.
+Prometheus and Grafana use temporary container storage.
+Their exported configurations allow the monitoring setup
+to be recreated.
+
+
+## Student Identification
+
+- Name: Roushan Kumar
+- Registration Number: 202401100300204
+- University Roll Number: 2400291520203
+- GitHub Username: Roushan74
+- Examination: SSED ESE - Set A
+
+## Submission Pull Request
+
+https://github.com/atindeRR/SSED-ESE-Set-A/pull/152
