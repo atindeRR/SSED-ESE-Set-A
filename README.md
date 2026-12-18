@@ -213,3 +213,130 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+# Practical Submission - Online Bookstore
+
+## Student Details
+- Name: Aryan Khokhar
+- University Roll No: 202401100300068
+- Section: CSE AI A
+- Subject: SSED (AI316B)
+- Set: A
+
+## Technology Stack
+- React, Nginx, Node.js, Express
+- PostgreSQL
+- Docker and Kubernetes (Minikube)
+- Prometheus, cAdvisor and Grafana
+
+## Docker Images
+- aryan6/bookstore-backend:v1
+- aryan6/bookstore-frontend:v1
+
+## Build Images
+```bash
+docker build -t aryan6/bookstore-backend:v1 ./backend
+docker build -t aryan6/bookstore-frontend:v1 ./frontend
+
+```
+
+## Kubernetes Deployment
+```bash
+minikube start
+kubectl apply -f k8s/00-namespace.yaml
+kubectl apply -f k8s/01-configmap.yaml
+kubectl apply -f k8s/02-secret.yaml
+kubectl apply -f k8s/03-database-pvc.yaml
+kubectl apply -f k8s/04-database.yaml
+kubectl apply -f k8s/05-backend.yaml
+kubectl apply -f k8s/06-frontend.yaml
+kubectl apply -f k8s/10-monitoring-rbac.yaml
+```
+
+## Monitoring Setup
+Update the cAdvisor target IP using minikube ip if needed.
+
+```bash
+minikube ssh "openssl s_client -connect localhost:10250 </dev/null 2>/dev/null | openssl x509" > prometheus/kubelet.crt
+
+kubectl create configmap prometheus-config --from-file=prometheus/prometheus.yml --from-file=prometheus/kubelet.crt -n bookstore --dry-run=client -o yaml | kubectl apply -f -
+
+kubectl apply -f k8s/09-prometheus.yaml
+kubectl apply -f k8s/11-grafana.yaml
+```
+
+## Application URLs
+- Frontend: http://localhost:8081
+- Metrics: http://localhost:8081/metrics
+- Prometheus: http://localhost:9092
+- Grafana: http://localhost:3002
+
+Run in separate terminals:
+
+```bash
+kubectl port-forward -n bookstore svc/frontend 8081:80
+kubectl port-forward -n bookstore svc/prometheus 9092:9090
+kubectl port-forward -n bookstore svc/grafana 3002:3000
+```
+
+## Verification
+```bash
+kubectl get pods,svc,pvc -n bookstore
+curl http://localhost:8081/api/books
+curl http://localhost:8081/metrics
+```
+
+## PromQL Queries
+
+### HTTP Request Rate
+`sum(rate(http_requests_total[5m]))`
+
+Average requests per second over five minutes.
+
+### HTTP Status Codes
+`sum by (status_code) (http_requests_total)`
+
+Total requests grouped by response status.
+
+### Container CPU Usage
+`sum(rate(container_cpu_usage_seconds_total{namespace="bookstore",container!="",container!="POD"}[5m]))`
+
+Total container CPU usage in cores.
+
+## Grafana Dashboard
+- Dashboard export: grafana/dashboard.json
+- Data source: http://prometheus.bookstore.svc.cluster.local:9090
+- HTTP Request Rate
+- HTTP Requests by Status Code
+- Backend CPU Usage
+- Backend Availability (scrape status)
+
+## Alert Configuration
+- Rule: Bookstore High HTTP 5xx Error Rate
+- Threshold: Above 5%
+- Evaluation interval: 30 seconds
+- Pending period: 2 minutes
+
+```promql
+100 * (sum(rate(http_requests_total{job="bookstore-backend",status_code=~"5.."}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job="bookstore-backend"}[5m])), 0.001)
+```
+
+The denominator is protected against division by zero.
+Missing 5xx series are treated as zero errors.
+
+Controlled testing used vector(10) to simulate 10% errors.
+Normal, Pending and Firing states were verified.
+The original query was restored successfully.
+
+## Final Results
+- All five pods running.
+- PostgreSQL PVC bound with 1Gi storage.
+- Book catalogue and demo orders verified.
+- Both Prometheus targets UP.
+- Grafana dashboard and alert testing completed.
+
+## Screenshots
+Deployment and monitoring evidence is provided in the screenshots folder.
+Before deployment, replace CHANGE_ME in k8s/02-secret.yaml with a secure database password.
