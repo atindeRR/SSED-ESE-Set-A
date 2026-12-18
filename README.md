@@ -31,8 +31,8 @@ Fullstack Online Bookstore application (React/Vite + Nginx frontend, Node.js/Exp
 
 ## 1. Docker Images (Docker Hub)
 
-- **Backend:** `luckysingh7220/bookstore-backend:1.0` (`luckysingh7220/bookstore-backend:latest`)
-- **Frontend:** `luckysingh7220/bookstore-frontend:1.0` (`luckysingh7220/bookstore-frontend:latest`)
+- **Backend:** `luckysingh7220/bookstore-backend:1.0` (`luckysingh7220/bookstore-backend:latest`) — https://hub.docker.com/r/luckysingh7220/bookstore-backend
+- **Frontend:** `luckysingh7220/bookstore-frontend:1.0` (`luckysingh7220/bookstore-frontend:latest`) — https://hub.docker.com/r/luckysingh7220/bookstore-frontend
 
 ```powershell
 docker compose build

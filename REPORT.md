@@ -4,8 +4,8 @@
 - **Upstream Repository:** https://github.com/atindeRR/SSED-ESE-Set-A
 - **Cluster:** Docker Desktop Kubernetes (`kind`, 1 node `desktop-control-plane`, `v1.36.1`)
 - **Docker Hub Images:**
-  - Backend: `luckysingh7220/bookstore-backend:1.0` (`luckysingh7220/bookstore-backend:latest`)
-  - Frontend: `luckysingh7220/bookstore-frontend:1.0` (`luckysingh7220/bookstore-frontend:latest`)
+  - Backend: `luckysingh7220/bookstore-backend:1.0` (`luckysingh7220/bookstore-backend:latest`) — https://hub.docker.com/r/luckysingh7220/bookstore-backend
+  - Frontend: `luckysingh7220/bookstore-frontend:1.0` (`luckysingh7220/bookstore-frontend:latest`) — https://hub.docker.com/r/luckysingh7220/bookstore-frontend
 
 ---
 
