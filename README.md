@@ -213,3 +213,98 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+# Implementation & Verification Guide (Solution)
+
+- **Student Name:** Srashti Gupta
+- **University Roll Number:** 202401100300251
+- **Forked Repository:** https://github.com/Srashticodes/SSED-ESE-Set-A
+
+## 1. Repository Structure & Deliverables
+
+- **Dockerfiles & Compose:**
+  - `backend/Dockerfile` — Optimized Node.js 20 Alpine image (`npm install --omit=dev`, non-root `node` user)
+  - `frontend/Dockerfile` — Multi-stage `node:20-alpine` build + `nginx:1.27-alpine` runtime with reverse proxy (`frontend/nginx.conf`)
+  - `docker-compose.yml` — Local multi-container stack (`db`, `backend`, `frontend`)
+- **Docker Hub Images:**
+  - `srashtiiii/bookstore-backend:1.0.0` (`https://hub.docker.com/r/srashtiiii/bookstore-backend`)
+  - `srashtiiii/bookstore-frontend:1.0.0` (`https://hub.docker.com/r/srashtiiii/bookstore-frontend`)
+- **Kubernetes Manifests (`k8s/`):**
+  - `k8s/00-namespace.yaml` — `bookstore` namespace
+  - `k8s/01-configmap.yaml` — `bookstore-config` (`POSTGRES_DB`, `DB_HOST=db.bookstore.svc.cluster.local`, `DB_PORT`, `PORT`)
+  - `k8s/02-secret.yaml` — `bookstore-secret` (`POSTGRES_USER`, `POSTGRES_PASSWORD`)
+  - `k8s/03-database-pvc.yaml` — `postgres-pvc` (1Gi `ReadWriteOnce`)
+  - `k8s/04-database.yaml` — PostgreSQL Deployment + ClusterIP Service `db`
+  - `k8s/05-backend.yaml` — Backend Deployment (CPU/memory requests & limits, `/health` probes, `DATABASE_URL` env) + ClusterIP Service `backend`
+  - `k8s/06-frontend.yaml` — Frontend Deployment (2 replicas, CPU/memory requests & limits, probes) + NodePort Service `frontend` (`30088`)
+  - `k8s/07-ingress.yaml` — NGINX Ingress (`bookstore-ingress`)
+  - `k8s/08-hpa.yaml` — HorizontalPodAutoscaler (`backend-hpa`, 1–4 replicas at 70% CPU)
+- **Monitoring & Alerting (`prometheus/`, `grafana/`):**
+  - `prometheus/prometheus.yml` — Scrape config for `bookstore-backend` (Endpoints SD in `bookstore`), `kubernetes-cadvisor`, `kube-state-metrics`, and `prometheus`
+  - `prometheus/k8s-monitoring.yaml` — `monitoring` namespace stack (Prometheus v2.55.1, kube-state-metrics v2.13.0, Grafana v11.3.0)
+  - `grafana/online-bookstore-dashboard.json` — Exported **Online Bookstore Monitoring** dashboard
+  - `grafana/alert-rule.json` — Exported **High HTTP 5xx Error Rate (>5%)** alert rule
+- **Written Explanations & Screenshots:**
+  - `Written_Answers.md` — Detailed Q1 & Q2 explanations, PromQL breakdowns, and alert false-positive prevention analysis
+  - `screenshots/` — Live screenshots of the Bookstore app, Prometheus targets, PromQL queries, Grafana dashboard, and firing/resolved alert states
+
+## 2. Application & Monitoring URLs
+
+When running on Minikube with port-forwarding:
+
+| Service | Local URL | Kubernetes Service |
+|---|---|---|
+| Online Bookstore UI | `http://localhost:8088` | `bookstore/frontend` (`80:30088` & Ingress `192.168.49.2`) |
+| Bookstore Health API | `http://localhost:8088/health` | `bookstore/backend:3000/health` |
+| Bookstore Books API | `http://localhost:8088/api/books` | `bookstore/backend:3000/api/books` |
+| Backend Metrics | `http://localhost:8088/metrics` | `bookstore/backend:3000/metrics` |
+| Prometheus UI | `http://localhost:9090` | `monitoring/prometheus:9090` |
+| Grafana UI (`admin`/`admin`) | `http://localhost:3000` | `monitoring/grafana:3000` |
+
+## 3. Setup & Reproduction Steps
+
+### Step A — Build & Push Docker Images
+```bash
+docker build -t srashtiiii/bookstore-backend:1.0.0 ./backend
+docker build -t srashtiiii/bookstore-frontend:1.0.0 ./frontend
+docker push srashtiiii/bookstore-backend:1.0.0
+docker push srashtiiii/bookstore-frontend:1.0.0
+```
+
+### Step B — Deploy Application to Minikube
+```bash
+minikube start
+minikube addons enable ingress
+minikube addons enable metrics-server
+
+kubectl apply -f k8s/00-namespace.yaml -f k8s/01-configmap.yaml -f k8s/02-secret.yaml \
+  -f k8s/03-database-pvc.yaml -f k8s/04-database.yaml -f k8s/05-backend.yaml \
+  -f k8s/06-frontend.yaml -f k8s/07-ingress.yaml -f k8s/08-hpa.yaml
+```
+
+### Step C — Deploy Prometheus & Grafana Monitoring
+```bash
+kubectl create namespace monitoring --dry-run=client -o yaml | kubectl apply -f -
+kubectl create configmap prometheus-config --from-file=prometheus.yml=prometheus/prometheus.yml -n monitoring --dry-run=client -o yaml | kubectl apply -f -
+kubectl apply -f prometheus/k8s-monitoring.yaml
+```
+
+### Step D — Access & Verify
+```bash
+kubectl port-forward -n bookstore svc/frontend 8088:80
+kubectl port-forward -n monitoring svc/prometheus 9090:9090
+kubectl port-forward -n monitoring svc/grafana 3000:3000
+```
+
+Verify resources and endpoints:
+```bash
+kubectl get all,pvc,ingress,hpa -n bookstore
+kubectl get pods,svc -n monitoring
+curl -s http://localhost:8088/health
+curl -s http://localhost:8088/api/books
+curl -s -X POST http://localhost:8088/api/orders -H "Content-Type: application/json" -d '{"bookIds":[1]}'
+curl -s http://localhost:8088/metrics | head -n 30
+```
+
