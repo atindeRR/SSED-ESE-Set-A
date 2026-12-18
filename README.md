@@ -213,3 +213,108 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+# Implementation & Verification Guide
+
+## 1. Docker & Docker Compose
+
+- **Docker Hub Images:**
+  - `deepanshu0619/bookstore-backend:latest`
+  - `deepanshu0619/bookstore-frontend:latest`
+- **Run locally with Docker Compose:**
+  ```bash
+  cp .env.example .env
+  docker compose up --build -d
+  ```
+- **Verify:**
+  - Frontend: `http://localhost:8080`
+  - Backend health: `http://localhost:3000/health`
+
+## 2. Kubernetes Deployment (`bookstore` namespace)
+
+Apply all manifests:
+```bash
+kubectl apply -f k8s/
+```
+
+Verify pods, services, and PVC:
+```bash
+kubectl get pods -n bookstore
+kubectl get svc -n bookstore
+kubectl get pvc -n bookstore
+```
+
+Port-forward services (when Ingress controller is not installed):
+```bash
+kubectl port-forward -n bookstore svc/frontend 8081:80
+kubectl port-forward -n bookstore svc/backend 3001:3000
+```
+
+- **Frontend URL:** `http://localhost:8081`
+- **Backend Health:** `http://localhost:3001/health`
+- **Book Catalogue:** `http://localhost:3001/api/books`
+- **Demo Order Test:**
+  ```bash
+  curl -X POST http://localhost:3001/api/orders -H "Content-Type: application/json" -d '{"bookIds":[1]}'
+  ```
+
+## 3. Prometheus Monitoring
+
+Deploy Prometheus (with RBAC for Kubernetes cAdvisor metrics) and its ConfigMap:
+```bash
+kubectl apply -f monitoring/prometheus-config.yaml -f monitoring/prometheus.yaml
+kubectl port-forward -n bookstore svc/prometheus 9090:9090
+```
+
+- **Prometheus UI:** `http://localhost:9090`
+- **Targets:** `http://localhost:9090/targets` (`bookstore-backend` and `kubernetes-cadvisor` both `UP`)
+
+### Verified PromQL Queries
+
+1. **HTTP request rate:**
+   ```promql
+   sum(rate(http_requests_total[5m]))
+   ```
+2. **HTTP requests grouped by status code:**
+   ```promql
+   sum by (status_code) (http_requests_total)
+   ```
+3. **Container CPU usage in `bookstore` namespace:**
+   ```promql
+   sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+   ```
+
+## 4. Grafana Dashboard & Alerting
+
+Deploy Grafana with provisioned Prometheus data source (`http://prometheus.bookstore.svc.cluster.local:9090`):
+```bash
+kubectl apply -f monitoring/grafana-datasource.yaml -f monitoring/grafana.yaml
+kubectl port-forward -n bookstore svc/grafana 3002:3000
+```
+
+- **Grafana UI:** `http://localhost:3002`
+- **Dashboard:** Import `monitoring/grafana-dashboard.json` (**Online Bookstore Monitoring**), containing:
+  1. HTTP Request Rate
+  2. HTTP Requests by Status Code
+  3. Backend Container CPU Usage
+  4. Backend Availability (Scrape Target)
+
+### Alert Rule: `High HTTP 5xx Error Rate (>5%)`
+
+- **Expression:**
+  ```promql
+  (
+    (sum(rate(http_requests_total{status_code=~"5.."}[5m])) or vector(0))
+    /
+    clamp_min(sum(rate(http_requests_total[5m])), 0.05)
+  ) * 100
+  ```
+- **Condition:** `IS ABOVE 5`
+- **Minimum traffic guard:** `clamp_min(..., 0.05)` prevents false alerts during idle periods, and `or vector(0)` prevents `NoData` when zero 5xx errors exist.
+- **Evaluation:** `1m` interval, `2m` pending period.
+- **Controlled test:**
+  ```bash
+  for i in {1..40}; do curl -s -o /dev/null -w "%{http_code} " -X POST http://localhost:3001/api/books -H "Content-Type: application/json" -d '{"title":"AlertTest","author":"Test","price":"invalid"}'; done; echo ""
+  ```
