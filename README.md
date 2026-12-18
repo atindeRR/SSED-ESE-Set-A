@@ -1,3 +1,98 @@
+# Online Bookstore — Kubernetes Deployment & Monitoring (SSED ESE Set A)
+
+- **Student Name:** Yatharth
+- **Registration Number:** `202401100300287`
+- **Branch:** CSE AI D
+- **Forked Repository:** https://github.com/01-YATHARTH/SSED-ESE-Set-A
+- **Pull Request:** https://github.com/atindeRR/SSED-ESE-Set-A/pull/31
+- **Docker Hub Images (Permanent Public Registry):**
+  - Backend: `06yatharth/bookstore-backend:1.0.0` (also tagged `latest` — https://hub.docker.com/r/06yatharth/bookstore-backend)
+  - Frontend: `06yatharth/bookstore-frontend:1.0.0` (also tagged `latest` — https://hub.docker.com/r/06yatharth/bookstore-frontend)
+  - Database: `postgres:16-alpine` (configured in `k8s/04-database.yaml`)
+
+## Application & Monitoring URLs (Local Kind Cluster `kind-ssed-lab`)
+
+| Component | Service / Access Method | URL |
+|---|---|---|
+| Frontend (React + Nginx) | `svc/frontend` (NodePort `30085` / port-forward) | `http://localhost:8085` (`kubectl port-forward -n bookstore svc/frontend 8085:80`) |
+| Backend API (`/api/books`, `/api/orders`, `/health`, `/metrics`) | `svc/backend` (ClusterIP `3000`, proxied via Nginx `/api/`) | `http://localhost:8085/api/books` |
+| Prometheus UI & Targets | `svc/monitoring-kube-prometheus-prometheus` | `http://localhost:9090` (`kubectl port-forward -n monitoring svc/monitoring-kube-prometheus-prometheus 9090:9090`) |
+| Grafana Dashboard (`Online Bookstore Monitoring`) | `svc/monitoring-grafana` (Secret-managed credentials) | `http://localhost:3001/d/bookstore-monitoring` (`kubectl port-forward -n monitoring svc/monitoring-grafana 3001:80`) |
+
+## Setup & Deployment Instructions
+
+### 1. Build and Push Container Images (Docker Hub)
+- `backend/Dockerfile`: `node:20-alpine`, production dependencies (`npm install --omit=dev`), non-root `node` user, port `3000`.
+- `frontend/Dockerfile`: Multi-stage build (`node:20-alpine` Vite build → `nginx:1.27-alpine`), port `80`, Nginx reverse-proxy for `/api/` and `/metrics`.
+
+```bash
+docker build -t 06yatharth/bookstore-backend:1.0.0 -t 06yatharth/bookstore-backend:latest ./backend
+docker build -t 06yatharth/bookstore-frontend:1.0.0 -t 06yatharth/bookstore-frontend:latest ./frontend
+
+docker push 06yatharth/bookstore-backend:1.0.0
+docker push 06yatharth/bookstore-backend:latest
+docker push 06yatharth/bookstore-frontend:1.0.0
+docker push 06yatharth/bookstore-frontend:latest
+```
+
+### 2. Create Database Secret & Deploy Online Bookstore (`bookstore` namespace)
+`k8s/05-backend.yaml` deploys `06yatharth/bookstore-backend:1.0.0` and `k8s/06-frontend.yaml` deploys `06yatharth/bookstore-frontend:1.0.0`. `k8s/02-secret.yaml` is kept as a sanitized placeholder template; create the live Secret out-of-band before applying workloads:
+
+```bash
+kubectl apply -f k8s/00-namespace.yaml
+kubectl create secret generic bookstore-secret -n bookstore \
+  --from-literal=POSTGRES_USER=bookstore \
+  --from-literal=POSTGRES_PASSWORD='<YOUR_DB_PASSWORD>' \
+  --from-literal=DATABASE_URL='postgresql://bookstore:<YOUR_DB_PASSWORD>@postgres:5432/bookstore'
+
+kubectl apply -f k8s/01-configmap.yaml -f k8s/03-database-pvc.yaml -f k8s/04-database.yaml -f k8s/05-backend.yaml -f k8s/06-frontend.yaml -f k8s/07-ingress.yaml -f k8s/08-hpa.yaml
+kubectl rollout status deployment/backend -n bookstore
+kubectl rollout status deployment/frontend -n bookstore
+kubectl get pods,svc,pvc,ingress -n bookstore
+```
+
+### 3. Deploy Monitoring Stack (Prometheus, Grafana, `kube-state-metrics`)
+```bash
+kubectl create namespace monitoring --dry-run=client -o yaml | kubectl apply -f -
+kubectl create secret generic grafana-admin-secret -n monitoring \
+  --from-literal=admin-user=admin \
+  --from-literal=admin-password='<STRONG_GRAFANA_PASSWORD>'
+
+helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+helm repo update
+helm upgrade --install monitoring prometheus-community/kube-prometheus-stack \
+  --namespace monitoring \
+  --set grafana.admin.existingSecret=grafana-admin-secret \
+  --set prometheus.prometheusSpec.serviceMonitorSelectorNilUsesHelmValues=false
+kubectl apply -f prometheus/servicemonitor.yaml
+```
+
+## Verification Steps
+
+1. **Pods, Services, and PVC:**
+   ```bash
+   kubectl get pods -n bookstore
+   kubectl get svc -n bookstore
+   kubectl get pvc -n bookstore
+   ```
+2. **Test Catalogue & Demo Order:**
+   ```bash
+   kubectl port-forward -n bookstore svc/frontend 8085:80
+   curl http://localhost:8085/api/books
+   curl -X POST http://localhost:8085/api/orders -H "Content-Type: application/json" -d '{"bookIds":[1]}'
+   curl http://localhost:8085/metrics
+   ```
+3. **PromQL Queries Executed:**
+   - **Query 1 (HTTP request rate):** `sum(rate(http_requests_total[5m]))` — Measures total HTTP requests per second across all backend pods.
+   - **Query 2 (Requests by status code):** `sum by (status_code) (http_requests_total)` — Breaks down cumulative HTTP responses (`200`, `201`, `400`, `500`) to track success vs. error counts.
+   - **Query 3 (Bookstore CPU usage):** `sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))` — Measures total CPU cores consumed by application containers in the `bookstore` namespace.
+4. **Grafana Dashboard & Alert Rule:**
+   - Exported dashboard: [`grafana/online-bookstore-dashboard.json`](grafana/online-bookstore-dashboard.json)
+   - Alert rule (`High HTTP 5xx Error Rate - Online Bookstore`): Fires when `(sum(rate(http_requests_total{status_code=~"5.."}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100 > 5` **AND** `sum(rate(http_requests_total[5m])) > 0.05` (minimum-traffic guard preventing false alerts during idle periods) for `2m` consecutive minutes.
+   - Evidence screenshots are saved in [`screenshots/`](screenshots/).
+
+---
+
 # SET A — ESE Question Paper SSED (AI316B)
 
 ## Task: Deployment of Fullstack Applications in Kubernetes

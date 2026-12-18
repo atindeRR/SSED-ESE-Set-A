@@ -1,0 +1,49 @@
+{
+  "Query 1 - HTTP Request Rate": [
+    {
+      "metric": {},
+      "value": [
+        1797569177.297,
+        "0.9584780801031347"
+      ]
+    }
+  ],
+  "Query 2 - HTTP Requests by Status Code": [
+    {
+      "metric": {
+        "status_code": "200"
+      },
+      "value": [
+        1797569177.305,
+        "681"
+      ]
+    },
+    {
+      "metric": {
+        "status_code": "201"
+      },
+      "value": [
+        1797569177.305,
+        "20"
+      ]
+    },
+    {
+      "metric": {
+        "status_code": "400"
+      },
+      "value": [
+        1797569177.305,
+        "12"
+      ]
+    }
+  ],
+  "Query 3 - Bookstore CPU Usage": [
+    {
+      "metric": {},
+      "value": [
+        1797569177.315,
+        "0.026226678578031376"
+      ]
+    }
+  ]
+}
