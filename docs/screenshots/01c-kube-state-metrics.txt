@@ -1,0 +1,2 @@
+NAME                                  READY   STATUS    RESTARTS   AGE
+kube-state-metrics-5ff47548d9-dqwbb   1/1     Running   0          8m41s

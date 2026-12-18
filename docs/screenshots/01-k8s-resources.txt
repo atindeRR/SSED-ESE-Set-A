@@ -1,0 +1,16 @@
+NAME                              READY   STATUS    RESTARTS   AGE     IP            NODE                    NOMINATED NODE   READINESS GATES
+pod/backend-58556f8658-v5p9c      1/1     Running   0          13m     10.244.0.13   desktop-control-plane   <none>           <none>
+pod/frontend-584d47d757-99pmb     1/1     Running   0          20m     10.244.0.6    desktop-control-plane   <none>           <none>
+pod/grafana-0                     1/1     Running   0          5m56s   10.244.0.15   desktop-control-plane   <none>           <none>
+pod/postgres-66bd446bd5-mgmd2     1/1     Running   0          15m     10.244.0.12   desktop-control-plane   <none>           <none>
+pod/prometheus-7ffb96bf5b-6zknc   1/1     Running   0          15m     10.244.0.11   desktop-control-plane   <none>           <none>
+
+NAME                         TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)          AGE   SELECTOR
+service/backend-service      ClusterIP   10.96.17.4      <none>        3000/TCP         20m   app=backend
+service/frontend-service     NodePort    10.96.94.124    <none>        80:30080/TCP     20m   app=frontend
+service/grafana-service      NodePort    10.96.88.184    <none>        3000:30030/TCP   20m   app=grafana
+service/postgres-service     ClusterIP   10.96.158.103   <none>        5432/TCP         20m   app=postgres
+service/prometheus-service   NodePort    10.96.205.32    <none>        9090:30090/TCP   20m   app=prometheus
+
+NAME                                 STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE   VOLUMEMODE
+persistentvolumeclaim/postgres-pvc   Bound    pvc-ef0af499-e2f6-4e54-9213-f04e701d8d64   1Gi        RWO            standard       <unset>                 20m   Filesystem
