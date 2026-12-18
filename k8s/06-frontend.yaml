@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: abhishek24288/bookstore-frontend:1.0
+          image: abhishekvx/bookstore-frontend:1.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

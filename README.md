@@ -224,12 +224,14 @@ Images:
 
 | Image | Tag |
 |---|---|
-| `abhishek24288/bookstore-backend` | `1.0` |
-| `abhishek24288/bookstore-frontend` | `1.0` |
+| `abhishekvx/bookstore-backend` | `1.0` |
+| `abhishekvx/bookstore-frontend` | `1.0` |
 
-### Registry submission status
+### Registry submission
 
-The image repositories could not be verified as public/present on Docker Hub (Docker Hub returned `404` for both names), and a registry push in this environment was rejected with insufficient authorization. Replace `abhishek24288` with the Docker Hub namespace you are authorized to publish to, create/authorize the repositories, run `docker login`, and push both tags. Record the final public repository links here before submission.
+Docker Hub namespace: `abhishekvx`. Public repositories:
+- https://hub.docker.com/r/abhishekvx/bookstore-backend (`abhishekvx/bookstore-backend:1.0`)
+- https://hub.docker.com/r/abhishekvx/bookstore-frontend (`abhishekvx/bookstore-frontend:1.0`)
 
 Lab database password (also stored in `k8s/02-secret.yaml`): `bookstore-pass`. Grafana login: `admin` / `admin`.
 
@@ -250,8 +252,8 @@ The frontend nginx container proxies `/api/` to the backend Service DNS name `ba
 ## 1. Build the images
 
 ```powershell
-docker build -t abhishek24288/bookstore-backend:1.0 ./backend
-docker build -t abhishek24288/bookstore-frontend:1.0 ./frontend
+docker build -t abhishekvx/bookstore-backend:1.0 ./backend
+docker build -t abhishekvx/bookstore-frontend:1.0 ./frontend
 ```
 
 The frontend Dockerfile is a multi-stage build (Node compile, then nginx). The production bundle calls the API on the same origin, so nginx can proxy `/api`. Local `npm run dev` still uses `http://localhost:3000`.
@@ -259,8 +261,8 @@ The frontend Dockerfile is a multi-stage build (Node compile, then nginx). The p
 Push after `docker login` (registry push needs your Docker Hub credentials):
 
 ```powershell
-docker push abhishek24288/bookstore-backend:1.0
-docker push abhishek24288/bookstore-frontend:1.0
+docker push abhishekvx/bookstore-backend:1.0
+docker push abhishekvx/bookstore-frontend:1.0
 ```
 
 ## 2. Create a cluster and load the images
@@ -269,8 +271,8 @@ Kind config: `k8s/kind-config.yaml` (host ports 30080, 30090, and 30030).
 
 ```powershell
 kind create cluster --config k8s/kind-config.yaml
-kind load docker-image abhishek24288/bookstore-backend:1.0 --name bookstore
-kind load docker-image abhishek24288/bookstore-frontend:1.0 --name bookstore
+kind load docker-image abhishekvx/bookstore-backend:1.0 --name bookstore
+kind load docker-image abhishekvx/bookstore-frontend:1.0 --name bookstore
 ```
 
 Minikube equivalent: `minikube start`, then `minikube image load` for both images. With a remote registry and `imagePullPolicy: IfNotPresent`, a pushed image is used when it is not already present on the node.
