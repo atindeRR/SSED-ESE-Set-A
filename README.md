@@ -211,5 +211,36 @@ An example error-rate expression, if the relevant metric labels are available:
 | **Total** | **50** |
 
 ---
+# Online Bookstore — Kubernetes Deployment & Monitoring
 
+## Project Overview
+
+This project deploys a full-stack Online Bookstore application on a local Kubernetes cluster using Kind.
+
+### Technology Stack
+- Frontend: React
+- Backend: Node.js and Express
+- Database: PostgreSQL
+- Containerization: Docker
+- Orchestration: Kubernetes (Kind)
+- Monitoring: Prometheus and Grafana
+
+## Docker Images
+
+- Backend: `15267000/ssed-backend:latest`
+- Frontend: `15267000/ssed-frontend:latest`
+
+## Application URLs
+
+- Frontend: http://localhost:8080
+- Prometheus: http://localhost:9091
+- Grafana: http://localhost:3000
+
+## Grafana Login
+
+- Username: `admin`
+- Password: `admin123`
+
+These are demo credentials for the local assignment environment.
 Best of Luck
+
