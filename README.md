@@ -213,3 +213,35 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+## Kubernetes Deployment (Q1)
+
+Namespace: `bookstore`
+
+### Application URLs
+- Frontend: http://localhost:8081
+- Backend API: http://localhost:3000/api/books
+- Backend Health: http://localhost:3000/health
+
+### Kubernetes Resources
+- Deployments: frontend, backend, db
+- Services: frontend (NodePort), backend (ClusterIP), db (ClusterIP)
+- ConfigMap: bookstore-config
+- Secret: bookstore-secret
+- PostgreSQL PVC: postgres-pvc (1Gi)
+- Resource requests and limits configured.
+- Liveness and readiness probes configured.
+
+### Verification
+- Book catalogue loads successfully.
+- Demo order accepted successfully.
+- Backend and database pods running.
+
+## Q2: Prometheus and Grafana Monitoring
+
+- Prometheus scrapes backend `/metrics` every 15 seconds.
+- Grafana dashboard: Online Bookstore Monitoring.
+- Panels: Request Rate, Requests by Status Code, 5xx Error Percentage, Backend Memory Usage.
+- Alert: High 5xx Error Rate (>5% for 2 minutes).
+- Grafana: http://localhost:3001
+- Prometheus: http://localhost:9090
