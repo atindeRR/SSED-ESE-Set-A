@@ -1,3 +1,108 @@
+# Online Bookstore — SSED (AI316B) Set A Solution
+
+## Architecture & Components
+
+- **Frontend:** React + Vite built with a multi-stage Dockerfile and served via `nginx:alpine` (proxies `/api/` and `/metrics` to `http://backend:3000`).
+- **Backend:** Node.js/Express REST API (`node:22-alpine`) instrumented with `prom-client` (`/health`, `/api/books`, `/api/orders`, `/api/simulate-error`, `/metrics`).
+- **Database:** PostgreSQL 16 (`postgres:16-alpine`) with a `1Gi` PersistentVolumeClaim (`postgres-pvc`) and ClusterIP Service (`postgres.bookstore.svc.cluster.local:5432`).
+- **Monitoring:** Prometheus (`prom/prometheus:latest`) scraping `bookstore-backend` and `kubernetes-cadvisor`, plus Grafana (`grafana/grafana:latest`) with the **Online Bookstore Monitoring** dashboard and **High HTTP 5xx Error Rate** alert rule.
+
+## Container Images (Local Registry `localhost:5001`)
+
+| Component | Image | Registry |
+|---|---|---|
+| Backend | `localhost:5001/bookstore-backend:1.0.0` (`latest`) | Local Docker Registry (`ssed-registry` on port `5001`) |
+| Frontend | `localhost:5001/bookstore-frontend:1.0.0` (`latest`) | Local Docker Registry (`ssed-registry` on port `5001`) |
+
+### Build, Tag, Push & Load into Kind
+
+```bash
+docker build -t localhost:5001/bookstore-backend:1.0.0 -t localhost:5001/bookstore-backend:latest ./backend
+docker build -t localhost:5001/bookstore-frontend:1.0.0 -t localhost:5001/bookstore-frontend:latest ./frontend
+
+docker push localhost:5001/bookstore-backend:1.0.0
+docker push localhost:5001/bookstore-backend:latest
+docker push localhost:5001/bookstore-frontend:1.0.0
+docker push localhost:5001/bookstore-frontend:latest
+
+kind load docker-image localhost:5001/bookstore-backend:1.0.0 localhost:5001/bookstore-frontend:1.0.0 --name kind
+```
+
+## Q1: Kubernetes Deployment (`bookstore` Namespace)
+
+Manifests are in [`k8s/`](./k8s/):
+- `00-namespace.yaml` — `bookstore` Namespace
+- `01-configmap.yaml` — `bookstore-config` (`POSTGRES_HOST=postgres.bookstore.svc.cluster.local`, `POSTGRES_PORT=5432`, `POSTGRES_DB=bookstore`, `PORT=3000`)
+- `02-secret.yaml` — `bookstore-secret` (`POSTGRES_USER`, `POSTGRES_PASSWORD`)
+- `03-database-pvc.yaml` — `postgres-pvc` (`1Gi`, `ReadWriteOnce`)
+- `04-database.yaml` — `postgres` Deployment + ClusterIP Service
+- `05-backend.yaml` — `backend` Deployment (CPU/memory requests & limits, `/health` liveness & readiness probes, `DATABASE_URL` built from ConfigMap + Secret) + ClusterIP Service
+- `06-frontend.yaml` — `frontend` Deployment (2 replicas, CPU/memory requests & limits) + NodePort Service (`30080`)
+- `07-ingress.yaml` — `bookstore-ingress`
+- `08-hpa.yaml` — `backend-hpa`
+
+```bash
+kubectl apply -f k8s/00-namespace.yaml -f k8s/01-configmap.yaml -f k8s/02-secret.yaml \
+  -f k8s/03-database-pvc.yaml -f k8s/04-database.yaml -f k8s/05-backend.yaml \
+  -f k8s/06-frontend.yaml -f k8s/07-ingress.yaml
+
+kubectl get pods,svc,pvc -n bookstore
+kubectl port-forward -n bookstore svc/frontend 8085:80
+```
+
+### Application URLs (via `kubectl port-forward`)
+
+- **Frontend UI:** `http://localhost:8085/`
+- **Book Catalogue API:** `http://localhost:8085/api/books`
+- **Demo Order API:** `POST http://localhost:8085/api/orders` (`{"bookIds":[1]}`)
+- **Backend Metrics:** `http://localhost:8085/metrics`
+- **Prometheus UI:** `http://localhost:9090/` (NodePort `30090`)
+- **Grafana UI:** `http://localhost:3000/` (NodePort `30300`, login: `admin` / `admin`)
+
+## Q2: Monitoring, PromQL, Dashboard & Alerting
+
+### Deploy Prometheus & Grafana
+
+```bash
+kubectl apply -f monitoring/00-prometheus-rbac.yaml
+kubectl create configmap prometheus-config --from-file=prometheus.yml=prometheus/prometheus.yml -n monitoring --dry-run=client -o yaml | kubectl apply -f -
+kubectl apply -f monitoring/01-prometheus.yaml -f monitoring/02-grafana.yaml
+
+kubectl port-forward -n monitoring svc/prometheus 9090:9090
+kubectl port-forward -n monitoring svc/grafana 3000:3000
+```
+
+### PromQL Queries & Explanations
+
+1. **HTTP Request Rate (`req/s`):**
+   ```promql
+   sum(rate(http_requests_total[5m]))
+   ```
+   Computes the per-second rate of all HTTP requests across the backend over a 5-minute sliding window.
+
+2. **HTTP Requests Grouped by Status Code:**
+   ```promql
+   sum by (status_code) (http_requests_total)
+   ```
+   Aggregates total cumulative HTTP requests grouped by `status_code` (`200`, `201`, `500`, etc.) to track success vs. error counts.
+
+3. **Container CPU Usage in `bookstore` Namespace:**
+   ```promql
+   sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+   ```
+   Measures total CPU cores consumed by application containers in the `bookstore` namespace (excluding pause `POD` containers), scraped via kubelet cAdvisor.
+
+### Grafana Dashboard & Alert Rule
+
+- **Dashboard JSON:** [`monitoring/bookstore-dashboard.json`](./monitoring/bookstore-dashboard.json) (**Online Bookstore Monitoring** — 4 panels: HTTP Request Rate, HTTP Requests by Status Code, Container CPU Usage, Backend Availability).
+- **Alert Rule JSON:** [`monitoring/alert-rule.json`](./monitoring/alert-rule.json) (**High HTTP 5xx Error Rate** — triggers when 5xx error rate > 5% for `2m` consecutive minutes, guarded by `sum(rate(http_requests_total[5m])) > 0.01` to prevent false alerts during zero/low traffic).
+- **Controlled 5xx Test:**
+  ```bash
+  for i in $(seq 1 15); do curl -s -o /dev/null http://localhost:8085/api/simulate-error; done
+  ```
+
+---
+
 # SET A — ESE Question Paper SSED (AI316B)
 
 ## Task: Deployment of Fullstack Applications in Kubernetes

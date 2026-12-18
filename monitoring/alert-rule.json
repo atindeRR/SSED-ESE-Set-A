@@ -1,0 +1,59 @@
+{
+  "title": "High HTTP 5xx Error Rate",
+  "ruleGroup": "bookstore-alerts",
+  "folderUID": "bookstore-alerts-folder",
+  "noDataState": "OK",
+  "execErrState": "OK",
+  "for": "2m",
+  "orgID": 1,
+  "condition": "C",
+  "annotations": {
+    "summary": "Bookstore backend HTTP 5xx error rate exceeded 5% for 2 consecutive minutes",
+    "description": "HTTP 5xx error percentage is {{ $values.B.Value }}% (threshold: >5% with minimum traffic > 0.01 req/s)."
+  },
+  "labels": {
+    "severity": "critical",
+    "service": "bookstore-backend"
+  },
+  "data": [
+    {
+      "refId": "A",
+      "queryType": "",
+      "relativeTimeRange": { "from": 300, "to": 0 },
+      "datasourceUid": "prometheus",
+      "model": {
+        "expr": "(\n  sum(rate(http_requests_total{status_code=~\"5..\"}[5m]))\n  /\n  clamp_min(sum(rate(http_requests_total[5m])), 0.001)\n) * 100 and (sum(rate(http_requests_total[5m])) > 0.01)",
+        "instant": true,
+        "refId": "A"
+      }
+    },
+    {
+      "refId": "B",
+      "datasourceUid": "__expr__",
+      "model": {
+        "type": "reduce",
+        "expression": "A",
+        "reducer": "last",
+        "refId": "B"
+      }
+    },
+    {
+      "refId": "C",
+      "datasourceUid": "__expr__",
+      "model": {
+        "type": "threshold",
+        "expression": "B",
+        "conditions": [
+          {
+            "evaluator": { "params": [5], "type": "gt" },
+            "operator": { "type": "and" },
+            "query": { "params": ["C"] },
+            "reducer": { "params": [], "type": "last" },
+            "type": "query"
+          }
+        ],
+        "refId": "C"
+      }
+    }
+  ]
+}

@@ -51,6 +51,9 @@ app.post('/api/books', async (req, res, next) => {
 app.post('/api/orders', (req, res) => res.status(201).json({
   message: 'Demo order accepted', bookIds: req.body.bookIds || [], orderId: `ORD-${Date.now()}`
 }));
+app.get('/api/simulate-error', (_req, res) => {
+  res.status(500).json({ error: 'Simulated 500 error for monitoring alert test' });
+});
 app.get('/metrics', async (_req, res) => {
   res.set('Content-Type', client.register.contentType);
   res.end(await client.register.metrics());
@@ -59,5 +62,18 @@ app.use((err, _req, res, _next) => {
   console.error(err); res.status(500).json({ error: 'Internal server error' });
 });
 
-initDb().then(() => app.listen(port, '0.0.0.0', () => console.log(`Bookstore API on ${port}`)))
-  .catch(err => { console.error('Database initialization failed', err); process.exit(1); });
+async function startWithRetry(retries = 10, delayMs = 3000) {
+  for (let i = 1; i <= retries; i++) {
+    try {
+      await initDb();
+      app.listen(port, '0.0.0.0', () => console.log(`Bookstore API on ${port}`));
+      return;
+    } catch (err) {
+      console.error(`DB init attempt ${i}/${retries} failed:`, err.message);
+      if (i === retries) process.exit(1);
+      await new Promise((r) => setTimeout(r, delayMs));
+    }
+  }
+}
+
+startWithRetry();
