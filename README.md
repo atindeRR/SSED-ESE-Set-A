@@ -213,3 +213,32 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+## Solution Setup, Application URLs & Verification
+
+### 1. Container Images (Docker Hub)
+- Frontend: `krishsandhu/bookstore-frontend:1.0.0` (multi-stage `node:20-alpine` -> `nginx:1.27-alpine`)
+- Backend: `krishsandhu/bookstore-backend:1.0.0` (`node:20-alpine` with `DATABASE_URL` env var)
+
+### 2. Deploy Application (Q1)
+```bash
+kubectl apply -f ./k8s
+kubectl get pods,svc,pvc -n bookstore
+```
+- **Application URL (NodePort):** `http://localhost:30081`
+- **Ingress:** `k8s/07-ingress.yaml` (`bookstore-ingress`)
+- **API Endpoints:** `GET /api/books`, `POST /api/orders`, `GET /health`, `GET /metrics`
+
+### 3. Deploy Monitoring Stack (Q2)
+```bash
+kubectl apply -f ./k8s-monitoring/monitoring-stack.yaml
+kubectl get pods,svc -n monitoring
+```
+- **Prometheus UI:** `http://localhost:30091` (scrapes `backend.bookstore.svc.cluster.local:3000/metrics` and `kube-state-metrics`)
+- **Grafana UI:** `http://localhost:30300` (`admin` / `admin`)
+  - Dashboard: **Online Bookstore Monitoring** (exported JSON at `grafana/online-bookstore-monitoring.json`)
+  - Alert Rule: **High HTTP 5xx Error Rate (>5% for 2m)** with `clamp_min` minimum-traffic guard
+  - Controlled 5xx Test: `GET http://localhost:30081/api/simulate-error`
+
