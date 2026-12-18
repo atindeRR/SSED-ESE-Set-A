@@ -1,4 +1,260 @@
-# SET A — ESE Question Paper SSED (AI316B)
+# Online Bookstore — Deployment and Monitoring Guide
+
+This repository contains the completed starter application and manifests for the
+Set A bookstore deployment. It uses React/Vite, Node.js/Express, PostgreSQL,
+Kubernetes, Prometheus, and Grafana. Follow the sections in order; run commands
+from the repository root.
+
+## 1. Prerequisites
+
+Install Docker, kubectl, and Kind. On Ubuntu/Debian with Docker already
+installed, install kubectl and Kind with:
+
+```bash
+curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+sudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
+curl -Lo kind https://kind.sigs.k8s.io/dl/v0.33.0/kind-linux-amd64
+chmod +x kind
+sudo install -o root -g root -m 0755 kind /usr/local/bin/kind
+rm -f kubectl kind
+```
+
+For a quick local smoke test before Kubernetes, keep your existing `.env`
+(including its database URL). Only create one from the example if it does not
+already exist, then start the Compose stack:
+
+```bash
+test -f .env || cp .env.example .env
+docker-compose up --build -d
+docker-compose ps
+curl http://localhost:8080/api/books
+curl http://localhost:8080/health
+curl http://localhost:8080/metrics
+```
+
+Open the app at `http://localhost:8080`, Prometheus at
+`http://localhost:9090`, and Grafana at `http://localhost:3001` (user `admin`;
+password from `.env`). Compose passes `DATABASE_URL` from `.env` to the backend.
+Compose is a development smoke test; the Kubernetes deployment below is the
+assessed deployment.
+
+## 2. Build and publish the application images
+
+The Kubernetes manifests use the Docker Hub namespace supplied for this fork:
+
+- `docker.io/blackdevil2500/bookstore-backend:1.0.0`
+- `docker.io/blackdevil2500/bookstore-frontend:1.0.0`
+
+Build both images and authenticate interactively (do not put a password or
+access token in a command or commit it):
+
+```bash
+docker build -t docker.io/blackdevil2500/bookstore-backend:1.0.0 ./backend
+docker build -t docker.io/blackdevil2500/bookstore-frontend:1.0.0 ./frontend
+docker login -u blackdevil2500
+docker push docker.io/blackdevil2500/bookstore-backend:1.0.0
+docker push docker.io/blackdevil2500/bookstore-frontend:1.0.0
+```
+
+If you change the image namespace or tag, update the image fields in
+`k8s/05-backend.yaml` and `k8s/06-frontend.yaml` to match before deploying.
+
+## 3. Start Kind and deploy
+
+Start a local Kind cluster. The manifests use public PostgreSQL and Prometheus
+mirrors to avoid Docker Hub pull-rate limits. Kind does not include
+metrics-server, so install it to provide CPU metrics for the HPAs:
+
+```bash
+kind create cluster --name bookstore --wait 180s
+kubectl config use-context kind-bookstore
+kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
+kubectl patch deployment metrics-server -n kube-system --type=json \
+  -p='[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--kubelet-insecure-tls"}]'
+kubectl rollout status deployment/metrics-server -n kube-system --timeout=180s
+kubectl top nodes
+kubectl get nodes
+```
+
+Build and push the images using Section 2, then load them into Kind so the
+cluster can use the local copies:
+
+```bash
+kind load docker-image docker.io/blackdevil2500/bookstore-backend:1.0.0 \
+  docker.io/blackdevil2500/bookstore-frontend:1.0.0 --name bookstore
+```
+
+Before deploying, change the demonstration values in `k8s/02-secret.yaml`.
+Kubernetes Secret values are base64-encoded at rest by default, not encrypted
+automatically; these sample values are for a local exercise only. Deploy all
+resources with Kustomize so the monitoring ConfigMaps are generated from the
+checked-in Prometheus/Grafana files:
+
+```bash
+kubectl apply -k .
+kubectl get pods,services,ingress,pvc,hpa -n bookstore
+kubectl rollout status deployment/postgres -n bookstore --timeout=300s
+kubectl rollout status deployment/backend -n bookstore --timeout=300s
+kubectl rollout status deployment/frontend -n bookstore --timeout=300s
+kubectl rollout status deployment/prometheus -n bookstore --timeout=300s
+kubectl rollout status deployment/kube-state-metrics -n bookstore --timeout=300s
+kubectl rollout status deployment/grafana -n bookstore --timeout=300s
+```
+
+Confirm the database PVC is `Bound` and the application Pods are Ready:
+
+```bash
+kubectl get pods,pvc,services,ingress,hpa -n bookstore
+kubectl describe ingress bookstore -n bookstore
+kubectl get events -n bookstore --sort-by=.lastTimestamp
+```
+
+The Ingress resource is included, but a plain Kind cluster has no Ingress
+controller installed. Use port-forwarding for local browser/API access (the
+assignment allows port-forwarding when Ingress is unavailable):
+
+```bash
+kubectl port-forward -n bookstore service/frontend 8080:80
+```
+
+Keep that terminal open, then in another terminal verify the frontend, catalogue,
+demo order, backend health, and metrics:
+
+```bash
+curl http://localhost:8080/
+curl http://localhost:8080/api/books
+curl -X POST http://localhost:8080/api/orders \
+  -H 'Content-Type: application/json' \
+  -d '{"bookIds":[1]}'
+curl http://localhost:8080/health
+curl http://localhost:8080/metrics
+```
+
+Open `http://localhost:8080` in a browser to capture application evidence. The
+frontend and API use the same origin; Nginx routes `/api`, `/health`, and
+`/metrics` to the backend Service. The backend connects to PostgreSQL using
+Kubernetes Service DNS (`postgres`) and credentials from the Secret. The local
+Compose stack reads `DATABASE_URL` from `.env`; Kubernetes uses the in-cluster
+PostgreSQL Service URL to meet the Service-DNS requirement. The `.env` file is
+ignored by Git.
+
+## 4. Prometheus and Grafana
+
+Prometheus scrapes the backend Service every 15 seconds. In Kubernetes it also
+scrapes kube-state-metrics for Pod readiness and kubelet/cAdvisor for container
+CPU. The cAdvisor scrape uses a narrowly scoped service account and cluster
+role; its TLS verification is disabled for Kind's self-signed kubelet
+certificates. Review that trade-off before using this configuration outside a
+local exercise cluster.
+
+Forward Prometheus and confirm the backend scrape target is `UP` at
+`http://localhost:9090/targets`:
+
+```bash
+kubectl port-forward -n bookstore service/prometheus 9090:9090
+```
+
+The dashboard is provisioned automatically. In another terminal, forward
+Grafana and open `http://localhost:3001`; sign in as `admin` with the password
+you set in the Kubernetes Secret:
+
+```bash
+kubectl port-forward -n bookstore service/grafana 3001:3000
+```
+
+Open **Online Bookstore Monitoring**. It contains request rate, HTTP status
+codes, backend container CPU, and bookstore Pod readiness panels. The dashboard
+export is `grafana/dashboards/online-bookstore.json`; Grafana data source,
+dashboard, and alert provisioning files are under `grafana/provisioning/`.
+
+PromQL queries used by the dashboard and assessment:
+
+```promql
+sum(rate(http_requests_total[5m]))
+```
+
+```promql
+sum by (status_code) (http_requests_total)
+```
+
+```promql
+sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+```
+
+The first query reports backend requests/second; the second groups the
+instrumented request counter by HTTP status code. The third reports CPU cores
+used by non-POD containers in the namespace. The CPU panel filters this down to
+backend Pods. `http_requests_total` includes `method`, `route`, and
+`status_code` labels.
+
+## 5. Alert rule and controlled test
+
+Grafana provisions **Bookstore HTTP 5xx error rate above 5%** with a one-minute
+evaluation interval and a two-minute pending period. It requires at least
+`0.1` requests/second over the five-minute rate window (about six requests per
+minute) and uses `noDataState: OK`, preventing a no-traffic interval from
+becoming a false alert. No external notification receiver is configured.
+
+To demonstrate the alert, first keep the frontend port-forward running. In a
+separate terminal, issue controlled invalid-price requests; PostgreSQL rejects
+the numeric value, producing backend HTTP 500 responses without inserting rows:
+
+```bash
+for i in $(seq 1 600); do
+  curl -sS -o /dev/null -X POST http://localhost:8080/api/books \
+    -H 'Content-Type: application/json' \
+    -d '{"title":"alert-test","author":"test","price":"not-a-number"}'
+  sleep 0.5
+done
+```
+
+This sends enough requests to satisfy the traffic threshold and allows time for
+the two-minute pending period. In Grafana, open **Alerting → Alert rules** and
+capture the rule/evaluation status; afterward confirm the rule returns to
+Normal. This test intentionally creates failed requests, not database records.
+
+## 6. Evidence and submission checklist
+
+Capture your own screenshots/terminal output after running the deployment; do
+not submit sample or fabricated evidence:
+
+1. `kubectl get pods,services,ingress,pvc,hpa -n bookstore` showing Ready Pods
+   and a Bound PVC.
+2. The app page, catalogue response, and successful demo-order response.
+3. Prometheus `/targets` showing `bookstore-backend` as `UP`.
+4. The four dashboard panels with collected data.
+5. The Grafana alert rule in Normal state and, if demonstrated, its Firing state.
+6. Submit the image names, fork URL, PR URL, deployment URL, and your own name
+   and university roll number in the required submission/PR description.
+
+The repository includes Dockerfiles, Kubernetes manifests, Prometheus config,
+Grafana dashboard export, and Grafana provisioning. No screenshots or live
+cluster URLs are committed because those must come from your actual deployment.
+
+## 7. Stop the local stack
+
+Stop port-forward processes with `Ctrl+C`. To remove the Kubernetes exercise
+resources when finished:
+
+```bash
+kubectl delete -k .
+kind delete cluster --name bookstore
+```
+
+To stop the optional Compose smoke test without deleting its database volume:
+
+```bash
+docker-compose down
+```
+
+---
+
+## Original assessment brief
+
+The following is the provided Set A assignment. The guide above implements its
+deployment, monitoring, dashboarding, and alerting deliverables.
+
+## Task: Deployment of Fullstack Applications in Kubernetes
 
 ## Task: Deployment of Fullstack Applications in Kubernetes
 
