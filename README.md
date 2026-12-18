@@ -4,7 +4,7 @@
 
 This repository implements, containerizes, deploys, and monitors the **Online Bookstore** full-stack application on Kubernetes (Minikube):
 
- 
+ ```mermaid
 flowchart TD
     B["Browser<br/>localhost:8088"]
     F["Frontend<br/>React + Vite + Nginx"]
@@ -26,6 +26,8 @@ flowchart TD
     P --> G
     G --> D
     G --> A
+
+```
 
 ---
 
