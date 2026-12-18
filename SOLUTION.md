@@ -1,6 +1,6 @@
 # Online Bookstore: Deployment and Monitoring (Set A)
 
-**Name:** _your name_  **Roll number:** _your roll number_
+**Name:** Shivani Yadav  **Registration number:** 202401100300235  **Section:** CSE-AI D
 
 ## Images
 
