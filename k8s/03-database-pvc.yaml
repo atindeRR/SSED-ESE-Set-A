@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-pvc
+  namespace: bookstore
+spec:
+  accessModes: [ReadWriteOnce]
+  # kind ships the "standard" (rancher local-path) StorageClass with dynamic provisioning
+  storageClassName: standard
+  resources:
+    requests:
+      storage: 1Gi
