@@ -8,3 +8,5 @@ coverage/
 Thumbs.db
 
 k8s/02-secret.yaml
+
+k8s/02-secret.yaml
