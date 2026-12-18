@@ -213,3 +213,61 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+## Implementation and local run instructions
+
+The Dockerfiles, Kubernetes resources, and monitoring configuration in this repository implement the tasks above. Run commands from the repository root in Ubuntu/WSL.
+
+### Build the application images
+
+Build and push images to the k3d local registry:
+
+```bash
+k3d registry create seta-registry.localhost --port 5001
+k3d cluster create set-a-bookstore --agents 0 --registry-use k3d-seta-registry.localhost:5001
+docker build --provenance=false -t localhost:5001/bookstore-backend:1.0.0 ./backend
+docker build --provenance=false -t localhost:5001/bookstore-frontend:1.0.0 ./frontend
+docker push localhost:5001/bookstore-backend:1.0.0
+docker push localhost:5001/bookstore-frontend:1.0.0
+```
+
+The image registry is local to this machine. To publish the same images to Docker Hub, tag each image with your Docker Hub namespace, sign in with `docker login`, and push those tags. Do not commit registry passwords.
+
+### Deploy Q1
+
+```bash
+kubectl apply -f k8s/app.yaml
+kubectl get pods,svc,pvc -n bookstore
+kubectl port-forward -n bookstore svc/frontend 8081:80
+```
+
+Open `http://localhost:8081`. The frontend sends `/api` requests through NGINX to the backend Kubernetes Service. The backend exposes `/health` and Prometheus metrics at `/metrics`.
+
+For a quick local application preview only, start the same images with `docker compose -f docker-compose.local.yml up -d` and open `http://localhost:8088`. Stop that preview with `docker compose -f docker-compose.local.yml down`.
+
+### Deploy Q2
+
+In another Ubuntu/WSL terminal:
+
+```bash
+kubectl apply -f monitoring/prometheus.yaml
+kubectl apply -f monitoring/kube-state-metrics.yaml
+kubectl apply -f monitoring/grafana.yaml
+kubectl port-forward -n monitoring svc/prometheus 9090:9090
+```
+
+In another terminal, run `kubectl port-forward -n monitoring svc/grafana 3001:3000`. Open Prometheus at `http://localhost:9090` and Grafana at `http://localhost:3001`. The demo Grafana login is `admin` / `admin`. The provisioned dashboard is **Online Bookstore Monitoring**.
+
+The dashboard export is `monitoring/online-bookstore-monitoring.json`.
+
+### PromQL query explanations
+
+- `sum(rate(http_requests_total[5m]))` reports the average HTTP request rate per second over the last five minutes.
+- `sum by (status_code) (http_requests_total)` groups the cumulative request counter by HTTP response code, such as 200 or 500.
+- `sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))` sums container CPU time per second for containers in the bookstore Namespace; a value near 1 represents roughly one CPU core.
+
+### Evidence
+
+Capture the Docker image build/push output, running Kubernetes Pods/Services/PVC, bookstore catalogue and successful demo order, backend `/metrics`, Prometheus target and query results, Grafana dashboard, and alert rule. Paste the screenshots into the final submission document in this order.
