@@ -1,0 +1,62 @@
+{
+  "uid": "bookstore-5xx-alert",
+  "title": "Bookstore 5xx Error Rate > 5%",
+  "condition": "C",
+  "data": [
+    {
+      "refId": "A",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "relativeTimeRange": { "from": 600, "to": 0 },
+      "model": {
+        "expr": "(sum(rate(http_requests_total{status_code=~\"5..\"}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100",
+        "instant": false,
+        "range": true
+      }
+    },
+    {
+      "refId": "B",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "relativeTimeRange": { "from": 600, "to": 0 },
+      "model": {
+        "expr": "sum(rate(http_requests_total[5m]))",
+        "instant": false,
+        "range": true
+      }
+    },
+    {
+      "refId": "C",
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "relativeTimeRange": { "from": 600, "to": 0 },
+      "model": {
+        "expr": "A > 5 and B > 0.1",
+        "instant": false,
+        "range": true
+      }
+    }
+  ],
+  "ifStateMissing": false,
+  "folderUid": "",
+  "folderTitle": "Bookstore",
+  "notification_settings": { "uid": "" },
+  "noDataState": "OK",
+  "execErrState": "Error",
+  "for": "2m",
+  "tags": ["bookstore", "availability"],
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": { "type": "grafana", "uid": "-- Grafana --" },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Dashboard & Panel",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "description": "Fires when the HTTP 5xx error rate exceeds 5% for 2 consecutive minutes, with a minimum-traffic guard (B > 0.1 req/s) so silent periods do not alert.",
+  "isPaused": false,
+  "interval": "1m",
+  "link": []
+}
