@@ -1,0 +1,15 @@
+=== Frontend HTML ===
+<script type="module" crossorigin src="/assets/index-DJ0XGU3U.js"></script>
+<link rel="stylesheet" crossorigin href="/assets/index-B8Obe3SH.css">
+<div id="root"></div>
+
+HTTP 200
+=== /health ===
+{"status":"ok"}
+HTTP 200
+=== GET /api/books ===
+[{"id":1,"title":"The Kubernetes Book","author":"Nigel Poulton","price":"29.99","created_at":"2026-12-18T04:48:03.974Z"},{"id":2,"title":"Designing Data-Intensive Applications","author":"Martin Kleppmann","price":"45.00","created_at":"2026-12-18T04:48:03.974Z"}]
+HTTP 200
+=== POST /api/orders ===
+{"message":"Demo order accepted","bookIds":[1],"orderId":"ORD-1797569351847"}
+HTTP 201

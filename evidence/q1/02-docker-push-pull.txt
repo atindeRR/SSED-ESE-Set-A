@@ -1,0 +1,111 @@
+=== Anonymous Public Pull Verification ===
+1.0.0: Pulling from vidishagoel/bookstore-backend
+687456a913ac: Pulling fs layer
+6e771e15690e: Pulling fs layer
+0dbd61e575ae: Pulling fs layer
+4638b6ca67cd: Pulling fs layer
+bd6deac41d88: Pulling fs layer
+408889629eff: Pulling fs layer
+ca3977574a9a: Pulling fs layer
+2a2fd91f1df8: Pulling fs layer
+6e771e15690e: Already exists
+0dbd61e575ae: Already exists
+4638b6ca67cd: Already exists
+44136fa355b3: Already exists
+bd6deac41d88: Already exists
+408889629eff: Download complete
+687456a913ac: Download complete
+ca3977574a9a: Download complete
+408889629eff: Pull complete
+ca3977574a9a: Pull complete
+fe4f7ef26333: Download complete
+2a2fd91f1df8: Download complete
+2a2fd91f1df8: Pull complete
+687456a913ac: Pull complete
+Digest: sha256:096cf04a3ccbdef85d0809c017ee8bc025677496d225cd27ef8ab9688207b502
+Status: Downloaded newer image for vidishagoel/bookstore-backend:1.0.0
+docker.io/vidishagoel/bookstore-backend:1.0.0
+1.0.0: Pulling from vidishagoel/bookstore-frontend
+d3282d7e6b76: Pulling fs layer
+a4ce1202d746: Pulling fs layer
+6e771e15690e: Pulling fs layer
+3e50ad39284c: Pulling fs layer
+9994ea1088e3: Pulling fs layer
+1ab010a06338: Pulling fs layer
+e6557c42ebea: Pulling fs layer
+37aca2470cda: Pulling fs layer
+065e1cd87a4f: Pulling fs layer
+c60e446e49a0: Pulling fs layer
+6e771e15690e: Already exists
+c60e446e49a0: Already exists
+44136fa355b3: Already exists
+d3282d7e6b76: Already exists
+9994ea1088e3: Already exists
+1ab010a06338: Already exists
+e6557c42ebea: Already exists
+37aca2470cda: Already exists
+a4ce1202d746: Already exists
+065e1cd87a4f: Download complete
+065e1cd87a4f: Pull complete
+f8b2e648fd3f: Download complete
+3e50ad39284c: Download complete
+3e50ad39284c: Pull complete
+Digest: sha256:fc3edccbcb7093db6f6682eee8cc18ef9e5df639a3384fc83cf2af9d8125cc50
+Status: Downloaded newer image for vidishagoel/bookstore-frontend:1.0.0
+docker.io/vidishagoel/bookstore-frontend:1.0.0
+=== Local Image IDs & Digests ===
+vidishagoel/bookstore-frontend   1.0.0                    sha256:fc3edccbcb7093db6f6682eee8cc18ef9e5df639a3384fc83cf2af9d8125cc50   fc3edccbcb70   About a minute ago   76.1MB
+vidishagoel/bookstore-backend    1.0.0                    sha256:096cf04a3ccbdef85d0809c017ee8bc025677496d225cd27ef8ab9688207b502   096cf04a3ccb   3 minutes ago        202MB
+=== Multi-arch Manifest Details ===
+Name:      docker.io/vidishagoel/bookstore-backend:1.0.0
+MediaType: application/vnd.oci.image.index.v1+json
+Digest:    sha256:096cf04a3ccbdef85d0809c017ee8bc025677496d225cd27ef8ab9688207b502
+           
+Manifests: 
+  Name:        docker.io/vidishagoel/bookstore-backend:1.0.0@sha256:96a3c53259195f55e6b60b40e69acde54cbd84219f8f8029ec7d408fa5bb0f86
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/amd64
+               
+  Name:        docker.io/vidishagoel/bookstore-backend:1.0.0@sha256:000c21e0b6070b4c0373fb4784373b71365379a86b5a5cff53c57cb95635a88b
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/arm64
+               
+  Name:        docker.io/vidishagoel/bookstore-backend:1.0.0@sha256:6bf46e485ee1326854794b9bb85633b01996eaee56008e028aef0f2e746a58b7
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    vnd.docker.reference.digest: sha256:96a3c53259195f55e6b60b40e69acde54cbd84219f8f8029ec7d408fa5bb0f86
+    vnd.docker.reference.type:   attestation-manifest
+               
+  Name:        docker.io/vidishagoel/bookstore-backend:1.0.0@sha256:067b596433c297278207fc5461f1d775b0f647a583f1634ace92754a64ca568d
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    vnd.docker.reference.type:   attestation-manifest
+    vnd.docker.reference.digest: sha256:000c21e0b6070b4c0373fb4784373b71365379a86b5a5cff53c57cb95635a88b
+Name:      docker.io/vidishagoel/bookstore-frontend:1.0.0
+MediaType: application/vnd.oci.image.index.v1+json
+Digest:    sha256:fc3edccbcb7093db6f6682eee8cc18ef9e5df639a3384fc83cf2af9d8125cc50
+           
+Manifests: 
+  Name:        docker.io/vidishagoel/bookstore-frontend:1.0.0@sha256:4a0044e9943b33efa87bf6ed6165d63fbc20b267366678b37461e3c42d16b210
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/amd64
+               
+  Name:        docker.io/vidishagoel/bookstore-frontend:1.0.0@sha256:288873ee261f57f32e30638c399f5b42eee2663d23fa692dce83d288990bf3ee
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/arm64
+               
+  Name:        docker.io/vidishagoel/bookstore-frontend:1.0.0@sha256:ae422f0fa293ba6d3859c75a0b89f8fc1f94316e395fb5ae8023d0114c28ad3f
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    vnd.docker.reference.digest: sha256:4a0044e9943b33efa87bf6ed6165d63fbc20b267366678b37461e3c42d16b210
+    vnd.docker.reference.type:   attestation-manifest
+               
+  Name:        docker.io/vidishagoel/bookstore-frontend:1.0.0@sha256:1282f435defa86d663091a424c20247540da1d49c8bb1e135ada4077fff2a942
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    vnd.docker.reference.digest: sha256:288873ee261f57f32e30638c399f5b42eee2663d23fa692dce83d288990bf3ee
+    vnd.docker.reference.type:   attestation-manifest

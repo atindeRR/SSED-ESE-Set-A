@@ -1,0 +1,59 @@
+=== Query 1: sum(rate(http_requests_total[5m])) ===
+{
+  "status": "success",
+  "data": {
+    "resultType": "vector",
+    "result": [
+      {
+        "metric": {},
+        "value": [
+          1797569447.420,
+          "0.6466536076820955"
+        ]
+      }
+    ]
+  }
+}
+=== Query 2: sum by (status_code) (http_requests_total) ===
+{
+  "status": "success",
+  "data": {
+    "resultType": "vector",
+    "result": [
+      {
+        "metric": {
+          "status_code": "200"
+        },
+        "value": [
+          1797569447.432,
+          "181"
+        ]
+      },
+      {
+        "metric": {
+          "status_code": "201"
+        },
+        "value": [
+          1797569447.432,
+          "2"
+        ]
+      }
+    ]
+  }
+}
+=== Query 3: sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m])) ===
+{
+  "status": "success",
+  "data": {
+    "resultType": "vector",
+    "result": [
+      {
+        "metric": {},
+        "value": [
+          1797569447.444,
+          "0.012038840811183081"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+=== Dockerfiles ===
+FROM node:20.18-alpine
+WORKDIR /app
+ENV NODE_ENV=production
+COPY package*.json ./
+RUN npm install --omit=dev && npm cache clean --force
+COPY --chown=node:node src ./src
+USER node
+EXPOSE 3000
+CMD ["node", "src/server.js"]
+---
+# Stage 1: Build React/Vite static assets
+FROM node:20.18-alpine AS builder
+WORKDIR /app
+COPY package*.json ./
+RUN npm install
+COPY . .
+RUN npm run build
+
+# Stage 2: Serve static assets and proxy API via Nginx
+FROM nginx:1.27-alpine
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=builder /app/dist /usr/share/nginx/html
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]
+=== Docker Images ===
+vidishagoel/bookstore-frontend   1.0.0                    sha256:fc3edccbcb7093db6f6682eee8cc18ef9e5df639a3384fc83cf2af9d8125cc50   fc3edccbcb70   2 minutes ago   76.1MB
+vidishagoel/bookstore-backend    1.0.0                    sha256:096cf04a3ccbdef85d0809c017ee8bc025677496d225cd27ef8ab9688207b502   096cf04a3ccb   4 minutes ago   202MB

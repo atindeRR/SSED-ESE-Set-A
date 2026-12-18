@@ -1,0 +1,17 @@
+=== Backend /metrics (http_requests_total + default process/nodejs) ===
+# HELP process_cpu_seconds_total Total user and system CPU time spent in seconds.
+# TYPE process_cpu_seconds_total counter
+process_cpu_seconds_total 1.1720730000000001
+# HELP process_resident_memory_bytes Resident memory size in bytes.
+# TYPE process_resident_memory_bytes gauge
+process_resident_memory_bytes 64405504
+# HELP nodejs_version_info Node.js version info.
+# TYPE nodejs_version_info gauge
+nodejs_version_info{version="v20.18.3",major="20",minor="18",patch="3"} 1
+# HELP http_requests_total Total HTTP requests
+# TYPE http_requests_total counter
+http_requests_total{method="GET",route="/health",status_code="200"} 34
+http_requests_total{method="GET",route="/metrics",status_code="200"} 9
+http_requests_total{method="GET",route="/api/books",status_code="200"} 3
+http_requests_total{method="POST",route="/api/orders",status_code="201"} 1
+http_requests_total{method="POST",route="/api/books",status_code="201"} 1

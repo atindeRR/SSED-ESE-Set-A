@@ -1,0 +1,22 @@
+# Docker Image Details — Online Bookstore
+
+Student: Vidisha Goel (2400291520277)
+Registry: Docker Hub (`docker.io/vidishagoel`)
+
+## 1. Frontend Image
+- **Image:** `vidishagoel/bookstore-frontend:1.0.0`
+- **Docker Hub URL:** https://hub.docker.com/r/vidishagoel/bookstore-frontend
+- **Local Image ID / Index Digest:** `fc3edccbcb70` / `sha256:fc3edccbcb7093db6f6682eee8cc18ef9e5df639a3384fc83cf2af9d8125cc50`
+- **Size:** `76.1MB`
+- **Base Images:** `node:20.18-alpine` (builder) -> `nginx:1.27-alpine` (runtime)
+- **Platforms:** `linux/amd64` (`sha256:4a0044e9943b33efa87bf6ed6165d63fbc20b267366678b37461e3c42d16b210`), `linux/arm64` (`sha256:288873ee261f57f32e30638c399f5b42eee2663d23fa692dce83d288990bf3ee`)
+- **Public Anonymous Pull:** Verified (`DOCKER_CONFIG=/tmp/anon-docker docker pull vidishagoel/bookstore-frontend:1.0.0`)
+
+## 2. Backend Image
+- **Image:** `vidishagoel/bookstore-backend:1.0.0`
+- **Docker Hub URL:** https://hub.docker.com/r/vidishagoel/bookstore-backend
+- **Local Image ID / Index Digest:** `096cf04a3ccb` / `sha256:096cf04a3ccbdef85d0809c017ee8bc025677496d225cd27ef8ab9688207b502`
+- **Size:** `202MB`
+- **Base Image:** `node:20.18-alpine` (non-root user `node`)
+- **Platforms:** `linux/amd64` (`sha256:96a3c53259195f55e6b60b40e69acde54cbd84219f8f8029ec7d408fa5bb0f86`), `linux/arm64` (`sha256:000c21e0b6070b4c0373fb4784373b71365379a86b5a5cff53c57cb95635a88b`)
+- **Public Anonymous Pull:** Verified (`DOCKER_CONFIG=/tmp/anon-docker docker pull vidishagoel/bookstore-backend:1.0.0`)

@@ -1,0 +1,47 @@
+=== Initial Alert State (expect inactive/Normal) ===
+10:21:17
+{"name":"Bookstore HTTP 5xx error rate > 5%","state":"inactive","health":"ok","lastEvaluation":"2026-12-18T04:50:40Z"}
+=== Step 1: Seed burst of 45 counted 500s + 150 good 200s ===
+=== Step 2: Sustained mixed traffic (>5% 5xx) for 180s ===
+--- Tick 6 (10:21:35) ---
+{"error_pct":null}
+{"name":"Bookstore HTTP 5xx error rate > 5%","state":"inactive","health":"ok","activeAt":"2026-12-18T04:44:40Z"}
+--- Tick 12 (10:21:53) ---
+{"error_pct":"2.880669966534532"}
+{"name":"Bookstore HTTP 5xx error rate > 5%","state":"inactive","health":"ok","activeAt":"2026-12-18T04:44:40Z"}
+--- Tick 18 (10:22:12) ---
+{"error_pct":"4.301058960177897"}
+{"name":"Bookstore HTTP 5xx error rate > 5%","state":"inactive","health":"ok","activeAt":"2026-12-18T04:44:40Z"}
+--- Tick 24 (10:22:31) ---
+{"error_pct":"5.399477807331254"}
+{"name":"Bookstore HTTP 5xx error rate > 5%","state":"inactive","health":"ok","activeAt":"2026-12-18T04:44:40Z"}
+--- Tick 30 (10:22:49) ---
+{"error_pct":"6.362685209799864"}
+{"name":"Bookstore HTTP 5xx error rate > 5%","state":"pending","health":"ok","activeAt":"2026-12-18T04:52:40Z"}
+--- Tick 36 (10:23:08) ---
+{"error_pct":"7.051177129409384"}
+{"name":"Bookstore HTTP 5xx error rate > 5%","state":"pending","health":"ok","activeAt":"2026-12-18T04:52:40Z"}
+--- Tick 42 (10:23:27) ---
+{"error_pct":"8.169940506363865"}
+{"name":"Bookstore HTTP 5xx error rate > 5%","state":"pending","health":"ok","activeAt":"2026-12-18T04:52:40Z"}
+--- Tick 48 (10:23:46) ---
+{"error_pct":"8.986414044016435"}
+{"name":"Bookstore HTTP 5xx error rate > 5%","state":"pending","health":"ok","activeAt":"2026-12-18T04:52:40Z"}
+--- Tick 54 (10:24:04) ---
+{"error_pct":"9.773982031688494"}
+{"name":"Bookstore HTTP 5xx error rate > 5%","state":"pending","health":"ok","activeAt":"2026-12-18T04:52:40Z"}
+--- Tick 60 (10:24:23) ---
+{"error_pct":"10.35572766407777"}
+{"name":"Bookstore HTTP 5xx error rate > 5%","state":"pending","health":"ok","activeAt":"2026-12-18T04:52:40Z"}
+=== Continuing 5xx traffic across 2m threshold to reach FIRING ===
+10:25:15
+{"name":"Bookstore HTTP 5xx error rate > 5%","state":"firing","health":"ok","activeAt":"2026-12-18T04:54:40Z","lastEvaluation":"2026-12-18T04:54:40Z"}
+=== Step 3: Stop 5xx errors and send healthy GET traffic for recovery ===
+10:27:00
+Healthy burst complete at 10:27:05. Error rate now:
+{"error_pct":"21.40077821011673"}
+Waiting 70s for Prometheus scrape + Grafana 1m evaluation...
+=== Step 4: Alert State After Recovery (10:28:15) ===
+{"name":"Bookstore HTTP 5xx error rate > 5%","state":"inactive","health":"ok","lastEvaluation":"2026-12-18T04:57:40Z"}
+Final error_pct:
+{"error_pct":"0.771513353115727"}
