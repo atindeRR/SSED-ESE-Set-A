@@ -213,3 +213,145 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+## Online Bookstore – SSED ESE Set A
+
+### Project Overview
+A full-stack Online Bookstore application deployed on Kubernetes using Docker, PostgreSQL, Prometheus and Grafana.
+
+### Technologies
+- Docker and Docker Hub
+- Kubernetes (Minikube)
+- PostgreSQL 16
+- Prometheus
+- Grafana
+- Node.js and React
+- Helm
+
+### Docker Images
+- Backend: `khushi1115/bookstore-backend:v1`
+- Frontend: `khushi1115/bookstore-frontend:v2`
+
+### Kubernetes Deployment
+
+Create namespace and deploy resources:
+
+```bash
+kubectl apply -f k8s/00-namespace.yaml
+kubectl apply -f k8s/
+```
+
+Verify resources:
+
+```bash
+kubectl get pods -n bookstore
+kubectl get services -n bookstore
+kubectl get pvc -n bookstore
+```
+
+The deployment includes:
+- Frontend Deployment and NodePort Service
+- Backend Deployment and ClusterIP Service
+- PostgreSQL Deployment and ClusterIP Service
+- ConfigMap and Secret
+- Persistent Volume Claim
+- CPU and memory requests and limits
+- Backend liveness and readiness probes
+
+### Application Access
+
+```bash
+minikube service frontend -n bookstore --url
+```
+
+Keep the PowerShell terminal open while using the service URL.
+
+### Prometheus Monitoring
+
+Prometheus scrapes backend metrics from:
+
+`backend.bookstore.svc.cluster.local:3000/metrics`
+
+Deploy Prometheus:
+
+```bash
+kubectl apply -f prometheus/prometheus-deployment.yaml
+```
+
+Access Prometheus:
+
+```bash
+minikube service prometheus -n bookstore --url
+```
+
+PromQL queries:
+
+```promql
+sum(rate(http_requests_total[5m]))
+```
+
+```promql
+sum by (status_code) (http_requests_total)
+```
+
+```promql
+rate(process_cpu_user_seconds_total[5m])
+```
+
+Note: Container CPU query using `container_cpu_usage_seconds_total` requires a cAdvisor/kubelet metrics scrape configuration.
+
+### Grafana Dashboard
+
+Grafana is installed using Helm:
+
+```bash
+helm install grafana grafana/grafana -n bookstore
+```
+
+Prometheus datasource URL:
+
+`http://prometheus.bookstore.svc.cluster.local:9090`
+
+Dashboard: **Online Bookstore Monitoring**
+
+Panels:
+1. HTTP Request Rate
+2. HTTP Requests by Status Code
+3. Backend CPU Usage
+4. Backend Availability
+
+Access Grafana:
+
+```bash
+minikube service grafana -n bookstore --url
+```
+
+### Alerting
+
+Alert rule: **High HTTP 5xx Error Rate**
+
+- Threshold: HTTP 5xx error rate above 5%
+- Evaluation interval: 1 minute
+- Pending period: 2 minutes
+- Minimum traffic condition: 0.1 requests/second
+
+### Verification
+
+- Kubernetes Pods verified Running and Ready.
+- PostgreSQL PVC verified Bound.
+- Backend API returned HTTP 200.
+- Frontend successfully accessed backend through Kubernetes Service DNS.
+- Demo order successfully placed through the bookstore UI.
+- Prometheus backend target verified UP.
+- Grafana monitoring panels and alert rule configured.
+
+### Repository
+
+https://github.com/Khushi0415/SSED-ESE-Set-A
+
+
+### Docker Hub Image Links
+
+- Backend: https://hub.docker.com/r/khushi1115/bookstore-backend
+- Frontend: https://hub.docker.com/r/khushi1115/bookstore-frontend
+
