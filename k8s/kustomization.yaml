@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: bookstore
+resources:
+  - 00-namespace.yaml
+  - 01-configmap.yaml
+  - 03-database-pvc.yaml
+  - 04-database.yaml
+  - 05-backend.yaml
+  - 06-frontend.yaml
+  - 07-frontend-service.yaml
+images:
+  - name: bookstore-backend
+    newName: docker.io/surajkumar1111/bookstore-backend
+    newTag: set-a
+  - name: bookstore-frontend
+    newName: docker.io/surajkumar1111/bookstore-frontend
+    newTag: set-a
