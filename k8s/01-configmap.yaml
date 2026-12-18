@@ -1,0 +1,13 @@
+# Non-sensitive configuration shared by the backend and PostgreSQL
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bookstore-config
+  namespace: bookstore
+data:
+  # Kubernetes Service DNS name of the PostgreSQL ClusterIP Service
+  DB_HOST: postgres.bookstore.svc.cluster.local
+  DB_PORT: "5432"
+  DB_NAME: bookstore
+  APP_PORT: "3000"
+  NODE_ENV: production

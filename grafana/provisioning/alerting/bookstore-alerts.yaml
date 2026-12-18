@@ -1,0 +1,58 @@
+# Grafana alert rule: backend HTTP 5xx error rate above 5% for 2 consecutive minutes.
+#   A = 5xx error rate in percent            (user traffic only: /metrics and /health are excluded)
+#   B = user request rate in requests/second (minimum-traffic guard)
+#   C = fire only when A > 5 AND B > 0.1, so a single failed request on an idle service
+#       (or no traffic at all) cannot trigger the alert
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: bookstore-backend
+    folder: Online Bookstore
+    interval: 1m                  # evaluation interval
+    rules:
+      - uid: bookstore-high-5xx-rate
+        title: Bookstore API - HTTP 5xx error rate above 5%
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+              expr: >-
+                (
+                  (sum(rate(http_requests_total{job="bookstore-backend", route!~"/metrics|/health", status_code=~"5.."}[5m])) or vector(0))
+                  /
+                  clamp_min(sum(rate(http_requests_total{job="bookstore-backend", route!~"/metrics|/health"}[5m])) or vector(0), 0.001)
+                ) * 100
+          - refId: B
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: B
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+              expr: >-
+                sum(rate(http_requests_total{job="bookstore-backend", route!~"/metrics|/health"}[5m])) or vector(0)
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: math
+              expression: $A > 5 && $B > 0.1
+        for: 2m                     # must stay true for 2 consecutive minutes
+        noDataState: OK
+        execErrState: Error
+        isPaused: false
+        labels:
+          severity: critical
+          service: bookstore-backend
+        annotations:
+          summary: High HTTP 5xx error rate on the Online Bookstore API
+          description: >-
+            More than 5% of backend requests returned HTTP 5xx for at least 2 minutes
+            (current value {{ printf "%.1f" $values.A.Value }}%).
