@@ -1,24 +1,17 @@
-import express from 'express';
-import cors from 'cors';
 import pg from 'pg';
-import client from 'prom-client';
+import { createApp } from './app.js';
 
-const app = express();
 const port = Number(process.env.PORT || 3000);
-const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
-app.use(cors());
-app.use(express.json());
-
-client.collectDefaultMetrics();
-const httpRequests = new client.Counter({
-  name: 'http_requests_total', help: 'Total HTTP requests',
-  labelNames: ['method', 'route', 'status_code']
+const pool = new pg.Pool({
+  connectionString: process.env.DATABASE_URL,
+  connectionTimeoutMillis: 3000,
+  query_timeout: 5000
 });
-app.use((req, res, next) => {
-  res.on('finish', () => httpRequests.inc({
-    method: req.method, route: req.route?.path || req.path, status_code: String(res.statusCode)
-  }));
-  next();
+pool.on('error', err => console.error('Unexpected database connection error', err));
+let shuttingDown = false;
+const app = createApp(pool, {
+  enableDemoErrors: process.env.ENABLE_DEMO_ERRORS === 'true',
+  isShuttingDown: () => shuttingDown
 });
 
 async function initDb() {
@@ -34,30 +27,31 @@ async function initDb() {
   }
 }
 
-app.get('/health', (_req, res) => res.json({ status: 'ok' }));
-app.get('/api/books', async (_req, res, next) => {
-  try { res.json((await pool.query('SELECT * FROM books ORDER BY id')).rows); }
-  catch (e) { next(e); }
-});
-app.post('/api/books', async (req, res, next) => {
+let server;
+async function shutdown(signal) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  console.log(`${signal}: draining HTTP connections`);
+  const deadline = setTimeout(() => process.exit(1), 10000);
+  deadline.unref();
   try {
-    const { title, author, price = 0 } = req.body;
-    if (!title || !author) return res.status(400).json({ error: 'title and author are required' });
-    const result = await pool.query(
-      'INSERT INTO books(title,author,price) VALUES($1,$2,$3) RETURNING *', [title, author, price]);
-    res.status(201).json(result.rows[0]);
-  } catch (e) { next(e); }
-});
-app.post('/api/orders', (req, res) => res.status(201).json({
-  message: 'Demo order accepted', bookIds: req.body.bookIds || [], orderId: `ORD-${Date.now()}`
-}));
-app.get('/metrics', async (_req, res) => {
-  res.set('Content-Type', client.register.contentType);
-  res.end(await client.register.metrics());
-});
-app.use((err, _req, res, _next) => {
-  console.error(err); res.status(500).json({ error: 'Internal server error' });
-});
+    if (server) await new Promise((resolve, reject) => server.close(err => err ? reject(err) : resolve()));
+    await pool.end();
+    clearTimeout(deadline);
+  } catch (err) {
+    console.error('Shutdown failed', err);
+    process.exitCode = 1;
+  }
+}
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));
 
-initDb().then(() => app.listen(port, '0.0.0.0', () => console.log(`Bookstore API on ${port}`)))
-  .catch(err => { console.error('Database initialization failed', err); process.exit(1); });
+initDb().then(() => {
+  if (!shuttingDown) {
+    server = app.listen(port, '0.0.0.0', () => console.log(`Bookstore API on ${port}`));
+  }
+}).catch(async err => {
+  console.error('Database initialization failed', err);
+  process.exitCode = 1;
+  await shutdown('startup failure');
+});
