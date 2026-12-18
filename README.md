@@ -213,3 +213,105 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+# Deployment & Monitoring Solution Guide
+
+## 1. Docker Images & Containerization (Q1 Part A)
+
+- **Backend Image:** [`raamanjal/bookstore-backend:v1`](https://hub.docker.com/r/raamanjal/bookstore-backend) ([`backend/Dockerfile`](backend/Dockerfile))
+  - Uses `node:20-alpine`, installs production dependencies (`npm install --omit=dev`), and starts `node src/server.js` using `DATABASE_URL` / `PORT` environment variables.
+- **Frontend Image:** [`raamanjal/bookstore-frontend:v1`](https://hub.docker.com/r/raamanjal/bookstore-frontend) ([`frontend/Dockerfile`](frontend/Dockerfile))
+  - Multi-stage build: Stage 1 builds the React + Vite app with `node:20-alpine`; Stage 2 serves static assets with `nginx:1.27-alpine` and [`frontend/nginx.conf`](frontend/nginx.conf), which proxies `/api/` and `/metrics` to `http://backend:3000`.
+- **Local Compose (Optional):** [`docker-compose.yml`](docker-compose.yml)
+
+```bash
+# Build & push images
+docker build -t raamanjal/bookstore-backend:v1 ./backend
+docker build -t raamanjal/bookstore-frontend:v1 ./frontend
+docker push raamanjal/bookstore-backend:v1
+docker push raamanjal/bookstore-frontend:v1
+```
+
+## 2. Kubernetes Deployment (Q1 Part B)
+
+All manifests reside in [`k8s/`](k8s):
+
+- [`k8s/00-namespace.yaml`](k8s/00-namespace.yaml) — `bookstore` Namespace
+- [`k8s/01-configmap.yaml`](k8s/01-configmap.yaml) — `bookstore-config` (`POSTGRES_HOST=postgres`, `POSTGRES_PORT=5432`, `POSTGRES_DB=bookstore`, `PORT=3000`)
+- [`k8s/02-secret.yaml`](k8s/02-secret.yaml) — `bookstore-secret` (`POSTGRES_USER`, `POSTGRES_PASSWORD`)
+- [`k8s/03-database-pvc.yaml`](k8s/03-database-pvc.yaml) — `postgres-pvc` (`1Gi`, `ReadWriteOnce`)
+- [`k8s/04-database.yaml`](k8s/04-database.yaml) — PostgreSQL 16 Deployment + `ClusterIP` Service (`postgres:5432`)
+- [`k8s/05-backend.yaml`](k8s/05-backend.yaml) — Backend Deployment (CPU/memory requests & limits, `/health` readiness & liveness probes, `DATABASE_URL` built from ConfigMap/Secret) + `ClusterIP` Service (`backend:3000`)
+- [`k8s/06-frontend.yaml`](k8s/06-frontend.yaml) — Frontend Deployment (requests & limits, `/` probes) + `NodePort` Service (`frontend:80`, NodePort `30080`)
+- [`k8s/07-ingress.yaml`](k8s/07-ingress.yaml) — Ingress (`bookstore.local` routing `/api` and `/`)
+- [`k8s/08-hpa.yaml`](k8s/08-hpa.yaml) — HorizontalPodAutoscaler for `backend`
+
+### Deploy & Verify (WSL / Bash)
+
+```bash
+kubectl apply -f k8s/
+kubectl get pods,svc,pvc -n bookstore
+kubectl port-forward -n bookstore svc/frontend 8080:80
+```
+
+- **Application URL:** `http://localhost:8080` (via `kubectl port-forward`) or NodePort `30080`
+- **API & Metrics Verification:**
+  - `curl -s http://localhost:8080/api/books`
+  - `curl -s -X POST http://localhost:8080/api/orders -H "Content-Type: application/json" -d '{"bookIds":[1]}'`
+  - `curl -s http://localhost:8080/metrics | grep http_requests_total`
+
+## 3. Monitoring, Dashboarding & Alerting (Q2)
+
+### Setup & Reproduction
+
+Monitoring manifests and exports live in [`prometheus/`](prometheus) and [`monitoring/`](monitoring):
+
+- [`prometheus/prometheus.yml`](prometheus/prometheus.yml) — Scrapes `backend.bookstore.svc.cluster.local:3000/metrics` (`job="bookstore-backend"`) and Kubernetes node cAdvisor (`job="kubernetes-cadvisor"`) for `container_cpu_usage_seconds_total`.
+- [`monitoring/k8s-monitoring.yaml`](monitoring/k8s-monitoring.yaml) — Deploys `prom/prometheus:v2.55.1`, `grafana/grafana:11.3.0`, RBAC (`ServiceAccount`/`ClusterRole`), and auto-provisions the Prometheus datasource and dashboard.
+- [`monitoring/bookstore-dashboard.json`](monitoring/bookstore-dashboard.json) — Exported Grafana dashboard (**Online Bookstore Monitoring**).
+- [`monitoring/grafana-alert-rule.json`](monitoring/grafana-alert-rule.json) — Exported Grafana alert rule (**High HTTP 5xx Error Rate - Bookstore**).
+
+```bash
+kubectl create namespace monitoring
+kubectl create configmap prometheus-config -n monitoring --from-file=prometheus.yml=prometheus/prometheus.yml
+kubectl create configmap grafana-bookstore-dashboard -n monitoring --from-file=bookstore-dashboard.json=monitoring/bookstore-dashboard.json
+kubectl apply -f monitoring/k8s-monitoring.yaml
+kubectl get pods,svc -n monitoring
+```
+
+### Access URLs
+
+```bash
+# Prometheus UI -> http://localhost:9090
+kubectl port-forward -n monitoring svc/prometheus 9090:9090
+
+# Grafana UI -> http://localhost:3000 (admin / admin)
+kubectl port-forward -n monitoring svc/grafana 3000:3000
+```
+
+### PromQL Queries & Explanations
+
+1. **HTTP Request Rate (`sum(rate(http_requests_total[5m]))`):** Computes the total per-second rate of HTTP requests handled by the Bookstore backend over a 5-minute sliding window.
+2. **HTTP Requests by Status Code (`sum by (status_code) (http_requests_total)`):** Aggregates cumulative HTTP requests grouped by `status_code` (`200`, `201`, `304`, `500`, etc.) to track success vs. error counts.
+3. **Bookstore Namespace Container CPU Usage (`sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))`):** Measures total CPU cores consumed by application containers in the `bookstore` namespace (excluding pause `POD` sandboxes).
+
+### Grafana Alert Rule & Controlled 5xx Test
+
+- **Rule Name:** `High HTTP 5xx Error Rate - Bookstore`
+- **Expression:**
+  - Error rate (%): `(sum(rate(http_requests_total{status_code=~"5.."}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100`
+  - Traffic guard: `sum(rate(http_requests_total[5m])) > 0.05` (with `clamp_min(..., 0.001)` prevents division by zero and avoids false alerts when the bookstore has no traffic).
+- **Threshold & Timing:** Fires when 5xx error rate `> 5%` AND request rate `> 0.05 req/s` for `2m` consecutive minutes (`30s` evaluation interval).
+- **Controlled 5xx Trigger:**
+
+```bash
+for i in $(seq 1 35); do
+  curl -s -o /dev/null -X POST http://localhost:8080/api/books \
+    -H "Content-Type: application/json" \
+    -d '{"title":"err","author":"test","price":"invalid"}'
+  sleep 4
+done
+```
+
