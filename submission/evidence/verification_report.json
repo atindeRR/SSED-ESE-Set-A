@@ -1,0 +1,241 @@
+{
+    "timestamp":  "2026-12-18T10:07:57.3236941+05:30",
+    "total":  33,
+    "passed":  33,
+    "failed":  0,
+    "skipped":  0,
+    "scorePercent":  100,
+    "checks":  [
+                   {
+                       "category":  "Q1-Docker",
+                       "name":  "backend/Dockerfile exists",
+                       "status":  "PASS",
+                       "passed":  true,
+                       "details":  "Checked file presence"
+                   },
+                   {
+                       "category":  "Q1-Docker",
+                       "name":  "frontend/Dockerfile exists",
+                       "status":  "PASS",
+                       "passed":  true,
+                       "details":  "Checked file presence"
+                   },
+                   {
+                       "category":  "Q1-Docker",
+                       "name":  "Backend image built",
+                       "status":  "PASS",
+                       "passed":  true,
+                       "details":  "ID=19a493de207d"
+                   },
+                   {
+                       "category":  "Q1-Docker",
+                       "name":  "Frontend image built",
+                       "status":  "PASS",
+                       "passed":  true,
+                       "details":  "ID=e7e1a80de963"
+                   },
+                   {
+                       "category":  "Q1-K8s",
+                       "name":  "Namespace bookstore exists",
+                       "status":  "PASS",
+                       "passed":  true,
+                       "details":  "ns=bookstore"
+                   },
+                   {
+                       "category":  "Q1-K8s",
+                       "name":  "ConfigMap bookstore-config",
+                       "status":  "PASS",
+                       "passed":  true,
+                       "details":  "DB_HOST=postgres"
+                   },
+                   {
+                       "category":  "Q1-K8s",
+                       "name":  "Secret bookstore-secret",
+                       "status":  "PASS",
+                       "passed":  true,
+                       "details":  "secret=bookstore-secret"
+                   },
+                   {
+                       "category":  "Q1-K8s",
+                       "name":  "PVC postgres-pvc Bound",
+                       "status":  "PASS",
+                       "passed":  true,
+                       "details":  "phase=Bound"
+                   },
+                   {
+                       "category":  "Q1-K8s",
+                       "name":  "Deployment postgres ready",
+                       "status":  "PASS",
+                       "passed":  true,
+                       "details":  "readyReplicas=1"
+                   },
+                   {
+                       "category":  "Q1-K8s",
+                       "name":  "Deployment backend ready",
+                       "status":  "PASS",
+                       "passed":  true,
+                       "details":  "readyReplicas=1"
+                   },
+                   {
+                       "category":  "Q1-K8s",
+                       "name":  "Deployment frontend ready",
+                       "status":  "PASS",
+                       "passed":  true,
+                       "details":  "readyReplicas=1"
+                   },
+                   {
+                       "category":  "Q1-K8s",
+                       "name":  "Service postgres exists",
+                       "status":  "PASS",
+                       "passed":  true,
+                       "details":  "type=ClusterIP"
+                   },
+                   {
+                       "category":  "Q1-K8s",
+                       "name":  "Service backend exists",
+                       "status":  "PASS",
+                       "passed":  true,
+                       "details":  "type=ClusterIP"
+                   },
+                   {
+                       "category":  "Q1-K8s",
+                       "name":  "Service frontend exists",
+                       "status":  "PASS",
+                       "passed":  true,
+                       "details":  "type=NodePort"
+                   },
+                   {
+                       "category":  "Q1-K8s",
+                       "name":  "Ingress bookstore-ingress exists",
+                       "status":  "PASS",
+                       "passed":  true,
+                       "details":  "ingress=bookstore-ingress"
+                   },
+                   {
+                       "category":  "Q1-K8s",
+                       "name":  "Backend probes and resource limits",
+                       "status":  "PASS",
+                       "passed":  true,
+                       "details":  "probe=/health cpuReq=100m"
+                   },
+                   {
+                       "category":  "Q1-App",
+                       "name":  "Frontend serves HTML (200)",
+                       "status":  "PASS",
+                       "passed":  true,
+                       "details":  "HTTP 200"
+                   },
+                   {
+                       "category":  "Q1-App",
+                       "name":  "Backend /health returns ok",
+                       "status":  "PASS",
+                       "passed":  true,
+                       "details":  "{\"status\":\"ok\",\"database\":\"connected\"}"
+                   },
+                   {
+                       "category":  "Q1-App",
+                       "name":  "GET /api/books returns seeded catalogue",
+                       "status":  "PASS",
+                       "passed":  true,
+                       "details":  "count=2"
+                   },
+                   {
+                       "category":  "Q1-App",
+                       "name":  "POST /api/orders succeeds",
+                       "status":  "PASS",
+                       "passed":  true,
+                       "details":  "{\"message\":\"Demo order accepted\",\"bookIds\":[1],\"orderId\":\"ORD-1797568677147\"}"
+                   },
+                   {
+                       "category":  "Q2-Metrics",
+                       "name":  "Backend /metrics exposes http_requests_total",
+                       "status":  "PASS",
+                       "passed":  true,
+                       "details":  "length=8957"
+                   },
+                   {
+                       "category":  "Q2-Monitoring",
+                       "name":  "Deployment prometheus ready",
+                       "status":  "PASS",
+                       "passed":  true,
+                       "details":  "readyReplicas=1"
+                   },
+                   {
+                       "category":  "Q2-Monitoring",
+                       "name":  "Deployment kube-state-metrics ready",
+                       "status":  "PASS",
+                       "passed":  true,
+                       "details":  "readyReplicas=1"
+                   },
+                   {
+                       "category":  "Q2-Monitoring",
+                       "name":  "Deployment grafana ready",
+                       "status":  "PASS",
+                       "passed":  true,
+                       "details":  "readyReplicas=1"
+                   },
+                   {
+                       "category":  "Q2-Prometheus",
+                       "name":  "bookstore-backend target UP",
+                       "status":  "PASS",
+                       "passed":  true,
+                       "details":  "health=up"
+                   },
+                   {
+                       "category":  "Q2-Prometheus",
+                       "name":  "kube-state-metrics target UP",
+                       "status":  "PASS",
+                       "passed":  true,
+                       "details":  "health=up"
+                   },
+                   {
+                       "category":  "Q2-Prometheus",
+                       "name":  "kubernetes-cadvisor target UP",
+                       "status":  "PASS",
+                       "passed":  true,
+                       "details":  "health=up"
+                   },
+                   {
+                       "category":  "Q2-PromQL",
+                       "name":  "Query 1 (Request Rate)",
+                       "status":  "PASS",
+                       "passed":  true,
+                       "details":  "results=1"
+                   },
+                   {
+                       "category":  "Q2-PromQL",
+                       "name":  "Query 2 (By Status Code)",
+                       "status":  "PASS",
+                       "passed":  true,
+                       "details":  "results=3"
+                   },
+                   {
+                       "category":  "Q2-PromQL",
+                       "name":  "Query 3 (Bookstore CPU)",
+                       "status":  "PASS",
+                       "passed":  true,
+                       "details":  "results=1"
+                   },
+                   {
+                       "category":  "Q2-Grafana",
+                       "name":  "Prometheus datasource configured",
+                       "status":  "PASS",
+                       "passed":  true,
+                       "details":  "datasources=1"
+                   },
+                   {
+                       "category":  "Q2-Grafana",
+                       "name":  "Dashboard Online Bookstore Monitoring (4 panels)",
+                       "status":  "PASS",
+                       "passed":  true,
+                       "details":  "title=Online Bookstore Monitoring panels=4"
+                   },
+                   {
+                       "category":  "Q2-Grafana",
+                       "name":  "Grafana 5xx Alert rule configured",
+                       "status":  "PASS",
+                       "passed":  true,
+                       "details":  "rules=1"
+                   }
+               ]
+}

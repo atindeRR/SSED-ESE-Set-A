@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="SSED-ESE-Set-A" tests="33" failures="0" skipped="0">
+  <testcase classname="Q1-Docker" name="backend/Dockerfile exists" />
+  <testcase classname="Q1-Docker" name="frontend/Dockerfile exists" />
+  <testcase classname="Q1-Docker" name="Backend image built" />
+  <testcase classname="Q1-Docker" name="Frontend image built" />
+  <testcase classname="Q1-K8s" name="Namespace bookstore exists" />
+  <testcase classname="Q1-K8s" name="ConfigMap bookstore-config" />
+  <testcase classname="Q1-K8s" name="Secret bookstore-secret" />
+  <testcase classname="Q1-K8s" name="PVC postgres-pvc Bound" />
+  <testcase classname="Q1-K8s" name="Deployment postgres ready" />
+  <testcase classname="Q1-K8s" name="Deployment backend ready" />
+  <testcase classname="Q1-K8s" name="Deployment frontend ready" />
+  <testcase classname="Q1-K8s" name="Service postgres exists" />
+  <testcase classname="Q1-K8s" name="Service backend exists" />
+  <testcase classname="Q1-K8s" name="Service frontend exists" />
+  <testcase classname="Q1-K8s" name="Ingress bookstore-ingress exists" />
+  <testcase classname="Q1-K8s" name="Backend probes and resource limits" />
+  <testcase classname="Q1-App" name="Frontend serves HTML (200)" />
+  <testcase classname="Q1-App" name="Backend /health returns ok" />
+  <testcase classname="Q1-App" name="GET /api/books returns seeded catalogue" />
+  <testcase classname="Q1-App" name="POST /api/orders succeeds" />
+  <testcase classname="Q2-Metrics" name="Backend /metrics exposes http_requests_total" />
+  <testcase classname="Q2-Monitoring" name="Deployment prometheus ready" />
+  <testcase classname="Q2-Monitoring" name="Deployment kube-state-metrics ready" />
+  <testcase classname="Q2-Monitoring" name="Deployment grafana ready" />
+  <testcase classname="Q2-Prometheus" name="bookstore-backend target UP" />
+  <testcase classname="Q2-Prometheus" name="kube-state-metrics target UP" />
+  <testcase classname="Q2-Prometheus" name="kubernetes-cadvisor target UP" />
+  <testcase classname="Q2-PromQL" name="Query 1 (Request Rate)" />
+  <testcase classname="Q2-PromQL" name="Query 2 (By Status Code)" />
+  <testcase classname="Q2-PromQL" name="Query 3 (Bookstore CPU)" />
+  <testcase classname="Q2-Grafana" name="Prometheus datasource configured" />
+  <testcase classname="Q2-Grafana" name="Dashboard Online Bookstore Monitoring (4 panels)" />
+  <testcase classname="Q2-Grafana" name="Grafana 5xx Alert rule configured" />
+</testsuite>

@@ -1,0 +1,7 @@
+.env
+*.tfstate
+*.tfstate.*
+*.pem
+*.key
+node_modules/
+dist/

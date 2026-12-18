@@ -1,0 +1,23 @@
+Scale to 2:
+deployment.apps/backend scaled
+
+Pods at 2 replicas:
+NAME                      READY   STATUS    RESTARTS   AGE    IP            NODE       NOMINATED NODE   READINESS GATES
+backend-c7866cdc4-kqkbm   1/1     Running   0          6s     10.244.0.22   minikube   <none>           <none>
+backend-c7866cdc4-lslps   1/1     Running   0          3m8s   10.244.0.16   minikube   <none>           <none>
+
+Delete pod (backend-c7866cdc4-kqkbm) for self-healing:
+pod "backend-c7866cdc4-kqkbm" deleted from bookstore namespace
+
+Pods self-healed back to 2:
+NAME                      READY   STATUS    RESTARTS   AGE     IP            NODE       NOMINATED NODE   READINESS GATES
+backend-c7866cdc4-lslps   1/1     Running   0          3m40s   10.244.0.16   minikube   <none>           <none>
+backend-c7866cdc4-qclq9   1/1     Running   0          32s     10.244.0.23   minikube   <none>           <none>
+
+Final pods (scaled to 1):
+NAME                        READY   STATUS        RESTARTS   AGE
+backend-c7866cdc4-lslps     1/1     Running       0          3m40s
+backend-c7866cdc4-qclq9     1/1     Terminating   0          32s
+frontend-db56c7878-jvxz9    1/1     Running       0          3m40s
+postgres-56ddb99959-dn6m8   1/1     Running       0          3m40s
+

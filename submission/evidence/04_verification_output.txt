@@ -1,0 +1,35 @@
+[PASS] Q1-Docker :: backend/Dockerfile exists -- Checked file presence
+[PASS] Q1-Docker :: frontend/Dockerfile exists -- Checked file presence
+[PASS] Q1-Docker :: Backend image built -- ID=19a493de207d
+[PASS] Q1-Docker :: Frontend image built -- ID=e7e1a80de963
+[PASS] Q1-K8s :: Namespace bookstore exists -- ns=bookstore
+[PASS] Q1-K8s :: ConfigMap bookstore-config -- DB_HOST=postgres
+[PASS] Q1-K8s :: Secret bookstore-secret -- secret=bookstore-secret
+[PASS] Q1-K8s :: PVC postgres-pvc Bound -- phase=Bound
+[PASS] Q1-K8s :: Deployment postgres ready -- readyReplicas=1
+[PASS] Q1-K8s :: Deployment backend ready -- readyReplicas=1
+[PASS] Q1-K8s :: Deployment frontend ready -- readyReplicas=1
+[PASS] Q1-K8s :: Service postgres exists -- type=ClusterIP
+[PASS] Q1-K8s :: Service backend exists -- type=ClusterIP
+[PASS] Q1-K8s :: Service frontend exists -- type=NodePort
+[PASS] Q1-K8s :: Ingress bookstore-ingress exists -- ingress=bookstore-ingress
+[PASS] Q1-K8s :: Backend probes and resource limits -- probe=/health cpuReq=100m
+[PASS] Q1-App :: Frontend serves HTML (200) -- HTTP 200
+[PASS] Q1-App :: Backend /health returns ok -- {"status":"ok","database":"connected"}
+[PASS] Q1-App :: GET /api/books returns seeded catalogue -- count=2
+[PASS] Q1-App :: POST /api/orders succeeds -- {"message":"Demo order accepted","bookIds":[1],"orderId":"ORD-1797568677147"}
+[PASS] Q2-Metrics :: Backend /metrics exposes http_requests_total -- length=8957
+[PASS] Q2-Monitoring :: Deployment prometheus ready -- readyReplicas=1
+[PASS] Q2-Monitoring :: Deployment kube-state-metrics ready -- readyReplicas=1
+[PASS] Q2-Monitoring :: Deployment grafana ready -- readyReplicas=1
+[PASS] Q2-Prometheus :: bookstore-backend target UP -- health=up
+[PASS] Q2-Prometheus :: kube-state-metrics target UP -- health=up
+[PASS] Q2-Prometheus :: kubernetes-cadvisor target UP -- health=up
+[PASS] Q2-PromQL :: Query 1 (Request Rate) -- results=1
+[PASS] Q2-PromQL :: Query 2 (By Status Code) -- results=3
+[PASS] Q2-PromQL :: Query 3 (Bookstore CPU) -- results=1
+[PASS] Q2-Grafana :: Prometheus datasource configured -- datasources=1
+[PASS] Q2-Grafana :: Dashboard Online Bookstore Monitoring (4 panels) -- title=Online Bookstore Monitoring panels=4
+[PASS] Q2-Grafana :: Grafana 5xx Alert rule configured -- rules=1
+
+=== FINAL VERIFICATION SUMMARY: 33/33 PASSED (100%) ===

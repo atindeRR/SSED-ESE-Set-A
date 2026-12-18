@@ -213,3 +213,54 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+## Implementation & Submission Documentation (Adarsh Kumar — 202401100300012)
+
+- **Student:** Adarsh Kumar (`202401100300012`), CSE AI (Third Year), KIET Group of Institutions
+- **Personal Fork:** [https://github.com/Adarsh165787/SSED-ESE-Set-A](https://github.com/Adarsh165787/SSED-ESE-Set-A)
+- **Submitted Pull Request:** [https://github.com/atindeRR/SSED-ESE-Set-A/pull/71](https://github.com/atindeRR/SSED-ESE-Set-A/pull/71)
+- **Docker Hub Images:**
+  - Backend (`1.0.0`, `latest`): [https://hub.docker.com/r/adarsh165787/bookstore-backend](https://hub.docker.com/r/adarsh165787/bookstore-backend)
+  - Frontend (`1.0.0`, `latest`): [https://hub.docker.com/r/adarsh165787/bookstore-frontend](https://hub.docker.com/r/adarsh165787/bookstore-frontend)
+
+### Quick Setup & Reproduction Steps
+
+1. **Build & Push Docker Images**
+   ```bash
+   docker build -t adarsh165787/bookstore-backend:1.0.0 -t adarsh165787/bookstore-backend:latest ./backend
+   docker build -t adarsh165787/bookstore-frontend:1.0.0 -t adarsh165787/bookstore-frontend:latest ./frontend
+   docker push adarsh165787/bookstore-backend:1.0.0
+   docker push adarsh165787/bookstore-frontend:1.0.0
+   ```
+
+2. **Deploy Online Bookstore on Kubernetes (Minikube)**
+   ```bash
+   minikube start
+   minikube addons enable ingress
+   minikube addons enable metrics-server
+   kubectl apply -f k8s/
+   kubectl get all,cm,secret,pvc,ingress,hpa -n bookstore
+   ```
+
+3. **Deploy Prometheus, kube-state-metrics & Grafana Monitoring Stack**
+   ```bash
+   kubectl apply -f k8s/monitoring/
+   kubectl get all -n monitoring
+   ```
+
+4. **Application & Monitoring URLs (Local Minikube Environment)**
+   - **Online Bookstore Application:** `http://127.0.0.1:8880` (`kubectl port-forward -n bookstore svc/frontend 8880:80`) or NodePort `:30180`
+   - **Grafana Dashboard (Online Bookstore Monitoring):** `http://127.0.0.1:3001/d/online-bookstore-monitoring/online-bookstore-monitoring` (`kubectl port-forward -n monitoring svc/grafana 3001:3000`) or NodePort `:30300`
+   - **Grafana Alert Rules:** `http://127.0.0.1:3001/alerting/list` (Rule View: `http://127.0.0.1:3001/alerting/grafana/bookstore-5xx-alert/view`)
+   - **Prometheus Query Interface:** `http://127.0.0.1:9091/graph` (`kubectl port-forward -n monitoring svc/prometheus 9091:9090`) or NodePort `:30090`
+   - **Prometheus Targets Page:** `http://127.0.0.1:9091/targets`
+
+5. **Deliverables & Evidence Locations**
+   - Submission Summary: [SUBMISSION.md](SUBMISSION.md)
+   - Final Submission PDF: [SSED_ESE_Set_A_Final_Submission.pdf](SSED_ESE_Set_A_Final_Submission.pdf)
+   - Grafana Dashboard Export: [grafana/online-bookstore-dashboard.json](grafana/online-bookstore-dashboard.json)
+   - Prometheus Scrape Config: [prometheus/prometheus.yml](prometheus/prometheus.yml)
+   - Screenshots & Evidence: `submission/screenshots/` and `submission/evidence/`
+

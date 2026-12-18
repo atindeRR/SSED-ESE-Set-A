@@ -1,0 +1,11 @@
+[10:04:55] t=0s state=firing
+[10:05:10] t=15s state=firing
+[10:05:26] t=30s state=firing
+[10:05:41] t=45s state=firing
+[10:05:57] t=60s state=firing
+[10:06:12] t=75s state=firing
+[10:06:28] t=90s state=firing
+[10:06:43] t=105s state=firing
+[10:06:58] t=120s state=firing
+[10:07:14] t=135s state=firing
+[10:07:29] t=150s state=inactive

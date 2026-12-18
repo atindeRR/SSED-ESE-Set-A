@@ -1,0 +1,5 @@
+REPOSITORY                        TAG       IMAGE ID       SIZE
+adarsh165787/bookstore-frontend   1.0.0     e7e1a80de963   73.8MB
+adarsh165787/bookstore-frontend   latest    e7e1a80de963   73.8MB
+adarsh165787/bookstore-backend    1.0.0     19a493de207d   219MB
+adarsh165787/bookstore-backend    latest    19a493de207d   219MB

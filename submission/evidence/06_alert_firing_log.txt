@@ -1,0 +1,13 @@
+[10:01:25] t=0s state=inactive
+[10:01:40] t=15s state=inactive
+[10:01:55] t=30s state=inactive
+[10:02:10] t=45s state=inactive
+[10:02:26] t=60s state=pending
+[10:02:41] t=75s state=pending
+[10:02:56] t=90s state=pending
+[10:03:12] t=105s state=pending
+[10:03:27] t=120s state=pending
+[10:03:42] t=135s state=pending
+[10:03:58] t=150s state=pending
+[10:04:13] t=165s state=pending
+[10:04:28] t=180s state=firing
