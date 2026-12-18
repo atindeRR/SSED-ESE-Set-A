@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: localhost:5000/bookstore-frontend:1.0.0
+          image: sikapworks/bookstore-frontend:1.0.0
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 80
