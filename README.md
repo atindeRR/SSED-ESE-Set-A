@@ -4,18 +4,28 @@
 
 This repository implements, containerizes, deploys, and monitors the **Online Bookstore** full-stack application on Kubernetes (Minikube):
 
-```
-Browser
-  │  http://localhost:8088 (via kubectl port-forward) / NodePort 30088
-  ▼
-Frontend (Nginx + React/Vite)  ──► /api/*  ──► Backend (Node.js/Express :3000) ──► PostgreSQL (:5432 + 1Gi PVC)
-                                                       │
-                                                       ▼ /metrics (prom-client)
-Prometheus (:9090) ◄── scrapes Backend, cAdvisor & kube-state-metrics (:8080)
-  │
-  ▼
-Grafana (:3000) ──► Dashboard: "Online Bookstore Monitoring" + Alert: "High HTTP 5xx Error Rate (>5%)"
-```
+ 
+flowchart TD
+    B["Browser<br/>localhost:8088"]
+    F["Frontend<br/>React + Vite + Nginx"]
+    API["Backend API<br/>Node.js + Express :3000"]
+    DB[("PostgreSQL :5432<br/>1Gi PersistentVolumeClaim")]
+    M["Backend Metrics<br/>/metrics"]
+    P["Prometheus :9090"]
+    K["cAdvisor + kube-state-metrics"]
+    G["Grafana :3000"]
+    D["Online Bookstore Monitoring<br/>4 Dashboard Panels"]
+    A["High HTTP 5xx Error Rate (>5%)<br/>Alert Rule"]
+
+    B -->|"Port-forward / NodePort 30088"| F
+    F -->|"/api/*"| API
+    API --> DB
+    API --> M
+    M -->|Scrape| P
+    K -->|Scrape| P
+    P --> G
+    G --> D
+    G --> A
 
 ---
 
@@ -69,13 +79,13 @@ docker build -t 4furged/bookstore-frontend:1.0.0 ./frontend
 
 ## 7. Kubernetes Deployment Instructions
 
-### Q1 — Application (`bookstore` namespace)
+### Q1 - Application (`bookstore` namespace)
 ```bash
 kubectl apply -f k8s/
 kubectl wait --for=condition=ready pod --all -n bookstore --timeout=120s
 ```
 
-### Q2 — Monitoring Stack (`monitoring` namespace)
+### Q2 - Monitoring Stack (`monitoring` namespace)
 ```bash
 kubectl apply -f k8s/monitoring/
 kubectl wait --for=condition=ready pod --all -n monitoring --timeout=180s
