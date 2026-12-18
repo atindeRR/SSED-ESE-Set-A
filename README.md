@@ -1,5 +1,31 @@
 # SET A — ESE Question Paper SSED (AI316B)
 
+## Implementation notes
+
+This fork contains the completed container and Kubernetes configuration for the supplied bookstore application. The deployment images are published as `mg8273/bookstore-backend:latest` and `mg8273/bookstore-frontend:latest`.
+
+### Local smoke test
+
+```bash
+cp .env.example .env
+docker compose up --build -d
+curl http://localhost:8080/api/books
+curl -X POST http://localhost:8080/api/orders -H 'Content-Type: application/json' -d '{"bookIds":[1]}'
+docker compose down
+```
+
+### Kubernetes deployment
+
+Build and push the two images, update the image names in the manifests, then apply:
+
+```bash
+kubectl apply -f k8s/
+kubectl get pods,svc,pvc -n bookstore
+kubectl port-forward svc/frontend 8080:80 -n bookstore
+```
+
+The frontend is then available at `http://localhost:8080`; `/api/books`, `/api/orders`, `/health`, and `/metrics` are proxied to the backend. Prometheus uses `prometheus/prometheus.yml`, the alert rule is in `prometheus/alerts.yml`, and the Grafana dashboard export is `grafana-dashboard.json`.
+
 ## Task: Deployment of Fullstack Applications in Kubernetes
 
 | Particular | Details |

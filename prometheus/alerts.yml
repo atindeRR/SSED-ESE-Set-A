@@ -1,0 +1,12 @@
+groups:
+  - name: bookstore
+    rules:
+      - alert: BookstoreHighHttp5xxRate
+        expr: |
+          (sum(rate(http_requests_total{status_code=~"5.."}[5m])) /
+           clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100 > 5
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: Bookstore HTTP 5xx rate is above 5%
+          description: The backend is returning an elevated proportion of server errors.

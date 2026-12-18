@@ -1,0 +1,10 @@
+{
+  "title": "Online Bookstore Monitoring",
+  "schemaVersion": 39,
+  "panels": [
+    {"type":"timeseries","title":"HTTP request rate","targets":[{"expr":"sum(rate(http_requests_total[5m]))"}]},
+    {"type":"timeseries","title":"HTTP requests by status code","targets":[{"expr":"sum by (status_code) (rate(http_requests_total[5m]))"}]},
+    {"type":"timeseries","title":"Backend CPU usage","targets":[{"expr":"sum(rate(container_cpu_usage_seconds_total{namespace=\"bookstore\",container!=\"\",container!=\"POD\"}[5m]))"}]},
+    {"type":"stat","title":"Backend availability","targets":[{"expr":"up{job=\"bookstore-backend\"}"}]}
+  ]
+}
