@@ -1,0 +1,57 @@
+apiVersion: 1
+groups:
+    - orgId: 1
+      name: bookstore-evaluation
+      folder: Bookstore Alerts
+      interval: 30s
+      rules:
+        - uid: dg7m5up21e680f
+          title: Bookstore High HTTP 5xx Error Rate
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: eg7m47yas31tsd
+              model:
+                editorMode: code
+                expr: "100 *\r\n(sum(rate(http_requests_total{status_code=~\"5..\"}[5m])) or vector(0))\r\n/\r\nclamp_min(sum(rate(http_requests_total[5m])), 0.001)\r\n*\r\n(sum(rate(http_requests_total[5m])) > bool 0.01)"
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 5
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: NoData
+          execErrState: Error
+          for: 2m
+          annotations:
+            description: The backend HTTP 5xx error percentage has exceeded 5 percent for at least two minutes with sufficient request traffic.
+            summary: Bookstore HTTP 5xx error rate exceeds 5 percent.
+          isPaused: false
