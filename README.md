@@ -50,7 +50,7 @@ Prometheus scrapes the backend Service, kube-state-metrics and kubelet cAdvisor.
 | `sum by (status_code) (http_requests_total)` | Cumulative HTTP requests grouped by response status. |
 | `sum(rate(container_cpu_usage_seconds_total{namespace="bookstore",container!="",container!="POD"}[5m]))` | CPU usage in cores for Bookstore namespace containers. |
 
-The Grafana rule evaluates every 15 seconds and fires after a 5xx share above 5% holds for two minutes. It requires at least ten API requests in a one-minute window. For a controlled test, enable the demo endpoint with `kubectl -n bookstore set env deployment/bookstore-backend ENABLE_DEMO_ERRORS=true`, wait for rollout, and send repeated requests to `/api/demo-error` alongside regular `/api/books` traffic. The endpoint returns 503 only while the environment variable is set. Remove it after the demonstration with `kubectl -n bookstore set env deployment/bookstore-backend ENABLE_DEMO_ERRORS-`.
+The Grafana rule evaluates every 20 seconds and fires after a 5xx share above 5% holds for two minutes. It requires at least ten API requests in a one-minute window. For a controlled test, enable the demo endpoint with `kubectl -n bookstore set env deployment/bookstore-backend ENABLE_DEMO_ERRORS=true`, wait for rollout, and send repeated requests to `/api/demo-error` alongside regular `/api/books` traffic. The endpoint returns 503 only while the environment variable is set. Remove it after the demonstration with `kubectl -n bookstore set env deployment/bookstore-backend ENABLE_DEMO_ERRORS-`.
 
 ### GitHub Actions
 

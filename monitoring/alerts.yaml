@@ -3,7 +3,7 @@ groups:
   - orgId: 1
     name: bookstore-http
     folder: Online Bookstore
-    interval: 15s
+    interval: 20s
     rules:
       - uid: bookstore-http-error-rate
         title: Bookstore HTTP 5xx above 5 percent
@@ -51,5 +51,5 @@ groups:
         for: 2m
         annotations:
           summary: HTTP 5xx exceeds 5% in the Bookstore API for two minutes
-          description: Evaluation every 15s; suppressed unless at least 10 API requests are observed in the last minute.
+          description: Evaluation every 20s; suppressed unless at least 10 API requests are observed in the last minute.
         labels: {severity: warning}
