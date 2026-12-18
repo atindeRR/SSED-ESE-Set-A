@@ -1,0 +1,140 @@
+﻿{
+    "title":  "bookstore-slo-alerts",
+    "folderUid":  "bookstore-alerts",
+    "interval":  30,
+    "rules":  [
+                  {
+                      "id":  1,
+                      "uid":  "ag7m1k66342dcd",
+                      "orgID":  1,
+                      "folderUID":  "bookstore-alerts",
+                      "ruleGroup":  "bookstore-slo-alerts",
+                      "title":  "High HTTP 5xx Error Rate (\u003e5%)",
+                      "condition":  "C",
+                      "data":  [
+                                   {
+                                       "refId":  "A",
+                                       "queryType":  "",
+                                       "relativeTimeRange":  {
+                                                                 "from":  300,
+                                                                 "to":  0
+                                                             },
+                                       "datasourceUid":  "prometheus",
+                                       "model":  {
+                                                     "expr":  "((sum(rate(http_requests_total{status_code=~\"5..\"}[2m])) or vector(0)) / clamp_min(sum(rate(http_requests_total[2m])), 0.05)) * 100 * (sum(rate(http_requests_total[2m])) \u003e bool 0.05)",
+                                                     "intervalMs":  15000,
+                                                     "maxDataPoints":  43200,
+                                                     "refId":  "A"
+                                                 }
+                                   },
+                                   {
+                                       "refId":  "B",
+                                       "queryType":  "",
+                                       "relativeTimeRange":  {
+                                                                 "from":  300,
+                                                                 "to":  0
+                                                             },
+                                       "datasourceUid":  "__expr__",
+                                       "model":  {
+                                                     "conditions":  [
+                                                                        {
+                                                                            "evaluator":  {
+                                                                                              "params":  [
+
+                                                                                                         ],
+                                                                                              "type":  "gt"
+                                                                                          },
+                                                                            "operator":  {
+                                                                                             "type":  "and"
+                                                                                         },
+                                                                            "query":  {
+                                                                                          "params":  [
+                                                                                                         "B"
+                                                                                                     ]
+                                                                                      },
+                                                                            "reducer":  {
+                                                                                            "params":  [
+
+                                                                                                       ],
+                                                                                            "type":  "last"
+                                                                                        },
+                                                                            "type":  "query"
+                                                                        }
+                                                                    ],
+                                                     "datasource":  {
+                                                                        "type":  "__expr__",
+                                                                        "uid":  "__expr__"
+                                                                    },
+                                                     "expression":  "A",
+                                                     "intervalMs":  1000,
+                                                     "maxDataPoints":  43200,
+                                                     "reducer":  "last",
+                                                     "refId":  "B",
+                                                     "type":  "reduce"
+                                                 }
+                                   },
+                                   {
+                                       "refId":  "C",
+                                       "queryType":  "",
+                                       "relativeTimeRange":  {
+                                                                 "from":  300,
+                                                                 "to":  0
+                                                             },
+                                       "datasourceUid":  "__expr__",
+                                       "model":  {
+                                                     "conditions":  [
+                                                                        {
+                                                                            "evaluator":  {
+                                                                                              "params":  [
+                                                                                                             5
+                                                                                                         ],
+                                                                                              "type":  "gt"
+                                                                                          },
+                                                                            "operator":  {
+                                                                                             "type":  "and"
+                                                                                         },
+                                                                            "query":  {
+                                                                                          "params":  [
+                                                                                                         "C"
+                                                                                                     ]
+                                                                                      },
+                                                                            "reducer":  {
+                                                                                            "params":  [
+
+                                                                                                       ],
+                                                                                            "type":  "last"
+                                                                                        },
+                                                                            "type":  "query"
+                                                                        }
+                                                                    ],
+                                                     "datasource":  {
+                                                                        "type":  "__expr__",
+                                                                        "uid":  "__expr__"
+                                                                    },
+                                                     "expression":  "B",
+                                                     "intervalMs":  1000,
+                                                     "maxDataPoints":  43200,
+                                                     "refId":  "C",
+                                                     "type":  "threshold"
+                                                 }
+                                   }
+                               ],
+                      "updated":  "2026-12-18T04:19:13Z",
+                      "noDataState":  "OK",
+                      "execErrState":  "Error",
+                      "for":  "2m",
+                      "annotations":  {
+                                          "description":  "The backend service in namespace bookstore is returning \u003e5% HTTP 5xx responses while serving active traffic (\u003e0.05 req/s).",
+                                          "summary":  "Bookstore HTTP 5xx error rate exceeded 5% for 2 consecutive minutes"
+                                      },
+                      "labels":  {
+                                     "namespace":  "bookstore",
+                                     "service":  "bookstore-backend",
+                                     "severity":  "critical"
+                                 },
+                      "isPaused":  false,
+                      "notification_settings":  null,
+                      "record":  null
+                  }
+              ]
+}
