@@ -213,3 +213,99 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+# Implementation and Deployment
+
+## Docker Images
+
+- Backend: https://hub.docker.com/r/rachit5555/bookstore-backend
+- Frontend: https://hub.docker.com/r/rachit5555/bookstore-frontend
+- Image tag: 1.0
+
+## Kubernetes Deployment
+
+The application uses the bookstore namespace with frontend,
+backend and PostgreSQL deployments, ClusterIP services,
+NodePort, ConfigMap, Secret and persistent volume storage.
+Frontend and backend have resource requests and limits.
+Backend health probes use the /health endpoint.
+
+## Setup
+
+Start Minikube using the Docker driver.
+Apply the namespace manifest first, followed by manifests
+01 through 06 and monitoring manifests 09 through 12.
+
+## Application and Monitoring URLs
+
+- Bookstore: http://localhost:8085
+- Books API: http://localhost:8085/api/books
+- Metrics: http://localhost:8085/metrics
+- Prometheus: http://localhost:9091
+- Grafana: http://localhost:3005
+
+## Port Forwarding
+
+Run these commands in separate terminals:
+
+kubectl port-forward svc/frontend 8085:80 -n bookstore
+kubectl port-forward svc/prometheus 9091:9090 -n bookstore
+kubectl port-forward svc/grafana 3005:3000 -n bookstore
+
+## Verification
+
+kubectl get pods -n bookstore
+kubectl get svc -n bookstore
+kubectl get pvc -n bookstore
+
+## PromQL Queries
+
+1. HTTP request rate:
+   sum(rate(http_requests_total[5m]))
+
+2. Requests grouped by status code:
+   sum by (status_code) (http_requests_total)
+
+3. Container CPU usage in bookstore namespace:
+   sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+
+The queries measure requests per second, cumulative HTTP
+requests by response status, and CPU consumption in cores.
+
+## Grafana Monitoring
+
+Dashboard: Online Bookstore Monitoring
+
+Prometheus datasource:
+http://prometheus.bookstore.svc.cluster.local:9090
+
+The dashboard monitors request rate, HTTP status codes,
+backend CPU usage and backend scrape availability.
+
+## Alerting
+
+Rule: Bookstore High HTTP 5xx Error Rate
+Threshold: Above 5 percent
+Pending period: 2 minutes
+Evaluation interval: 30 seconds
+
+A controlled simulation using vector(10) was used to
+demonstrate the Firing state. This was a simulated test,
+not an actual application failure.
+
+## Evidence
+
+Deployment and monitoring screenshots are in screenshots/.
+The Grafana dashboard export is in grafana/dashboard.json.
+
+All localhost URLs require the corresponding port-forward
+commands to be running.
+
+## Student Details
+
+- Name: Rachit Gupta
+- University Roll Number: 202401100300189
+- Examination: SSED ESE Set A
+- Project: Online Bookstore
