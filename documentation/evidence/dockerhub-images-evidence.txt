@@ -1,0 +1,9 @@
+### Docker Hub images
+-- bookstore-frontend
+digest: sha256:c52925e462c96cbc7de9a859cc7b51709c8b8b3206d1a51b5b8aca632577113c
+last_updated: 2026-12-18T04:25:32.972939Z
+images: [('amd64', 'linux', 21008204), ('arm64', 'linux', 21856179)]
+-- bookstore-backend
+digest: sha256:421fce7d43de92c22e53b3a666ed7b21416a74ebe6cb087824c71fc425453d59
+last_updated: 2026-12-18T04:27:55.680104Z
+images: [('amd64', 'linux', 63607285), ('arm64', 'linux', 63251793)]

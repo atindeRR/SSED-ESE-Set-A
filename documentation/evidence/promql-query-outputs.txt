@@ -1,0 +1,17 @@
+=== sum(rate(http_requests_total[5m])) ===
+status success
+{} 8.213637962878092
+=== sum by (status_code) (http_requests_total) ===
+status success
+{'status_code': '200'} 3643
+{'status_code': '500'} 438
+{'status_code': '201'} 438
+=== sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m])) ===
+status success
+{} 0.020401012346513432
+=== sum(kube_deployment_status_replicas_available{namespace="bookstore", deployment="backend"}) ===
+status success
+{} 2
+=== ((sum(rate(http_requests_total{status_code=~"5.."}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100) and (sum(rate(http_requests_total[5m])) > 0.01) ===
+status success
+{} 9.743561741321766

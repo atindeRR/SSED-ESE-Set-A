@@ -1,0 +1,82 @@
+{
+  "uid": "bookstore-5xx-error-rate",
+  "title": "Bookstore HTTP 5xx Error Rate > 5%",
+  "ruleGroup": "bookstore-alerts",
+  "folderUID": "ag7m2hhzcow00f",
+  "condition": "B",
+  "data": [
+    {
+      "refId": "A",
+      "queryType": "",
+      "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+      },
+      "datasourceUid": "prometheus",
+      "model": {
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "expr": "((sum(rate(http_requests_total{status_code=~\"5..\"}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100) and (sum(rate(http_requests_total[5m])) > 0.01)",
+        "instant": true,
+        "intervalMs": 1000,
+        "maxDataPoints": 43200,
+        "refId": "A"
+      }
+    },
+    {
+      "refId": "B",
+      "queryType": "",
+      "relativeTimeRange": {
+        "from": 600,
+        "to": 0
+      },
+      "datasourceUid": "__expr__",
+      "model": {
+        "conditions": [
+          {
+            "evaluator": {
+              "params": [
+                5
+              ],
+              "type": "gt"
+            },
+            "operator": {
+              "type": "and"
+            },
+            "query": {
+              "params": [
+                "B"
+              ]
+            },
+            "reducer": {
+              "params": [],
+              "type": "last"
+            },
+            "type": "query"
+          }
+        ],
+        "datasource": {
+          "type": "__expr__",
+          "uid": "__expr__"
+        },
+        "expression": "A",
+        "refId": "B",
+        "type": "threshold"
+      }
+    }
+  ],
+  "noDataState": "OK",
+  "execErrState": "OK",
+  "for": "2m",
+  "annotations": {
+    "summary": "HTTP 5xx error rate exceeded 5% for 2 minutes",
+    "description": "The Online Bookstore backend 5xx error rate is above 5% while active traffic exceeds 0.01 req/s."
+  },
+  "labels": {
+    "severity": "warning",
+    "service": "bookstore"
+  },
+  "isPaused": false
+}

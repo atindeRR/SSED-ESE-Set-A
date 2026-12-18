@@ -5,7 +5,16 @@ import client from 'prom-client';
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
-const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+const databaseConfig = process.env.DATABASE_URL
+  ? { connectionString: process.env.DATABASE_URL }
+  : {
+      host: process.env.DB_HOST || 'db',
+      port: Number(process.env.DB_PORT || 5432),
+      database: process.env.DB_NAME || 'bookstore',
+      user: process.env.POSTGRES_USER || 'bookstore',
+      password: process.env.POSTGRES_PASSWORD || 'change-me',
+    };
+const pool = new pg.Pool(databaseConfig);
 app.use(cors());
 app.use(express.json());
 
@@ -21,7 +30,21 @@ app.use((req, res, next) => {
   next();
 });
 
+async function waitForDatabase() {
+  for (let attempt = 1; attempt <= 30; attempt++) {
+    try {
+      await pool.query('SELECT 1');
+      return;
+    } catch (error) {
+      console.log(`Waiting for PostgreSQL (${attempt}/30): ${error.message}`);
+      await new Promise(resolve => setTimeout(resolve, 2000));
+    }
+  }
+  throw new Error('Could not connect to PostgreSQL after 30 attempts');
+}
+
 async function initDb() {
+  await waitForDatabase();
   await pool.query(`CREATE TABLE IF NOT EXISTS books (
     id SERIAL PRIMARY KEY, title TEXT NOT NULL, author TEXT NOT NULL,
     price NUMERIC(10,2) NOT NULL DEFAULT 0, created_at TIMESTAMPTZ DEFAULT NOW()
@@ -51,6 +74,9 @@ app.post('/api/books', async (req, res, next) => {
 app.post('/api/orders', (req, res) => res.status(201).json({
   message: 'Demo order accepted', bookIds: req.body.bookIds || [], orderId: `ORD-${Date.now()}`
 }));
+app.get('/api/simulate-error', (_req, res) => {
+  res.status(500).json({ error: 'Simulated server error for alert testing' });
+});
 app.get('/metrics', async (_req, res) => {
   res.set('Content-Type', client.register.contentType);
   res.end(await client.register.metrics());

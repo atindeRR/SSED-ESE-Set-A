@@ -1,0 +1,19 @@
+Live hosted URLs for the Online Bookstore ESE submission
+(public HTTPS endpoints via Cloudflare Tunnel, backed by the running kind Kubernetes cluster)
+Note: Cloudflare quick-tunnel hostnames are auto-generated; custom names require a Cloudflare account/domain.
+
+Frontend:            https://opinion-wondering-fonts-breath.trycloudflare.com
+Backend health:      https://asian-oasis-talked-producing.trycloudflare.com/health
+Backend books API:   https://asian-oasis-talked-producing.trycloudflare.com/api/books
+Backend metrics:     https://asian-oasis-talked-producing.trycloudflare.com/metrics
+
+Prometheus:          https://col-passport-ist-myrtle.trycloudflare.com
+Prometheus targets:  https://col-passport-ist-myrtle.trycloudflare.com/targets
+
+Grafana:             https://earnings-ali-stockholm-telephone.trycloudflare.com
+Grafana dashboard:   https://earnings-ali-stockholm-telephone.trycloudflare.com/d/online-bookstore-monitoring/online-bookstore-monitoring
+Grafana login:       admin / admin123 (anonymous Admin is also enabled for demo access)
+
+Student:             Sudeeksha Singh (202401100300252), Section D, CSEAI
+GitHub:              https://github.com/Sudeekshasingh-git/SSED-ESE-Set-A
+Docker Hub:          https://hub.docker.com/u/sudeekshasingh

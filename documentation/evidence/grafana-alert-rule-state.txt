@@ -1,0 +1,100 @@
+### Grafana alert rule evaluation state
+{
+    "status": "success",
+    "data": {
+        "groups": [
+            {
+                "name": "bookstore-alerts",
+                "file": "Online Bookstore",
+                "rules": [
+                    {
+                        "state": "firing",
+                        "name": "Bookstore HTTP 5xx Error Rate > 5%",
+                        "query": "((sum(rate(http_requests_total{status_code=~\"5..\"}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100) and (sum(rate(http_requests_total[5m])) > 0.01)",
+                        "duration": 120,
+                        "annotations": {
+                            "description": "The Online Bookstore backend 5xx error rate is above 5% while active traffic exceeds 0.01 req/s.",
+                            "summary": "HTTP 5xx error rate exceeded 5% for 2 minutes"
+                        },
+                        "activeAt": "2026-12-18T04:35:10Z",
+                        "alerts": [
+                            {
+                                "labels": {
+                                    "alertname": "Bookstore HTTP 5xx Error Rate > 5%",
+                                    "grafana_folder": "Online Bookstore",
+                                    "service": "bookstore",
+                                    "severity": "warning"
+                                },
+                                "annotations": {
+                                    "description": "The Online Bookstore backend 5xx error rate is above 5% while active traffic exceeds 0.01 req/s.",
+                                    "summary": "HTTP 5xx error rate exceeded 5% for 2 minutes"
+                                },
+                                "state": "Alerting",
+                                "activeAt": "2026-12-18T04:35:10Z",
+                                "value": "1e+00"
+                            }
+                        ],
+                        "totals": {
+                            "alerting": 1
+                        },
+                        "totalsFiltered": {
+                            "alerting": 1
+                        },
+                        "labels": {
+                            "service": "bookstore",
+                            "severity": "warning"
+                        },
+                        "health": "ok",
+                        "type": "alerting",
+                        "lastEvaluation": "2026-12-18T04:35:10Z",
+                        "evaluationTime": 0.017619882
+                    }
+                ],
+                "totals": {
+                    "firing": 1
+                },
+                "interval": 60,
+                "lastEvaluation": "2026-12-18T04:35:10Z",
+                "evaluationTime": 0.017619882
+            }
+        ],
+        "totals": {
+            "firing": 1
+        }
+    }
+}
+
+### Active alert instances
+[
+    {
+        "annotations": {
+            "__orgId__": "1",
+            "__value_string__": "[ var='A' labels={} value=9.675231474933579 ], [ var='B' labels={} value=1 ]",
+            "__values__": "{\"A\":9.675231474933579,\"B\":1}",
+            "description": "The Online Bookstore backend 5xx error rate is above 5% while active traffic exceeds 0.01 req/s.",
+            "summary": "HTTP 5xx error rate exceeded 5% for 2 minutes"
+        },
+        "endsAt": "2026-12-18T04:39:10.000Z",
+        "fingerprint": "d3906c555361282b",
+        "receivers": [
+            {
+                "name": "grafana-default-email"
+            }
+        ],
+        "startsAt": "2026-12-18T04:35:10.000Z",
+        "status": {
+            "inhibitedBy": [],
+            "silencedBy": [],
+            "state": "active"
+        },
+        "updatedAt": "2026-12-18T04:35:10.024Z",
+        "generatorURL": "http://localhost:3000/alerting/grafana/bookstore-5xx-error-rate/view",
+        "labels": {
+            "__alert_rule_uid__": "bookstore-5xx-error-rate",
+            "alertname": "Bookstore HTTP 5xx Error Rate > 5%",
+            "grafana_folder": "Online Bookstore",
+            "service": "bookstore",
+            "severity": "warning"
+        }
+    }
+]

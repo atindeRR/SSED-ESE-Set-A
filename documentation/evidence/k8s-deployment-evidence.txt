@@ -1,0 +1,51 @@
+### kubectl get pods -n bookstore -o wide
+NAME                        READY   STATUS    RESTARTS   AGE     IP            NODE                      NOMINATED NODE   READINESS GATES
+backend-7767466ffc-7b4kc    1/1     Running   0          5m13s   10.244.0.14   bookstore-control-plane   <none>           <none>
+backend-7767466ffc-l292w    1/1     Running   0          3m31s   10.244.0.15   bookstore-control-plane   <none>           <none>
+db-5bd8b7d9d8-n44jb         1/1     Running   0          7m14s   10.244.0.10   bookstore-control-plane   <none>           <none>
+frontend-6d89bd7965-74hxz   1/1     Running   0          7m14s   10.244.0.9    bookstore-control-plane   <none>           <none>
+frontend-6d89bd7965-w2q6m   1/1     Running   0          7m14s   10.244.0.8    bookstore-control-plane   <none>           <none>
+
+### kubectl get svc -n bookstore
+NAME       TYPE        CLUSTER-IP    EXTERNAL-IP   PORT(S)        AGE
+backend    ClusterIP   10.96.221.3   <none>        3000/TCP       7m14s
+db         ClusterIP   10.96.16.65   <none>        5432/TCP       7m14s
+frontend   NodePort    10.96.30.45   <none>        80:30080/TCP   7m14s
+
+### kubectl get pvc -n bookstore
+NAME               STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+bookstore-pgdata   Bound    pvc-b5e0fc44-599c-4f04-9b69-9cc72a049e43   1Gi        RWO            standard       <unset>                 7m14s
+
+### kubectl get ingress -n bookstore
+NAME                CLASS   HOSTS             ADDRESS   PORTS   AGE
+bookstore-ingress   nginx   bookstore.local             80      7m14s
+
+### kubectl get hpa -n bookstore
+NAME           REFERENCE             TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+backend-hpa    Deployment/backend    cpu: <unknown>/60%   2         5         2          7m14s
+frontend-hpa   Deployment/frontend   cpu: <unknown>/60%   2         5         2          7m14s
+
+### kubectl get deployments -n bookstore
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+backend    2/2     2            2           7m14s
+db         1/1     1            1           7m14s
+frontend   2/2     2            2           7m14s
+
+### kubectl get endpoints -n bookstore
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+NAME       ENDPOINTS                           AGE
+backend    10.244.0.14:3000,10.244.0.15:3000   7m14s
+db         10.244.0.10:5432                    7m14s
+frontend   10.244.0.8:80,10.244.0.9:80         7m14s
+
+### kubectl get pods -n monitoring
+NAME                                  READY   STATUS    RESTARTS   AGE
+grafana-6f76bfff49-rnzkt              1/1     Running   0          5m13s
+kube-state-metrics-755684db69-j2m6h   1/1     Running   0          5m13s
+prometheus-8459b88486-bbntc           1/1     Running   0          79s
+
+### kubectl get svc -n monitoring
+NAME                 TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)          AGE
+grafana              NodePort    10.96.69.85     <none>        3000:30030/TCP   5m14s
+kube-state-metrics   ClusterIP   10.96.234.180   <none>        8080/TCP         5m14s
+prometheus           NodePort    10.96.206.93    <none>        9090:30090/TCP   5m14s

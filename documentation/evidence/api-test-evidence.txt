@@ -1,0 +1,26 @@
+### Backend health
+{"status":"ok"}
+HTTP 200
+### List books
+[{"id":1,"title":"The Kubernetes Book","author":"Nigel Poulton","price":"29.99","created_at":"2026-12-18T04:27:07.869Z"},{"id":2,"title":"Designing Data-Intensive Applications","author":"Martin Kleppmann","price":"45.00","created_at":"2026-12-18T04:27:07.869Z"},{"id":3,"title":"Site Reliability Engineering","author":"Beyer et al.","price":"39.99","created_at":"2026-12-18T04:27:24.260Z"}]
+HTTP 200
+### Create book
+{"id":4,"title":"Site Reliability Engineering","author":"Beyer et al.","price":"39.99","created_at":"2026-12-18T04:33:16.060Z"}
+HTTP 201
+### Place demo order
+{"message":"Demo order accepted","bookIds":[1],"orderId":"ORD-1797568396080"}
+HTTP 201
+### Frontend HTTP status
+HTTP 200
+### Frontend proxied API
+[{"id":1,"title":"The Kubernetes Book","author":"Nigel Poulton","price":"29.99","created_at":"2026-12-18T04:27:07.869Z"},{"id":2,"title":"Designing Data-Intensive Applications","author":"Martin Kleppmann","price":"45.00","created_at":"2026-12-18T04:27:07.869Z"},{"id":3,"title":"Site Reliability Engineering","author":"Beyer et al.","price":"39.99","created_at":"2026-12-18T04:27:24.260Z"},{"id":4,"title":"Site Reliability Engineering","author":"Beyer et al.","price":"39.99","created_at":"2026-12-18T04:33:16.060Z"}]
+HTTP 200
+### Sample metrics output
+process_cpu_user_seconds_total 6.888863
+process_resident_memory_bytes 83320832
+http_requests_total{method="GET",route="/health",status_code="200"} 65
+http_requests_total{method="GET",route="/metrics",status_code="200"} 9
+http_requests_total{method="GET",route="/api/books",status_code="200"} 3649
+http_requests_total{method="GET",route="/api/simulate-error",status_code="500"} 456
+http_requests_total{method="POST",route="/api/orders",status_code="201"} 457
+http_requests_total{method="POST",route="/api/books",status_code="201"} 1
