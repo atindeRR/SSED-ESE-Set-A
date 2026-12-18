@@ -1,0 +1,98 @@
+﻿{
+    "id":  3595844191363072,
+    "panels":  [
+                   {
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "prometheus"
+                                      },
+                       "gridPos":  {
+                                       "h":  8,
+                                       "w":  12,
+                                       "x":  0,
+                                       "y":  0
+                                   },
+                       "id":  1,
+                       "targets":  [
+                                       {
+                                           "expr":  "sum(rate(http_requests_total[5m]))",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "title":  "HTTP Request Rate",
+                       "type":  "timeseries"
+                   },
+                   {
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "prometheus"
+                                      },
+                       "gridPos":  {
+                                       "h":  8,
+                                       "w":  12,
+                                       "x":  12,
+                                       "y":  0
+                                   },
+                       "id":  2,
+                       "targets":  [
+                                       {
+                                           "expr":  "sum by (status_code) (http_requests_total)",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "title":  "HTTP Requests by Status Code",
+                       "type":  "timeseries"
+                   },
+                   {
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "prometheus"
+                                      },
+                       "gridPos":  {
+                                       "h":  8,
+                                       "w":  12,
+                                       "x":  0,
+                                       "y":  8
+                                   },
+                       "id":  3,
+                       "targets":  [
+                                       {
+                                           "expr":  "sum(rate(container_cpu_usage_seconds_total{namespace=\"bookstore\",container=\"backend\"}[5m]))",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "title":  "Backend CPU Usage",
+                       "type":  "timeseries"
+                   },
+                   {
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "prometheus"
+                                      },
+                       "gridPos":  {
+                                       "h":  8,
+                                       "w":  12,
+                                       "x":  12,
+                                       "y":  8
+                                   },
+                       "id":  4,
+                       "targets":  [
+                                       {
+                                           "expr":  "sum(kube_pod_status_ready{namespace=\"bookstore\",pod=~\"backend-.*\",condition=\"true\"})",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "title":  "Backend Pod Readiness",
+                       "type":  "timeseries"
+                   }
+               ],
+    "refresh":  "10s",
+    "schemaVersion":  39,
+    "time":  {
+                 "from":  "now-15m",
+                 "to":  "now"
+             },
+    "title":  "Online Bookstore Monitoring",
+    "uid":  "bookstore-monitoring",
+    "version":  1
+}
