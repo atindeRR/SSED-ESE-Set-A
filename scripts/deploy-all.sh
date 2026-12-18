@@ -2,13 +2,10 @@
 set -eu
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$ROOT"
+if command -v kind >/dev/null 2>&1 && kubectl config current-context | grep -q '^kind-'; then
+  kind load docker-image --name ssed-kind salonisingh2448/bookstore-backend:v2 salonisingh2448/bookstore-frontend:v2
+fi
 kubectl apply -f k8s/
-kubectl -n monitoring create configmap grafana-bookstore-dashboard \
-  --from-file=grafana/online-bookstore-dashboard.json \
-  --dry-run=client -o yaml | kubectl apply -f -
-kubectl -n monitoring create configmap grafana-alerting \
-  --from-file=grafana/provisioning/alerting/bookstore-alert.yaml \
-  --dry-run=client -o yaml | kubectl apply -f -
 kubectl rollout status deployment/postgres -n bookstore
 kubectl rollout status deployment/backend -n bookstore
 kubectl rollout status deployment/frontend -n bookstore

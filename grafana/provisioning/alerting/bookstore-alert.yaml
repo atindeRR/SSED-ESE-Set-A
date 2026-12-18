@@ -15,7 +15,7 @@ groups:
               to: 0
             datasourceUid: prometheus
             model:
-              expr: (sum(rate(http_requests_total{status_code=~"5.."}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100
+              expr: ((sum(rate(http_requests_total{status_code=~"5.."}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100) and (sum(rate(http_requests_total[5m])) > 0.1)
               instant: true
               intervalMs: 1000
               maxDataPoints: 43200
@@ -39,5 +39,5 @@ groups:
                   query:
                     params: [C]
         noDataState: OK
-        execErrState: OK
+        execErrState: Error
         for: 2m

@@ -1,0 +1,23 @@
+{
+    "status":  "success",
+    "data":  {
+                 "resultType":  "vector",
+                 "result":  [
+                                {
+                                    "metric":  {
+                                                   "__name__":  "kube_pod_status_ready",
+                                                   "condition":  "true",
+                                                   "instance":  "kube-state-metrics.monitoring.svc:8080",
+                                                   "job":  "kube-state-metrics",
+                                                   "namespace":  "bookstore",
+                                                   "pod":  "backend-7b64d57c49-bhdks",
+                                                   "uid":  "2ff0c784-f6cb-4593-b5d7-aa30de21f19e"
+                                               },
+                                    "value":  [
+                                                  1797570518.313,
+                                                  "1"
+                                              ]
+                                }
+                            ]
+             }
+}

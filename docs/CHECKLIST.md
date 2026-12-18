@@ -1,25 +1,26 @@
 # Marking checklist
 
-| Marking area | Evidence |
-|---|---|
-| Backend Dockerfile | `backend/Dockerfile` |
-| Frontend Dockerfile | `frontend/Dockerfile` |
-| Docker ignores | `.dockerignore`, `backend/.dockerignore`, `frontend/.dockerignore` |
-| Image tags and pushes | Docker Hub links in `README.md` |
-| Docker Compose | `docker-compose.yml`, `docs/evidence/q1/frontend.txt`, `docs/evidence/q1/books.txt` |
-| Namespace | `k8s/00-namespace.yaml` |
-| PostgreSQL/PVC | `k8s/03-database-pvc.yaml`, `k8s/04-database.yaml`, `docs/evidence/q1/persistence.txt` |
-| Backend probes/resources | `k8s/05-backend.yaml`, `docs/evidence/q1/backend-describe.txt` |
-| Frontend/NodePort | `k8s/06-frontend.yaml` |
-| Ingress | `k8s/07-ingress.yaml` |
-| ConfigMap/Secret | `k8s/01-configmap.yaml`, `k8s/02-secret.yaml` |
-| Kubernetes evidence | `docs/evidence/q1/resources.txt` |
-| Catalogue/order evidence | `docs/evidence/q1/books.txt`, `docs/evidence/q1/order.txt`, `docs/evidence/q1/health.txt` |
-| Backend metrics | `backend/src/server.js` |
-| Prometheus | `prometheus/prometheus.yml`, `k8s/10-prometheus.yaml`, `docs/evidence/q2/targets.json` |
-| Kube-state-metrics | `k8s/11-kube-state-metrics.yaml` |
-| PromQL | `docs/PROMQL.md`, `docs/evidence/q2/promql-*.json` |
-| Grafana dashboard | `k8s/12-grafana.yaml`, `grafana/online-bookstore-dashboard.json` |
-| Alert rule | `grafana/provisioning/alerting/bookstore-alert.yaml`, `docs/evidence/q2/grafana-alert-rules.json` |
-| Traffic generator | `scripts/generate-traffic.sh` |
-| Screenshots | `docs/screenshots/*.png` |
+## Q1 - Containerization and Kubernetes (50 marks)
+
+| Marking row | Marks | Evidence |
+|---|---:|---|
+| Dockerfiles and builds | 6 | `backend/Dockerfile`, `frontend/Dockerfile`, `.dockerignore` files, `docs/evidence/q1/docker-compose.txt` |
+| Image tags and registry push | 4 | Image tags and Docker Hub links in `README.md`; `docs/screenshots/dockerhub-backend.png`, `dockerhub-frontend.png` |
+| Namespace, Deployments, Services | 10 | `k8s/00-namespace.yaml`, `k8s/04-database.yaml`, `k8s/05-backend.yaml`, `k8s/06-frontend.yaml`; `docs/evidence/q1/resources.txt` |
+| ConfigMap and Secret | 4 | `k8s/01-configmap.yaml`, `k8s/02-secret.yaml`; `docs/evidence/q1/resources.txt` |
+| PVC and persistence | 4 | `k8s/03-database-pvc.yaml`, `k8s/04-database.yaml`, `docs/evidence/q1/persistence.txt` |
+| Ingress, NodePort, connectivity | 4 | `k8s/06-frontend.yaml`, `k8s/07-ingress.yaml`; `docs/evidence/q1/frontend.txt`, `books.txt`, `order.txt`, `health.txt` |
+| Resource limits and health probes | 4 | `k8s/05-backend.yaml`, `k8s/06-frontend.yaml`; `docs/evidence/q1/backend-describe.txt` |
+| Demonstration and evidence | 4 | `docs/evidence/q1/*.txt`; final command screenshots still listed in `README.md` |
+| Documentation and submission quality | 4 | `README.md`, `docs/CHECKLIST.md`, `docs/PROMQL.md`, `scripts/deploy-all.sh` |
+
+## Q2 - Monitoring, Dashboarding and Alerting (50 marks)
+
+| Marking row | Marks | Evidence |
+|---|---:|---|
+| Backend metrics and instrumentation | 6 | `backend/src/server.js`, `docs/evidence/q1/metrics.txt`, `docs/screenshots/q2-backend-metrics.png` |
+| Prometheus scrape configuration and target verification | 6 | `prometheus/prometheus.yml`, `k8s/10-prometheus.yaml`, `docs/evidence/q2/targets.json`; recapture targets screenshot after cAdvisor fix |
+| Three PromQL queries and interpretations | 8 | `docs/PROMQL.md`, `docs/evidence/q2/promql-http-rate.json`, `promql-status.json`, `promql-cpu.json`; three query screenshots still required |
+| Grafana source and dashboard panels | 15 | `k8s/12-grafana.yaml`, `grafana/online-bookstore-dashboard.json`, live Grafana API; dashboard screenshot still required |
+| Alert rule and demonstration | 10 | `grafana/provisioning/alerting/bookstore-alert.yaml`, `docs/evidence/q2/grafana-alert-rules.json`; capture rule, firing, and normal-state screenshots |
+| Documentation and evidence | 5 | `README.md`, `docs/CHECKLIST.md`, `scripts/generate-traffic.sh`, Q2 evidence outputs |

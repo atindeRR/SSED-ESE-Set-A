@@ -57,18 +57,11 @@ docker push salonisingh2448/bookstore-frontend:v2
 docker push salonisingh2448/bookstore-frontend:latest
 
 docker compose up -d
-kubectl apply --validate=false -f k8s/
-kubectl -n monitoring create configmap grafana-bookstore-dashboard --from-file=grafana/online-bookstore-dashboard.json --dry-run=client -o yaml | kubectl apply -f -
-kubectl -n monitoring create configmap grafana-alerting --from-file=grafana/provisioning/alerting/bookstore-alert.yaml --dry-run=client -o yaml | kubectl apply -f -
+kind load docker-image --name ssed-kind salonisingh2448/bookstore-backend:v2 salonisingh2448/bookstore-frontend:v2
+kubectl apply -f k8s/
 ```
 
-If you built the app images locally for a Kind cluster, load them before applying manifests to avoid registry throttling:
-
-```powershell
-kind load docker-image salonisingh2448/bookstore-backend:v2 salonisingh2448/bookstore-frontend:v2 --name ssed-kind
-```
-
-Or use `bash scripts/deploy-all.sh` after Docker images are available.
+`kubectl apply -f k8s/` includes the dashboard and alert ConfigMaps. The `kind load` step avoids unnecessary registry pulls on Kind. Or use `bash scripts/deploy-all.sh`.
 
 ## URLs
 
@@ -98,7 +91,7 @@ kubectl get pods,svc,pvc,ingress,configmap,secret -n bookstore
 kubectl describe deployment backend -n bookstore
 Invoke-RestMethod http://localhost:30080/api/books
 Invoke-RestMethod -Method Post -Uri http://localhost:30080/api/orders -ContentType 'application/json' -Body '{\"bookIds\":[1]}'
-Invoke-RestMethod http://localhost:30080/health
+Invoke-RestMethod http://localhost:30001/health
 ```
 
 Expected: PostgreSQL, backend, and frontend Pods are `Running/Ready`; PVC is `Bound`; catalogue returns two demo books; order returns HTTP 201 and an `ORD-` ID.
@@ -122,30 +115,22 @@ kubectl exec $pod -n bookstore -- psql -U bookstore -d bookstore -c 'SELECT coun
 5. Generate traffic:
 
 ```sh
-sh scripts/generate-traffic.sh http://localhost:30080 100
+sh scripts/generate-traffic.sh http://localhost:30080 240
 ```
 
-The controlled demo endpoint is `GET /api/test-error?code=500`.
+The second argument is the test duration in seconds (240 = 4 minutes). The controlled demo endpoint is `GET /api/test-error?code=500`.
+Run the four-minute traffic command for the firing demonstration. After it completes, keep sending normal traffic or stop requests and allow the five-minute Prometheus rate window to clear before capturing the rule back in Normal.
 
 ## Alert rule
 
-`Bookstore High HTTP 5xx Error Rate` alerts when the 5xx share is above 5% for 2 minutes. Evaluation is every minute. The expression also uses `clamp_min`; sustained traffic is required and `No data` is `OK`, preventing false alerts during idle periods.
+`Bookstore High HTTP 5xx Error Rate` alerts when the 5xx share is above 5% for 2 minutes. Evaluation is every minute. The expression uses `clamp_min` and requires total traffic above 0.1 requests/second; `No data` is `OK`, preventing false alerts during idle periods.
 
 ## Screenshots
 
-- `docs/screenshots/q1-pods.png`
-- `docs/screenshots/q1-svc-pvc.png`
-- `docs/screenshots/q1-catalogue-ui.png`
-- `docs/screenshots/q1-order-success.png`
-- `docs/screenshots/q2-backend-metrics.png`
-- `docs/screenshots/q2-prom-targets-up.png`
-- `docs/screenshots/q2-promql-1.png`
-- `docs/screenshots/q2-promql-2.png`
-- `docs/screenshots/q2-promql-3.png`
-- `docs/screenshots/q2-dashboard-all-panels.png`
-- `docs/screenshots/q2-alert-rule.png`
-- `docs/screenshots/q2-alert-firing.png`
-- `docs/screenshots/q2-alert-normal.png`
+- Captured: `q1-catalogue-ui.png`, `q1-backend-health.png`, `q2-backend-metrics.png`, `q2-grafana-login.png`
+- Repository/registry context: `fork-repository.png`, `pull-request.png`, `dockerhub-backend.png`, `dockerhub-frontend.png`
+- `q2-targets-pre-fix.png` records the cAdvisor target before its scrape configuration was corrected; do not use it as final target evidence.
+- Still required: `q1-pods.png`, `q1-svc-pvc.png`, `q1-order-success.png`, `q2-prom-targets-up.png`, `q2-promql-1.png`, `q2-promql-2.png`, `q2-promql-3.png`, `q2-dashboard-all-panels.png`, `q2-alert-rule.png`, `q2-alert-firing.png`, `q2-alert-normal.png`
 
 ## Troubleshooting
 

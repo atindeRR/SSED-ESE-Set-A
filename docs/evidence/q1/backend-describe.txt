@@ -2,7 +2,7 @@ Name:                   backend
 Namespace:              bookstore
 CreationTimestamp:      Fri, 18 Dec 2026 09:46:26 +0530
 Labels:                 <none>
-Annotations:            deployment.kubernetes.io/revision: 1
+Annotations:            deployment.kubernetes.io/revision: 2
 Selector:               app=backend
 Replicas:               1 desired | 1 updated | 1 total | 1 available | 0 unavailable
 StrategyType:           RollingUpdate
@@ -37,9 +37,11 @@ Conditions:
   ----           ------  ------
   Available      True    MinimumReplicasAvailable
   Progressing    True    NewReplicaSetAvailable
-OldReplicaSets:  <none>
-NewReplicaSet:   backend-cbcd79c59 (1/1 replicas created)
+OldReplicaSets:  backend-cbcd79c59 (0/0 replicas created)
+NewReplicaSet:   backend-7b64d57c49 (1/1 replicas created)
 Events:
-  Type    Reason             Age    From                   Message
-  ----    ------             ----   ----                   -------
-  Normal  ScalingReplicaSet  8m26s  deployment-controller  Scaled up replica set backend-cbcd79c59 from 0 to 1
+  Type    Reason             Age   From                   Message
+  ----    ------             ----  ----                   -------
+  Normal  ScalingReplicaSet  59m   deployment-controller  Scaled up replica set backend-cbcd79c59 from 0 to 1
+  Normal  ScalingReplicaSet  20m   deployment-controller  Scaled up replica set backend-7b64d57c49 from 0 to 1
+  Normal  ScalingReplicaSet  20m   deployment-controller  Scaled down replica set backend-cbcd79c59 from 1 to 0

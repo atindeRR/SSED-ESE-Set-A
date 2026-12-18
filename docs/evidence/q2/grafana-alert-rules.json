@@ -7,26 +7,12 @@
                                     "file":  "Online Bookstore",
                                     "rules":  [
                                                   {
-                                                      "state":  "inactive",
+                                                      "state":  "firing",
                                                       "name":  "Bookstore High HTTP 5xx Error Rate",
-                                                      "query":  "(sum(rate(http_requests_total{status_code=~\"5..\"}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100",
+                                                      "query":  "((sum(rate(http_requests_total{status_code=~\"5..\"}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100) and (sum(rate(http_requests_total[5m])) \u003e 0.1)",
                                                       "duration":  120,
+                                                      "activeAt":  "2026-12-18T05:18:40Z",
                                                       "alerts":  [
-                                                                     {
-                                                                         "labels":  {
-                                                                                        "alertname":  "Bookstore High HTTP 5xx Error Rate",
-                                                                                        "datasource_uid":  "prometheus",
-                                                                                        "grafana_folder":  "Online Bookstore",
-                                                                                        "ref_id":  "A"
-                                                                                    },
-                                                                         "annotations":  {
-                                                                                             "datasource_uid":  "prometheus",
-                                                                                             "ref_id":  "A"
-                                                                                         },
-                                                                         "state":  "Normal (NoData)",
-                                                                         "activeAt":  "2026-12-18T04:19:40Z",
-                                                                         "value":  ""
-                                                                     },
                                                                      {
                                                                          "labels":  {
                                                                                         "alertname":  "Bookstore High HTTP 5xx Error Rate",
@@ -35,33 +21,33 @@
                                                                          "annotations":  {
 
                                                                                          },
-                                                                         "state":  "Normal",
-                                                                         "activeAt":  "2026-12-18T04:27:40Z",
-                                                                         "value":  ""
+                                                                         "state":  "Alerting",
+                                                                         "activeAt":  "2026-12-18T05:18:40Z",
+                                                                         "value":  "1e+00"
                                                                      }
                                                                  ],
                                                       "totals":  {
-                                                                     "normal":  2
+                                                                     "alerting":  1
                                                                  },
                                                       "totalsFiltered":  {
-                                                                             "normal":  2
+                                                                             "alerting":  1
                                                                          },
                                                       "health":  "ok",
                                                       "type":  "alerting",
-                                                      "lastEvaluation":  "2026-12-18T04:27:40Z",
-                                                      "evaluationTime":  1.385114634
+                                                      "lastEvaluation":  "2026-12-18T05:18:40Z",
+                                                      "evaluationTime":  0.760077675
                                                   }
                                               ],
                                     "totals":  {
-                                                   "inactive":  1
+                                                   "firing":  1
                                                },
                                     "interval":  60,
-                                    "lastEvaluation":  "2026-12-18T04:27:40Z",
-                                    "evaluationTime":  1.385114634
+                                    "lastEvaluation":  "2026-12-18T05:18:40Z",
+                                    "evaluationTime":  0.760077675
                                 }
                             ],
                  "totals":  {
-                                "inactive":  1
+                                "firing":  1
                             }
              }
 }

@@ -19,8 +19,8 @@
                                            "scrapeUrl":  "http://backend.bookstore.svc.cluster.local:3000/metrics",
                                            "globalUrl":  "http://backend.bookstore.svc.cluster.local:3000/metrics",
                                            "lastError":  "",
-                                           "lastScrape":  "2026-12-18T04:28:25.127858096Z",
-                                           "lastScrapeDuration":  0.320430694,
+                                           "lastScrape":  "2026-12-18T05:08:27.09464548Z",
+                                           "lastScrapeDuration":  0.020011236,
                                            "health":  "up",
                                            "scrapeInterval":  "15s",
                                            "scrapeTimeout":  "10s"
@@ -61,12 +61,12 @@
                                                           "job":  "cadvisor"
                                                       },
                                            "scrapePool":  "cadvisor",
-                                           "scrapeUrl":  "https://172.23.0.2:10250:10250/metrics/cadvisor",
-                                           "globalUrl":  "https://172.23.0.2:10250:10250/metrics/cadvisor",
-                                           "lastError":  "Get \"https://172.23.0.2:10250:10250/metrics/cadvisor\": dial tcp: lookup 172.23.0.2:10250: no such host: address 172.23.0.2:10250:10250: too many colons in address",
-                                           "lastScrape":  "2026-12-18T04:28:19.636302028Z",
-                                           "lastScrapeDuration":  0.046925839,
-                                           "health":  "down",
+                                           "scrapeUrl":  "https://172.23.0.2:10250/metrics/cadvisor",
+                                           "globalUrl":  "https://172.23.0.2:10250/metrics/cadvisor",
+                                           "lastError":  "",
+                                           "lastScrape":  "2026-12-18T05:08:28.639715801Z",
+                                           "lastScrapeDuration":  0.209351545,
+                                           "health":  "up",
                                            "scrapeInterval":  "15s",
                                            "scrapeTimeout":  "10s"
                                        },
@@ -96,33 +96,14 @@
                                            "scrapeUrl":  "http://kube-state-metrics.monitoring.svc:8080/metrics",
                                            "globalUrl":  "http://kube-state-metrics.monitoring.svc:8080/metrics",
                                            "lastError":  "",
-                                           "lastScrape":  "2026-12-18T04:28:27.43298231Z",
-                                           "lastScrapeDuration":  4.111834666,
+                                           "lastScrape":  "2026-12-18T05:08:28.456517879Z",
+                                           "lastScrapeDuration":  0.035478481,
                                            "health":  "up",
                                            "scrapeInterval":  "15s",
                                            "scrapeTimeout":  "10s"
                                        }
                                    ],
                  "droppedTargets":  [
-                                        {
-                                            "discoveredLabels":  {
-                                                                     "__address__":  "grafana.monitoring.svc:3000",
-                                                                     "__meta_kubernetes_namespace":  "monitoring",
-                                                                     "__meta_kubernetes_service_annotation_kubectl_kubernetes_io_last_applied_configuration":  "{\"apiVersion\":\"v1\",\"kind\":\"Service\",\"metadata\":{\"annotations\":{},\"name\":\"grafana\",\"namespace\":\"monitoring\"},\"spec\":{\"ports\":[{\"name\":\"http\",\"port\":3000,\"targetPort\":\"http\"}],\"selector\":{\"app\":\"grafana\"},\"type\":\"NodePort\"}}\n",
-                                                                     "__meta_kubernetes_service_annotationpresent_kubectl_kubernetes_io_last_applied_configuration":  "true",
-                                                                     "__meta_kubernetes_service_cluster_ip":  "10.96.43.253",
-                                                                     "__meta_kubernetes_service_name":  "grafana",
-                                                                     "__meta_kubernetes_service_port_name":  "http",
-                                                                     "__meta_kubernetes_service_port_number":  "3000",
-                                                                     "__meta_kubernetes_service_port_protocol":  "TCP",
-                                                                     "__meta_kubernetes_service_type":  "NodePort",
-                                                                     "__metrics_path__":  "/metrics",
-                                                                     "__scheme__":  "http",
-                                                                     "__scrape_interval__":  "15s",
-                                                                     "__scrape_timeout__":  "10s",
-                                                                     "job":  "kube-state-metrics"
-                                                                 }
-                                        },
                                         {
                                             "discoveredLabels":  {
                                                                      "__address__":  "prometheus.monitoring.svc:9090",
@@ -135,6 +116,25 @@
                                                                      "__meta_kubernetes_service_port_number":  "9090",
                                                                      "__meta_kubernetes_service_port_protocol":  "TCP",
                                                                      "__meta_kubernetes_service_type":  "ClusterIP",
+                                                                     "__metrics_path__":  "/metrics",
+                                                                     "__scheme__":  "http",
+                                                                     "__scrape_interval__":  "15s",
+                                                                     "__scrape_timeout__":  "10s",
+                                                                     "job":  "kube-state-metrics"
+                                                                 }
+                                        },
+                                        {
+                                            "discoveredLabels":  {
+                                                                     "__address__":  "grafana.monitoring.svc:3000",
+                                                                     "__meta_kubernetes_namespace":  "monitoring",
+                                                                     "__meta_kubernetes_service_annotation_kubectl_kubernetes_io_last_applied_configuration":  "{\"apiVersion\":\"v1\",\"kind\":\"Service\",\"metadata\":{\"annotations\":{},\"name\":\"grafana\",\"namespace\":\"monitoring\"},\"spec\":{\"ports\":[{\"name\":\"http\",\"port\":3000,\"targetPort\":\"http\"}],\"selector\":{\"app\":\"grafana\"},\"type\":\"NodePort\"}}\n",
+                                                                     "__meta_kubernetes_service_annotationpresent_kubectl_kubernetes_io_last_applied_configuration":  "true",
+                                                                     "__meta_kubernetes_service_cluster_ip":  "10.96.43.253",
+                                                                     "__meta_kubernetes_service_name":  "grafana",
+                                                                     "__meta_kubernetes_service_port_name":  "http",
+                                                                     "__meta_kubernetes_service_port_number":  "3000",
+                                                                     "__meta_kubernetes_service_port_protocol":  "TCP",
+                                                                     "__meta_kubernetes_service_type":  "NodePort",
                                                                      "__metrics_path__":  "/metrics",
                                                                      "__scheme__":  "http",
                                                                      "__scrape_interval__":  "15s",
