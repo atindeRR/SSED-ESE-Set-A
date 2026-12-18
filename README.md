@@ -213,3 +213,26 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+## Kubernetes Deployment (Q1)
+
+Namespace: `bookstore`
+
+### Application URLs
+- Frontend: http://localhost:8081
+- Backend API: http://localhost:3000/api/books
+- Backend Health: http://localhost:3000/health
+
+### Kubernetes Resources
+- Deployments: frontend, backend, db
+- Services: frontend (NodePort), backend (ClusterIP), db (ClusterIP)
+- ConfigMap: bookstore-config
+- Secret: bookstore-secret
+- PostgreSQL PVC: postgres-pvc (1Gi)
+- Resource requests and limits configured.
+- Liveness and readiness probes configured.
+
+### Verification
+- Book catalogue loads successfully.
+- Demo order accepted successfully.
+- Backend and database pods running.
