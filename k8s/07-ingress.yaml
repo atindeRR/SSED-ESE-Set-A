@@ -1,0 +1,18 @@
+# NodePort exposure used as fallback because no Ingress Controller is installed in this Kind cluster.
+# Port-forwarding (kubectl port-forward -n bookstore svc/frontend 8080:80) provides direct localhost access.
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend-nodeport
+  namespace: bookstore
+  labels:
+    app: frontend
+spec:
+  type: NodePort
+  selector:
+    app: frontend
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80
+      nodePort: 30088
