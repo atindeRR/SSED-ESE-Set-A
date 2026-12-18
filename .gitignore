@@ -1,0 +1,8 @@
+.env
+.env.*
+!.env.example
+.kube/
+node_modules/
+frontend/dist/
+*.log
+.DS_Store

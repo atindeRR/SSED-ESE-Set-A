@@ -1,0 +1,719 @@
+{
+  "generatedAt": "2026-12-18T04:52:04.900Z",
+  "cluster": "kind-bookstore",
+  "images": [
+    "saummyaahh19/bookstore-backend:1.0.0",
+    "saummyaahh19/bookstore-frontend:1.0.0"
+  ],
+  "checks": [
+    {
+      "id": "Q1-HEALTH",
+      "name": "Backend /health via Frontend NodePort",
+      "status": "pass",
+      "details": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "Q1-BOOKS",
+      "name": "GET /api/books returns seeded PostgreSQL catalogue",
+      "status": "pass",
+      "details": {
+        "count": 2,
+        "titles": [
+          "The Kubernetes Book",
+          "Designing Data-Intensive Applications"
+        ]
+      }
+    },
+    {
+      "id": "Q1-ORDER",
+      "name": "POST /api/orders returns demo order confirmation",
+      "status": "pass",
+      "details": {
+        "message": "Demo order accepted",
+        "bookIds": [
+          1
+        ],
+        "orderId": "ORD-1797569524986"
+      }
+    },
+    {
+      "id": "Q1-INGRESS",
+      "name": "Ingress routes bookstore.local/health and /api/books",
+      "status": "pass",
+      "details": {
+        "ingHealth": {
+          "status": "ok"
+        },
+        "bookCount": 2
+      }
+    },
+    {
+      "id": "Q2-METRICS",
+      "name": "Backend /metrics exposes http_requests_total and process metrics",
+      "status": "pass",
+      "details": {
+        "hasCounter": true,
+        "hasProcess": true
+      }
+    },
+    {
+      "id": "Q1-PVC",
+      "name": "PostgreSQL PVC Bound and data persists across DB pod recreation",
+      "status": "pass",
+      "details": {
+        "pvcStatus": "Bound",
+        "countAfterRestart": 2
+      }
+    },
+    {
+      "id": "Q2-PROM-TARGETS",
+      "name": "Prometheus scrapes bookstore-backend pods, kube-state-metrics, and kubelet",
+      "status": "pass",
+      "details": {
+        "bookstoreTargets": [
+          {
+            "url": "http://10.244.0.6:3000/metrics",
+            "health": "up"
+          },
+          {
+            "url": "http://10.244.0.7:3000/metrics",
+            "health": "up"
+          }
+        ],
+        "kubeStateMetrics": [
+          {
+            "url": "http://10.244.0.15:8080/metrics",
+            "health": "up"
+          }
+        ],
+        "kubeletTargets": [
+          {
+            "url": "https://172.19.0.2:10250/metrics",
+            "health": "up"
+          },
+          {
+            "url": "https://172.19.0.2:10250/metrics/cadvisor",
+            "health": "up"
+          },
+          {
+            "url": "https://172.19.0.2:10250/metrics/probes",
+            "health": "up"
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q2-PROMQL",
+      "name": "PromQL Query 1, 2, 3, and kube-state-metrics readiness return live data",
+      "status": "pass",
+      "details": {
+        "q1Ok": true,
+        "q2Ok": true,
+        "q3Ok": true,
+        "q4Ok": true
+      }
+    },
+    {
+      "id": "Q2-ALERT-FIRE",
+      "name": "Grafana alert rule transitions to Firing under >5% 5xx for 2m",
+      "status": "pass",
+      "details": [
+        {
+          "elapsedSec": 0,
+          "state": "inactive",
+          "alertState": "Normal",
+          "value": "",
+          "description": "5xx error rate is 0% with total request rate 1.2072665257038713 req/s.",
+          "lastEvaluation": "2026-12-18T04:53:20Z"
+        },
+        {
+          "elapsedSec": 1,
+          "state": "inactive",
+          "alertState": "Normal",
+          "value": "",
+          "description": "5xx error rate is 0% with total request rate 1.2072665257038713 req/s.",
+          "lastEvaluation": "2026-12-18T04:53:20Z"
+        },
+        {
+          "elapsedSec": 10,
+          "state": "inactive",
+          "alertState": "Normal",
+          "value": "",
+          "description": "5xx error rate is 0% with total request rate 1.1974447338416847 req/s.",
+          "lastEvaluation": "2026-12-18T04:53:30Z"
+        },
+        {
+          "elapsedSec": 11,
+          "state": "inactive",
+          "alertState": "Normal",
+          "value": "",
+          "description": "5xx error rate is 0% with total request rate 1.1974447338416847 req/s.",
+          "lastEvaluation": "2026-12-18T04:53:30Z"
+        },
+        {
+          "elapsedSec": 20,
+          "state": "inactive",
+          "alertState": "Normal",
+          "value": "",
+          "description": "5xx error rate is 4.559933544448725% with total request rate 1.3667548113060428 req/s.",
+          "lastEvaluation": "2026-12-18T04:53:40Z"
+        },
+        {
+          "elapsedSec": 21,
+          "state": "inactive",
+          "alertState": "Normal",
+          "value": "",
+          "description": "5xx error rate is 4.559933544448725% with total request rate 1.3667548113060428 req/s.",
+          "lastEvaluation": "2026-12-18T04:53:40Z"
+        },
+        {
+          "elapsedSec": 30,
+          "state": "pending",
+          "alertState": "Pending",
+          "value": "1e+00",
+          "description": "5xx error rate is 6.3719377595940205% with total request rate 1.4314640764132553 req/s.",
+          "lastEvaluation": "2026-12-18T04:53:50Z"
+        },
+        {
+          "elapsedSec": 31,
+          "state": "pending",
+          "alertState": "Pending",
+          "value": "1e+00",
+          "description": "5xx error rate is 6.3719377595940205% with total request rate 1.4314640764132553 req/s.",
+          "lastEvaluation": "2026-12-18T04:53:50Z"
+        },
+        {
+          "elapsedSec": 40,
+          "state": "pending",
+          "alertState": "Pending",
+          "value": "1e+00",
+          "description": "5xx error rate is 13.461114332263573% with total request rate 1.647789948245614 req/s.",
+          "lastEvaluation": "2026-12-18T04:54:00Z"
+        },
+        {
+          "elapsedSec": 41,
+          "state": "pending",
+          "alertState": "Pending",
+          "value": "1e+00",
+          "description": "5xx error rate is 13.461114332263573% with total request rate 1.647789948245614 req/s.",
+          "lastEvaluation": "2026-12-18T04:54:00Z"
+        },
+        {
+          "elapsedSec": 50,
+          "state": "pending",
+          "alertState": "Pending",
+          "value": "1e+00",
+          "description": "5xx error rate is 16.2744836979938% with total request rate 1.7880128012154568 req/s.",
+          "lastEvaluation": "2026-12-18T04:54:10Z"
+        },
+        {
+          "elapsedSec": 51,
+          "state": "pending",
+          "alertState": "Pending",
+          "value": "1e+00",
+          "description": "5xx error rate is 16.2744836979938% with total request rate 1.7880128012154568 req/s.",
+          "lastEvaluation": "2026-12-18T04:54:10Z"
+        },
+        {
+          "elapsedSec": 60,
+          "state": "pending",
+          "alertState": "Pending",
+          "value": "1e+00",
+          "description": "5xx error rate is 18.777440341018398% with total request rate 1.8889345358789127 req/s.",
+          "lastEvaluation": "2026-12-18T04:54:20Z"
+        },
+        {
+          "elapsedSec": 61,
+          "state": "pending",
+          "alertState": "Pending",
+          "value": "1e+00",
+          "description": "5xx error rate is 18.777440341018398% with total request rate 1.8889345358789127 req/s.",
+          "lastEvaluation": "2026-12-18T04:54:20Z"
+        },
+        {
+          "elapsedSec": 70,
+          "state": "pending",
+          "alertState": "Pending",
+          "value": "1e+00",
+          "description": "5xx error rate is 20.565768288165444% with total request rate 2.037208382808874 req/s.",
+          "lastEvaluation": "2026-12-18T04:54:30Z"
+        },
+        {
+          "elapsedSec": 71,
+          "state": "pending",
+          "alertState": "Pending",
+          "value": "1e+00",
+          "description": "5xx error rate is 20.565768288165444% with total request rate 2.037208382808874 req/s.",
+          "lastEvaluation": "2026-12-18T04:54:30Z"
+        },
+        {
+          "elapsedSec": 80,
+          "state": "pending",
+          "alertState": "Pending",
+          "value": "1e+00",
+          "description": "5xx error rate is 22.37327144902312% with total request rate 2.178328730827068 req/s.",
+          "lastEvaluation": "2026-12-18T04:54:40Z"
+        },
+        {
+          "elapsedSec": 81,
+          "state": "pending",
+          "alertState": "Pending",
+          "value": "1e+00",
+          "description": "5xx error rate is 22.37327144902312% with total request rate 2.178328730827068 req/s.",
+          "lastEvaluation": "2026-12-18T04:54:40Z"
+        },
+        {
+          "elapsedSec": 90,
+          "state": "pending",
+          "alertState": "Pending",
+          "value": "1e+00",
+          "description": "5xx error rate is 24.21872981967196% with total request rate 2.2793518519632414 req/s.",
+          "lastEvaluation": "2026-12-18T04:54:50Z"
+        },
+        {
+          "elapsedSec": 91,
+          "state": "pending",
+          "alertState": "Pending",
+          "value": "1e+00",
+          "description": "5xx error rate is 24.21872981967196% with total request rate 2.2793518519632414 req/s.",
+          "lastEvaluation": "2026-12-18T04:54:50Z"
+        },
+        {
+          "elapsedSec": 100,
+          "state": "pending",
+          "alertState": "Pending",
+          "value": "1e+00",
+          "description": "5xx error rate is 25.26160583442694% with total request rate 2.423040530994152 req/s.",
+          "lastEvaluation": "2026-12-18T04:55:00Z"
+        },
+        {
+          "elapsedSec": 101,
+          "state": "pending",
+          "alertState": "Pending",
+          "value": "1e+00",
+          "description": "5xx error rate is 25.26160583442694% with total request rate 2.423040530994152 req/s.",
+          "lastEvaluation": "2026-12-18T04:55:00Z"
+        },
+        {
+          "elapsedSec": 110,
+          "state": "pending",
+          "alertState": "Pending",
+          "value": "1e+00",
+          "description": "5xx error rate is 26.31569594590578% with total request rate 2.5533432556762277 req/s.",
+          "lastEvaluation": "2026-12-18T04:55:10Z"
+        },
+        {
+          "elapsedSec": 111,
+          "state": "pending",
+          "alertState": "Pending",
+          "value": "1e+00",
+          "description": "5xx error rate is 26.31569594590578% with total request rate 2.5533432556762277 req/s.",
+          "lastEvaluation": "2026-12-18T04:55:10Z"
+        },
+        {
+          "elapsedSec": 120,
+          "state": "pending",
+          "alertState": "Pending",
+          "value": "1e+00",
+          "description": "5xx error rate is 27.67260764346583% with total request rate 2.658155135746774 req/s.",
+          "lastEvaluation": "2026-12-18T04:55:20Z"
+        },
+        {
+          "elapsedSec": 130,
+          "state": "pending",
+          "alertState": "Pending",
+          "value": "1e+00",
+          "description": "5xx error rate is 28.504668068520218% with total request rate 2.8067063940077466 req/s.",
+          "lastEvaluation": "2026-12-18T04:55:30Z"
+        },
+        {
+          "elapsedSec": 131,
+          "state": "pending",
+          "alertState": "Pending",
+          "value": "1e+00",
+          "description": "5xx error rate is 28.504668068520218% with total request rate 2.8067063940077466 req/s.",
+          "lastEvaluation": "2026-12-18T04:55:30Z"
+        },
+        {
+          "elapsedSec": 140,
+          "state": "pending",
+          "alertState": "Pending",
+          "value": "1e+00",
+          "description": "5xx error rate is 29.450045954519034% with total request rate 2.9365337857817946 req/s.",
+          "lastEvaluation": "2026-12-18T04:55:40Z"
+        },
+        {
+          "elapsedSec": 141,
+          "state": "pending",
+          "alertState": "Pending",
+          "value": "1e+00",
+          "description": "5xx error rate is 29.450045954519034% with total request rate 2.9365337857817946 req/s.",
+          "lastEvaluation": "2026-12-18T04:55:40Z"
+        },
+        {
+          "elapsedSec": 150,
+          "state": "firing",
+          "alertState": "Alerting",
+          "value": "1e+00",
+          "description": "5xx error rate is 30.487539191420975% with total request rate 3.045755761562998 req/s.",
+          "lastEvaluation": "2026-12-18T04:55:50Z"
+        }
+      ]
+    }
+  ],
+  "promqlQueries": {
+    "query1_http_request_rate": {
+      "query": "sum(rate(http_requests_total[5m]))",
+      "status": "success",
+      "result": [
+        {
+          "metric": {},
+          "value": [
+            1797569581.768,
+            "0.9352100712962962"
+          ]
+        }
+      ]
+    },
+    "query2_http_requests_by_status": {
+      "query": "sum by (status_code) (http_requests_total)",
+      "status": "success",
+      "result": [
+        {
+          "metric": {
+            "status_code": "200"
+          },
+          "value": [
+            1797569581.772,
+            "625"
+          ]
+        },
+        {
+          "metric": {
+            "status_code": "201"
+          },
+          "value": [
+            1797569581.772,
+            "37"
+          ]
+        },
+        {
+          "metric": {
+            "status_code": "500"
+          },
+          "value": [
+            1797569581.772,
+            "1"
+          ]
+        }
+      ]
+    },
+    "query3_bookstore_container_cpu": {
+      "query": "sum(rate(container_cpu_usage_seconds_total{namespace=\"bookstore\", container!=\"\", container!=\"POD\"}[5m]))",
+      "status": "success",
+      "result": [
+        {
+          "metric": {},
+          "value": [
+            1797569581.778,
+            "0.027512057019768357"
+          ]
+        }
+      ]
+    },
+    "query4_backend_pod_readiness": {
+      "query": "sum(kube_pod_status_ready{namespace=\"bookstore\", pod=~\"backend-.*\", condition=\"true\"})",
+      "status": "success",
+      "result": [
+        {
+          "metric": {},
+          "value": [
+            1797569581.782,
+            "2"
+          ]
+        }
+      ]
+    },
+    "query2_http_requests_by_status_with_5xx": {
+      "query": "sum by (status_code) (http_requests_total)",
+      "result": [
+        {
+          "metric": {
+            "status_code": "200"
+          },
+          "value": [
+            1797569791.649,
+            "1103"
+          ]
+        },
+        {
+          "metric": {
+            "status_code": "201"
+          },
+          "value": [
+            1797569791.649,
+            "54"
+          ]
+        },
+        {
+          "metric": {
+            "status_code": "500"
+          },
+          "value": [
+            1797569791.649,
+            "289"
+          ]
+        }
+      ]
+    }
+  },
+  "alertLifecycle": [
+    {
+      "elapsedSec": 0,
+      "state": "inactive",
+      "alertState": "Normal",
+      "value": "",
+      "description": "5xx error rate is 0% with total request rate 1.2072665257038713 req/s.",
+      "lastEvaluation": "2026-12-18T04:53:20Z"
+    },
+    {
+      "elapsedSec": 1,
+      "state": "inactive",
+      "alertState": "Normal",
+      "value": "",
+      "description": "5xx error rate is 0% with total request rate 1.2072665257038713 req/s.",
+      "lastEvaluation": "2026-12-18T04:53:20Z"
+    },
+    {
+      "elapsedSec": 10,
+      "state": "inactive",
+      "alertState": "Normal",
+      "value": "",
+      "description": "5xx error rate is 0% with total request rate 1.1974447338416847 req/s.",
+      "lastEvaluation": "2026-12-18T04:53:30Z"
+    },
+    {
+      "elapsedSec": 11,
+      "state": "inactive",
+      "alertState": "Normal",
+      "value": "",
+      "description": "5xx error rate is 0% with total request rate 1.1974447338416847 req/s.",
+      "lastEvaluation": "2026-12-18T04:53:30Z"
+    },
+    {
+      "elapsedSec": 20,
+      "state": "inactive",
+      "alertState": "Normal",
+      "value": "",
+      "description": "5xx error rate is 4.559933544448725% with total request rate 1.3667548113060428 req/s.",
+      "lastEvaluation": "2026-12-18T04:53:40Z"
+    },
+    {
+      "elapsedSec": 21,
+      "state": "inactive",
+      "alertState": "Normal",
+      "value": "",
+      "description": "5xx error rate is 4.559933544448725% with total request rate 1.3667548113060428 req/s.",
+      "lastEvaluation": "2026-12-18T04:53:40Z"
+    },
+    {
+      "elapsedSec": 30,
+      "state": "pending",
+      "alertState": "Pending",
+      "value": "1e+00",
+      "description": "5xx error rate is 6.3719377595940205% with total request rate 1.4314640764132553 req/s.",
+      "lastEvaluation": "2026-12-18T04:53:50Z"
+    },
+    {
+      "elapsedSec": 31,
+      "state": "pending",
+      "alertState": "Pending",
+      "value": "1e+00",
+      "description": "5xx error rate is 6.3719377595940205% with total request rate 1.4314640764132553 req/s.",
+      "lastEvaluation": "2026-12-18T04:53:50Z"
+    },
+    {
+      "elapsedSec": 40,
+      "state": "pending",
+      "alertState": "Pending",
+      "value": "1e+00",
+      "description": "5xx error rate is 13.461114332263573% with total request rate 1.647789948245614 req/s.",
+      "lastEvaluation": "2026-12-18T04:54:00Z"
+    },
+    {
+      "elapsedSec": 41,
+      "state": "pending",
+      "alertState": "Pending",
+      "value": "1e+00",
+      "description": "5xx error rate is 13.461114332263573% with total request rate 1.647789948245614 req/s.",
+      "lastEvaluation": "2026-12-18T04:54:00Z"
+    },
+    {
+      "elapsedSec": 50,
+      "state": "pending",
+      "alertState": "Pending",
+      "value": "1e+00",
+      "description": "5xx error rate is 16.2744836979938% with total request rate 1.7880128012154568 req/s.",
+      "lastEvaluation": "2026-12-18T04:54:10Z"
+    },
+    {
+      "elapsedSec": 51,
+      "state": "pending",
+      "alertState": "Pending",
+      "value": "1e+00",
+      "description": "5xx error rate is 16.2744836979938% with total request rate 1.7880128012154568 req/s.",
+      "lastEvaluation": "2026-12-18T04:54:10Z"
+    },
+    {
+      "elapsedSec": 60,
+      "state": "pending",
+      "alertState": "Pending",
+      "value": "1e+00",
+      "description": "5xx error rate is 18.777440341018398% with total request rate 1.8889345358789127 req/s.",
+      "lastEvaluation": "2026-12-18T04:54:20Z"
+    },
+    {
+      "elapsedSec": 61,
+      "state": "pending",
+      "alertState": "Pending",
+      "value": "1e+00",
+      "description": "5xx error rate is 18.777440341018398% with total request rate 1.8889345358789127 req/s.",
+      "lastEvaluation": "2026-12-18T04:54:20Z"
+    },
+    {
+      "elapsedSec": 70,
+      "state": "pending",
+      "alertState": "Pending",
+      "value": "1e+00",
+      "description": "5xx error rate is 20.565768288165444% with total request rate 2.037208382808874 req/s.",
+      "lastEvaluation": "2026-12-18T04:54:30Z"
+    },
+    {
+      "elapsedSec": 71,
+      "state": "pending",
+      "alertState": "Pending",
+      "value": "1e+00",
+      "description": "5xx error rate is 20.565768288165444% with total request rate 2.037208382808874 req/s.",
+      "lastEvaluation": "2026-12-18T04:54:30Z"
+    },
+    {
+      "elapsedSec": 80,
+      "state": "pending",
+      "alertState": "Pending",
+      "value": "1e+00",
+      "description": "5xx error rate is 22.37327144902312% with total request rate 2.178328730827068 req/s.",
+      "lastEvaluation": "2026-12-18T04:54:40Z"
+    },
+    {
+      "elapsedSec": 81,
+      "state": "pending",
+      "alertState": "Pending",
+      "value": "1e+00",
+      "description": "5xx error rate is 22.37327144902312% with total request rate 2.178328730827068 req/s.",
+      "lastEvaluation": "2026-12-18T04:54:40Z"
+    },
+    {
+      "elapsedSec": 90,
+      "state": "pending",
+      "alertState": "Pending",
+      "value": "1e+00",
+      "description": "5xx error rate is 24.21872981967196% with total request rate 2.2793518519632414 req/s.",
+      "lastEvaluation": "2026-12-18T04:54:50Z"
+    },
+    {
+      "elapsedSec": 91,
+      "state": "pending",
+      "alertState": "Pending",
+      "value": "1e+00",
+      "description": "5xx error rate is 24.21872981967196% with total request rate 2.2793518519632414 req/s.",
+      "lastEvaluation": "2026-12-18T04:54:50Z"
+    },
+    {
+      "elapsedSec": 100,
+      "state": "pending",
+      "alertState": "Pending",
+      "value": "1e+00",
+      "description": "5xx error rate is 25.26160583442694% with total request rate 2.423040530994152 req/s.",
+      "lastEvaluation": "2026-12-18T04:55:00Z"
+    },
+    {
+      "elapsedSec": 101,
+      "state": "pending",
+      "alertState": "Pending",
+      "value": "1e+00",
+      "description": "5xx error rate is 25.26160583442694% with total request rate 2.423040530994152 req/s.",
+      "lastEvaluation": "2026-12-18T04:55:00Z"
+    },
+    {
+      "elapsedSec": 110,
+      "state": "pending",
+      "alertState": "Pending",
+      "value": "1e+00",
+      "description": "5xx error rate is 26.31569594590578% with total request rate 2.5533432556762277 req/s.",
+      "lastEvaluation": "2026-12-18T04:55:10Z"
+    },
+    {
+      "elapsedSec": 111,
+      "state": "pending",
+      "alertState": "Pending",
+      "value": "1e+00",
+      "description": "5xx error rate is 26.31569594590578% with total request rate 2.5533432556762277 req/s.",
+      "lastEvaluation": "2026-12-18T04:55:10Z"
+    },
+    {
+      "elapsedSec": 120,
+      "state": "pending",
+      "alertState": "Pending",
+      "value": "1e+00",
+      "description": "5xx error rate is 27.67260764346583% with total request rate 2.658155135746774 req/s.",
+      "lastEvaluation": "2026-12-18T04:55:20Z"
+    },
+    {
+      "elapsedSec": 130,
+      "state": "pending",
+      "alertState": "Pending",
+      "value": "1e+00",
+      "description": "5xx error rate is 28.504668068520218% with total request rate 2.8067063940077466 req/s.",
+      "lastEvaluation": "2026-12-18T04:55:30Z"
+    },
+    {
+      "elapsedSec": 131,
+      "state": "pending",
+      "alertState": "Pending",
+      "value": "1e+00",
+      "description": "5xx error rate is 28.504668068520218% with total request rate 2.8067063940077466 req/s.",
+      "lastEvaluation": "2026-12-18T04:55:30Z"
+    },
+    {
+      "elapsedSec": 140,
+      "state": "pending",
+      "alertState": "Pending",
+      "value": "1e+00",
+      "description": "5xx error rate is 29.450045954519034% with total request rate 2.9365337857817946 req/s.",
+      "lastEvaluation": "2026-12-18T04:55:40Z"
+    },
+    {
+      "elapsedSec": 141,
+      "state": "pending",
+      "alertState": "Pending",
+      "value": "1e+00",
+      "description": "5xx error rate is 29.450045954519034% with total request rate 2.9365337857817946 req/s.",
+      "lastEvaluation": "2026-12-18T04:55:40Z"
+    },
+    {
+      "elapsedSec": 150,
+      "state": "firing",
+      "alertState": "Alerting",
+      "value": "1e+00",
+      "description": "5xx error rate is 30.487539191420975% with total request rate 3.045755761562998 req/s.",
+      "lastEvaluation": "2026-12-18T04:55:50Z"
+    }
+  ],
+  "k8sSnapshot": {
+    "bookstore": "NAME                            READY   STATUS    RESTARTS        AGE     IP            NODE                      NOMINATED NODE   READINESS GATES\npod/backend-675755bd7d-kc6l4    1/1     Running   6 (4m24s ago)   35m     10.244.0.6    bookstore-control-plane   <none>           <none>\npod/backend-675755bd7d-p8b2x    1/1     Running   4 (33m ago)     35m     10.244.0.7    bookstore-control-plane   <none>           <none>\npod/db-7b6b6cdb9c-9nqr2         1/1     Running   0               4m27s   10.244.0.18   bookstore-control-plane   <none>           <none>\npod/frontend-74bdf7bd98-2x8bp   1/1     Running   0               35m     10.244.0.9    bookstore-control-plane   <none>           <none>\npod/frontend-74bdf7bd98-wxbng   1/1     Running   0               35m     10.244.0.8    bookstore-control-plane   <none>           <none>\n\nNAME               TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE   SELECTOR\nservice/backend    ClusterIP   10.96.83.252    <none>        3000/TCP       35m   app=backend\nservice/db         ClusterIP   10.96.225.160   <none>        5432/TCP       35m   app=db\nservice/frontend   NodePort    10.96.209.157   <none>        80:30080/TCP   35m   app=frontend\n\nNAME                                 STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE   VOLUMEMODE\npersistentvolumeclaim/postgres-pvc   Bound    pvc-dc6e3c8d-fb42-41c9-a827-1da852069211   1Gi        RWO            standard       <unset>                 35m   Filesystem\n\nNAME                                          CLASS   HOSTS             ADDRESS     PORTS   AGE\ningress.networking.k8s.io/bookstore-ingress   nginx   bookstore.local   localhost   80      35m\n\nNAME                                              REFERENCE            TARGETS              MINPODS   MAXPODS   REPLICAS   AGE\nhorizontalpodautoscaler.autoscaling/backend-hpa   Deployment/backend   cpu: <unknown>/70%   2         5         2          35m",
+    "monitoring": "NAME                                                      READY   STATUS    RESTARTS   AGE   IP            NODE                      NOMINATED NODE   READINESS GATES\npod/monitoring-grafana-6ff458794f-q2722                   3/3     Running   0          28m   10.244.0.14   bookstore-control-plane   <none>           <none>\npod/monitoring-kube-prometheus-operator-9c7867796-ltnc8   1/1     Running   0          28m   10.244.0.13   bookstore-control-plane   <none>           <none>\npod/monitoring-kube-state-metrics-6d7b8d476c-mhdqg        1/1     Running   0          28m   10.244.0.15   bookstore-control-plane   <none>           <none>\npod/prometheus-monitoring-kube-prometheus-prometheus-0    2/2     Running   0          21m   10.244.0.16   bookstore-control-plane   <none>           <none>\n\nNAME                                            TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)                         AGE   SELECTOR\nservice/monitoring-grafana                      NodePort    10.96.157.152   <none>        80:30300/TCP                    28m   app.kubernetes.io/instance=monitoring,app.kubernetes.io/name=grafana\nservice/monitoring-kube-prometheus-operator     ClusterIP   10.96.177.21    <none>        8080/TCP                        28m   app=kube-prometheus-stack-operator,release=monitoring\nservice/monitoring-kube-prometheus-prometheus   NodePort    10.96.179.131   <none>        9090:30090/TCP,8080:31928/TCP   28m   app.kubernetes.io/name=prometheus,operator.prometheus.io/name=monitoring-kube-prometheus-prometheus\nservice/monitoring-kube-state-metrics           ClusterIP   10.96.4.90      <none>        8080/TCP                        28m   app.kubernetes.io/instance=monitoring,app.kubernetes.io/name=kube-state-metrics\nservice/prometheus-operated                     ClusterIP   None            <none>        9090/TCP                        21m   app.kubernetes.io/name=prometheus",
+    "ingressNginx": "NAME                                            READY   STATUS    RESTARTS   AGE   IP            NODE                      NOMINATED NODE   READINESS GATES\npod/ingress-nginx-controller-76f9746865-rjqhj   1/1     Running   0          32m   10.244.0.17   bookstore-control-plane   <none>           <none>\n\nNAME                                         TYPE           CLUSTER-IP      EXTERNAL-IP   PORT(S)                      AGE   SELECTOR\nservice/ingress-nginx-controller             LoadBalancer   10.96.174.197   <pending>     80:30647/TCP,443:32455/TCP   32m   app.kubernetes.io/component=controller,app.kubernetes.io/instance=ingress-nginx,app.kubernetes.io/name=ingress-nginx\nservice/ingress-nginx-controller-admission   ClusterIP      10.96.200.212   <none>        443/TCP                      32m   app.kubernetes.io/component=controller,app.kubernetes.io/instance=ingress-nginx,app.kubernetes.io/name=ingress-nginx"
+  }
+}
