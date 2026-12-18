@@ -1,0 +1,42 @@
+prometheus:
+  service:
+    type: NodePort
+    nodePort: 30090
+  prometheusSpec:
+    retention: 6h
+    scrapeInterval: 15s
+    evaluationInterval: 15s
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    additionalScrapeConfigs:
+      - job_name: bookstore-backend
+        metrics_path: /metrics
+        static_configs:
+          - targets:
+              - backend.bookstore.svc.cluster.local:3000
+            labels:
+              namespace: bookstore
+              service: backend
+
+grafana:
+  adminUser: admin
+  adminPassword: admin
+  service:
+    type: NodePort
+    nodePort: 30300
+
+kube-state-metrics:
+  enabled: true
+
+nodeExporter:
+  enabled: true
+
+# Disable control-plane components that are unreachable or noisy inside Minikube
+kubeEtcd:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeProxy:
+  enabled: false

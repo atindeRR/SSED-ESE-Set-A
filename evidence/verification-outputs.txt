@@ -1,0 +1,143 @@
+=== KUBERNETES BOOKSTORE RESOURCES ===
+NAME                            READY   STATUS    RESTARTS   AGE
+pod/backend-57565444df-b6g5v    1/1     Running   0          16m
+pod/frontend-7d9f9777cf-ltk4p   1/1     Running   0          16m
+pod/postgres-768894d4d5-sd44b   1/1     Running   0          16m
+
+NAME               TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE
+service/backend    ClusterIP   10.107.237.60    <none>        3000/TCP       16m
+service/frontend   NodePort    10.105.41.234    <none>        80:30080/TCP   16m
+service/postgres   ClusterIP   10.102.128.133   <none>        5432/TCP       16m
+
+NAME                                 STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/postgres-pvc   Bound    pvc-b291df34-e441-4dfd-a3b4-56fefe029fd1   1Gi        RWO            standard       <unset>                 16m
+
+NAME                                          CLASS   HOSTS   ADDRESS        PORTS   AGE
+ingress.networking.k8s.io/bookstore-ingress   nginx   *       192.168.49.2   80      14m
+
+NAME                                              REFERENCE            TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/backend-hpa   Deployment/backend   cpu: 16%/70%   1         3         1          16m
+
+=== KUBERNETES MONITORING RESOURCES ===
+NAME                                                         READY   STATUS    RESTARTS   AGE
+pod/alertmanager-monitoring-kube-prometheus-alertmanager-0   2/2     Running   0          9m36s
+pod/monitoring-grafana-5c65dff5c9-6lcxq                      3/3     Running   0          11m
+pod/monitoring-kube-prometheus-operator-6b77dd6c5b-vbbbf     1/1     Running   0          11m
+pod/monitoring-kube-state-metrics-ff7ff689b-dj7kx            1/1     Running   0          11m
+pod/monitoring-prometheus-node-exporter-vbxht                1/1     Running   0          11m
+pod/prometheus-monitoring-kube-prometheus-prometheus-0       2/2     Running   0          9m36s
+
+NAME                                              TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)                         AGE
+service/alertmanager-operated                     ClusterIP   None             <none>        9093/TCP,9094/TCP,9094/UDP      9m36s
+service/monitoring-grafana                        NodePort    10.110.8.26      <none>        80:30300/TCP                    11m
+service/monitoring-kube-prometheus-alertmanager   ClusterIP   10.111.212.35    <none>        9093/TCP,8080/TCP               11m
+service/monitoring-kube-prometheus-operator       ClusterIP   10.99.32.95      <none>        443/TCP                         11m
+service/monitoring-kube-prometheus-prometheus     NodePort    10.107.93.50     <none>        9090:30090/TCP,8080:31479/TCP   11m
+service/monitoring-kube-state-metrics             ClusterIP   10.103.210.109   <none>        8080/TCP                        11m
+service/monitoring-prometheus-node-exporter       ClusterIP   10.98.128.221    <none>        9100/TCP                        11m
+service/prometheus-operated                       ClusterIP   None             <none>        9090/TCP                        9m36s
+
+=== API ENDPOINT CHECKS ===
+GET /health: {"status":"ok","database":"connected"}
+GET /api/books: [{"id":1,"title":"The Kubernetes Book","author":"Nigel Poulton","price":"29.99","created_at":"2026-12-18T04:25:16.274Z"},{"id":2,"title":"Designing Data-Intensive Applications","author":"Martin Kleppmann","price":"45.00","created_at":"2026-12-18T04:25:16.274Z"}]
+POST /api/orders: {"message":"Demo order accepted","bookIds":[1],"orderId":"ORD-1797568784256"}
+
+=== METRICS ENDPOINT (http_requests_total) ===
+# HELP http_requests_total Total HTTP requests
+# TYPE http_requests_total counter
+http_requests_total{method="GET",route="/health",status_code="200"} 261
+http_requests_total{method="GET",route="/api/books",status_code="200"} 83
+http_requests_total{method="POST",route="/api/orders",status_code="201"} 7
+http_requests_total{method="GET",route="/metrics",status_code="200"} 24
+http_requests_total{method="GET",route="/api/simulate-error",status_code="500"} 66
+
+=== PROMETHEUS TARGETS ===
+[
+  {
+    "job": "bookstore-backend",
+    "scrapeUrl": "http://backend.bookstore.svc.cluster.local:3000/metrics",
+    "health": "up"
+  },
+  {
+    "job": "kubelet",
+    "scrapeUrl": "https://192.168.49.2:10250/metrics",
+    "health": "up"
+  },
+  {
+    "job": "kubelet",
+    "scrapeUrl": "https://192.168.49.2:10250/metrics/cadvisor",
+    "health": "up"
+  },
+  {
+    "job": "kubelet",
+    "scrapeUrl": "https://192.168.49.2:10250/metrics/probes",
+    "health": "up"
+  },
+  {
+    "job": "kube-state-metrics",
+    "scrapeUrl": "http://10.244.0.12:8080/metrics",
+    "health": "up"
+  }
+]
+
+=== PROMQL QUERIES ===
+Query 1 - HTTP request rate (sum(rate(http_requests_total[5m]))):
+[
+  {
+    "metric": {},
+    "value": [
+      1797568784.371,
+      "0.9081445699096226"
+    ]
+  }
+]
+Query 2 - HTTP requests by status code (sum by (status_code) (http_requests_total)):
+[
+  {
+    "metric": {
+      "status_code": "200"
+    },
+    "value": [
+      1797568784.372,
+      "361"
+    ]
+  },
+  {
+    "metric": {
+      "status_code": "201"
+    },
+    "value": [
+      1797568784.372,
+      "6"
+    ]
+  },
+  {
+    "metric": {
+      "status_code": "500"
+    },
+    "value": [
+      1797568784.372,
+      "66"
+    ]
+  }
+]
+Query 3 - Bookstore container CPU usage (sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))):
+[
+  {
+    "metric": {},
+    "value": [
+      1797568784.373,
+      "0.03096796662727409"
+    ]
+  }
+]
+Panel 4 - Backend pod readiness (sum(kube_pod_status_ready{namespace="bookstore", condition="true", pod=~"backend-.*"})):
+[
+  {
+    "metric": {},
+    "value": [
+      1797568784.374,
+      "1"
+    ]
+  }
+]

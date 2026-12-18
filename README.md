@@ -213,3 +213,95 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+# Solution & Verification Documentation
+
+## 1. Container Images (Docker Hub)
+
+| Component | Dockerfile | Image Tag | Docker Hub URL |
+|---|---|---|---|
+| Backend (Node.js/Express) | `backend/Dockerfile` | `arnav9023/bookstore-backend:1.0.0` | https://hub.docker.com/r/arnav9023/bookstore-backend |
+| Frontend (React/Vite + Nginx) | `frontend/Dockerfile` | `arnav9023/bookstore-frontend:1.0.0` | https://hub.docker.com/r/arnav9023/bookstore-frontend |
+
+Build and push commands:
+```bash
+docker build -t arnav9023/bookstore-backend:1.0.0 ./backend
+docker build -t arnav9023/bookstore-frontend:1.0.0 ./frontend
+docker push arnav9023/bookstore-backend:1.0.0
+docker push arnav9023/bookstore-frontend:1.0.0
+```
+
+## 2. Kubernetes Deployment (`bookstore` Namespace)
+
+Manifests in `k8s/`:
+- `k8s/00-namespace.yaml`: `bookstore` Namespace
+- `k8s/01-configmap.yaml`: `bookstore-config` (`PORT`, `DB_HOST=postgres.bookstore.svc.cluster.local`, `DB_PORT=5432`, `POSTGRES_DB=bookstore`)
+- `k8s/02-secret.yaml`: `bookstore-secret` (`POSTGRES_USER`, `POSTGRES_PASSWORD`)
+- `k8s/03-database-pvc.yaml`: `postgres-pvc` (`1Gi`, `ReadWriteOnce`)
+- `k8s/04-database.yaml`: PostgreSQL 16 Deployment & `ClusterIP` Service (`postgres:5432`)
+- `k8s/05-backend.yaml`: Backend Deployment (`DATABASE_URL` assembled from ConfigMap/Secret, resource requests/limits, `/health` liveness & readiness probes, Prometheus annotations) & `ClusterIP` Service (`backend:3000`)
+- `k8s/06-frontend.yaml`: Frontend Deployment (resource requests/limits, `/` probes) & `NodePort` Service (`frontend:80` -> `30080`)
+- `k8s/07-ingress.yaml`: NGINX Ingress (`bookstore-ingress`) routing `/` to `frontend:80`
+- `k8s/08-hpa.yaml`: HorizontalPodAutoscaler (`backend-hpa`, 1–3 replicas at 70% CPU)
+
+Apply & verify:
+```bash
+minikube addons enable ingress
+minikube addons enable metrics-server
+kubectl apply -f k8s/
+kubectl get pods,svc,pvc,ingress,hpa -n bookstore
+```
+
+## 3. Application & Monitoring URLs (Minikube)
+
+- **Frontend (Ingress):** `http://192.168.49.2/` (or `kubectl port-forward -n bookstore svc/frontend 8080:80` -> `http://localhost:8080/`)
+- **Frontend (NodePort):** `http://192.168.49.2:30080/`
+- **Backend Health / API (via Ingress proxy):** `http://192.168.49.2/health`, `http://192.168.49.2/api/books`, `http://192.168.49.2/api/orders`, `http://192.168.49.2/metrics`
+- **Prometheus UI:** `http://192.168.49.2:30090/` (or `kubectl port-forward -n monitoring svc/monitoring-kube-prometheus-prometheus 9090:9090`)
+- **Grafana UI:** `http://192.168.49.2:30300/` (credentials: `admin` / `admin`, or `kubectl port-forward -n monitoring svc/monitoring-grafana 3000:80`)
+
+Verify catalogue & demo order via CLI:
+```bash
+curl -s http://192.168.49.2/api/books
+curl -s -X POST http://192.168.49.2/api/orders -H "Content-Type: application/json" -d '{"bookIds":[1]}'
+```
+
+## 4. Monitoring, PromQL Queries & Grafana Setup
+
+Prometheus & Grafana stack installed in the `monitoring` Namespace using `monitoring/prometheus-stack-values.yaml` (and standalone scrape reference in `prometheus/prometheus.yml`):
+```bash
+helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+helm repo update
+helm upgrade --install monitoring prometheus-community/kube-prometheus-stack \
+  -n monitoring --create-namespace -f monitoring/prometheus-stack-values.yaml
+```
+
+### PromQL Queries & Interpretations
+1. **HTTP Request Rate:**
+   ```promql
+   sum(rate(http_requests_total[5m]))
+   ```
+   Computes the aggregate per-second rate of HTTP requests across all routes, methods, and status codes over a 5-minute sliding window (observed: `0.908 req/s`).
+2. **HTTP Requests Grouped by Status Code:**
+   ```promql
+   sum by (status_code) (http_requests_total)
+   ```
+   Aggregates cumulative HTTP request counts grouped by HTTP response status code (observed: `200: 361`, `201: 6`, `500: 66`).
+3. **CPU Usage for Containers in `bookstore` Namespace:**
+   ```promql
+   sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+   ```
+   Sums CPU core utilization across all application containers in `bookstore`, excluding empty/pause (`POD`) cgroup entries (observed: `0.031 cores`).
+
+### Grafana Dashboard & Alerting
+- **Dashboard JSON:** `monitoring/grafana-dashboard.json` (**Online Bookstore Monitoring**, 4 panels: HTTP Request Rate Over Time, HTTP Requests Grouped by Status Code, Backend & Bookstore CPU Usage, Backend Pod Readiness & Availability via `kube-state-metrics`).
+- **Alert Rule JSON:** `monitoring/alert-rule.json` (**Bookstore High 5xx Error Rate**).
+  - **5xx Percentage (`A` -> `C`):** `((sum(rate(http_requests_total{status_code=~"5.."}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100`
+  - **Minimum-Traffic Guard (`B` -> `D`):** `sum(rate(http_requests_total[5m]))`
+  - **Condition (`E`):** `$C > 5 && $D > 0.1` with evaluation interval `30s` and `for: 2m`. Requiring `total_rate > 0.1 req/s` prevents false positives during idle periods when only 15s Prometheus `/metrics` scrapes (`~0.067 req/s`) occur, while `or vector(0)` prevents `NoData` when zero 5xx responses have occurred.
+  - **Controlled Test:** Triggered `GET /api/simulate-error` alongside `GET /api/books` for ~165s; rule progressed `Normal` -> `Pending` (`12.4%`–`22.2%`) -> `Alerting` (`24.34%` 5xx at `0.85 req/s`).
+
+Full recorded CLI & API verification outputs are stored in `evidence/verification-outputs.txt`.
+
