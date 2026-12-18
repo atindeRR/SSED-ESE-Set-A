@@ -88,6 +88,17 @@ Run `./scripts/test-alert.sh` on the lab cluster with the frontend forward activ
 
 After the test, PostgreSQL reported zero remaining test triggers and the catalogue returned HTTP 200. [Cleanup check](evidence/test-cleanup.txt) · [Post-test catalogue](evidence/post-test-catalogue.txt)
 
+## Screenshots for the submission document
+
+| Verification | Screenshots |
+|---|---|
+| Q1 image tagging and push | [Live registry tags and saved push digests](evidence/terminal-registry.png) |
+| Q1 Kubernetes deployment | [Running/Ready Pods, Services and Bound PVC](evidence/terminal-cluster.png) |
+| Q1 application connectivity and demo order | [NodePort catalogue and HTTP 201](evidence/terminal-app.png) · [Browser catalogue](evidence/catalogue.png) · [Browser order confirmation](evidence/demo-order.png) |
+| Q2 instrumentation and scraping | [Backend metrics endpoint](evidence/terminal-metrics.png) · [Prometheus targets UP](evidence/prometheus-targets.png) |
+| Q2 PromQL results | [Request rate](evidence/query-1.png) · [Counts by status](evidence/query-2.png) · [Namespace CPU](evidence/query-3.png) |
+| Q2 dashboard and alert | [Dashboard with live data](evidence/grafana-dashboard.png) · [5xx rule and Firing status](evidence/grafana-alert.png) |
+
 ## Submission
 
 The [student fork](https://github.com/avinash9-7/SSED-ESE-Set-A) is the repository destination. The completed work and evidence were verified locally. Upload the submission commit to the fork, then open the mandatory PR to the instructor's original repository. Include the student's name, university roll number, deployment details, application access URL and task summary in its description. Submit the fork URL, PR URL, project files, README and evidence on Moodle. A PR URL can be recorded here after creation.
