@@ -3,4 +3,7 @@ main{max-width:1000px;margin:auto;padding:32px}header{padding:24px;border-radius
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:24px}
 article{background:white;border:1px solid #e3e7ef;border-radius:12px;padding:20px}
 button{display:block;margin-top:18px;padding:10px 14px;border:0;border-radius:8px;background:#2563eb;color:white;cursor:pointer}
+.notice{margin-top:16px;padding:12px 16px;border-radius:10px;font-weight:500}
+.notice.success{background:#dcfce7;border:1px solid #86efac;color:#166534}
+.notice.error{background:#fee2e2;border:1px solid #fca5a5;color:#991b1b}
 footer{margin-top:30px;color:#667085}

@@ -1,3 +1,108 @@
+# Online Bookstore — Kubernetes Deployment & Monitoring Solution (SSED AI316B — Set A)
+
+## Solution Overview
+
+This repository contains the containerized **Online Bookstore** full-stack application (`React + Vite` frontend, `Node.js/Express` REST API backend, `PostgreSQL 16` database), deployed on a **Kind** Kubernetes cluster (`kind-bookstore`) and monitored end-to-end with **Prometheus**, **kubelet cAdvisor**, **kube-state-metrics**, and **Grafana**.
+
+### Application & Monitoring URLs
+
+| Component | Access URL (Local Kind Cluster) | Kubernetes Service / Port |
+|---|---|---|
+| **Online Bookstore Frontend** | `http://localhost:8089` (port-forward) / NodePort `30080` | `frontend.bookstore.svc.cluster.local:80` |
+| **Backend REST API** (`/api/books`, `/api/orders`, `/health`, `/metrics`) | Proxied via Frontend Nginx (`/api/*`, `/metrics`) | `backend.bookstore.svc.cluster.local:3000` (`ClusterIP`) |
+| **PostgreSQL Database** | Internal Cluster DNS only | `postgres.bookstore.svc.cluster.local:5432` (`ClusterIP`) |
+| **Prometheus UI** | `http://localhost:9091` | `prometheus.monitoring.svc.cluster.local:9090` (`NodePort 30090`) |
+| **Grafana UI** (`admin` / `admin`) | `http://localhost:3000` | `grafana.monitoring.svc.cluster.local:3000` (`NodePort 30300`) |
+
+---
+
+## Q1 — Containerization & Kubernetes Deployment
+
+### Container Images & Registry
+- **Backend (`backend/Dockerfile`)**: Single-stage optimized `node:20-alpine` production image running as non-root `USER node`, exposing port `3000`. Receives `DATABASE_URL` via Kubernetes environment variables built from `ConfigMap` + `Secret`.
+- **Frontend (`frontend/Dockerfile`)**: Multi-stage build (`node:20-alpine` Vite builder → `nginx:1.27-alpine` static server) with `nginx.conf` proxying `/api/` and `/metrics` to `http://backend:3000`.
+- **Tagged & Pushed Images (`localhost:5000` local registry / `ssed-registry`):**
+  - `localhost:5000/bookstore-backend:1.0.0` (and `:latest`)
+  - `localhost:5000/bookstore-frontend:1.0.0` (and `:latest`)
+
+### Kubernetes Manifests (`k8s/`)
+- `k8s/00-namespace.yaml` — `bookstore` Namespace
+- `k8s/01-configmap.yaml` — `bookstore-config` (`DB_HOST`, `DB_PORT`, `DB_NAME`, `POSTGRES_DB`, `PORT`, `PGDATA`)
+- `k8s/02-secret.yaml` — `bookstore-secret` (`POSTGRES_USER`, `POSTGRES_PASSWORD`)
+- `k8s/03-database-pvc.yaml` — `postgres-pvc` (`1Gi`, `ReadWriteOnce`, `Bound`)
+- `k8s/04-database.yaml` — PostgreSQL 16 Deployment + `ClusterIP` Service (`postgres`)
+- `k8s/05-backend.yaml` — Backend Deployment (2 replicas, CPU/memory requests & limits, `/health` liveness & readiness probes, Prometheus scrape annotations) + `ClusterIP` Service (`backend`)
+- `k8s/06-frontend.yaml` — Frontend Deployment (2 replicas, CPU/memory requests & limits, HTTP probes) + `NodePort` Service (`frontend`, `30080`)
+- `k8s/07-ingress.yaml` — Standard `networking.k8s.io/v1` Ingress (`bookstore-ingress`)
+- `k8s/08-hpa.yaml` — `HorizontalPodAutoscaler` (`backend-hpa`, 2–5 replicas at 75% CPU)
+
+### Quick Reproduction Steps
+```bash
+# 1. Build, tag, and push images
+docker build -t localhost:5000/bookstore-backend:1.0.0 ./backend
+docker build -t localhost:5000/bookstore-frontend:1.0.0 ./frontend
+docker push localhost:5000/bookstore-backend:1.0.0
+docker push localhost:5000/bookstore-frontend:1.0.0
+
+# 2. Deploy Bookstore application to Kubernetes
+kubectl apply -f k8s/
+kubectl get all,pvc,cm,secret,ingress,hpa -n bookstore
+
+# 3. Deploy Prometheus, kube-state-metrics, and Grafana
+kubectl create namespace monitoring --dry-run=client -o yaml | kubectl apply -f -
+kubectl create configmap prometheus-config --from-file=prometheus.yml=prometheus/prometheus.yml -n monitoring --dry-run=client -o yaml | kubectl apply -f -
+kubectl apply -f monitoring/monitoring-stack.yaml
+
+# 4. Port-forward frontend (if Windows port 8080 is occupied)
+kubectl port-forward -n bookstore svc/frontend 8089:80
+```
+
+---
+
+## Q2 — Monitoring, PromQL, Grafana Dashboard & Alerting
+
+### Prometheus Scrape Configuration (`prometheus/prometheus.yml`)
+- `bookstore-backend`: Uses `kubernetes_sd_configs` (`role: endpoints` in `bookstore` namespace) to scrape `/metrics` on every backend Pod replica (`http_requests_total`, `process_cpu_seconds_total`, `process_resident_memory_bytes`, `nodejs_*`).
+- `kubernetes-cadvisor`: Scrapes kubelet cAdvisor via Kubernetes API proxy (`/api/v1/nodes/${1}/proxy/metrics/cadvisor`) for container CPU/memory metrics (`container_cpu_usage_seconds_total`).
+- `kube-state-metrics`: Scrapes `kube-state-metrics.monitoring.svc.cluster.local:8080` for Pod readiness and Deployment replica availability.
+
+### PromQL Queries & Explanations
+1. **HTTP Request Rate:**
+   ```promql
+   sum(rate(http_requests_total[5m]))
+   ```
+   Computes the aggregate per-second rate of HTTP requests across all backend pods over a 5-minute sliding window.
+2. **HTTP Requests Grouped by Status Code:**
+   ```promql
+   sum by (status_code) (http_requests_total)
+   ```
+   Aggregates total HTTP requests grouped by HTTP response `status_code` (`200`, `201`, `500`), enabling immediate visibility into success vs. error counts.
+3. **Container CPU Usage in `bookstore` Namespace:**
+   ```promql
+   sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+   ```
+   Sums CPU core utilization (cores/sec) across all active application containers in the `bookstore` namespace while excluding pause (`POD`) and cgroup-summary entries.
+
+### Grafana Dashboard & Alerting (`monitoring/`)
+- **Dashboard JSON Export:** [`monitoring/online-bookstore-monitoring-dashboard.json`](monitoring/online-bookstore-monitoring-dashboard.json) (**Online Bookstore Monitoring**)
+  - Panel 1: *HTTP Request Rate Over Time* (`sum(rate(http_requests_total[5m]))`)
+  - Panel 2: *HTTP Requests Grouped by Status Code* (`sum by (status_code) (http_requests_total)`)
+  - Panel 3: *Backend & Namespace CPU Usage* (cAdvisor `container_cpu_usage_seconds_total`)
+  - Panel 4: *Backend Pod Availability & Readiness* (`kube_deployment_status_replicas_available` & `kube_pod_status_ready`)
+  - Panel 5: *HTTP 5xx Error Rate (%)* (with 5% red threshold line)
+- **Alert Rule JSON Export:** [`monitoring/bookstore-5xx-alert-rule.json`](monitoring/bookstore-5xx-alert-rule.json)
+  - Rule: **High HTTP 5xx Error Rate (>5% for 2m)**
+  - Query A (5xx %): `((sum(rate(http_requests_total{status_code=~"5.."}[2m])) or vector(0)) / clamp_min(sum(rate(http_requests_total[2m])), 0.001)) * 100`
+  - Query B (Traffic gate): `sum(rate(http_requests_total[2m])) or vector(0)`
+  - Math Condition C: `$A > 5 && $B > 0.05` (`for: 2m`, evaluation interval `10s`)
+  - **False-Alert Prevention:** Combining `clamp_min(..., 0.001)` with a minimum traffic gate (`$B > 0.05` req/s, i.e., ≥ 3 requests/min) and `or vector(0)` prevents division-by-zero and ensures idle periods or isolated single-request blips do not trigger false alerts.
+
+### Artifacts & Evidence
+- **Screenshots:** [`screenshots/`](screenshots/) (`01` through `12`)
+- **Final PDF Report:** [`Online_Bookstore_Kubernetes_Monitoring_Report.pdf`](Online_Bookstore_Kubernetes_Monitoring_Report.pdf)
+
+---
+
 # SET A — ESE Question Paper SSED (AI316B)
 
 ## Task: Deployment of Fullstack Applications in Kubernetes
