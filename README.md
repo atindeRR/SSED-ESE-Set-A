@@ -25,6 +25,12 @@ The images are available in the local Docker Registry v2 on port 5001. The Docke
 
 - Backend: http://localhost:5001/v2/ssed-bookstore-backend/tags/list
 - Frontend: http://localhost:5001/v2/ssed-bookstore-frontend/tags/list
+- Backend image manifest: http://localhost:5001/v2/ssed-bookstore-backend/manifests/1.0.0
+- Frontend image manifest: http://localhost:5001/v2/ssed-bookstore-frontend/manifests/1.0.0
+- Backend image tag: localhost:5001/ssed-bookstore-backend:1.0.0
+- Frontend image tag: localhost:5001/ssed-bookstore-frontend:1.0.0
+
+The registry tag links and service URLs are local to the deployment machine. Docker Desktop builds, registry responses and runtime container IDs are documented in the evidence directory.
 
 Build and publish (start a registry on port 5001 if one does not already exist):
 
@@ -114,10 +120,18 @@ Use the Prometheus targets page, query page, Grafana dashboard and alert rules p
 - [Deployment, PVC, application API and query output](evidence/11-deployment-verification.txt)
 - [Alert evaluation API response](evidence/12-alert-evaluation.json)
 - [Docker image build and push output](evidence/13-image-build-and-push.txt)
+- [Docker Desktop image list](evidence/14-docker-desktop-images.jpg)
+- [Minikube running container](evidence/15-minikube-container.jpg)
+- [Backend registry response](evidence/16-backend-registry.jpg)
+- [Frontend registry response](evidence/17-frontend-registry.jpg)
+- [GitHub pull request screenshot](evidence/18-github-pull-request.jpg)
+- [Browser demo order confirmation](evidence/19-demo-order-confirmation.jpg)
+- [Runtime container IDs, image tags and registry manifests](evidence/20-container-runtime-and-registry.txt)
 
 ## Question paper
 
 The original assignment requirements are preserved in QUESTION-PAPER.md.
+
 
 
 
