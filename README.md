@@ -369,22 +369,24 @@ kubectl apply -f k8s/
 
 ---
 
-## 6. Application Access URLs (Kubernetes)
+## 6. Application Access URLs (Local Minikube Only — Not Public URLs)
 
 **Active access method: `NodePort` (`30080`)** on `service/frontend` (`80:30080/TCP`).
 **Optional Ingress (`k8s/07-ingress.yaml`):** Not enabled in the current cluster (`minikube addons enable ingress` was not run; `NodePort` is the active exposure method).
 
-- **Access from macOS host using Minikube service tunnel:**
+- **Local Minikube service tunnel (macOS Docker driver):**
   ```bash
   minikube service frontend -n bookstore --url
+  # Verified output (ephemeral local tunnel port while command stays open):
+  # http://127.0.0.1:52869  (HTTP/1.1 200 OK on / and /api/books)
   ```
-- **Access via `kubectl port-forward`:**
+- **Local `kubectl port-forward`:**
   ```bash
   kubectl port-forward -n bookstore svc/frontend 8080:80
-  # Open http://localhost:8080
+  # Local URL: http://localhost:8080
   ```
-- **Direct NodePort inside the Minikube node network:**
-  `http://192.168.49.2:30080` *(note: with the Minikube `docker` driver on macOS, `192.168.49.2` is internal to the Docker VM network, so use `minikube service frontend -n bookstore --url` or `kubectl port-forward` from a macOS browser).*
+- **Direct Minikube NodePort (internal Minikube node network only):**
+  `http://192.168.49.2:30080` *(local cluster IP — not a public URL; on macOS Docker driver, use `minikube service frontend -n bookstore --url` or `kubectl port-forward` from a browser).*
 
 ---
 
@@ -518,15 +520,15 @@ kubectl rollout status deployment/grafana -n monitoring --timeout=240s
 kubectl get pods,svc -n monitoring -o wide
 ```
 
-Access UIs from macOS host via Minikube or port-forward:
+Access UIs from macOS host via Minikube or port-forward (**local Minikube URLs only, not public URLs**):
 ```bash
-# Prometheus UI
+# Prometheus UI (internal Minikube NodePort: http://192.168.49.2:30090)
 minikube service prometheus -n monitoring --url
-# or: kubectl port-forward -n monitoring svc/prometheus 9090:9090
+# or: kubectl port-forward -n monitoring svc/prometheus 9090:9090  -> http://localhost:9090
 
-# Grafana UI (user: admin, password from k8s/monitoring/07-grafana.yaml Secret)
+# Grafana UI (internal Minikube NodePort: http://192.168.49.2:30300; user: admin, password from k8s/monitoring/07-grafana.yaml Secret)
 minikube service grafana -n monitoring --url
-# or: kubectl port-forward -n monitoring svc/grafana 3001:3000
+# or: kubectl port-forward -n monitoring svc/grafana 3001:3000      -> http://localhost:3001
 ```
 
 ---
@@ -605,3 +607,20 @@ minikube service grafana -n monitoring --url
   - Sent sustained invalid `POST /api/books` payloads (`price: "bad"`, causing PostgreSQL cast errors -> HTTP `500` in Express) across multiple 15s scrape intervals.
   - Expression reached `24.17%` (`> 5%`), transitioning the rule to `"state": "pending"` (`"alerts": [{"state": "Pending"}]`).
   - After `for: 2m` (expression `26.01%`), Grafana transitioned the rule to `"state": "firing"` (`"alerts": [{"state": "Alerting", "activeAt": "2026-12-18T06:06:30Z", "value": "1e+00"}]`).
+  - **Current steady-state verification:** With normal traffic resumed (`http_requests_total`: `200=1488`, `201=5`, `500=76`, request rate `0.386 req/s`, CPU `0.02175` cores), the alert rule naturally returned to **`Normal`** (`state: "inactive"`, `health: "ok"`), as captured in `screenshots/05-grafana-alert-state.png`.
+
+---
+
+## 6. Submission Summary & Verification Screenshots
+
+- **Student:** Sandeep Pratap Singh | **Reg. No.:** `202501200300002` | **Program:** B.Tech CSE-AI (Section D)
+- **GitHub Fork:** https://github.com/sandeepprataps/SSED-ESE-Set-A
+- **Instructor Repository:** https://github.com/atindeRR/SSED-ESE-Set-A
+- **Pull Request:** https://github.com/atindeRR/SSED-ESE-Set-A/pull/249 (Status: **Open**)
+- **Captured Screenshots (`screenshots/`):**
+  1. [screenshots/01-frontend-bookstore.png](screenshots/01-frontend-bookstore.png) — Live Campus Bookstore React UI showing book catalogue
+  2. [screenshots/02-prometheus-targets.png](screenshots/02-prometheus-targets.png) — Prometheus Targets (`bookstore-backend`, `kube-state-metrics`, `kubernetes-cadvisor`, `prometheus` all `UP`)
+  3. [screenshots/03-prometheus-queries.png](screenshots/03-prometheus-queries.png) — Prometheus Graph executing HTTP request rate, status codes, `bookstore` CPU usage, and pod readiness PromQL queries
+  4. [screenshots/04-grafana-dashboard.png](screenshots/04-grafana-dashboard.png) — Grafana **Online Bookstore Monitoring** dashboard with all 4 panels populated
+  5. [screenshots/05-grafana-alert-state.png](screenshots/05-grafana-alert-state.png) — Grafana **High HTTP 5xx Error Rate** alert rule in its actual current **`Normal`** (`inactive`, `health: ok`) state
+  6. [screenshots/06-kubernetes-pods-pvc.png](screenshots/06-kubernetes-pods-pvc.png) — Terminal output of `kubectl get pods -n bookstore`, `kubectl get pvc -n bookstore`, and `kubectl get pods -n monitoring`
