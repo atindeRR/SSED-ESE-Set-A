@@ -213,3 +213,207 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+
+---
+
+# Complete Implementation, Deployment & Monitoring Documentation
+
+## 1. Project Overview & Architecture
+
+This repository implements the containerized **Online Bookstore** full-stack application (`React + Vite` frontend served by `Nginx`, `Node.js/Express` REST API backend instrumented with `prom-client`, and `PostgreSQL 16` persisted via Kubernetes `PersistentVolumeClaim`) along with full observability (`Prometheus`, `kube-state-metrics`, Kubernetes kubelet/cAdvisor metrics, and `Grafana` dashboarding & alerting).
+
+```text
+Browser / Client (http://localhost:8080)
+        │
+        ▼
+[NodePort 30080] Frontend Service (bookstore/frontend:80)
+        │  Nginx serves React SPA (/) & proxies /api/, /health, /metrics
+        ▼
+[ClusterIP 3000] Backend Service (bookstore/backend:3000)
+        │  Express REST API + prom-client (/metrics)
+        ├────────────────────────────────────┐
+        ▼                                    ▼
+[ClusterIP 5432] PostgreSQL Service     Prometheus (monitoring/prometheus:9090 -> localhost:9090)
+(postgres.bookstore.svc.cluster.local)    ├─ scrapes backend.bookstore.svc.cluster.local:3000/metrics
+        │                                 ├─ scrapes kube-state-metrics.monitoring.svc.cluster.local:8080
+        ▼                                 └─ scrapes kubernetes-cadvisor (/api/v1/nodes/.../proxy/metrics/cadvisor)
+PVC: postgres-pvc (1Gi, standard)            │
+                                             ▼
+                                        Grafana (monitoring/grafana:3000 -> localhost:3000)
+                                          ├─ Dashboard: "Online Bookstore Monitoring" (4 panels)
+                                          └─ Alert Rule: "High HTTP 5xx Error Rate (>5%)" (2m pending)
+```
+
+## 2. Technology Stack
+
+- **Frontend:** React 18, Vite 5, Nginx `1.27-alpine` (multi-stage Docker build)
+- **Backend:** Node.js `20-alpine`, Express 4, `pg`, `cors`, `prom-client`
+- **Database:** PostgreSQL `16-alpine` with `ReadWriteOnce` PVC (`standard` / `rancher.io/local-path`)
+- **Orchestration:** Kubernetes (`kind` cluster `bookstore`, namespaces `bookstore` and `monitoring`)
+- **Monitoring & Alerting:** Prometheus `v2.54.1`, `kube-state-metrics` `v2.13.0`, Kubernetes cAdvisor, Grafana `11.2.2`
+
+## 3. Prerequisites
+
+- Docker Engine / Docker Desktop (authenticated to Docker Hub as `adityamishra1612`)
+- `kubectl` CLI
+- Local Kubernetes cluster (`kind`, `minikube`, or Docker Desktop Kubernetes) with a default `StorageClass`
+
+## 4. Docker Containerization & Registry Images
+
+### Build, Tag & Push Commands
+
+```powershell
+# Build backend image
+docker build -t online-bookstore-backend:1.0.0 -t adityamishra1612/online-bookstore-backend:1.0.0 ./backend
+
+# Build multi-stage frontend image
+docker build -t online-bookstore-frontend:1.0.0 -t adityamishra1612/online-bookstore-frontend:1.0.0 ./frontend
+
+# Push images to Docker Hub (requires prior `docker login`)
+docker push adityamishra1612/online-bookstore-backend:1.0.0
+docker push adityamishra1612/online-bookstore-frontend:1.0.0
+```
+
+### Published Docker Images
+
+- **Backend Image:** `adityamishra1612/online-bookstore-backend:1.0.0` (https://hub.docker.com/r/adityamishra1612/online-bookstore-backend)
+- **Frontend Image:** `adityamishra1612/online-bookstore-frontend:1.0.0` (https://hub.docker.com/r/adityamishra1612/online-bookstore-frontend)
+
+## 5. Kubernetes Deployment (`bookstore` Namespace)
+
+### ConfigMap & Secret Setup
+
+Non-sensitive configuration lives in `k8s/01-configmap.yaml` (`bookstore-config`):
+- `DATABASE_HOST`: `postgres.bookstore.svc.cluster.local`
+- `DATABASE_PORT`: `5432`
+- `DATABASE_NAME`: `bookstore`
+- `APPLICATION_PORT`: `3000`
+
+Database credentials are stored in a Kubernetes `Secret` (`bookstore-secret`) and **never committed to Git**. Create the Secret imperatively before deploying (see `k8s/02-secret.yaml.example`):
+
+```powershell
+kubectl apply -f k8s/00-namespace.yaml
+kubectl create secret generic bookstore-secret `
+  --namespace bookstore `
+  --from-literal=POSTGRES_USER=bookstore `
+  --from-literal=POSTGRES_PASSWORD='<disposable-exam-password>'
+```
+
+### Deploy All Bookstore Manifests
+
+```powershell
+kubectl apply -f k8s/
+kubectl get pods,svc,pvc,deployments -n bookstore
+```
+
+### PostgreSQL PVC Details
+
+- **PVC Name:** `postgres-pvc` (namespace `bookstore`)
+- **Access Mode:** `ReadWriteOnce`
+- **Requested Storage:** `1Gi`
+- **StorageClass:** `standard` (`rancher.io/local-path` dynamic provisioner)
+- **Mount Path:** `/var/lib/postgresql/data` (`subPath: pgdata`)
+
+## 6. Application & Monitoring Endpoints
+
+| Service / Endpoint | URL |
+|---|---|
+| **Bookstore Frontend UI** | http://localhost:8080 |
+| **Book Catalogue API (`GET /api/books`)** | http://localhost:8080/api/books |
+| **Demo Orders API (`POST /api/orders`, `GET /api/orders`)** | http://localhost:8080/api/orders |
+| **Backend Health Probe (`GET /health`)** | http://localhost:8080/health |
+| **Backend Prometheus Metrics (`GET /metrics`)** | http://localhost:8080/metrics |
+| **Prometheus UI** | http://localhost:9090 |
+| **Grafana UI** | http://localhost:3000 |
+
+## 7. Prometheus & Grafana Setup (`monitoring` Namespace)
+
+Deploy Prometheus, `kube-state-metrics`, and Grafana (with auto-provisioned Prometheus datasource, dashboard, and alert rule):
+
+```powershell
+kubectl create namespace monitoring --dry-run=client -o yaml | kubectl apply -f -
+kubectl create configmap prometheus-config -n monitoring --from-file=prometheus.yml=prometheus/prometheus.yml --dry-run=client -o yaml | kubectl apply -f -
+kubectl create configmap grafana-dashboard-bookstore -n monitoring --from-file=online-bookstore-monitoring.json=prometheus/grafana-dashboard.json --dry-run=client -o yaml | kubectl apply -f -
+kubectl apply -f prometheus/k8s-monitoring.yaml
+kubectl get pods,svc -n monitoring
+```
+
+### Required PromQL Queries (see `prometheus/promql-queries.md`)
+
+1. **HTTP Request Rate:**
+   ```promql
+   sum(rate(http_requests_total[5m]))
+   ```
+2. **HTTP Requests Grouped by Status Code:**
+   ```promql
+   sum by (status_code) (http_requests_total)
+   ```
+3. **CPU Usage (`bookstore` Namespace):**
+   ```promql
+   sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+   ```
+
+### Grafana Dashboard & Alert Rule
+
+- **Dashboard Title:** `Online Bookstore Monitoring` (`prometheus/grafana-dashboard.json`)
+  - Panel 1: HTTP Request Rate Over Time (`reqps`)
+  - Panel 2: HTTP Requests Grouped by Status Code (`short`)
+  - Panel 3: Backend CPU Usage (`cores`)
+  - Panel 4: Backend Pod Availability / Readiness (`kube-state-metrics`)
+- **Alert Rule:** `High HTTP 5xx Error Rate (>5%)` (`prometheus/alert-documentation.md`)
+  - Evaluates every `30s` with a `2m` consecutive pending period (`for: 2m`)
+  - Threshold: `> 5%` HTTP 5xx error rate with minimum traffic guard `sum(rate(http_requests_total[5m])) > 0.05`
+
+## 8. Testing & Verification Results
+
+### Verification Commands
+
+```powershell
+# Kubernetes state
+kubectl get namespace bookstore
+kubectl get pods,svc,pvc,deployments -n bookstore
+kubectl get pods,svc -n monitoring
+
+# Application & API checks
+Invoke-RestMethod http://localhost:8080/health
+Invoke-RestMethod http://localhost:8080/api/books
+Invoke-RestMethod http://localhost:8080/api/orders -Method Post -ContentType 'application/json' -Body '{"bookIds":[1,2]}'
+
+# PVC persistence test
+kubectl delete pod -n bookstore -l app=postgres
+kubectl wait --for=condition=available deployment/postgres -n bookstore --timeout=90s
+Invoke-RestMethod http://localhost:8080/api/orders
+
+# Controlled HTTP 500 alert verification
+curl.exe -s -o NUL -w "%{http_code}\n" http://localhost:8080/api/error-test
+```
+
+### Observed Verification Summary
+
+- All Pods in `bookstore` (`backend`, `frontend`, `postgres`) and `monitoring` (`prometheus`, `kube-state-metrics`, `grafana`) reached `1/1 Running`.
+- `postgres-pvc` reached `Bound` (`1Gi`, `RWO`, `standard`) and persisted order `ORD-1797568802884` across multiple `postgres` Pod deletions with `0` backend restarts.
+- All 4 Prometheus targets (`bookstore-backend`, `kube-state-metrics`, `kubernetes-cadvisor`, `prometheus`) reported `UP`.
+- All 3 required PromQL queries and all 4 Grafana dashboard panels returned live non-empty data.
+- Grafana alert rule `High HTTP 5xx Error Rate (>5%)` transitioned from `Normal` -> `Pending` (`04:46:30Z`) -> `Alerting` / `Firing` (`04:47:30Z`) during the controlled `/api/error-test` test.
+
+## 9. Evidence Screenshots (`screenshots/`)
+
+- [03-registry-images.png](screenshots/03-registry-images.png)
+- [07-bookstore-homepage.png](screenshots/07-bookstore-homepage.png)
+- [08-book-catalogue.png](screenshots/08-book-catalogue.png)
+- [09-demo-order-success.png](screenshots/09-demo-order-success.png)
+- [10-prometheus-targets.png](screenshots/10-prometheus-targets.png)
+- [11-promql-request-rate.png](screenshots/11-promql-request-rate.png)
+- [12-promql-status-codes.png](screenshots/12-promql-status-codes.png)
+- [13-promql-cpu.png](screenshots/13-promql-cpu.png)
+- [14-grafana-dashboard.png](screenshots/14-grafana-dashboard.png)
+- [15-grafana-alert-rule.png](screenshots/15-grafana-alert-rule.png)
+
+*(Terminal screenshots `01-frontend-docker-build.png`, `02-backend-docker-build.png`, `04-bookstore-pods.png`, `05-bookstore-services.png`, and `06-postgres-pvc-bound.png` are captured directly on the local terminal via Windows Snipping Tool.)*
+
+## 10. Repository & Pull Request Links
+
+- **Forked Repository:** https://github.com/aditya-mishra-007/SSED-ESE-Set-A
+- **Original Instructor Repository:** https://github.com/atindeRR/SSED-ESE-Set-A
+- **Pull Request:** Pending student roll number confirmation & GitHub PR submission (`https://github.com/atindeRR/SSED-ESE-Set-A/compare/main...aditya-mishra-007:SSED-ESE-Set-A:main`)

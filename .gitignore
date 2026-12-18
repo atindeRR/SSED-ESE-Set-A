@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+.env.local
+*.kubeconfig
+kubeconfig*
+*.pem
+*.key
+.DS_Store
+*.zip
