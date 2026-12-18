@@ -1,4 +1,4 @@
-# Online Bookstore — Kubernetes Deployment & Monitoring (SSED-ESE Set A)
+# Online Bookstore - Kubernetes Deployment & Monitoring (SSED-ESE Set A)
 
 ## 1. Project Overview & Architecture
 
