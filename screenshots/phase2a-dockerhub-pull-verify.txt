@@ -1,0 +1,70 @@
+﻿=== MANIFEST INSPECT BACKEND ===
+{
+   "schemaVersion": 2,
+   "mediaType": "application/vnd.oci.image.index.v1+json",
+   "manifests": [
+      {
+         "mediaType": "application/vnd.oci.image.manifest.v1+json",
+         "size": 1810,
+         "digest": "sha256:f8bf72dfd3f920366671e376fc2e89129b6523c35146845e8cbb229c13cde945",
+         "platform": {
+            "architecture": "amd64",
+            "os": "linux"
+         }
+      },
+      {
+         "mediaType": "application/vnd.oci.image.manifest.v1+json",
+         "size": 837,
+         "digest": "sha256:aec510ef37857a9e2eddbfb9f7dfd71077ab79b160af9270b5ed4463ea9b108d",
+         "platform": {
+            "architecture": "unknown",
+            "os": "unknown"
+         }
+      }
+   ]
+}
+
+=== MANIFEST INSPECT FRONTEND ===
+{
+   "schemaVersion": 2,
+   "mediaType": "application/vnd.oci.image.index.v1+json",
+   "manifests": [
+      {
+         "mediaType": "application/vnd.oci.image.manifest.v1+json",
+         "size": 2187,
+         "digest": "sha256:211b425786689005401366d5d7d84236647e190c1613107eba340422528f8dbe",
+         "platform": {
+            "architecture": "amd64",
+            "os": "linux"
+         }
+      },
+      {
+         "mediaType": "application/vnd.oci.image.manifest.v1+json",
+         "size": 837,
+         "digest": "sha256:a4cb20ddf5639daaf7e1bafe9ed53f6c08ea5dc6296256477e56b873ed5553a6",
+         "platform": {
+            "architecture": "unknown",
+            "os": "unknown"
+         }
+      }
+   ]
+}
+
+=== REMOVE LOCAL REGISTRY TAGS & RE-PULL FROM DOCKER HUB ===
+1.0.0: Pulling from tanishkatyagii/bookstore-backend
+Digest: sha256:5c0daa9e1fb53eedf67e63cdf33290f06c43af598bbfcd07f527042e562eba97
+Status: Downloaded newer image for tanishkatyagii/bookstore-backend:1.0.0
+docker.io/tanishkatyagii/bookstore-backend:1.0.0
+
+1.0.0: Pulling from tanishkatyagii/bookstore-frontend
+Digest: sha256:159f6b91a731610160a8b8a29fdb6843ff131832cfcff90122789725e593520e
+Status: Downloaded newer image for tanishkatyagii/bookstore-frontend:1.0.0
+docker.io/tanishkatyagii/bookstore-frontend:1.0.0
+
+=== DOCKER IMAGES ===
+IMAGE                       ID             DISK USAGE   CONTENT SIZE   EXTRA
+bookstore-backend:1.0.0     5c0daa9e1fb5        206MB         50.5MB        
+bookstore-backend:latest    5c0daa9e1fb5        206MB         50.5MB        
+bookstore-frontend:1.0.0    159f6b91a731       73.8MB           21MB        
+bookstore-frontend:latest   159f6b91a731       73.8MB           21MB        
+

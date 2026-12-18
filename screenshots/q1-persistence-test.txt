@@ -1,0 +1,22 @@
+﻿=== ORDERS BEFORE RESTARTS ===
+{"id":1,"order_id":"ORD-1797568906247","book_ids":[1,2],"total_amount":"74.99","created_at":"2026-12-18T04:41:46.248Z"}
+=== STEP 1: DELETE BACKEND PODS ===
+pod "backend-6c7878c756-9n6vp" deleted from bookstore namespace
+pod "backend-6c7878c756-xfp8b" deleted from bookstore namespace
+
+NAME                       READY   STATUS    RESTARTS   AGE
+backend-6c7878c756-x8j7k   1/1     Running   0          33s
+backend-6c7878c756-z2ptp   1/1     Running   0          33s
+
+Orders after backend restart: {"id":1,"order_id":"ORD-1797568906247","book_ids":[1,2],"total_amount":"74.99","created_at":"2026-12-18T04:41:46.248Z"}
+=== STEP 2: DELETE POSTGRES POD (PVC PERSISTENCE TEST) ===
+pod "postgres-7fbdf9dbbf-z27lh" deleted from bookstore namespace
+
+NAME                        READY   STATUS    RESTARTS   AGE
+postgres-7fbdf9dbbf-pw76n   1/1     Running   0          9s
+
+NAME           STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+postgres-pvc   Bound    pvc-d8a6718a-409a-4f15-8fb0-cbbf5d696c90   1Gi        RWO            standard       <unset>                 7m39s
+
+Orders after PostgreSQL Pod restart: 
+Orders after PostgreSQL Pod recovery: {"id":1,"order_id":"ORD-1797568906247","book_ids":[1,2],"total_amount":"74.99","created_at":"2026-12-18T04:41:46.248Z"}

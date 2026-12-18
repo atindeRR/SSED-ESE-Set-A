@@ -1,0 +1,37 @@
+﻿=== ENDPOINTS IN BOOKSTORE & MONITORING ===
+NAME       ENDPOINTS                           AGE
+backend    10.244.0.15:3000,10.244.0.17:3000   24m
+frontend   10.244.0.14:80,10.244.0.16:80       24m
+postgres   10.244.0.6:5432                     24m
+
+NAME                 ENDPOINTS          AGE
+grafana              10.244.0.13:3000   18m
+kube-state-metrics   10.244.0.10:8080   18m
+prometheus           10.244.0.2:9090    18m
+
+=== HEALTH & CATALOGUE ===
+{"status":"ok","database":"connected"}
+Books count: 4
+=== ORDERS SURVIVED MINIKUBE RESTART ===
+Orders count after minikube restart: 6
+[{"id":6,"order_id":"ORD-1797569324694","book_ids":[1],"total_amount":"29.99","created_at":"2026-12-18T04:48:44.695Z"},{"id":5,"order_id":"ORD-1797569261290","book_ids":[1],"total_amount":"29.99","created_at":"2026-12-18T04:47:41.291Z"},{"id":4,"order_id":"ORD-1797569040806","book_ids":[1],"total_amount":"29.99","created_at":"2026-12-18T04:44:00.806Z"},{"id":3,"order_id":"ORD-1797569027402","book_ids":[1],"total_amount":"29.99","created_at":"2026-12-18T04:43:47.403Z"},{"id":2,"order_id":"ORD-1797569013888","book_ids":[1],"total_amount":"29.99","created_at":"2026-12-18T04:43:33.889Z"},{"id":1,"order_id":"ORD-1797568906247","book_ids":[1,2],"total_amount":"74.99","created_at":"2026-12-18T04:41:46.248Z"}]
+=== CREATE NEW DEMO ORDER ===
+{"message":"Demo order accepted","orderId":"ORD-1797569952077","bookIds":[3,4],"totalAmount":82.49,"createdAt":"2026-12-18T04:59:12.078Z"}
+=== BACKEND POD RESTART TEST ===
+pod "backend-8b575b974-6djf7" deleted from bookstore namespace
+pod "backend-8b575b974-hc948" deleted from bookstore namespace
+
+Orders count after backend pod restart: 7
+Latest orderId: ORD-1797569952077
+=== POSTGRES POD RESTART TEST (PVC + POOL RESILIENCE) ===
+pod "postgres-7fbdf9dbbf-pw76n" deleted from bookstore namespace
+
+NAME                        READY   STATUS    RESTARTS   AGE
+backend-8b575b974-8v5vz     1/1     Running   0          26s
+backend-8b575b974-jqk7w     1/1     Running   0          26s
+frontend-7d485ff9b8-p86mr   1/1     Running   0          83s
+frontend-7d485ff9b8-xmm98   1/1     Running   0          95s
+postgres-7fbdf9dbbf-r65gm   1/1     Running   0          14s
+
+Orders count after Postgres pod restart: 7
+Latest orderId: ORD-1797569952077

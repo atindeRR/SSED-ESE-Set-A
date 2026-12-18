@@ -1,0 +1,8 @@
+﻿=== SENDING CONTROLLED HTTP 500 REQUESTS (35 requests to /api/simulate-error) ===
+PromQL 5xx Error %: {"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1797569097.152,"12.500613145530423"]}]}}
+2026-12-18T10:14:57.5866826+05:30 | Rule=Online Bookstore High HTTP 5xx Error Rate | GroupState=inactive | AlertState=Normal (NoData) | Value=
+2026-12-18T10:15:27.7386628+05:30 | Rule=Online Bookstore High HTTP 5xx Error Rate | GroupState=pending | AlertState=Normal (NoData) | Value=
+2026-12-18T10:15:57.8943997+05:30 | Rule=Online Bookstore High HTTP 5xx Error Rate | GroupState=pending | AlertState=Pending | Value=1e+00
+2026-12-18T10:16:28.0263869+05:30 | Rule=Online Bookstore High HTTP 5xx Error Rate | GroupState=pending | AlertState=Pending | Value=1e+00
+2026-12-18T10:16:58.1524085+05:30 | Rule=Online Bookstore High HTTP 5xx Error Rate | GroupState=pending | AlertState=Pending | Value=1e+00
+2026-12-18T10:17:28.2698175+05:30 | Rule=Online Bookstore High HTTP 5xx Error Rate | GroupState=firing | AlertState=Alerting | Value=1e+00

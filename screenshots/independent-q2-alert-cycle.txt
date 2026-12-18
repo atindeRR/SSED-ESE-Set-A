@@ -1,0 +1,29 @@
+﻿=== 1. HEALTH, METRICS & INPUT VALIDATION ===
+Health: {"status":"ok","database":"connected"}
+Negative price validation status: 400
+=== 2. PROMETHEUS TARGETS AFTER MINIKUBE RESTART ===
+
+job                 instance                                             pod                     health
+---                 --------                                             ---                     ------
+bookstore-backend   10.244.0.18:3000                                     backend-8b575b974-8v5vz up    
+bookstore-backend   10.244.0.19:3000                                     backend-8b575b974-jqk7w up    
+kube-state-metrics  kube-state-metrics.monitoring.svc.cluster.local:8080                         up    
+kubernetes-cadvisor minikube                                                                     up    
+prometheus          localhost:9090                                                               up    
+
+
+
+=== 3. GENERATE NORMAL TRAFFIC & VERIFY 3 PROMQL QUERIES ===
+Q1: {"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1797570071.591,"0.3899814814814815"]}]}}
+Q2: {"status":"success","data":{"resultType":"vector","result":[{"metric":{"status_code":"200"},"value":[1797570072.053,"84"]},{"metric":{"status_code":"503"},"value":[1797570072.053,"2"]},{"metric":{"status_code":"400"},"value":[1797570072.053,"1"]}]}}
+Q3: {"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1797570072.472,"0.04571909636848207"]}]}}
+Q4: {"status":"success","data":{"resultType":"vector","result":[{"metric":{"__name__":"kube_deployment_status_replicas_available","deployment":"backend","instance":"kube-state-metrics.monitoring.svc.cluster.local:8080","job":"kube-state-metrics","namespace":"bookstore"},"value":[1797570072.992,"2"]}]}}
+=== 4. TRIGGER 5XX ALERT (45x HTTP 500) & MONITOR TO FIRING ===
+[FIRE-PHASE] 2026-12-18T10:31:34.3952766+05:30 | GroupState=inactive | AlertState=Normal
+[FIRE-PHASE] 2026-12-18T10:32:04.9441184+05:30 | GroupState=pending | AlertState=Pending
+[FIRE-PHASE] 2026-12-18T10:32:35.5110797+05:30 | GroupState=pending | AlertState=Pending
+[FIRE-PHASE] 2026-12-18T10:33:05.9721041+05:30 | GroupState=pending | AlertState=Pending
+[FIRE-PHASE] 2026-12-18T10:33:36.4407994+05:30 | GroupState=pending | AlertState=Pending
+[FIRE-PHASE] 2026-12-18T10:34:07.0137755+05:30 | GroupState=firing | AlertState=Alerting
+=== 5. STOP ERRORS & SEND 1000 HEALTHY REQUESTS TO VERIFY RECOVERY (<5%) ===
+[RECOVERY-PHASE] 2026-12-18T10:42:38.9871221+05:30 | GroupState=inactive | AlertState=Normal

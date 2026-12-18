@@ -1,0 +1,142 @@
+﻿=== MINIKUBE STOP ===
+* Stopping node "minikube"  ...
+* Powering off "minikube" via SSH ...
+* 1 node stopped.
+
+=== MINIKUBE START ===
+* minikube v1.39.0 on Microsoft Windows 11 Home Single Language 26H2
+* Using the docker driver based on existing profile
+* Starting "minikube" primary control-plane node in "minikube" cluster
+* Pulling base image v0.0.51 ...
+* Preparing Kubernetes v1.37.0 on containerd 2.3.4 ...
+* Verifying Kubernetes components...
+* After the addon is enabled, please run "minikube tunnel" and your ingress resources would be available at "127.0.0.1"
+  - Using image registry.k8s.io/ingress-nginx/controller:v1.15.1
+  - Using image registry.k8s.io/ingress-nginx/kube-webhook-certgen:v1.6.9
+  - Using image registry.k8s.io/ingress-nginx/kube-webhook-certgen:v1.6.9
+  - Using image gcr.io/k8s-minikube/storage-provisioner:v5
+  - Using image registry.k8s.io/metrics-server/metrics-server:v0.9.0
+* Verifying ingress addon...
+* Enabled addons: storage-provisioner, metrics-server, ingress, default-storageclass
+* Done! kubectl is now configured to use "minikube" cluster and "default" namespace by default
+
+=== LOAD FRESHLY BUILT IMAGES ===
+
+
+=== APPLY K8S & MONITORING (KUSTOMIZE) ===
+namespace/bookstore unchanged
+configmap/bookstore-config unchanged
+secret/bookstore-secret configured
+persistentvolumeclaim/postgres-pvc unchanged
+deployment.apps/postgres unchanged
+service/postgres unchanged
+deployment.apps/backend unchanged
+service/backend unchanged
+deployment.apps/frontend unchanged
+service/frontend unchanged
+ingress.networking.k8s.io/bookstore-ingress unchanged
+horizontalpodautoscaler.autoscaling/backend-hpa unchanged
+
+namespace/monitoring unchanged
+serviceaccount/kube-state-metrics unchanged
+serviceaccount/prometheus unchanged
+clusterrole.rbac.authorization.k8s.io/kube-state-metrics unchanged
+clusterrole.rbac.authorization.k8s.io/prometheus unchanged
+clusterrolebinding.rbac.authorization.k8s.io/kube-state-metrics unchanged
+clusterrolebinding.rbac.authorization.k8s.io/prometheus unchanged
+configmap/grafana-alerts unchanged
+configmap/grafana-dashboard-bookstore unchanged
+configmap/grafana-dashboard-provider unchanged
+configmap/grafana-datasources unchanged
+configmap/prometheus-config unchanged
+secret/grafana-secret created
+service/grafana unchanged
+service/kube-state-metrics unchanged
+service/prometheus unchanged
+deployment.apps/grafana configured
+deployment.apps/kube-state-metrics unchanged
+deployment.apps/prometheus unchanged
+
+deployment.apps/backend restarted
+deployment.apps/frontend restarted
+
+=== CLUSTER STATUS AFTER MINIKUBE RESTART ===
+NAME       STATUS   ROLES           AGE   VERSION
+minikube   Ready    control-plane   26m   v1.37.0
+
+NAME                            READY   STATUS        RESTARTS       AGE
+pod/backend-6c7878c756-x8j7k    1/1     Terminating   2 (107s ago)   16m
+pod/backend-6c7878c756-z2ptp    1/1     Terminating   2 (107s ago)   16m
+pod/backend-8b575b974-6djf7     1/1     Running       0              27s
+pod/backend-8b575b974-hc948     1/1     Running       0              40s
+pod/frontend-7d485ff9b8-p86mr   1/1     Running       0              28s
+pod/frontend-7d485ff9b8-xmm98   1/1     Running       0              40s
+pod/postgres-7fbdf9dbbf-pw76n   1/1     Running       1 (107s ago)   16m
+
+NAME               TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE
+service/backend    ClusterIP   10.96.55.103     <none>        3000/TCP       23m
+service/frontend   NodePort    10.99.220.191    <none>        80:30080/TCP   23m
+service/postgres   ClusterIP   10.109.151.234   <none>        5432/TCP       23m
+
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/backend    2/2     2            2           23m
+deployment.apps/frontend   2/2     2            2           23m
+deployment.apps/postgres   1/1     1            1           23m
+
+NAME                                  DESIRED   CURRENT   READY   AGE
+replicaset.apps/backend-6c7878c756    0         0         0       21m
+replicaset.apps/backend-769fc6f865    0         0         0       23m
+replicaset.apps/backend-8b575b974     2         2         2       40s
+replicaset.apps/frontend-6c75fb5979   0         0         0       23m
+replicaset.apps/frontend-7d485ff9b8   2         2         2       40s
+replicaset.apps/postgres-7fbdf9dbbf   1         1         1       23m
+
+NAME                                              REFERENCE            TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/backend-hpa   Deployment/backend   cpu: <unknown>/70%   2         5         2          23m
+
+NAME                                 STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/postgres-pvc   Bound    pvc-d8a6718a-409a-4f15-8fb0-cbbf5d696c90   1Gi        RWO            standard       <unset>                 23m
+
+NAME                         DATA   AGE
+configmap/bookstore-config   6      23m
+configmap/kube-root-ca.crt   1      23m
+
+NAME                      TYPE     DATA   AGE
+secret/bookstore-secret   Opaque   2      23m
+
+NAME                                          CLASS   HOSTS             ADDRESS   PORTS   AGE
+ingress.networking.k8s.io/bookstore-ingress   nginx   bookstore.local             80      21m
+
+NAME                                      READY   STATUS      RESTARTS       AGE
+pod/grafana-555966d848-lx2fc              0/1     Completed   1 (108s ago)   18m
+pod/grafana-8645867ffd-c5ncs              1/1     Running     0              42s
+pod/kube-state-metrics-57bc5db7b7-2j2sf   1/1     Running     2 (44s ago)    18m
+pod/prometheus-6fb7f458ff-ntsnz           1/1     Running     1 (108s ago)   18m
+
+NAME                         TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)          AGE
+service/grafana              NodePort    10.104.85.82    <none>        3000:30300/TCP   18m
+service/kube-state-metrics   ClusterIP   10.104.39.135   <none>        8080/TCP         18m
+service/prometheus           NodePort    10.103.101.70   <none>        9090:30090/TCP   18m
+
+NAME                                 READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/grafana              1/1     1            1           18m
+deployment.apps/kube-state-metrics   1/1     1            1           18m
+deployment.apps/prometheus           1/1     1            1           18m
+
+NAME                                            DESIRED   CURRENT   READY   AGE
+replicaset.apps/grafana-555966d848              0         0         0       18m
+replicaset.apps/grafana-8645867ffd              1         1         1       42s
+replicaset.apps/kube-state-metrics-57bc5db7b7   1         1         1       18m
+replicaset.apps/prometheus-6fb7f458ff           1         1         1       18m
+
+NAME                                    DATA   AGE
+configmap/grafana-alerts                1      18m
+configmap/grafana-dashboard-bookstore   1      18m
+configmap/grafana-dashboard-provider    1      18m
+configmap/grafana-datasources           1      18m
+configmap/kube-root-ca.crt              1      18m
+configmap/prometheus-config             1      18m
+
+NAME                    TYPE     DATA   AGE
+secret/grafana-secret   Opaque   2      43s
+

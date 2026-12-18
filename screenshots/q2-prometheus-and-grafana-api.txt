@@ -1,0 +1,29 @@
+﻿=== PROMETHEUS TARGETS ===
+
+job                 instance                                             pod                      health lastError
+---                 --------                                             ---                      ------ ---------
+bookstore-backend   10.244.0.18:3000                                     backend-6c7878c756-x8j7k up              
+bookstore-backend   10.244.0.17:3000                                     backend-6c7878c756-z2ptp up              
+kube-state-metrics  kube-state-metrics.monitoring.svc.cluster.local:8080                          up              
+kubernetes-cadvisor minikube                                                                      up              
+prometheus          localhost:9090                                                                up              
+
+
+
+=== GENERATING NORMAL TRAFFIC FOR 20s ===
+=== PROMQL QUERY 1: sum(rate(http_requests_total[5m])) ===
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1797569043.298,"0.4735411428571429"]}]}}
+=== PROMQL QUERY 2: sum by (status_code) (http_requests_total) ===
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"status_code":"200"},"value":[1797569043.719,"72"]},{"metric":{"status_code":"201"},"value":[1797569043.719,"2"]}]}}
+=== PROMQL QUERY 3: container_cpu_usage_seconds_total (bookstore) ===
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1797569044.103,"0.04530832511758576"]}]}}
+=== KUBE-STATE-METRICS QUERY 4: available backend replicas ===
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"__name__":"kube_deployment_status_replicas_available","deployment":"backend","instance":"kube-state-metrics.monitoring.svc.cluster.local:8080","job":"kube-state-metrics","namespace":"bookstore"},"value":[1797569044.453,"2"]}]}}
+=== GRAFANA DATASOURCES ===
+{"value":[{"id":1,"uid":"prometheus","orgId":1,"name":"Prometheus","type":"prometheus","typeName":"Prometheus","typeLogoUrl":"public/plugins/prometheus/img/prometheus_logo.svg","access":"proxy","url":"http://prometheus.monitoring.svc.cluster.local:9090","user":"","database":"","basicAuth":false,"isDefault":true,"jsonData":{"timeInterval":"15s"},"readOnly":false}],"Count":1}
+=== GRAFANA DASHBOARDS ===
+{"value":[{"id":3581984776556544,"uid":"online-bookstore-monitoring","orgId":1,"title":"Online Bookstore Monitoring","uri":"db/online-bookstore-monitoring","url":"/d/online-bookstore-monitoring/online-bookstore-monitoring","slug":"","type":"dash-db","tags":["bookstore","kubernetes","prometheus"],"isStarred":false,"folderId":3581984116920320,"folderUid":"dg7m3ikdou4u8d","folderTitle":"Bookstore","folderUrl":"/dashboards/f/dg7m3ikdou4u8d/bookstore","sortMeta":0,"isDeleted":false}],"Count":1}
+=== GRAFANA ALERT RULES ===
+{"value":[{"id":1,"uid":"bookstore-high-5xx-rate","orgID":1,"folderUID":"eg7m3ijlizchsb","ruleGroup":"bookstore-alerts","title":"Online Bookstore High HTTP 5xx Error Rate","condition":"C","data":[{"refId":"A","queryType":"","relativeTimeRange":{"from":300,"to":0},"datasourceUid":"prometheus","model":{"expr":"((sum(rate(http_requests_total{status_code=~\"5..\"}[5m])) / sum(rate(http_requests_total[5m]))) * 100) and (sum(increase(http_requests_total[5m])) \u003e= 10)","instant":true,"intervalMs":1000,"maxDataPoints":43200,"refId":"A"}},{"refId":"C","queryType":"","relativeTimeRange":{"from":300,"to":0},"datasourceUid":"__expr__","model":{"conditions":[{"evaluator":"@{params=System.Object[]; type=gt}","operator":"@{type=and}","query":"@{params=System.Object[]}","reducer":"@{params=System.Object[]; type=last}","type":"query"}],"datasource":{"type":"__expr__","uid":"__expr__"},"expression":"A","intervalMs":1000,"maxDataPoints":43200,"refId":"C","type":"threshold"}}],"updated":"2026-12-18T04:41:08Z","noDataState":"OK","execErrState":"Error","annotations":{"description":"Online Bookstore backend HTTP 5xx error percentage exceeded 5% for 2 minutes with at least 10 total requests in the 5-minute window.","summary":"HTTP 5xx error rate exceeds 5% for 2 consecutive minutes"},"labels":{"service":"bookstore-backend","severity":"critical"},"provenance":"file","isPaused":false,"notification_settings":null,"record":null,"for":"2m","keep_firing_for":"0s"}],"Count":1}
+=== GRAFANA ALERT EVALUATION STATE ===
+{"status":"success","data":{"groups":[{"name":"bookstore-alerts","file":"Bookstore Alerts","folderUid":"eg7m3ijlizchsb","rules":[{"state":"inactive","name":"Online Bookstore High HTTP 5xx Error Rate","query":"((sum(rate(http_requests_total{status_code=~\"5..\"}[5m])) / sum(rate(http_requests_total[5m]))) * 100) and (sum(increase(http_requests_total[5m])) \u003e= 10)","queriedDatasourceUIDs":["prometheus"],"duration":120,"annotations":{"description":"Online Bookstore backend HTTP 5xx error percentage exceeded 5% for 2 minutes with at least 10 total requests in the 5-minute window.","summary":"HTTP 5xx error rate exceeds 5% for 2 consecutive minutes"},"alerts":["@{labels=; annotations=; state=Normal (NoData); activeAt=2026-12-18T04:41:30Z; value=}"],"totals":{"normal":1},"totalsFiltered":{"normal":1},"uid":"bookstore-high-5xx-rate","folderUid":"eg7m3ijlizchsb","labels":{"service":"bookstore-backend","severity":"critical"},"health":"ok","type":"alerting","lastEvaluation":"2026-12-18T04:44:00Z","evaluationTime":0.007806872,"isPaused":false,"provenance":"file"}],"totals":{"inactive":1},"interval":30,"lastEvaluation":"2026-12-18T04:44:00Z","evaluationTime":0.007806872}],"totals":{"inactive":1}}}
