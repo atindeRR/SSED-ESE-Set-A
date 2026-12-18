@@ -5,7 +5,10 @@ import client from 'prom-client';
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
-const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+const connectionString =
+  process.env.DATABASE_URL ||
+  `postgresql://${encodeURIComponent(process.env.DB_USER || 'bookstore')}:${encodeURIComponent(process.env.DB_PASSWORD || 'change-me')}@${process.env.DB_HOST || 'db'}:${process.env.DB_PORT || '5432'}/${process.env.DB_NAME || 'bookstore'}`;
+const pool = new pg.Pool({ connectionString });
 app.use(cors());
 app.use(express.json());
 

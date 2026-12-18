@@ -213,3 +213,82 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+## Solution Setup, Deployment & Verification Guide (WSL + Kubernetes)
+
+### 1. Docker Images (Q1 Part A)
+
+- **Backend (`backend/Dockerfile`)**: Single-stage `node:20-alpine` image installing production dependencies only (`npm install --omit=dev`), running as non-root `node` user on port `3000`, reading `DATABASE_URL` (or `DB_*` variables) from environment.
+- **Frontend (`frontend/Dockerfile`)**: Multi-stage build using `node:20-alpine` to run `npm run build` (`vite build`) and `nginx:1.27-alpine` to serve `/usr/share/nginx/html` and proxy `/api/` and `/metrics` to `http://backend:3000`.
+
+Build and push to Docker Hub:
+
+```bash
+export DOCKER_USER=<YOUR_DOCKERHUB_USERNAME>
+docker login
+
+docker build -t $DOCKER_USER/bookstore-backend:latest ./backend
+docker build -t $DOCKER_USER/bookstore-frontend:latest ./frontend
+
+docker push $DOCKER_USER/bookstore-backend:latest
+docker push $DOCKER_USER/bookstore-frontend:latest
+```
+
+Update the image names in `k8s/05-backend.yaml` and `k8s/06-frontend.yaml`:
+
+```bash
+sed -i "s/<YOUR_DOCKERHUB_USERNAME>/$DOCKER_USER/g" k8s/05-backend.yaml k8s/06-frontend.yaml
+```
+
+### 2. Kubernetes Deployment (Q1 Part B)
+
+Apply all manifests in `k8s/`:
+
+```bash
+kubectl apply -f k8s/
+kubectl get pods -n bookstore
+kubectl get svc -n bookstore
+kubectl get pvc -n bookstore
+```
+
+Access the application:
+- **Port-forward**: `kubectl port-forward -n bookstore svc/frontend 8080:80` -> open `http://localhost:8080`
+- **Minikube**: `minikube service frontend -n bookstore --url`
+- **Ingress**: Enable ingress (`minikube addons enable ingress`) and map `bookstore.local` to `minikube ip` in `/etc/hosts`.
+
+Verify API and demo order:
+```bash
+curl http://localhost:8080/api/books
+curl -X POST http://localhost:8080/api/orders -H "Content-Type: application/json" -d '{"bookIds":[1]}'
+```
+
+### 3. Monitoring, PromQL & Alerting (Q2)
+
+Deploy Prometheus and Grafana (`monitoring/monitoring-stack.yaml`):
+
+```bash
+kubectl apply -f monitoring/monitoring-stack.yaml
+kubectl get pods -n monitoring
+```
+
+Port-forward Prometheus (`9090`) and Grafana (`3000`, login `admin` / `admin`):
+
+```bash
+kubectl port-forward -n monitoring svc/prometheus 9090:9090 &
+kubectl port-forward -n monitoring svc/grafana 3000:3000 &
+```
+
+- **Prometheus Targets**: Open `http://localhost:9090/targets` and verify `bookstore-backend` (`backend.bookstore.svc.cluster.local:3000/metrics`) is `UP`.
+- **Grafana Dashboard**: Import `monitoring/grafana-dashboard.json` in Grafana (**Dashboards -> Import**).
+- **Alert Rule**: Import/configure `monitoring/grafana-alert-rule.yaml` (**Alerting -> Alert rules**). It triggers when HTTP 5xx error rate exceeds 5% for 2 consecutive minutes, guarded by `clamp_min(sum(rate(http_requests_total[5m])), 0.001)` and a minimum traffic check (`sum(rate(http_requests_total[5m])) > 0.01`) to avoid false positives during zero traffic.
+- **Simulate Controlled 5xx Errors for Alert Demo**:
+  ```bash
+  for i in $(seq 1 20); do
+    curl -s -o /dev/null -w "%{http_code}\n" -X POST http://localhost:8080/api/books \
+      -H "Content-Type: application/json" \
+      -d '{"title":"Error Test","author":"Tester","price":"invalid-number"}'
+  done
+  ```
+
