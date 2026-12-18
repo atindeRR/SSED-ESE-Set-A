@@ -1,0 +1,16 @@
+{
+  "query": "sum(rate(container_cpu_usage_seconds_total{namespace=\"bookstore\",container!=\"\",container!=\"POD\"}[5m]))",
+  "status": "success",
+  "data": {
+    "resultType": "vector",
+    "result": [
+      {
+        "metric": {},
+        "value": [
+          1797568023.994,
+          "0.017030550262040235"
+        ]
+      }
+    ]
+  }
+}

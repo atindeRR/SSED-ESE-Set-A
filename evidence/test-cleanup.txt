@@ -1,0 +1,5 @@
+ remaining_test_triggers 
+-------------------------
+                       0
+(1 row)
+

@@ -1,0 +1,33 @@
+namespace/bookstore unchanged
+namespace/bookstore unchanged
+configmap/bookstore-config unchanged
+persistentvolumeclaim/postgres-data unchanged
+deployment.apps/postgres unchanged
+service/postgres unchanged
+deployment.apps/backend unchanged
+service/backend unchanged
+deployment.apps/frontend unchanged
+service/frontend unchanged
+configmap/prometheus-config configured
+configmap/datasources configured
+configmap/dashboards configured
+configmap/alerts configured
+configmap/dashboard-json configured
+serviceaccount/bookstore-prometheus unchanged
+clusterrole.rbac.authorization.k8s.io/bookstore-kubelet-metrics unchanged
+clusterrolebinding.rbac.authorization.k8s.io/bookstore-kubelet-metrics unchanged
+deployment.apps/prometheus configured
+service/prometheus unchanged
+deployment.apps/grafana configured
+service/grafana unchanged
+deployment.apps/prometheus restarted
+deployment.apps/grafana restarted
+deployment "postgres" successfully rolled out
+deployment "backend" successfully rolled out
+deployment "frontend" successfully rolled out
+Waiting for deployment "prometheus" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "prometheus" rollout to finish: 1 old replicas are pending termination...
+deployment "prometheus" successfully rolled out
+Waiting for deployment "grafana" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "grafana" rollout to finish: 1 old replicas are pending termination...
+deployment "grafana" successfully rolled out

@@ -1,0 +1,15 @@
+{
+  "status": 201,
+  "request": {
+    "bookIds": [
+      1
+    ]
+  },
+  "response": {
+    "message": "Demo order accepted",
+    "bookIds": [
+      1
+    ],
+    "orderId": "ORD-1797567990618"
+  }
+}

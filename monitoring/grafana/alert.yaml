@@ -1,0 +1,62 @@
+apiVersion: 1
+groups:
+- orgId: 1
+  name: bookstore-http
+  folder: Bookstore
+  interval: 10s
+  rules:
+  - uid: bookstore-http-5xx
+    title: Bookstore API 5xx above 5 percent
+    condition: B
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: bookstore-prom
+      model:
+        refId: A
+        intervalMs: 1000
+        maxDataPoints: 43200
+        expr: 100 * (sum(rate(http_requests_total{job="bookstore-api",status_code=~"5..",route=~"/api/.*"}[5m]))
+          or vector(0)) / clamp_min(sum(rate(http_requests_total{job="bookstore-api",route=~"/api/.*"}[5m]))
+          or vector(0), 0.001) * ((sum(rate(http_requests_total{job="bookstore-api",route=~"/api/.*"}[5m]))
+          or vector(0)) >= bool 0.1)
+        instant: true
+        range: false
+        datasource:
+          type: prometheus
+          uid: bookstore-prom
+    - refId: B
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        type: threshold
+        expression: A
+        datasource:
+          type: __expr__
+          uid: __expr__
+        conditions:
+        - type: query
+          evaluator:
+            type: gt
+            params:
+            - 5
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            type: last
+            params: []
+    noDataState: OK
+    execErrState: Error
+    annotations:
+      summary: Bookstore business API error ratio exceeds 5% with at least 0.1 requests/s
+    for: 2m

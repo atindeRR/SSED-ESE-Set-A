@@ -1,0 +1,3 @@
+GET http://172.20.0.2:31473/api/books
+[{"id":1,"title":"The Kubernetes Book","author":"Nigel Poulton","price":"29.99","created_at":"2026-12-18T04:23:56.478Z"},{"id":2,"title":"Designing Data-Intensive Applications","author":"Martin Kleppmann","price":"45.00","created_at":"2026-12-18T04:23:56.478Z"},{"id":3,"title":"PVC verification copy","author":"Bookstore Lab","price":"12.50","created_at":"2026-12-18T04:24:37.554Z"}]
+HTTP 200

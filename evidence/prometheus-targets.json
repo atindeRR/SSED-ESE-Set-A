@@ -1,0 +1,16 @@
+[
+  {
+    "scrapePool": "bookstore-api",
+    "scrapeUrl": "http://backend.bookstore.svc:3000/metrics",
+    "lastScrape": "2026-12-18T04:26:53.776883468Z",
+    "health": "up",
+    "lastError": ""
+  },
+  {
+    "scrapePool": "kubelet-cadvisor",
+    "scrapeUrl": "https://172.20.0.2:10250/metrics/cadvisor",
+    "lastScrape": "2026-12-18T04:26:50.956563559Z",
+    "health": "up",
+    "lastError": ""
+  }
+]
