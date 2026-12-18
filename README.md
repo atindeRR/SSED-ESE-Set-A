@@ -213,3 +213,74 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+
+---
+
+# Implementation, Setup & Verification Documentation
+
+## 1. Application & Monitoring URLs
+* **Docker Hub Backend Image:** `rajojha1/bookstore-backend:1.0.0` (https://hub.docker.com/r/rajojha1/bookstore-backend)
+* **Docker Hub Frontend Image:** `rajojha1/bookstore-frontend:1.0.0` (https://hub.docker.com/r/rajojha1/bookstore-frontend)
+* **Online Bookstore Frontend (Port-Forward):** `http://localhost:8080`
+* **Online Bookstore Frontend (NodePort):** `http://<MINIKUBE_IP>:30080`
+* **Backend Health Endpoint:** `http://localhost:8080/health` (via Nginx/backend)
+* **Backend Metrics Endpoint:** `http://localhost:8080/metrics`
+* **Prometheus UI:** `http://localhost:9090`
+* **Grafana UI:** `http://localhost:3000` (Dashboard: **Online Bookstore Monitoring**, UID: `bookstore-monitoring`)
+
+## 2. Q1 — Build, Push & Kubernetes Deployment
+```bash
+# Build, tag, and push images to Docker Hub
+docker build -t rajojha1/bookstore-backend:1.0.0 ./backend
+docker build -t rajojha1/bookstore-frontend:1.0.0 ./frontend
+docker push rajojha1/bookstore-backend:1.0.0
+docker push rajojha1/bookstore-frontend:1.0.0
+
+# Load into Minikube and deploy
+minikube image load rajojha1/bookstore-backend:1.0.0
+minikube image load rajojha1/bookstore-frontend:1.0.0
+kubectl apply -f ./k8s
+
+# Verify resources
+kubectl get pods,svc,pvc -n bookstore
+```
+
+### API Verification
+```bash
+kubectl port-forward -n bookstore svc/frontend 8080:80 &
+curl -s http://127.0.0.1:8080/api/books
+curl -s -X POST http://127.0.0.1:8080/api/orders -H "Content-Type: application/json" -d '{"bookIds":[1]}'
+```
+
+## 3. Q2 — Prometheus, Grafana & Alerting
+```bash
+# Install kube-prometheus-stack (Prometheus, Grafana, kube-state-metrics, cAdvisor)
+helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+helm repo update
+helm install monitoring prometheus-community/kube-prometheus-stack \
+  -n monitoring --create-namespace \
+  --set grafana.adminPassword=admin \
+  --set prometheus.prometheusSpec.serviceMonitorSelectorNilUsesHelmValues=false
+
+# Scrape backend /metrics in bookstore namespace
+kubectl apply -f ./monitoring/servicemonitor.yaml
+
+# Port-forward Prometheus & Grafana
+kubectl port-forward -n monitoring svc/monitoring-kube-prometheus-prometheus 9090:9090 &
+kubectl port-forward -n monitoring svc/monitoring-grafana 3000:80 &
+```
+
+### PromQL Queries & Interpretation
+1. **HTTP request rate:** `sum(rate(http_requests_total[5m]))` — Computes the total per-second HTTP request rate across all backend Pods over a 5-minute sliding window.
+2. **HTTP requests grouped by status code:** `sum by (status_code) (http_requests_total)` — Aggregates cumulative HTTP requests by response status (`200`, `201`, `500`, etc.) to track success vs. error counts.
+3. **Container CPU usage in `bookstore`:** `sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))` — Measures total CPU cores consumed by application containers in the `bookstore` namespace (excluding pause `POD` containers).
+
+### Grafana Alert Rule (`High HTTP 5xx Error Rate`)
+* **Condition:**
+  ```promql
+  (sum(rate(http_requests_total{status_code=~"5.."}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100 > 5
+  ```
+* **Evaluation:** `30s` interval, `2m` pending period.
+* **False-Alert Prevention:** `clamp_min(..., 0.001)` prevents division by zero when total traffic is `0`, ensuring the expression evaluates to `0%` instead of `NaN`/error during idle periods.
+* **Controlled Test:** Scaled `db` to `0` replicas (`kubectl scale deployment db -n bookstore --replicas=0`), sent requests to `/api/books` (returning HTTP `500`), verified the alert transitioned `Pending` → `Firing` after 2 minutes, then restored `db` to `1` replica.
