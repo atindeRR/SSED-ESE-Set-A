@@ -1,0 +1,84 @@
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: bookstore-slo-alerts
+    folder: Bookstore Alerts
+    interval: 30s
+    rules:
+      - uid: bookstore_high_5xx_error_rate
+        title: Bookstore High HTTP 5xx Error Rate
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: prometheus
+            model:
+              expr: '((sum(rate(http_requests_total{status_code=~"5.."}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100 and (sum(rate(http_requests_total[5m])) > 0.01)'
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params: []
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - B
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              reducer: last
+              refId: B
+              type: reduce
+          - refId: C
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 5
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: B
+              refId: C
+              type: threshold
+        noDataState: OK
+        execErrState: Alerting
+        for: 2m
+        annotations:
+          summary: "Online Bookstore HTTP 5xx error rate exceeded 5% for 2 consecutive minutes"
+          description: "HTTP 5xx error rate for the Online Bookstore backend exceeded 5% over a 5m rate window while total request rate exceeded the 0.01 req/s minimum-traffic guard."
+        labels:
+          severity: critical
+          service: bookstore-backend
+          namespace: bookstore

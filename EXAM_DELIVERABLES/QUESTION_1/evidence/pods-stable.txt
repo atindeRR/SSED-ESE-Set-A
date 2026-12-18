@@ -1,0 +1,36 @@
+PS C:\SSED-ENDSEM> kubectl get pods -n bookstore -o wide
+NAME                        READY   STATUS    RESTARTS   AGE     IP            NODE                              NOMINATED NODE   READINESS GATES
+backend-9fd7b895-59l96      1/1     Running   0          63s     10.244.0.21   bookstore-cluster-control-plane   <none>           <none>
+backend-9fd7b895-f995j      1/1     Running   0          53s     10.244.0.22   bookstore-cluster-control-plane   <none>           <none>
+frontend-5b85b49d97-m5qz4   1/1     Running   0          87m     10.244.0.8    bookstore-cluster-control-plane   <none>           <none>
+frontend-5b85b49d97-zsxvk   1/1     Running   0          87m     10.244.0.9    bookstore-cluster-control-plane   <none>           <none>
+postgres-7d65884f69-ch9w4   1/1     Running   0          5m39s   10.244.0.20   bookstore-cluster-control-plane   <none>           <none>
+
+PS C:\SSED-ENDSEM> kubectl top pods -n bookstore
+NAME                        CPU(cores)   MEMORY(bytes)   
+backend-9fd7b895-59l96      10m          19Mi            
+backend-9fd7b895-f995j      10m          16Mi            
+frontend-5b85b49d97-m5qz4   1m           10Mi            
+frontend-5b85b49d97-zsxvk   1m           10Mi            
+postgres-7d65884f69-ch9w4   11m          28Mi            
+
+PS C:\SSED-ENDSEM> kubectl get hpa -n bookstore
+NAME          REFERENCE            TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+backend-hpa   Deployment/backend   cpu: 18%/70%   2         5         2          87m
+
+PS C:\SSED-ENDSEM> kubectl get svc,pvc -n bookstore
+NAME       TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+backend    ClusterIP   10.96.196.132   <none>        3000/TCP       87m
+frontend   NodePort    10.96.198.14    <none>        80:30080/TCP   87m
+postgres   ClusterIP   10.96.147.127   <none>        5432/TCP       87m
+NAME           STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+postgres-pvc   Bound    pvc-67deb379-c53a-4041-9c13-4ac241c2c028   1Gi        RWO            standard       <unset>                 87m
+
+PS C:\SSED-ENDSEM> kubectl get pods -n monitoring -o wide
+NAME                                  READY   STATUS    RESTARTS   AGE   IP            NODE                              NOMINATED NODE   READINESS GATES
+grafana-7956948c7-w8grp               1/1     Running   0          73m   10.244.0.15   bookstore-cluster-control-plane   <none>           <none>
+kube-state-metrics-858868d68d-xfgp7   1/1     Running   0          84m   10.244.0.11   bookstore-cluster-control-plane   <none>           <none>
+prometheus-5f9675cfcd-g98ts           1/1     Running   0          84m   10.244.0.12   bookstore-cluster-control-plane   <none>           <none>
+
+PS C:\SSED-ENDSEM> Invoke-RestMethod http://localhost:30080/health
+{"status":"ok","database":"connected"}

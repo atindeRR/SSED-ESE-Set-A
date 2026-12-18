@@ -1,0 +1,83 @@
+﻿=== GRAFANA ALERT FIRING EVIDENCE (Q2 PART C) ===
+=== CONTROLLED HTTP 5XX ALERT DEMONSTRATION (Q2 PART C) ===
+Round 1 (10.03.49) | 5xx_rate=0% | rule_state=inactive | alert_state=Normal
+Round 2 (10.04.04) | 5xx_rate=0% | rule_state=inactive | alert_state=Normal
+Round 3 (10.04.20) | 5xx_rate=6.45% | rule_state=pending | alert_state=Pending
+Round 4 (10.04.35) | 5xx_rate=9.6% | rule_state=pending | alert_state=Pending
+Round 5 (10.04.50) | 5xx_rate=12.21% | rule_state=pending | alert_state=Pending
+Round 6 (10.05.05) | 5xx_rate=14.7% | rule_state=pending | alert_state=Pending
+Round 7 (10.05.20) | 5xx_rate=17.23% | rule_state=pending | alert_state=Pending
+Round 8 (10.05.35) | 5xx_rate=19.33% | rule_state=pending | alert_state=Pending
+Round 9 (10.05.50) | 5xx_rate=22.09% | rule_state=pending | alert_state=Pending
+Round 10 (10.06.05) | 5xx_rate=23.99% | rule_state=pending | alert_state=Pending
+Round 11 (10.06.20) | 5xx_rate=26.12% | rule_state=firing | alert_state=Alerting
+>>> ALERT FIRED! (state=firing) <<<
+
+
+=== LIVE GRAFANA RULES API SNAPSHOT ===
+{
+    "status":  "success",
+    "data":  {
+                 "groups":  [
+                                {
+                                    "name":  "bookstore-slo-alerts",
+                                    "file":  "Bookstore Alerts",
+                                    "rules":  [
+                                                  {
+                                                      "state":  "firing",
+                                                      "name":  "Bookstore High HTTP 5xx Error Rate",
+                                                      "query":  "((sum(rate(http_requests_total{status_code=~\"5..\"}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100 and (sum(rate(http_requests_total[5m])) \u003e 0.01)",
+                                                      "duration":  120,
+                                                      "annotations":  {
+                                                                          "description":  "HTTP 5xx error rate for the Online Bookstore backend exceeded 5% over a 5m rate window while total request rate exceeded the 0.01 req/s minimum-traffic guard.",
+                                                                          "summary":  "Online Bookstore HTTP 5xx error rate exceeded 5% for 2 consecutive minutes"
+                                                                      },
+                                                      "activeAt":  "2026-12-18T04:36:20Z",
+                                                      "alerts":  [
+                                                                     {
+                                                                         "labels":  {
+                                                                                        "alertname":  "Bookstore High HTTP 5xx Error Rate",
+                                                                                        "grafana_folder":  "Bookstore Alerts",
+                                                                                        "namespace":  "bookstore",
+                                                                                        "service":  "bookstore-backend",
+                                                                                        "severity":  "critical"
+                                                                                    },
+                                                                         "annotations":  {
+                                                                                             "description":  "HTTP 5xx error rate for the Online Bookstore backend exceeded 5% over a 5m rate window while total request rate exceeded the 0.01 req/s minimum-traffic guard.",
+                                                                                             "summary":  "Online Bookstore HTTP 5xx error rate exceeded 5% for 2 consecutive minutes"
+                                                                                         },
+                                                                         "state":  "Alerting",
+                                                                         "activeAt":  "2026-12-18T04:36:20Z",
+                                                                         "value":  "1e+00"
+                                                                     }
+                                                                 ],
+                                                      "totals":  {
+                                                                     "alerting":  1
+                                                                 },
+                                                      "totalsFiltered":  {
+                                                                             "alerting":  1
+                                                                         },
+                                                      "labels":  {
+                                                                     "namespace":  "bookstore",
+                                                                     "service":  "bookstore-backend",
+                                                                     "severity":  "critical"
+                                                                 },
+                                                      "health":  "ok",
+                                                      "type":  "alerting",
+                                                      "lastEvaluation":  "2026-12-18T04:36:20Z",
+                                                      "evaluationTime":  0.01510531
+                                                  }
+                                              ],
+                                    "totals":  {
+                                                   "firing":  1
+                                               },
+                                    "interval":  30,
+                                    "lastEvaluation":  "2026-12-18T04:36:20Z",
+                                    "evaluationTime":  0.01510531
+                                }
+                            ],
+                 "totals":  {
+                                "firing":  1
+                            }
+             }
+}

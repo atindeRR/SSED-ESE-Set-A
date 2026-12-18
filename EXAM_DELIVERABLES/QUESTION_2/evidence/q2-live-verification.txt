@@ -1,0 +1,45 @@
+﻿=== kubectl get pods,svc -n monitoring -o wide ===
+NAME                                      READY   STATUS    RESTARTS   AGE     IP            NODE                              NOMINATED NODE   READINESS GATES
+pod/grafana-dddb67c6d-fr6rr               1/1     Running   0          6m19s   10.244.0.13   bookstore-cluster-control-plane   <none>           <none>
+pod/kube-state-metrics-858868d68d-xfgp7   1/1     Running   0          6m19s   10.244.0.11   bookstore-cluster-control-plane   <none>           <none>
+pod/prometheus-5f9675cfcd-g98ts           1/1     Running   0          6m19s   10.244.0.12   bookstore-cluster-control-plane   <none>           <none>
+
+NAME                         TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)             AGE     SELECTOR
+service/grafana              NodePort    10.96.181.192   <none>        3000:30030/TCP      6m19s   app=grafana
+service/kube-state-metrics   ClusterIP   10.96.138.44    <none>        8080/TCP,8081/TCP   6m19s   app=kube-state-metrics
+service/prometheus           NodePort    10.96.186.150   <none>        9090:30090/TCP      6m19s   app=prometheus
+
+=== GET /metrics (sample) ===
+process_cpu_seconds_total 4.910595
+process_resident_memory_bytes 64229376
+# HELP http_requests_total Total HTTP requests
+# TYPE http_requests_total counter
+http_requests_total{method="GET",route="/health",status_code="200"} 123
+http_requests_total{method="GET",route="/api/books",status_code="200"} 8
+http_requests_total{method="POST",route="/api/orders",status_code="201"} 3
+http_requests_total{method="GET",route="/metrics",status_code="200"} 23
+http_requests_total{method="GET",route="/api/simulate-error",status_code="500"} 10
+# HELP http_request_duration_seconds Duration of HTTP requests in seconds
+# TYPE http_request_duration_seconds histogram
+
+=== Prometheus Active Targets (/api/v1/targets) ===
+
+job                 scrapeUrl                                                                                          
+---                 ---------                                                                                          
+bookstore-backend   http://10.244.0.6:3000/metrics                                                                     
+bookstore-backend   http://10.244.0.7:3000/metrics                                                                     
+kube-state-metrics  http://kube-state-metrics.monitoring.svc.cluster.local:8080/metrics                                
+kubernetes-cadvisor https://kubernetes.default.svc:443/api/v1/nodes/bookstore-cluster-control-plane/proxy/metrics/ca...
+prometheus          http://localhost:9090/metrics                                                                      
+
+
+
+=== PromQL Queries ===
+Query: sum(rate(http_requests_total[5m]))
+Result: {"metric":{},"value":[1797568459.079,"0.8311257293233082"]}
+Query: sum by (status_code) (http_requests_total)
+Result: [{"metric":{"status_code":"200"},"value":[1797568459.084,"290"]},{"metric":{"status_code":"201"},"value":[1797568459.084,"6"]},{"metric":{"status_code":"500"},"value":[1797568459.084,"16"]}]
+Query: sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+Result: {"metric":{},"value":[1797568459.086,"0.03467524576815761"]}
+Query: sum(kube_pod_status_ready{namespace="bookstore", pod=~"backend-.*", condition="true"})
+Result: {"metric":{},"value":[1797568459.088,"2"]}

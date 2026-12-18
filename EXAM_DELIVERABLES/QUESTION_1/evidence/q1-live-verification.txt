@@ -1,0 +1,79 @@
+﻿=== kubectl get pods -n bookstore -o wide ===
+NAME                        READY   STATUS    RESTARTS        AGE    IP            NODE                              NOMINATED NODE   READINESS GATES
+backend-78bcd84fcd-bwx8t    1/1     Running   4 (6m46s ago)   9m8s   10.244.0.6    bookstore-cluster-control-plane   <none>           <none>
+backend-78bcd84fcd-lnz7j    1/1     Running   4 (6m18s ago)   9m8s   10.244.0.7    bookstore-cluster-control-plane   <none>           <none>
+frontend-5b85b49d97-m5qz4   1/1     Running   0               9m8s   10.244.0.8    bookstore-cluster-control-plane   <none>           <none>
+frontend-5b85b49d97-zsxvk   1/1     Running   0               9m8s   10.244.0.9    bookstore-cluster-control-plane   <none>           <none>
+postgres-7d65884f69-sjt74   1/1     Running   0               9m8s   10.244.0.10   bookstore-cluster-control-plane   <none>           <none>
+
+=== kubectl get svc -n bookstore ===
+NAME       TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+backend    ClusterIP   10.96.196.132   <none>        3000/TCP       9m8s
+frontend   NodePort    10.96.198.14    <none>        80:30080/TCP   9m8s
+postgres   ClusterIP   10.96.147.127   <none>        5432/TCP       9m8s
+
+=== kubectl get pvc -n bookstore ===
+NAME           STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+postgres-pvc   Bound    pvc-67deb379-c53a-4041-9c13-4ac241c2c028   1Gi        RWO            standard       <unset>                 9m9s
+
+=== kubectl get configmap,secret,ingress,hpa -n bookstore ===
+NAME                         DATA   AGE
+configmap/bookstore-config   5      9m9s
+configmap/kube-root-ca.crt   1      9m9s
+
+NAME                      TYPE     DATA   AGE
+secret/bookstore-secret   Opaque   2      9m9s
+
+NAME                                          CLASS   HOSTS             ADDRESS   PORTS   AGE
+ingress.networking.k8s.io/bookstore-ingress   nginx   bookstore.local             80      9m9s
+
+NAME                                              REFERENCE            TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/backend-hpa   Deployment/backend   cpu: <unknown>/70%   2         5         2          9m9s
+
+=== docker images (bookstore) ===
+
+REPOSITORY                                              TAG         IMAGE ID       SIZE
+chaudharymayank2544/bookstore-frontend                  1.0.0       e1d331c6558a   73.8MB
+chaudharymayank2544/bookstore-frontend                  latest      e1d331c6558a   73.8MB
+chaudharymayank2544/bookstore-backend                   1.0.0       bd527176665f   219MB
+chaudharymayank2544/bookstore-backend                   latest      bd527176665f   219MB
+
+
+
+=== Live API Test: GET /health ===
+{"status":"ok","database":"connected"}
+
+=== Live API Test: GET /api/books ===
+[
+    {
+        "id":  1,
+        "title":  "The Kubernetes Book",
+        "author":  "Nigel Poulton",
+        "price":  "29.99",
+        "created_at":  "2026-12-18T04:27:28.443Z"
+    },
+    {
+        "id":  2,
+        "title":  "Designing Data-Intensive Applications",
+        "author":  "Martin Kleppmann",
+        "price":  "45.00",
+        "created_at":  "2026-12-18T04:27:28.443Z"
+    },
+    {
+        "id":  3,
+        "title":  "Site Reliability Engineering",
+        "author":  "Betsy Beyer et al.",
+        "price":  "39.99",
+        "created_at":  "2026-12-18T04:27:28.443Z"
+    },
+    {
+        "id":  4,
+        "title":  "Prometheus: Up \u0026 Running",
+        "author":  "Julien Pivotto \u0026 Brian Brazil",
+        "price":  "42.50",
+        "created_at":  "2026-12-18T04:27:28.443Z"
+    }
+]
+
+=== Live API Test: POST /api/orders ===
+{"message":"Demo order accepted","bookIds":[1,2],"orderId":"ORD-1797568456758-296"}
