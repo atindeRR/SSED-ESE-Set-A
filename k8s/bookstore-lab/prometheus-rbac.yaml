@@ -1,0 +1,28 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: prometheus-scraper
+  namespace: bookstore
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: bookstore-prometheus-node-proxy
+rules:
+  - apiGroups: [""]
+    resources: ["nodes/proxy"]
+    resourceNames: ["bookstore-ese-control-plane"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: bookstore-prometheus-node-proxy
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: bookstore-prometheus-node-proxy
+subjects:
+  - kind: ServiceAccount
+    name: prometheus-scraper
+    namespace: bookstore

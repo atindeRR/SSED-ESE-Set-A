@@ -213,3 +213,98 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+## Online Bookstore — Deployment Guide
+
+### Architecture
+
+- Frontend — React, Vite and Nginx
+- Backend — Node.js and Express
+- Database — PostgreSQL
+- Deployment — Kubernetes using Kind
+- Monitoring — Prometheus and Grafana
+
+### Build Docker images
+
+    docker build -t bookstore-frontend:1.0.0 ./frontend
+    docker build -t bookstore-backend:1.0.0 ./backend
+
+### Load application images into Kind
+
+    kind load docker-image bookstore-frontend:1.0.0 --name bookstore-ese
+    kind load docker-image bookstore-backend:1.0.0 --name bookstore-ese
+
+### Deploy application
+
+Apply the namespace and configuration first.
+
+    kubectl apply -f k8s/bookstore-lab/config.yaml
+
+Create the PostgreSQL Secret with a locally generated password.
+
+    kubectl create secret generic postgres-secret -n bookstore \
+      --from-literal=POSTGRES_USER=bookstore \
+      --from-literal=POSTGRES_PASSWORD="$(openssl rand -hex 16)"
+
+    kubectl apply -f k8s/bookstore-lab/postgres.yaml
+    kubectl rollout status deployment/postgres -n bookstore
+    kubectl apply -f k8s/bookstore-lab/backend.yaml
+    kubectl rollout status deployment/backend -n bookstore
+    kubectl apply -f k8s/bookstore-lab/frontend.yaml
+    kubectl rollout status deployment/frontend -n bookstore
+
+### Monitoring
+
+    kubectl apply -f k8s/bookstore-lab/prometheus-rbac.yaml
+    kubectl apply -f k8s/bookstore-lab/prometheus-config.yaml
+    kubectl apply -f k8s/bookstore-lab/prometheus.yaml
+    kubectl apply -f k8s/bookstore-lab/grafana-datasource.yaml
+
+Create the Grafana Secret.
+
+    kubectl create secret generic grafana-secret -n bookstore \
+      --from-literal=admin-password="$(openssl rand -hex 16)"
+
+    kubectl apply -f k8s/bookstore-lab/grafana.yaml
+
+### Access services
+
+Run each port-forward in a separate terminal.
+
+    kubectl port-forward -n bookstore service/frontend 8088:80
+    kubectl port-forward -n bookstore service/prometheus 9090:9090
+    kubectl port-forward -n bookstore service/grafana 3001:3000
+
+- Bookstore — http://localhost:8088
+- Prometheus — http://localhost:9090
+- Grafana — http://localhost:3001
+
+### Verification
+
+    kubectl get pods -n bookstore
+    kubectl get svc -n bookstore
+    kubectl get pvc -n bookstore
+    curl http://localhost:8088/api/books
+
+    curl -X POST http://localhost:8088/api/orders \
+      -H "Content-Type: application/json" \
+      -d '{"bookIds":[1]}'
+
+### Monitoring files
+
+- prometheus/bookstore-prometheus.yml — scrape configuration
+- prometheus/queries.md — PromQL queries
+- grafana/bookstore-dashboard.json — dashboard export
+
+Import the dashboard JSON into Grafana after configuring the Prometheus data source.
+
+### Security
+
+Generate credentials locally. Never commit passwords or Kubernetes Secret values.
+
+The local cAdvisor scrape uses node proxy permissions. Review these permissions before deploying outside the exam cluster.
+
+### Docker Hub Images
+
+- Frontend — https://hub.docker.com/r/hiten710/bookstore-frontend
+- Backend — https://hub.docker.com/r/hiten710/bookstore-backend
