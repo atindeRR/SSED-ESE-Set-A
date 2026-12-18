@@ -1,0 +1,47 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - k8s/00-namespace.yaml
+  - k8s/01-configmap.yaml
+  - k8s/02-secret.yaml
+  - k8s/03-database-pvc.yaml
+  - k8s/04-database.yaml
+  - k8s/05-backend.yaml
+  - k8s/06-frontend.yaml
+  - k8s/09-monitoring-rbac.yaml
+  - k8s/10-prometheus.yaml
+  - k8s/11-kube-state-metrics.yaml
+  - k8s/12-grafana.yaml
+
+images:
+  - name: bookstore-backend
+    newName: shivam03082005/bookstore-backend
+    newTag: v1
+  - name: bookstore-frontend
+    newName: shivam03082005/bookstore-frontend
+    newTag: v1
+
+configMapGenerator:
+  - name: prometheus-config
+    namespace: bookstore
+    files:
+      - prometheus/prometheus.yml
+  - name: grafana-datasource
+    namespace: bookstore
+    files:
+      - grafana/provisioning/datasources/prometheus.yaml
+  - name: grafana-provider
+    namespace: bookstore
+    files:
+      - grafana/provisioning/dashboards/bookstore.yaml
+  - name: grafana-dashboard
+    namespace: bookstore
+    files:
+      - grafana/dashboards/online-bookstore.json
+  - name: grafana-alert
+    namespace: bookstore
+    files:
+      - grafana/provisioning/alerting/high-5xx.yaml
+
+generatorOptions:
+  disableNameSuffixHash: true
