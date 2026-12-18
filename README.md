@@ -213,3 +213,38 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+## Implementation Summary
+
+- Dockerized React frontend and Node.js backend.
+- Published Docker images to Docker Hub.
+- Deployed application on Kubernetes.
+- Configured PostgreSQL with persistent storage.
+- Configured ConfigMap and Secret.
+- Integrated Prometheus for backend monitoring.
+- Created Online Bookstore Monitoring dashboard in Grafana.
+- Configured HTTP 5xx error alert.
+
+## Monitoring
+
+- Backend availability
+- Total HTTP requests
+- HTTP request rate
+- HTTP requests by status code
+- Backend process CPU usage
+
+## Grafana Exports
+
+- grafana/bookstore-dashboard.json
+- grafana/bookstore-alerts.yaml
+
+## Verification
+
+Frontend, backend, database, Prometheus and Grafana
+were verified locally.
+
+## Limitations
+
+Container-level CPU metrics and external alert
+notification delivery have not been verified.
+Ingress and HPA are not configured.
