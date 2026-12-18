@@ -1,0 +1,29 @@
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: bookstore
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+
+  backend:
+    image: priyanka555gautam/bookstore-backend:1.0
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: bookstore
+      DB_USER: postgres
+      DB_PASSWORD: password
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db
+
+  frontend:
+    image: priyanka555gautam/bookstore-frontend:1.0
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
