@@ -236,3 +236,12 @@ Namespace: `bookstore`
 - Book catalogue loads successfully.
 - Demo order accepted successfully.
 - Backend and database pods running.
+
+## Q2: Prometheus and Grafana Monitoring
+
+- Prometheus scrapes backend `/metrics` every 15 seconds.
+- Grafana dashboard: Online Bookstore Monitoring.
+- Panels: Request Rate, Requests by Status Code, 5xx Error Percentage, Backend Memory Usage.
+- Alert: High 5xx Error Rate (>5% for 2 minutes).
+- Grafana: http://localhost:3001
+- Prometheus: http://localhost:9090
