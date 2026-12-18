@@ -1,0 +1,19 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: bookstore-backend
+  namespace: bookstore
+  labels:
+    release: bookstore-monitoring
+spec:
+  namespaceSelector:
+    matchNames:
+      - bookstore
+  selector:
+    matchLabels:
+      app: backend
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+      scrapeTimeout: 10s

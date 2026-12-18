@@ -1,0 +1,107 @@
+{
+  "id": null,
+  "uid": "online-bookstore",
+  "title": "Online Bookstore Monitoring",
+  "tags": ["bookstore", "kubernetes"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "refresh": "15s",
+  "time": {"from": "now-15m", "to": "now"},
+  "annotations": {"list": []},
+  "templating": {"list": []},
+  "panels": [
+    {
+      "id": 1,
+      "title": "HTTP request rate",
+      "description": "Application requests per second across backend replicas; excludes health and metrics traffic at instrumentation.",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+      "fieldConfig": {
+        "defaults": {"unit": "reqps", "min": 0},
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(rate(http_requests_total{namespace=\"bookstore\"}[1m]))",
+          "legendFormat": "requests / second",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "HTTP request counters by status code",
+      "description": "Cumulative counters, not rates. Counters reset on backend restart.",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+      "fieldConfig": {
+        "defaults": {"unit": "short", "min": 0},
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (status_code) (http_requests_total{namespace=\"bookstore\"})",
+          "legendFormat": "HTTP {{status_code}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Backend container CPU usage",
+      "description": "CPU cores consumed by backend containers from kubelet cAdvisor. 1 core = 1000 millicores.",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+      "fieldConfig": {
+        "defaults": {"unit": "cores", "min": 0},
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"bookstore\",pod=~\"backend.*\",container!=\"\",container!=\"POD\"}[5m]))",
+          "legendFormat": "{{pod}}",
+          "range": true
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Backend Pod readiness",
+      "description": "Ready condition per backend Pod from kube-state-metrics: 1 ready, 0 not ready. Missing Pods are absent, not zero.",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "max": 1,
+          "mappings": [
+            {"type": "value", "options": {"0": {"text": "Not ready"}, "1": {"text": "Ready"}}}
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [{"color": "red", "value": null}, {"color": "green", "value": 1}]
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (pod) (kube_pod_status_ready{namespace=\"bookstore\",pod=~\"backend.*\",condition=\"true\"})",
+          "legendFormat": "{{pod}}",
+          "range": true
+        }
+      ]
+    }
+  ]
+}
