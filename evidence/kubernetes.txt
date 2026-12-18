@@ -1,0 +1,23 @@
+NAME                         READY   UP-TO-DATE   AVAILABLE   AGE    CONTAINERS   IMAGES                                    SELECTOR
+deployment.apps/backend      1/1     1            1           8m9s   backend      localhost:5051/bookstore-backend:1.0.0    app=backend
+deployment.apps/frontend     1/1     1            1           8m9s   frontend     localhost:5051/bookstore-frontend:1.0.0   app=frontend
+deployment.apps/grafana      1/1     1            1           8m8s   grafana      grafana/grafana:11.6.0                    app=grafana
+deployment.apps/postgres     1/1     1            1           8m9s   postgres     postgres:16-alpine                        app=postgres
+deployment.apps/prometheus   1/1     1            1           8m8s   prometheus   prom/prometheus:v3.2.1                    app=prometheus
+
+NAME                              READY   STATUS    RESTARTS        AGE     IP            NODE                                NOMINATED NODE   READINESS GATES
+pod/backend-75c94df764-xnvvk      1/1     Running   2 (4m59s ago)   8m9s    10.244.0.12   taskflow-submission-control-plane   <none>           <none>
+pod/frontend-5f96fcc9ff-8fmzm     1/1     Running   0               8m9s    10.244.0.13   taskflow-submission-control-plane   <none>           <none>
+pod/grafana-6dcd879d97-tgrvs      1/1     Running   0               4m41s   10.244.0.24   taskflow-submission-control-plane   <none>           <none>
+pod/postgres-68bc844669-6n64s     1/1     Running   0               5m53s   10.244.0.22   taskflow-submission-control-plane   <none>           <none>
+pod/prometheus-6449946798-2l7qb   1/1     Running   0               4m41s   10.244.0.23   taskflow-submission-control-plane   <none>           <none>
+
+NAME                 TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE    SELECTOR
+service/backend      ClusterIP   10.96.89.191   <none>        3000/TCP       8m9s   app=backend
+service/frontend     NodePort    10.96.5.5      <none>        80:31473/TCP   8m9s   app=frontend
+service/grafana      ClusterIP   10.96.14.206   <none>        3000/TCP       8m8s   app=grafana
+service/postgres     ClusterIP   10.96.250.44   <none>        5432/TCP       8m9s   app=postgres
+service/prometheus   ClusterIP   10.96.155.76   <none>        9090/TCP       8m8s   app=prometheus
+
+NAME                                  STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE    VOLUMEMODE
+persistentvolumeclaim/postgres-data   Bound    pvc-cda1383d-7781-4b4c-8c00-42d62c0c0ccc   1Gi        RWO            standard       <unset>                 8m9s   Filesystem

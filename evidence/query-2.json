@@ -1,0 +1,36 @@
+{
+  "query": "sum by (status_code) (http_requests_total)",
+  "status": "success",
+  "data": {
+    "resultType": "vector",
+    "result": [
+      {
+        "metric": {
+          "status_code": "200"
+        },
+        "value": [
+          1797568021.994,
+          "26"
+        ]
+      },
+      {
+        "metric": {
+          "status_code": "201"
+        },
+        "value": [
+          1797568021.994,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "status_code": "500"
+        },
+        "value": [
+          1797568021.994,
+          "8"
+        ]
+      }
+    ]
+  }
+}

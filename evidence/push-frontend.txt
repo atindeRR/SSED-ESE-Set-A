@@ -1,0 +1,14 @@
+The push refers to repository [localhost:5051/bookstore-frontend]
+44136fa355b3: Pushed
+bc6d69485e49: Pushed
+5f0600ea5adb: Pushed
+c189d51be3ff: Pushed
+e38ccb9e5447: Pushed
+b640377762c0: Pushed
+8e7cd806b609: Pushed
+881fc932939e: Pushed
+501d4b6475b2: Pushed
+ef7bd89cd7e7: Pushed
+4f92eff53a2d: Pushed
+39a3c6f8fe82: Pushed
+1.0.0: digest: sha256:e1128e8c113ef83819f437574394df75cf1377406dbe852d252c2a79f6116ff4 size: 856
