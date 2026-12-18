@@ -1,0 +1,248 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: prometheus
+  namespace: bookstore
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: bookstore-metrics
+rules:
+- apiGroups:
+  - ''
+  resources:
+  - nodes/metrics
+  verbs:
+  - get
+- apiGroups:
+  - ''
+  resources:
+  - nodes
+  verbs:
+  - get
+  - list
+  - watch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: bookstore-metrics
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: bookstore-metrics
+subjects:
+- kind: ServiceAccount
+  name: prometheus
+  namespace: bookstore
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prom-config
+  namespace: bookstore
+data:
+  prometheus.yml: "global:\n  scrape_interval: 10s\nscrape_configs:\n- job_name: bookstore\n\
+    \  static_configs:\n  - targets:\n    - backend.bookstore.svc.cluster.local:3000\n\
+    - job_name: cadvisor\n  scheme: https\n  metrics_path: /metrics/cadvisor\n  bearer_token_file:\
+    \ /var/run/secrets/kubernetes.io/serviceaccount/token\n  tls_config:\n    insecure_skip_verify:\
+    \ true\n  kubernetes_sd_configs:\n  - role: node\n"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: prometheus
+  namespace: bookstore
+spec:
+  type: ClusterIP
+  selector:
+    app: prometheus
+  ports:
+  - port: 9090
+    targetPort: 9090
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prometheus
+  namespace: bookstore
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: prometheus
+  template:
+    metadata:
+      labels:
+        app: prometheus
+    spec:
+      containers:
+      - name: prometheus
+        image: prom/prometheus:v2.55.1
+        ports:
+        - containerPort: 9090
+        volumeMounts:
+        - name: prom-config
+          mountPath: /etc/prometheus/prometheus.yml
+          subPath: prometheus.yml
+      serviceAccountName: prometheus
+      volumes:
+      - name: prom-config
+        configMap:
+          name: prom-config
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-datasources
+  namespace: bookstore
+data:
+  datasources.yaml: "apiVersion: 1\ndatasources:\n- name: Prometheus\n  uid: bookprom\n\
+    \  type: prometheus\n  access: proxy\n  url: http://prometheus:9090\n  isDefault:\
+    \ true\n  jsonData:\n    timeInterval: 10s\n"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboards
+  namespace: bookstore
+data:
+  dashboards.yaml: "apiVersion: 1\nproviders:\n- name: Bookstore\n  orgId: 1\n  type:\
+    \ file\n  options:\n    path: /var/lib/grafana/bookstore\n"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-alerting
+  namespace: bookstore
+data:
+  alerting.yaml: "apiVersion: 1\ngroups:\n- orgId: 1\n  name: bookstore\n  folder:\
+    \ Bookstore alerts\n  interval: 30s\n  rules:\n  - uid: bookstore5xx\n    title:\
+    \ Bookstore HTTP 5xx above 5 percent\n    condition: B\n    data:\n    - refId:\
+    \ A\n      relativeTimeRange:\n        from: 600\n        to: 0\n      datasourceUid:\
+    \ bookprom\n      model:\n        refId: A\n        intervalMs: 1000\n       \
+    \ maxDataPoints: 43200\n        datasource:\n          type: prometheus\n    \
+    \      uid: bookprom\n        expr: (100 * (sum(rate(http_requests_total{status_code=~\"\
+    5..\"}[5m])) or vector(0))\n          / clamp_min(sum(rate(http_requests_total[5m])),\
+    \ 0.001)) * (sum(rate(http_requests_total[5m]))\n          >= bool 0.1)\n    \
+    \    instant: true\n        range: false\n    - refId: B\n      relativeTimeRange:\n\
+    \        from: 0\n        to: 0\n      datasourceUid: __expr__\n      model:\n\
+    \        refId: B\n        intervalMs: 1000\n        maxDataPoints: 43200\n  \
+    \      datasource:\n          type: __expr__\n          uid: __expr__\n      \
+    \  type: threshold\n        expression: A\n        conditions:\n        - evaluator:\n\
+    \            params:\n            - 5\n            type: gt\n          operator:\n\
+    \            type: and\n          query:\n            params:\n            - B\n\
+    \          reducer:\n            params: []\n            type: last\n        \
+    \  type: query\n    noDataState: OK\n    execErrState: Error\n    annotations:\n\
+    \      summary: 5xx rate above 5% for two minutes\n    for: 2m\n"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-panels
+  namespace: bookstore
+data:
+  dashboard.json: "{\n  \"title\": \"Online Bookstore Monitoring\",\n  \"uid\": \"\
+    bookstore\",\n  \"schemaVersion\": 39,\n  \"version\": 1,\n  \"refresh\": \"10s\"\
+    ,\n  \"time\": {\n    \"from\": \"now-15m\",\n    \"to\": \"now\"\n  },\n  \"\
+    panels\": [\n    {\n      \"id\": 1,\n      \"title\": \"HTTP request rate\",\n\
+    \      \"type\": \"timeseries\",\n      \"gridPos\": {\n        \"x\": 0,\n  \
+    \      \"y\": 0,\n        \"w\": 12,\n        \"h\": 9\n      },\n      \"datasource\"\
+    : {\n        \"type\": \"prometheus\",\n        \"uid\": \"bookprom\"\n      },\n\
+    \      \"targets\": [\n        {\n          \"refId\": \"A\",\n          \"expr\"\
+    : \"sum(rate(http_requests_total[5m]))\",\n          \"legendFormat\": \"HTTP\
+    \ request rate\",\n          \"datasource\": {\n            \"type\": \"prometheus\"\
+    ,\n            \"uid\": \"bookprom\"\n          }\n        }\n      ],\n     \
+    \ \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\": \"reqps\"\n\
+    \        },\n        \"overrides\": []\n      }\n    },\n    {\n      \"id\":\
+    \ 2,\n      \"title\": \"HTTP requests by status code\",\n      \"type\": \"timeseries\"\
+    ,\n      \"gridPos\": {\n        \"x\": 12,\n        \"y\": 0,\n        \"w\"\
+    : 12,\n        \"h\": 9\n      },\n      \"datasource\": {\n        \"type\":\
+    \ \"prometheus\",\n        \"uid\": \"bookprom\"\n      },\n      \"targets\"\
+    : [\n        {\n          \"refId\": \"A\",\n          \"expr\": \"sum by (status_code)\
+    \ (http_requests_total)\",\n          \"legendFormat\": \"{{status_code}}\",\n\
+    \          \"datasource\": {\n            \"type\": \"prometheus\",\n        \
+    \    \"uid\": \"bookprom\"\n          }\n        }\n      ],\n      \"fieldConfig\"\
+    : {\n        \"defaults\": {\n          \"unit\": \"short\"\n        },\n    \
+    \    \"overrides\": []\n      }\n    },\n    {\n      \"id\": 3,\n      \"title\"\
+    : \"Backend CPU usage (cores)\",\n      \"type\": \"timeseries\",\n      \"gridPos\"\
+    : {\n        \"x\": 0,\n        \"y\": 9,\n        \"w\": 12,\n        \"h\":\
+    \ 9\n      },\n      \"datasource\": {\n        \"type\": \"prometheus\",\n  \
+    \      \"uid\": \"bookprom\"\n      },\n      \"targets\": [\n        {\n    \
+    \      \"refId\": \"A\",\n          \"expr\": \"sum(rate(container_cpu_usage_seconds_total{namespace=\\\
+    \"bookstore\\\", container=\\\"backend\\\", container!=\\\"POD\\\"}[5m]))\",\n\
+    \          \"legendFormat\": \"Backend CPU usage (cores)\",\n          \"datasource\"\
+    : {\n            \"type\": \"prometheus\",\n            \"uid\": \"bookprom\"\n\
+    \          }\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\"\
+    : {\n          \"unit\": \"short\"\n        },\n        \"overrides\": []\n  \
+    \    }\n    },\n    {\n      \"id\": 4,\n      \"title\": \"Backend scrape availability\
+    \ (1 = up)\",\n      \"type\": \"stat\",\n      \"gridPos\": {\n        \"x\"\
+    : 12,\n        \"y\": 9,\n        \"w\": 12,\n        \"h\": 9\n      },\n   \
+    \   \"datasource\": {\n        \"type\": \"prometheus\",\n        \"uid\": \"\
+    bookprom\"\n      },\n      \"targets\": [\n        {\n          \"refId\": \"\
+    A\",\n          \"expr\": \"up{job=\\\"bookstore\\\"}\",\n          \"legendFormat\"\
+    : \"Backend scrape availability (1 = up)\",\n          \"datasource\": {\n   \
+    \         \"type\": \"prometheus\",\n            \"uid\": \"bookprom\"\n     \
+    \     }\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\":\
+    \ {\n          \"unit\": \"short\"\n        },\n        \"overrides\": []\n  \
+    \    }\n    }\n  ]\n}"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: grafana
+  namespace: bookstore
+spec:
+  type: ClusterIP
+  selector:
+    app: grafana
+  ports:
+  - port: 3000
+    targetPort: 3000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grafana
+  namespace: bookstore
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: grafana
+  template:
+    metadata:
+      labels:
+        app: grafana
+    spec:
+      containers:
+      - name: grafana
+        image: grafana/grafana:11.5.2
+        ports:
+        - containerPort: 3000
+        env:
+        - name: GF_ANALYTICS_REPORTING_ENABLED
+          value: 'false'
+        volumeMounts:
+        - name: grafana-datasources
+          mountPath: /etc/grafana/provisioning/datasources
+        - name: grafana-dashboards
+          mountPath: /etc/grafana/provisioning/dashboards
+        - name: grafana-alerting
+          mountPath: /etc/grafana/provisioning/alerting
+        - name: grafana-panels
+          mountPath: /var/lib/grafana/bookstore
+      volumes:
+      - name: grafana-datasources
+        configMap:
+          name: grafana-datasources
+      - name: grafana-dashboards
+        configMap:
+          name: grafana-dashboards
+      - name: grafana-alerting
+        configMap:
+          name: grafana-alerting
+      - name: grafana-panels
+        configMap:
+          name: grafana-panels
