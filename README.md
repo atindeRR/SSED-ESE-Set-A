@@ -211,5 +211,40 @@ An example error-rate expression, if the relevant metric labels are available:
 | **Total** | **50** |
 
 ---
+## Submission Details
+
+| Field | Details |
+| :--- | :--- |
+| **Student Name** | Brajesh Kumar Keshari |
+| **University Roll / Reg No.** | 202401100300090 |
+| **Program / Branch / Section** | B.Tech CSE (AI), Section B |
+| **Institute** | KIET Group of Institutions, Ghaziabad |
+| **Course** | SSED (AI316B) — End Semester Examination (Set A) |
+| **Forked Repository** | https://github.com/kesharibrajesh180825-cmd/SSED-ESE-Set-A |
+
+---
+
+## Q1: Containerization & Kubernetes Deployment
+
+### Docker Images
+* **Frontend Image:** `brajesh89/bookstore-frontend:1.0.0` (multi-stage React/Vite build served via Nginx)
+* **Backend Image:** `brajesh89/bookstore-backend:1.0.0` (Node.js/Express API with `prom-client` metrics)
+
+### Setup & Deployment Instructions
+```powershell
+# 1. Create local cluster (if not already running)
+kind create cluster --name bookstore-cluster
+
+# 2. Build and push images
+docker build -t brajesh89/bookstore-backend:1.0.0 ./backend
+docker build -t brajesh89/bookstore-frontend:1.0.0 ./frontend
+docker push brajesh89/bookstore-backend:1.0.0
+docker push brajesh89/bookstore-frontend:1.0.0
+
+# 3. Apply Kubernetes manifests
+kubectl apply -f k8s/
+
+# 4. Verify Pods, Services, and PVC
+kubectl get pods,svc,pvc -n bookstore
 
 Best of Luck
