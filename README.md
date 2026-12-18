@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Student** | Dhruv Kumar Sharma |
-| **University roll no.** | _ROLL_NO_ |
+| **University roll no.** | 2400291520101 |
 | **Cluster** | kind v0.33 (Kubernetes v1.37, single node `bookstore-control-plane`, arm64) on Docker Desktop |
 | **Registry** | Docker Hub — [`dhruvdocker86301/bookstore-frontend`](https://hub.docker.com/r/dhruvdocker86301/bookstore-frontend/tags), [`dhruvdocker86301/bookstore-backend`](https://hub.docker.com/r/dhruvdocker86301/bookstore-backend/tags) (tags `1.0.0`, `1.1.0`, `latest`; linux/amd64 + linux/arm64) |
 | **Question paper** | [QUESTION.md](QUESTION.md) (original README of the starter repo) |
