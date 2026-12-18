@@ -1,0 +1,3 @@
+bookstore-api	up	
+kubelet-cadvisor	up	
+kubelet-resource	up	

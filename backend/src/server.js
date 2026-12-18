@@ -16,7 +16,7 @@ const httpRequests = new client.Counter({
 });
 app.use((req, res, next) => {
   res.on('finish', () => httpRequests.inc({
-    method: req.method, route: req.route?.path || req.path, status_code: String(res.statusCode)
+    method: req.method, route: req.route?.path || "unmatched", status_code: String(res.statusCode)
   }));
   next();
 });
@@ -35,6 +35,11 @@ async function initDb() {
 }
 
 app.get('/health', (_req, res) => res.json({ status: 'ok' }));
+// Controlled local demonstration. Only loopback requests from inside this pod can trigger a 503.
+app.get('/internal/alert-demo', (req,res) => {
+  if (process.env.DEMO_ENABLED !== 'true' || req.socket.remoteAddress !== '127.0.0.1') return res.sendStatus(404);
+  res.status(503).json({demo:true});
+});
 app.get('/api/books', async (_req, res, next) => {
   try { res.json((await pool.query('SELECT * FROM books ORDER BY id')).rows); }
   catch (e) { next(e); }
