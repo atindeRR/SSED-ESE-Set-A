@@ -70,7 +70,19 @@ app.use((err, _req, res, _next) => {
   console.error(err); res.status(500).json({ error: 'Internal server error' });
 });
 
-const server = initDb()
+// PostgreSQL may still be starting when the API Pod comes up: retry instead of crash-looping.
+async function initDbWithRetry(attempts = 30, delayMs = 2000) {
+  for (let i = 1; ; i++) {
+    try { return await initDb(); }
+    catch (err) {
+      if (i >= attempts) throw err;
+      console.log(`Database not ready (${err.code || err.message}), retry ${i}/${attempts} in ${delayMs} ms`);
+      await new Promise(r => setTimeout(r, delayMs));
+    }
+  }
+}
+
+const server = initDbWithRetry()
   .then(() => app.listen(port, '0.0.0.0', () => console.log(`Bookstore API on ${port}`)))
   .catch(err => { console.error('Database initialization failed', err); process.exit(1); });
 // Graceful shutdown when Kubernetes stops the Pod.
