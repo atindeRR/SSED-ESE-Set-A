@@ -1,0 +1,69 @@
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: bookstore-alerts
+    folder: Bookstore
+    interval: 30s
+    rules:
+      - uid: bookstore-high-5xx-rate
+        title: Online Bookstore - High HTTP 5xx Error Rate
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: prometheus
+            model:
+              datasource:
+                type: prometheus
+                uid: prometheus
+              editorMode: code
+              expr: |
+                (
+                  (sum(rate(http_requests_total{namespace="bookstore", service="backend", status_code=~"5.."}[2m])) or vector(0))
+                  /
+                  clamp_min(sum(rate(http_requests_total{namespace="bookstore", service="backend"}[2m])), 0.001)
+                ) * 100
+                *
+                (sum(rate(http_requests_total{namespace="bookstore", service="backend"}[2m])) > bool 0.05)
+              instant: true
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: A
+          - refId: C
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params:
+                      - 5
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: []
+                    type: last
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              intervalMs: 1000
+              maxDataPoints: 43200
+              refId: C
+              type: threshold
+        noDataState: OK
+        execErrState: Error
+        for: 2m
+        annotations:
+          summary: "High HTTP 5xx error rate (>5%) on Online Bookstore backend"
+          description: "HTTP 5xx error rate for bookstore backend exceeded 5% continuously for 2 minutes (minimum traffic guard: >0.05 req/s)."
+        labels:
+          application: bookstore
+          severity: warning

@@ -1,0 +1,45 @@
+﻿=== kubectl get nodes ===
+NAME            STATUS   ROLES           AGE   VERSION
+bookstore-ese   Ready    control-plane   15m   v1.37.0
+
+=== kubectl get pods -n bookstore -o wide ===
+NAME                        READY   STATUS    RESTARTS   AGE   IP            NODE            NOMINATED NODE   READINESS GATES
+backend-6b56874bc4-xzl97    1/1     Running   0          65s   10.244.0.13   bookstore-ese   <none>           <none>
+frontend-594d5c59bf-npdw2   1/1     Running   0          12m   10.244.0.8    bookstore-ese   <none>           <none>
+postgres-658bd5f469-6b4fj   1/1     Running   0          12m   10.244.0.6    bookstore-ese   <none>           <none>
+
+=== kubectl get svc,pvc,configmap,secrets,ingress -n bookstore ===
+NAME               TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE
+service/backend    ClusterIP   10.110.178.63    <none>        3000/TCP       12m
+service/frontend   NodePort    10.106.102.115   <none>        80:30088/TCP   12m
+service/postgres   ClusterIP   10.102.81.216    <none>        5432/TCP       12m
+
+NAME                                 STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/postgres-pvc   Bound    pvc-483e1438-d5da-47b4-a8de-fd82d9bb0098   1Gi        RWO            standard       <unset>                 12m
+
+NAME                         DATA   AGE
+configmap/bookstore-config   5      12m
+configmap/kube-root-ca.crt   1      12m
+
+NAME                      TYPE     DATA   AGE
+secret/bookstore-secret   Opaque   3      12m
+
+NAME                                          CLASS   HOSTS   ADDRESS        PORTS   AGE
+ingress.networking.k8s.io/bookstore-ingress   nginx   *       192.168.49.2   80      12m
+
+=== kubectl get pods,svc -n monitoring -o wide ===
+NAME                                      READY   STATUS    RESTARTS   AGE   IP            NODE            NOMINATED NODE   READINESS GATES
+pod/grafana-69796c49bd-jmlxh              1/1     Running   0          12m   10.244.0.11   bookstore-ese   <none>           <none>
+pod/kube-state-metrics-5cdd7499b4-ffqpz   1/1     Running   0          12m   10.244.0.10   bookstore-ese   <none>           <none>
+pod/prometheus-b674c5496-hrpd9            1/1     Running   0          12m   10.244.0.9    bookstore-ese   <none>           <none>
+
+NAME                         TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)          AGE   SELECTOR
+service/grafana              NodePort    10.103.89.189    <none>        3000:30030/TCP   12m   app=grafana
+service/kube-state-metrics   ClusterIP   10.101.188.14    <none>        8080/TCP         12m   app=kube-state-metrics
+service/prometheus           NodePort    10.104.185.237   <none>        9090:30090/TCP   12m   app=prometheus
+
+=== kubectl config get-contexts ===
+CURRENT   NAME            CLUSTER         AUTHINFO        NAMESPACE
+*         bookstore-ese   bookstore-ese   bookstore-ese   default
+          kind-ssed-lab   kind-ssed-lab   kind-ssed-lab   
+
