@@ -5,7 +5,15 @@ import client from 'prom-client';
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
-const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+const pool = process.env.DATABASE_URL
+  ? new pg.Pool({ connectionString: process.env.DATABASE_URL })
+  : new pg.Pool({
+      host: process.env.POSTGRES_HOST || 'postgres',
+      port: Number(process.env.POSTGRES_PORT || 5432),
+      database: process.env.POSTGRES_DB || 'bookstore',
+      user: process.env.POSTGRES_USER || 'bookstore',
+      password: process.env.POSTGRES_PASSWORD
+    });
 app.use(cors());
 app.use(express.json());
 
@@ -15,22 +23,36 @@ const httpRequests = new client.Counter({
   labelNames: ['method', 'route', 'status_code']
 });
 app.use((req, res, next) => {
-  res.on('finish', () => httpRequests.inc({
-    method: req.method, route: req.route?.path || req.path, status_code: String(res.statusCode)
-  }));
+  res.on('finish', () => {
+    const route = req.route?.path || (req.path === '/health' || req.path === '/metrics' ? req.path : 'unmatched');
+    httpRequests.inc({
+      method: req.method,
+      route,
+      status_code: String(res.statusCode)
+    });
+  });
   next();
 });
 
-async function initDb() {
-  await pool.query(`CREATE TABLE IF NOT EXISTS books (
-    id SERIAL PRIMARY KEY, title TEXT NOT NULL, author TEXT NOT NULL,
-    price NUMERIC(10,2) NOT NULL DEFAULT 0, created_at TIMESTAMPTZ DEFAULT NOW()
-  )`);
-  const count = await pool.query('SELECT COUNT(*) FROM books');
-  if (Number(count.rows[0].count) === 0) {
-    await pool.query(`INSERT INTO books(title,author,price) VALUES
-      ('The Kubernetes Book','Nigel Poulton',29.99),
-      ('Designing Data-Intensive Applications','Martin Kleppmann',45.00)`);
+async function initDb(retries = 15, delayMs = 2000) {
+  for (let attempt = 1; attempt <= retries; attempt++) {
+    try {
+      await pool.query(`CREATE TABLE IF NOT EXISTS books (
+        id SERIAL PRIMARY KEY, title TEXT NOT NULL, author TEXT NOT NULL,
+        price NUMERIC(10,2) NOT NULL DEFAULT 0, created_at TIMESTAMPTZ DEFAULT NOW()
+      )`);
+      const count = await pool.query('SELECT COUNT(*) FROM books');
+      if (Number(count.rows[0].count) === 0) {
+        await pool.query(`INSERT INTO books(title,author,price) VALUES
+          ('The Kubernetes Book','Nigel Poulton',29.99),
+          ('Designing Data-Intensive Applications','Martin Kleppmann',45.00)`);
+      }
+      return;
+    } catch (err) {
+      console.error(`Database connection attempt ${attempt}/${retries} failed:`, err.message);
+      if (attempt === retries) throw err;
+      await new Promise(resolve => setTimeout(resolve, delayMs));
+    }
   }
 }
 

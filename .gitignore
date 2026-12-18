@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env
+*.local
+k8s/secret.yaml
+k8s/02-secret.yaml
+!.env.example
+!k8s/secret.example.yaml
