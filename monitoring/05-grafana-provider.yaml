@@ -1,0 +1,19 @@
+apiVersion: v1
+data:
+  dashboard.yaml: |
+    apiVersion: 1
+
+    providers:
+      - name: Bookstore
+        orgId: 1
+        folder: Bookstore
+        type: file
+        disableDeletion: false
+        updateIntervalSeconds: 10
+        allowUiUpdates: true
+        options:
+          path: /var/lib/grafana/dashboards
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard-provider
+  namespace: bookstore

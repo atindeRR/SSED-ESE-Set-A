@@ -213,3 +213,287 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+# Implementation and Deployment Documentation
+
+## 1. Project Overview
+
+The Online Bookstore application has been containerized,
+deployed on Kubernetes, and monitored using Prometheus
+and Grafana.
+
+## 2. Architecture
+
+Browser -> Nginx Frontend -> Express Backend -> PostgreSQL
+
+Backend Metrics -> Prometheus -> Grafana Dashboard and Alerts
+
+## 3. Technology Stack
+
+- Frontend: React, Vite, Nginx
+- Backend: Node.js, Express
+- Database: PostgreSQL
+- Containerization: Docker
+- Orchestration: Kubernetes (Minikube)
+- Monitoring: Prometheus
+- Dashboarding and Alerting: Grafana
+
+## 4. Docker Hub Images
+
+- Backend: rashika367/bookstore-backend:1.0.0
+- Frontend: rashika367/bookstore-frontend:1.0.0
+
+Registry links:
+
+- https://hub.docker.com/r/rashika367/bookstore-backend
+- https://hub.docker.com/r/rashika367/bookstore-frontend
+
+## 5. Kubernetes Deployment
+
+Start Minikube:
+
+```bash
+minikube start --driver=docker --cpus=2 --memory=3072
+```
+
+Deploy the application:
+
+```bash
+kubectl apply -f k8s/00-namespace.yaml
+kubectl apply -f k8s/01-configmap.yaml
+kubectl apply -f k8s/02-secret.yaml
+kubectl apply -f k8s/03-database-pvc.yaml
+kubectl apply -f k8s/04-database.yaml
+kubectl rollout status deployment/bookstore-db -n bookstore
+kubectl apply -f k8s/05-backend.yaml
+kubectl apply -f k8s/06-frontend.yaml
+```
+
+The application uses:
+
+- Namespace: bookstore
+- PostgreSQL persistent storage: 1Gi PVC
+- ConfigMap for non-sensitive configuration
+- Secret for database credentials
+- ClusterIP services for backend and database
+- NodePort service for frontend
+- CPU and memory requests and limits
+- Backend liveness and readiness probes
+- Kubernetes Service DNS for database connectivity
+
+The NodePort implementation is used instead of Ingress.
+The optional starter Ingress and HPA manifests are not
+required for this deployment.
+
+## 6. Application Access
+
+Run in a separate terminal:
+
+```bash
+kubectl port-forward -n bookstore svc/frontend 8080:80
+```
+
+Application URLs:
+
+- Frontend: http://localhost:8080
+- Health: http://localhost:8080/health
+- Books: http://localhost:8080/api/books
+- Orders: http://localhost:8080/api/orders
+- Metrics: http://localhost:8080/metrics
+
+These URLs are local and require active port-forwarding.
+
+## 7. Application Verification
+
+```bash
+kubectl get nodes
+kubectl get all -n bookstore
+kubectl get pvc -n bookstore
+curl http://localhost:8080/health
+curl http://localhost:8080/api/books
+curl -X POST http://localhost:8080/api/orders \
+  -H "Content-Type: application/json" \
+  -d '{"bookIds":[1]}'
+```
+
+Verified results:
+
+- All five application and monitoring pods Running.
+- All five deployments Ready.
+- PostgreSQL PVC Bound.
+- Health endpoint returns status ok.
+- Book catalogue returns two seeded books.
+- Demo order returns a successful response.
+
+## 8. Prometheus and Grafana Deployment
+
+```bash
+kubectl apply -f monitoring/01-prometheus-rbac.yaml
+kubectl apply -f monitoring/02-prometheus-config.yaml
+kubectl apply -f monitoring/03-prometheus.yaml
+kubectl apply -f monitoring/04-grafana-datasources.yaml
+kubectl apply -f monitoring/05-grafana-provider.yaml
+kubectl apply -f monitoring/06-grafana-dashboards.yaml
+kubectl apply -f monitoring/08-grafana-alerting.yaml
+kubectl apply -f monitoring/07-grafana.yaml
+```
+
+Run the following port-forward commands in separate terminals:
+
+```bash
+kubectl port-forward -n bookstore svc/prometheus 9090:9090
+kubectl port-forward -n bookstore svc/grafana 3000:3000
+```
+
+Monitoring URLs:
+
+- Prometheus: http://localhost:9090
+- Prometheus Targets: http://localhost:9090/targets
+- Grafana: http://localhost:3000
+- Dashboard: http://localhost:3000/d/online-bookstore
+- Alert Rules: http://localhost:3000/alerting/list
+
+Grafana local demonstration credentials: admin/admin.
+These credentials are intended only for local demonstration.
+
+Prometheus scrapes the backend metrics endpoint and
+Kubernetes cAdvisor metrics. Both targets were verified UP.
+
+The cAdvisor configuration is specific to the Minikube
+node named minikube.
+
+## 9. PromQL Queries
+
+### HTTP Request Rate
+
+```promql
+sum(rate(http_requests_total[5m]))
+```
+
+Measures average HTTP requests per second over five minutes.
+
+### HTTP Requests by Status Code
+
+```promql
+sum by (status_code) (http_requests_total)
+```
+
+Displays cumulative HTTP request counts grouped by status code.
+
+### Container CPU Usage
+
+```promql
+sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+```
+
+Measures CPU consumption in cores for bookstore containers.
+
+### Backend CPU Usage
+
+```promql
+sum(rate(container_cpu_usage_seconds_total{namespace="bookstore",container="backend"}[5m]))
+```
+
+### Backend Availability
+
+```promql
+up{job="bookstore-backend"}
+```
+
+A value of 1 indicates a successful Prometheus scrape.
+This is a scrape availability indicator, not a Kubernetes
+pod readiness metric. Kube-state-metrics is not installed.
+
+## 10. Grafana Dashboard
+
+Dashboard Name: Online Bookstore Monitoring
+
+Panels:
+
+1. HTTP Request Rate
+2. HTTP Requests by Status Code
+3. Backend CPU Usage
+4. Backend Availability
+
+Dashboard export:
+
+grafana/exports/online-bookstore-monitoring.json
+
+## 11. Grafana Alerting
+
+Alert Name: Bookstore High HTTP 5xx Error Rate
+
+- Threshold: HTTP 5xx error percentage greater than 5%
+- Pending period: 2 minutes
+- Evaluation interval: 30 seconds
+- Minimum traffic: 0.1 requests per second
+- Severity: Critical
+
+Alert expression:
+
+```promql
+100 * ((sum(rate(http_requests_total{status_code=~"5.."}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total[5m])) or vector(0), 0.001)) * ((sum(rate(http_requests_total[5m])) or vector(0)) >= bool 0.1)
+```
+
+The minimum traffic condition prevents alerts during
+insufficient traffic. The denominator is clamped to
+avoid division by zero.
+
+## 12. Controlled Alert Testing
+
+The existing backend error handler was tested using an
+invalid numeric book price. PostgreSQL rejects the invalid
+value and the backend returns HTTP 500.
+
+```bash
+for i in {1..210}; do
+  curl -s -o /dev/null -w "HTTP %{http_code}\n" \
+    -X POST http://localhost:8080/api/books \
+    -H "Content-Type: application/json" \
+    -d '{"title":"Alert Test","author":"Test","price":"invalid"}'
+  sleep 1
+done
+```
+
+Observed results:
+
+- HTTP 500 responses generated successfully.
+- Prometheus recorded HTTP 5xx metrics.
+- Error percentage reached approximately 54.54%.
+- Grafana alert successfully reached Firing state.
+- Application health, catalogue and demo order were
+  verified successfully after alert testing.
+
+## 13. Configuration Files
+
+- backend/Dockerfile
+- frontend/Dockerfile
+- k8s/
+- monitoring/
+- prometheus/prometheus.yml
+- grafana/provisioning/
+- grafana/dashboards/
+- grafana/exports/
+
+## 14. Deployment Limitations
+
+This is a local Minikube demonstration deployment.
+Prometheus and Grafana runtime data use ephemeral storage.
+PostgreSQL application data uses persistent storage.
+
+## 15. Repository
+
+https://github.com/Rashikachoudhary/SSED-ESE-Set-A
+
+Branch: devops-implementation
+
+## Conclusion
+
+The Online Bookstore application has been successfully
+containerized and deployed on Kubernetes. Prometheus
+collects application and container metrics, Grafana
+visualizes monitoring data, and the HTTP 5xx alert has
+been demonstrated using controlled error traffic.
+
