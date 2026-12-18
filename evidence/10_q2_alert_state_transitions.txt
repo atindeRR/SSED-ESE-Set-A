@@ -1,0 +1,7 @@
+﻿# Q2.7 Grafana alert rule 'Bookstore High 5xx Error Rate' state transitions
+# observed via GET /api/prometheus/grafana/api/v1/rules every 10s
+# traffic: monitoring/traffic.ps1 -DurationSeconds 480 -ErrorEvery 4 (hits /api/test-error every 4th loop)
+
+[10:40:43] Normal
+[10:41:45] Pending
+[10:43:55] Firing

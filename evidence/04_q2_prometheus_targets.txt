@@ -1,0 +1,30 @@
+﻿# Q2.3 Prometheus scrape targets
+# Date: 2026-12-18T10:45:24.6813214+05:30
+# Source: GET http://localhost:9090/api/v1/targets
+
+[bookstore target]
+scrapePool : serviceMonitor/monitoring/bookstore-backend/0
+scrapeUrl  : http://10.244.0.14:3000/metrics
+health     : up
+lastError  : 
+job        : backend
+namespace  : bookstore
+service    : backend
+endpoint   : http
+lastScrape : 2026-12-18T05:15:16.253721287Z
+
+[all scrape pools and health]
+serviceMonitor/monitoring/bookstore-backend/0                               up=/1
+serviceMonitor/monitoring/monitoring-grafana/0                              up=/1
+serviceMonitor/monitoring/monitoring-kube-prometheus-apiserver/0            up=/1
+serviceMonitor/monitoring/monitoring-kube-prometheus-coredns/0              up=2/2
+serviceMonitor/monitoring/monitoring-kube-prometheus-kubelet/0              up=/1
+serviceMonitor/monitoring/monitoring-kube-prometheus-kubelet/1              up=/1
+serviceMonitor/monitoring/monitoring-kube-prometheus-kubelet/2              up=/1
+serviceMonitor/monitoring/monitoring-kube-prometheus-operator/0             up=/1
+serviceMonitor/monitoring/monitoring-kube-prometheus-prometheus/0           up=/1
+serviceMonitor/monitoring/monitoring-kube-prometheus-prometheus/1           up=/1
+serviceMonitor/monitoring/monitoring-kube-state-metrics/0                   up=/1
+serviceMonitor/monitoring/monitoring-prometheus-node-exporter/0             up=/1
+
+Total active targets: 13, UP: 13

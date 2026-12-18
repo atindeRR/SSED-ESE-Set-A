@@ -1,0 +1,28 @@
+﻿# Q2.4 PromQL query 5
+# Date: 2026-12-18T10:44:48.3333500+05:30
+# Query: sum(rate(http_requests_total[5m]))
+# Source: GET http://localhost:9090/api/v1/query?query=...
+
+status: success
+
+[result table]
+ => 3.230876695906433  (ts 1797570888.061)
+
+[raw JSON]
+{
+    "status":  "success",
+    "data":  {
+                 "resultType":  "vector",
+                 "result":  [
+                                {
+                                    "metric":  {
+
+                                               },
+                                    "value":  [
+                                                  1797570888.061,
+                                                  "3.230876695906433"
+                                              ]
+                                }
+                            ]
+             }
+}

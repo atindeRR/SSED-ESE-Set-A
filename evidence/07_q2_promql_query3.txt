@@ -1,0 +1,28 @@
+﻿# Q2.4 PromQL query 7
+# Date: 2026-12-18T10:44:48.6112815+05:30
+# Query: sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+# Source: GET http://localhost:9090/api/v1/query?query=...
+
+status: success
+
+[result table]
+ => 0.03379351931783627  (ts 1797570888.589)
+
+[raw JSON]
+{
+    "status":  "success",
+    "data":  {
+                 "resultType":  "vector",
+                 "result":  [
+                                {
+                                    "metric":  {
+
+                                               },
+                                    "value":  [
+                                                  1797570888.589,
+                                                  "0.03379351931783627"
+                                              ]
+                                }
+                            ]
+             }
+}

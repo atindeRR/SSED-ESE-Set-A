@@ -1,0 +1,114 @@
+# Helm values for kube-prometheus-stack
+# Install:
+#   helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+#   helm repo update
+#   helm upgrade --install monitoring prometheus-community/kube-prometheus-stack \
+#     --namespace monitoring --create-namespace -f monitoring/values.yaml --wait
+#
+# Release name is "monitoring" (namespace "monitoring"), so the Prometheus Operator
+# selects ServiceMonitors carrying the label `release: monitoring`.
+#
+# The cluster is a single Kind node with ~3.9 GB RAM, so the stack is trimmed:
+# Alertmanager and node-exporter are disabled, default rule groups are skipped,
+# and every component has explicit resource bounds.
+
+grafana:
+  enabled: true
+  adminUser: admin
+  # Demo credential for the exam environment only.
+  adminPassword: bookstore-grafana-pass
+  persistence:
+    enabled: false
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 300m
+      memory: 256Mi
+  defaultDashboardsEnabled: true
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      searchNamespace: ALL
+    datasources:
+      enabled: true
+  service:
+    type: ClusterIP
+    port: 80
+
+prometheus:
+  service:
+    type: ClusterIP
+    port: 9090
+  prometheusSpec:
+    retention: 6h
+    scrapeInterval: 15s
+    evaluationInterval: 15s
+    walCompression: true
+    # Keep the Helm default (true): only ServiceMonitors labelled
+    # `release: monitoring` are picked up - see monitoring/prometheus-scrape-config.yaml
+    serviceMonitorSelectorNilUsesHelmValues: true
+    resources:
+      requests:
+        cpu: 100m
+        memory: 256Mi
+      limits:
+        cpu: 1000m
+        memory: 900Mi
+
+prometheusOperator:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 192Mi
+  admissionWebhooks:
+    enabled: false
+  tls:
+    enabled: false
+
+kube-state-metrics:
+  resources:
+    requests:
+      cpu: 20m
+      memory: 48Mi
+    limits:
+      cpu: 150m
+      memory: 160Mi
+
+# cAdvisor metrics are served by the kubelet (/metrics/cadvisor)
+kubelet:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+
+# Alertmanager is not needed: alerting is handled by Grafana Unified Alerting
+alertmanager:
+  enabled: false
+# node-exporter stays enabled (chart renders it regardless of `enabled: false`)
+prometheus-node-exporter:
+  enabled: true
+  resources:
+    requests:
+      cpu: 10m
+      memory: 16Mi
+    limits:
+      cpu: 50m
+      memory: 64Mi
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeEtcd:
+  enabled: false
+kubeProxy:
+  enabled: false
+coreDns:
+  enabled: true
+
+defaultRules:
+  create: false

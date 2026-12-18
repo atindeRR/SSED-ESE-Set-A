@@ -1,0 +1,23 @@
+﻿# Q2.6 Grafana dashboard and panel data verification
+# Date: 2026-12-18T10:45:30.4200887+05:30
+# Source: Grafana API /api/dashboards/uid/online-bookstore-monitoring and datasource proxy
+
+
+Panel 1: HTTP Request Rate (req/s)  [type=timeseries]
+  query  : sum(rate(http_requests_total[5m]))
+  series : (scalar) => 3.748352584795322
+
+Panel 2: HTTP Requests by Status Code  [type=bargauge]
+  query  : sum by (status_code) (http_requests_total)
+  series : status_code="200" => 722
+  series : status_code="500" => 118
+  series : status_code="201" => 469
+
+Panel 3: Backend CPU Usage (cores) by Pod  [type=timeseries]
+  query  : sum by (pod) (rate(container_cpu_usage_seconds_total{namespace="bookstore", container="backend"}[5m]))
+  series : pod="backend-58d7b4c79c-llznw" => 0.018369645851154835
+
+Panel 4: Backend Pod Availability (Available Replicas)  [type=stat]
+  query  : kube_deployment_status_replicas_available{namespace="bookstore", deployment="backend"}
+  series : __name__="kube_deployment_status_replicas_available", container="kube-state-metrics", deployment="backend", endpoint="http", instance="10.244.0.15:8080", job="kube-state-metrics", namespace="bookstore", pod="monitoring-kube-state-metrics-7c56ccc85c-xl2g9", service="monitoring-kube-state-metrics" => 1
+
