@@ -213,3 +213,129 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+# Implementation & Reproduction Guide (Solution Documentation)
+
+## Submission Details
+- **Forked GitHub Repository:** `https://github.com/AnshikaG08/SSED-ESE-Set-A`
+- **Pull Request URL:** `https://github.com/atindeRR/SSED-ESE-Set-A/pull/208`
+- **Student Name:** Anshika Gautam
+- **University Roll Number:** 202401100300054
+
+## Architecture Overview
+- **Frontend:** React + Vite served by Nginx (`nginx:1.27-alpine`) via multi-stage Docker build; proxies `/api/` and `/metrics` to `http://backend:3000`.
+- **Backend:** Node.js 20 (`node:20-alpine`, non-root `node` user) + Express API with `prom-client` metrics at `/metrics` and health probe at `/health`, reading `DATABASE_URL` via environment variables.
+- **Database:** PostgreSQL (`postgres:16-alpine`) backed by a `1Gi` `ReadWriteOnce` PersistentVolumeClaim (`postgres-pvc`, StorageClass `standard`).
+- **Monitoring Stack (`monitoring` namespace):** Prometheus (`prom/prometheus:v2.55.1`), `kube-state-metrics` (`v2.13.0`), and Grafana (`grafana/grafana:11.3.0`) with provisioned Prometheus data source, dashboard JSON, and 5xx alerting rule.
+
+## Application & Monitoring URLs (Local Kind + Port-Forward)
+| Service | Kubernetes Service / Port | Local Access URL |
+|---|---|---|
+| Online Bookstore UI | `bookstore/frontend` (`NodePort 80:30081`) | `http://localhost:8090` |
+| Backend Metrics (via Nginx proxy) | `bookstore/backend` (`ClusterIP 3000`) | `http://localhost:8090/metrics` |
+| Prometheus UI | `monitoring/prometheus` (`ClusterIP 9090`) | `http://localhost:9090` |
+| Grafana UI | `monitoring/grafana` (`ClusterIP 3000`) | `http://localhost:3031` |
+
+---
+
+## Q1 Part A — Docker Containerization
+
+### Docker Images & Registry Links
+- **Backend Image:** `anshikaaag08/bookstore-backend:v1` (`:latest`) — https://hub.docker.com/r/anshikaaag08/bookstore-backend
+- **Frontend Image:** `anshikaaag08/bookstore-frontend:v1` (`:latest`) — https://hub.docker.com/r/anshikaaag08/bookstore-frontend
+
+### Build & Push Commands
+```bash
+docker build -t anshikaaag08/bookstore-backend:v1 -t anshikaaag08/bookstore-backend:latest ./backend
+docker build -t anshikaaag08/bookstore-frontend:v1 -t anshikaaag08/bookstore-frontend:latest ./frontend
+docker push anshikaaag08/bookstore-backend:v1
+docker push anshikaaag08/bookstore-frontend:v1
+```
+
+---
+
+## Q1 Part B — Kubernetes Deployment (`bookstore` Namespace)
+
+### Manifests
+- `k8s/00-namespace.yaml` — `bookstore` Namespace
+- `k8s/01-configmap.yaml` — `bookstore-config` (`PORT=3000`, `DB_HOST=postgres.bookstore.svc.cluster.local`, `DB_PORT=5432`, `POSTGRES_DB=bookstore`)
+- `k8s/02-secret.yaml` — `bookstore-secret` (`POSTGRES_USER`, `POSTGRES_PASSWORD`)
+- `k8s/03-database-pvc.yaml` — `postgres-pvc` (`1Gi`, `standard`)
+- `k8s/04-database.yaml` — PostgreSQL Deployment + ClusterIP Service `postgres`
+- `k8s/05-backend.yaml` — Backend Deployment (Service DNS `DATABASE_URL`, requests/limits, `/health` liveness & readiness probes) + ClusterIP Service `backend`
+- `k8s/06-frontend.yaml` — Frontend Deployment (requests/limits) + NodePort Service `frontend` (`30081`)
+- `k8s/07-ingress.yaml` — Ingress `bookstore-ingress`
+
+### Deploy & Verify
+```bash
+for f in k8s/0[0-7]-*.yaml; do kubectl apply -f "$f"; done
+kubectl rollout status deployment/postgres -n bookstore
+kubectl rollout status deployment/backend -n bookstore
+kubectl rollout status deployment/frontend -n bookstore
+kubectl get pods,svc,pvc,cm,secret,ingress -n bookstore
+kubectl port-forward -n bookstore svc/frontend 8090:80 --address 0.0.0.0
+```
+Verify catalogue and demo order:
+```bash
+curl -s http://localhost:8090/api/books
+curl -s -X POST -H "Content-Type: application/json" -d '{"bookIds":[1]}' http://localhost:8090/api/orders
+```
+
+---
+
+## Q2 — Monitoring, Dashboarding & Alerting Reproduction (`monitoring` Namespace)
+
+### 1. Deploy Prometheus, `kube-state-metrics`, and Grafana
+```bash
+kubectl apply -f k8s/monitoring/prometheus.yaml
+kubectl apply -f k8s/monitoring/kube-state-metrics.yaml
+kubectl create configmap prometheus-config -n monitoring \
+  --from-file=prometheus.yml=prometheus/prometheus.yml --dry-run=client -o yaml | kubectl apply -f -
+kubectl create configmap grafana-dashboards -n monitoring \
+  --from-file=online-bookstore-monitoring.json=grafana/online-bookstore-monitoring.json --dry-run=client -o yaml | kubectl apply -f -
+kubectl create configmap grafana-alerting -n monitoring \
+  --from-file=bookstore-5xx-alert.yaml=grafana/alerting/bookstore-5xx-alert.yaml --dry-run=client -o yaml | kubectl apply -f -
+kubectl apply -f k8s/monitoring/grafana.yaml
+kubectl rollout status deployment/prometheus -n monitoring
+kubectl rollout status deployment/kube-state-metrics -n monitoring
+kubectl rollout status deployment/grafana -n monitoring
+```
+
+Expose Prometheus and Grafana locally:
+```bash
+kubectl port-forward -n monitoring svc/prometheus 9090:9090 --address 0.0.0.0
+kubectl port-forward -n monitoring svc/grafana 3031:3000 --address 0.0.0.0
+```
+
+### 2. PromQL Queries & Explanations
+1. **HTTP request rate:** `sum(rate(http_requests_total[5m]))`  
+   Computes the per-second rate of change of `http_requests_total` over a 5-minute window and sums across all routes, methods, and status codes to show total backend throughput (req/s).
+2. **HTTP requests grouped by status code:** `sum by (status_code) (http_requests_total)`  
+   Aggregates total cumulative requests grouped by `status_code` (`200`, `201`, `500`, etc.) to track response distribution.
+3. **Container CPU usage in `bookstore`:** `sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))`  
+   Measures CPU utilization (cores/sec) across all application containers in `bookstore` from cAdvisor while excluding empty pod-level aggregates and pause containers (`POD`).
+
+### 3. Grafana Dashboard (`grafana/online-bookstore-monitoring.json`)
+Dashboard **Online Bookstore Monitoring** (`uid: online-bookstore`) connects to the provisioned `Prometheus` data source (`http://prometheus.monitoring.svc.cluster.local:9090`) and contains 4 panels:
+1. **HTTP Request Rate Over Time**
+2. **HTTP Requests Grouped by Status Code**
+3. **Backend CPU Usage**
+4. **Backend Pod Availability & Readiness** (via `kube-state-metrics`)
+
+### 4. Alerting (`grafana/alerting/bookstore-5xx-alert.yaml`)
+- **Rule Name:** `High HTTP 5xx Error Rate (>5% for 2m)`
+- **Evaluation Interval / Pending Duration:** `30s` interval, `for: 2m`
+- **Minimum-Traffic Protection:** Combines `clamp_min(sum(rate(http_requests_total[2m])), 0.001)` (avoiding division by zero), `noDataState: OK` (normal when no `5..` series exist), and `($A > 5) && ($B >= 0.05)` so low-traffic noise (< 0.05 req/s) cannot trigger false alerts.
+- **Controlled Error Test:** Sending `POST /api/books` with invalid numeric `price` (`{"title":"Alert Test","author":"Verifier","price":"bad"}`) triggers genuine HTTP `500` responses alongside `GET /api/books` (`200`) requests, transitioning the alert from `Normal` -> `Pending` -> `Firing` after 2 minutes.
+
+## Evidence Structure
+Screenshots are organized under:
+- `evidence/Q1/Part-A-Docker/`
+- `evidence/Q1/Part-B-Kubernetes/`
+- `evidence/Q2/Part-A-Prometheus/`
+- `evidence/Q2/Part-B-Grafana/`
+- `evidence/Q2/Part-C-Alerting/`
+- `evidence/Q2/Part-D-Final/`
+
