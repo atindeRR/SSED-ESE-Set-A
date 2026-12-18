@@ -1,0 +1,58 @@
+# Grafana alert rule, loaded by the Grafana sidecar (label grafana_alert=1).
+# Fires when HTTP 5xx errors are above 5% for 2 consecutive minutes.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bookstore-alert-rule
+  namespace: monitoring
+  labels:
+    grafana_alert: "1"
+data:
+  bookstore-alerts.yaml: |
+    apiVersion: 1
+    groups:
+      - orgId: 1
+        name: bookstore-alerts
+        folder: Bookstore
+        interval: 1m            # evaluation interval
+        rules:
+          - uid: bookstore-5xx-rate
+            title: Bookstore High HTTP 5xx Error Rate
+            condition: C
+            data:
+              - refId: A
+                relativeTimeRange: { from: 600, to: 0 }
+                datasourceUid: prometheus
+                model:
+                  refId: A
+                  instant: true
+                  # Error % only while traffic is above 0.1 req/s.
+                  # With no traffic the result is empty, so the rule stays Normal.
+                  expr: >-
+                    (
+                      (sum(rate(http_requests_total{status_code=~"5.."}[5m])) or vector(0))
+                      / clamp_min(sum(rate(http_requests_total[5m])), 0.001)
+                    ) * 100
+                    and on() sum(rate(http_requests_total[5m])) > 0.1
+              - refId: B
+                datasourceUid: __expr__
+                model:
+                  refId: B
+                  type: reduce
+                  expression: A
+                  reducer: last
+              - refId: C
+                datasourceUid: __expr__
+                model:
+                  refId: C
+                  type: threshold
+                  expression: B
+                  conditions:
+                    - evaluator: { type: gt, params: [5] }
+            for: 2m               # must stay above 5% for 2 minutes
+            noDataState: OK       # no traffic = no alert
+            execErrState: Error
+            labels:
+              severity: critical
+            annotations:
+              summary: More than 5% of Bookstore requests are failing with HTTP 5xx

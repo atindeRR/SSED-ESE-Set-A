@@ -59,5 +59,17 @@ app.use((err, _req, res, _next) => {
   console.error(err); res.status(500).json({ error: 'Internal server error' });
 });
 
-initDb().then(() => app.listen(port, '0.0.0.0', () => console.log(`Bookstore API on ${port}`)))
+// Retry while PostgreSQL is still starting (common in Kubernetes)
+async function initDbWithRetry(attempts = 30) {
+  for (let i = 1; i <= attempts; i++) {
+    try { return await initDb(); }
+    catch (err) {
+      if (i === attempts) throw err;
+      console.log(`Waiting for database (${i}/${attempts}): ${err.message}`);
+      await new Promise(r => setTimeout(r, 2000));
+    }
+  }
+}
+
+initDbWithRetry().then(() => app.listen(port, '0.0.0.0', () => console.log(`Bookstore API on ${port}`)))
   .catch(err => { console.error('Database initialization failed', err); process.exit(1); });
