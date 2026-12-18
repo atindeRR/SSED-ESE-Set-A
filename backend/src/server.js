@@ -6,6 +6,7 @@ import client from 'prom-client';
 const app = express();
 const port = Number(process.env.PORT || 3000);
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+pool.on('error', (err) => console.error('Unexpected PostgreSQL pool error', err));
 app.use(cors());
 app.use(express.json());
 
@@ -15,6 +16,7 @@ const httpRequests = new client.Counter({
   labelNames: ['method', 'route', 'status_code']
 });
 app.use((req, res, next) => {
+  if (req.path === '/metrics') return next();
   res.on('finish', () => httpRequests.inc({
     method: req.method, route: req.route?.path || req.path, status_code: String(res.statusCode)
   }));
@@ -51,6 +53,10 @@ app.post('/api/books', async (req, res, next) => {
 app.post('/api/orders', (req, res) => res.status(201).json({
   message: 'Demo order accepted', bookIds: req.body.bookIds || [], orderId: `ORD-${Date.now()}`
 }));
+// Testing-only endpoint for controlled HTTP 500 alert verification in Q2 Part C (disabled by default)
+if (process.env.ENABLE_TEST_ENDPOINTS === 'true') {
+  app.get('/api/test-error', (_req, res) => res.status(500).json({ error: 'Simulated 500 error for alert testing' }));
+}
 app.get('/metrics', async (_req, res) => {
   res.set('Content-Type', client.register.contentType);
   res.end(await client.register.metrics());
