@@ -1,0 +1,66 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboards
+  namespace: monitoring
+data:
+  online-bookstore-dashboard.json: "{\n  \"uid\": \"online-bookstore-monitoring\"\
+    ,\n  \"title\": \"Online Bookstore Monitoring\",\n  \"tags\": [\n    \"bookstore\"\
+    ,\n    \"kubernetes\",\n    \"prometheus\"\n  ],\n  \"timezone\": \"browser\"\
+    ,\n  \"schemaVersion\": 39,\n  \"version\": 1,\n  \"refresh\": \"10s\",\n  \"\
+    time\": {\n    \"from\": \"now-30m\",\n    \"to\": \"now\"\n  },\n  \"panels\"\
+    : [\n    {\n      \"id\": 1,\n      \"type\": \"timeseries\",\n      \"title\"\
+    : \"HTTP Request Rate Over Time\",\n      \"description\": \"Total HTTP requests\
+    \ per second across the Bookstore backend\",\n      \"gridPos\": {\n        \"\
+    h\": 8,\n        \"w\": 12,\n        \"x\": 0,\n        \"y\": 0\n      },\n \
+    \     \"datasource\": {\n        \"type\": \"prometheus\",\n        \"uid\": \"\
+    prometheus-ds\"\n      },\n      \"targets\": [\n        {\n          \"refId\"\
+    : \"A\",\n          \"expr\": \"sum(rate(http_requests_total[5m]))\",\n      \
+    \    \"legendFormat\": \"Requests / sec\"\n        }\n      ],\n      \"fieldConfig\"\
+    : {\n        \"defaults\": {\n          \"unit\": \"reqps\",\n          \"custom\"\
+    : {\n            \"drawStyle\": \"line\",\n            \"lineWidth\": 2,\n   \
+    \         \"fillOpacity\": 15\n          }\n        }\n      }\n    },\n    {\n\
+    \      \"id\": 2,\n      \"type\": \"timeseries\",\n      \"title\": \"HTTP Requests\
+    \ Grouped by Status Code\",\n      \"description\": \"Cumulative HTTP request\
+    \ count grouped by response status_code\",\n      \"gridPos\": {\n        \"h\"\
+    : 8,\n        \"w\": 12,\n        \"x\": 12,\n        \"y\": 0\n      },\n   \
+    \   \"datasource\": {\n        \"type\": \"prometheus\",\n        \"uid\": \"\
+    prometheus-ds\"\n      },\n      \"targets\": [\n        {\n          \"refId\"\
+    : \"A\",\n          \"expr\": \"sum by (status_code) (http_requests_total)\",\n\
+    \          \"legendFormat\": \"HTTP {{status_code}}\"\n        }\n      ],\n \
+    \     \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\": \"short\"\
+    ,\n          \"custom\": {\n            \"drawStyle\": \"line\",\n           \
+    \ \"lineWidth\": 2,\n            \"fillOpacity\": 15\n          }\n        }\n\
+    \      }\n    },\n    {\n      \"id\": 3,\n      \"type\": \"timeseries\",\n \
+    \     \"title\": \"Backend CPU Usage (Bookstore Namespace)\",\n      \"description\"\
+    : \"Container CPU usage rate in cores across the bookstore namespace\",\n    \
+    \  \"gridPos\": {\n        \"h\": 8,\n        \"w\": 12,\n        \"x\": 0,\n\
+    \        \"y\": 8\n      },\n      \"datasource\": {\n        \"type\": \"prometheus\"\
+    ,\n        \"uid\": \"prometheus-ds\"\n      },\n      \"targets\": [\n      \
+    \  {\n          \"refId\": \"A\",\n          \"expr\": \"sum(rate(container_cpu_usage_seconds_total{namespace=\\\
+    \"bookstore\\\", container!=\\\"\\\", container!=\\\"POD\\\"}[5m]))\",\n     \
+    \     \"legendFormat\": \"Namespace CPU (cores)\"\n        },\n        {\n   \
+    \       \"refId\": \"B\",\n          \"expr\": \"sum by (container) (rate(container_cpu_usage_seconds_total{namespace=\\\
+    \"bookstore\\\", container!=\\\"\\\", container!=\\\"POD\\\"}[5m]))\",\n     \
+    \     \"legendFormat\": \"{{container}}\"\n        }\n      ],\n      \"fieldConfig\"\
+    : {\n        \"defaults\": {\n          \"unit\": \"short\",\n          \"custom\"\
+    : {\n            \"drawStyle\": \"line\",\n            \"lineWidth\": 2,\n   \
+    \         \"fillOpacity\": 15\n          }\n        }\n      }\n    },\n    {\n\
+    \      \"id\": 4,\n      \"type\": \"stat\",\n      \"title\": \"Backend Pod Availability\
+    \ / Readiness\",\n      \"description\": \"Number of Ready backend Pods reported\
+    \ by kube-state-metrics\",\n      \"gridPos\": {\n        \"h\": 8,\n        \"\
+    w\": 12,\n        \"x\": 12,\n        \"y\": 8\n      },\n      \"datasource\"\
+    : {\n        \"type\": \"prometheus\",\n        \"uid\": \"prometheus-ds\"\n \
+    \     },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n     \
+    \     \"expr\": \"sum(kube_pod_status_ready{namespace=\\\"bookstore\\\", pod=~\\\
+    \"backend-.*\\\", condition=\\\"true\\\"})\",\n          \"legendFormat\": \"\
+    Ready Backend Pods\"\n        }\n      ],\n      \"fieldConfig\": {\n        \"\
+    defaults\": {\n          \"unit\": \"short\",\n          \"thresholds\": {\n \
+    \           \"mode\": \"absolute\",\n            \"steps\": [\n              {\n\
+    \                \"color\": \"red\",\n                \"value\": null\n      \
+    \        },\n              {\n                \"color\": \"green\",\n        \
+    \        \"value\": 1\n              }\n            ]\n          }\n        }\n\
+    \      },\n      \"options\": {\n        \"colorMode\": \"background\",\n    \
+    \    \"graphMode\": \"area\",\n        \"reduceOptions\": {\n          \"calcs\"\
+    : [\n            \"lastNotNull\"\n          ]\n        }\n      }\n    }\n  ]\n\
+    }"

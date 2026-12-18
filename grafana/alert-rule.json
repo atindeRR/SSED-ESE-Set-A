@@ -1,0 +1,77 @@
+{
+  "id": 1,
+  "uid": "bookstore-http-5xx-high",
+  "orgID": 1,
+  "folderUID": "ag7m4emqq7sw0e",
+  "ruleGroup": "bookstore-alerts",
+  "title": "High HTTP 5xx Error Rate (> 5%)",
+  "condition": "C",
+  "data": [
+    {
+      "refId": "A",
+      "queryType": "",
+      "relativeTimeRange": {
+        "from": 300,
+        "to": 0
+      },
+      "datasourceUid": "prometheus-ds",
+      "model": {
+        "expr": "((sum(rate(http_requests_total{status_code=~\"5..\"}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100",
+        "instant": true,
+        "intervalMs": 15000,
+        "maxDataPoints": 43200,
+        "range": false,
+        "refId": "A"
+      }
+    },
+    {
+      "refId": "B",
+      "queryType": "",
+      "relativeTimeRange": {
+        "from": 300,
+        "to": 0
+      },
+      "datasourceUid": "prometheus-ds",
+      "model": {
+        "expr": "sum(rate(http_requests_total[5m]))",
+        "instant": true,
+        "intervalMs": 15000,
+        "maxDataPoints": 43200,
+        "range": false,
+        "refId": "B"
+      }
+    },
+    {
+      "refId": "C",
+      "queryType": "",
+      "relativeTimeRange": {
+        "from": 0,
+        "to": 0
+      },
+      "datasourceUid": "__expr__",
+      "model": {
+        "expression": "$A > 5 && $B > 0.05",
+        "intervalMs": 1000,
+        "maxDataPoints": 43200,
+        "refId": "C",
+        "type": "math"
+      }
+    }
+  ],
+  "updated": "2026-12-18T04:51:08Z",
+  "noDataState": "OK",
+  "execErrState": "Error",
+  "for": "2m",
+  "annotations": {
+    "description": "Error rate (%) exceeded 5% with active traffic (>0.05 req/s) on bookstore backend.",
+    "summary": "Bookstore HTTP 5xx error rate exceeded 5% for 2 consecutive minutes"
+  },
+  "labels": {
+    "service": "bookstore-backend",
+    "severity": "critical"
+  },
+  "provenance": "file",
+  "isPaused": false,
+  "notification_settings": null,
+  "record": null
+}
