@@ -1,0 +1,39 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  # Online Bookstore backend (bookstore namespace, via Service DNS)
+  - job_name: bookstore-backend
+    static_configs:
+      - targets: ["backend.bookstore.svc.cluster.local:3000"]
+
+  # kubelet cAdvisor: container/pod CPU & memory metrics
+  # (on this cluster the kubelet exports pod-level aggregates with
+  #  namespace/pod labels; container-level series are not exposed)
+  - job_name: kubernetes-cadvisor
+    scheme: https
+    tls_config:
+      insecure_skip_verify: true
+    bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+    kubernetes_sd_configs:
+      - role: node
+    relabel_configs:
+      - action: labelmap
+        regex: __meta_kubernetes_node_label_(.+)
+      - target_label: __address__
+        replacement: kubernetes.default.svc.cluster.local:443
+      - source_labels: [__meta_kubernetes_node_name]
+        regex: (.+)
+        target_label: __metrics_path__
+        replacement: /api/v1/nodes/${1}/proxy/metrics/cadvisor
+
+  # cAdvisor DaemonSet (machine + cgroup aggregates)
+  - job_name: cadvisor
+    static_configs:
+      - targets: ["cadvisor.monitoring.svc.cluster.local:8080"]
+
+  # kube-state-metrics for pod availability/readiness
+  - job_name: kube-state-metrics
+    static_configs:
+      - targets: ["kube-state-metrics.kube-system.svc.cluster.local:8080"]

@@ -51,6 +51,8 @@ app.post('/api/books', async (req, res, next) => {
 app.post('/api/orders', (req, res) => res.status(201).json({
   message: 'Demo order accepted', bookIds: req.body.bookIds || [], orderId: `ORD-${Date.now()}`
 }));
+// test endpoint used for the alert demo in Q2: responds 500 so the 5xx alert rule can be triggered
+app.get('/api/test-500', (_req, res) => res.status(500).json({ error: 'controlled test failure for alert demonstration' }));
 app.get('/metrics', async (_req, res) => {
   res.set('Content-Type', client.register.contentType);
   res.end(await client.register.metrics());
