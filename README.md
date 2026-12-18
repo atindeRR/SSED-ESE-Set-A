@@ -202,4 +202,7 @@ Sending invalid numeric input (`{"title":"err-test","author":"test","price":"inv
 | [screenshots/05-promql-query3.png](screenshots/05-promql-query3.png) | PromQL Query 3: `sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))` |
 | [screenshots/06-grafana-dashboard.png](screenshots/06-grafana-dashboard.png) | Grafana **Online Bookstore Monitoring** dashboard with all 4 required panels populated |
 | [screenshots/07-grafana-alert-firing.png](screenshots/07-grafana-alert-firing.png) | Grafana Alert Rule **`High HTTP 5xx Error Rate (>5% for 2m)`** in **`Firing`** state |
+| [screenshots/08-backend-metrics.png](screenshots/08-backend-metrics.png) | Backend Prometheus `/metrics` endpoint output |
+| [screenshots/09-api-books.png](screenshots/09-api-books.png) | Bookstore `/api/books` live JSON response |
+| [screenshots/10-k8s-and-order-verification.png](screenshots/10-k8s-and-order-verification.png) | Live `kubectl get pods,svc,pvc` (`bookstore` & `monitoring`) and `/api/orders` demo order output |
 
