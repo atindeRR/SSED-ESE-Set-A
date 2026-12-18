@@ -1,1 +1,1 @@
-FIRING state recorded
+Alert recovered to Normal after test errors stopped.

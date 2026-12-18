@@ -1,0 +1,52 @@
+{
+    "status":  "success",
+    "data":  {
+                 "groups":  [
+                                {
+                                    "name":  "Online Bookstore Alerts",
+                                    "file":  "Online Bookstore",
+                                    "rules":  [
+                                                  {
+                                                      "state":  "inactive",
+                                                      "name":  "Bookstore High HTTP 5xx Error Rate",
+                                                      "query":  "((sum(rate(http_requests_total{status_code=~\"5..\"}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100) and (sum(rate(http_requests_total[5m])) \u003e 0.1)",
+                                                      "duration":  120,
+                                                      "alerts":  [
+                                                                     {
+                                                                         "labels":  {
+                                                                                        "alertname":  "Bookstore High HTTP 5xx Error Rate",
+                                                                                        "grafana_folder":  "Online Bookstore"
+                                                                                    },
+                                                                         "annotations":  {
+
+                                                                                         },
+                                                                         "state":  "Normal",
+                                                                         "activeAt":  "2026-12-18T05:25:40Z",
+                                                                         "value":  ""
+                                                                     }
+                                                                 ],
+                                                      "totals":  {
+                                                                     "normal":  1
+                                                                 },
+                                                      "totalsFiltered":  {
+                                                                             "normal":  1
+                                                                         },
+                                                      "health":  "ok",
+                                                      "type":  "alerting",
+                                                      "lastEvaluation":  "2026-12-18T05:25:40Z",
+                                                      "evaluationTime":  7.266282509
+                                                  }
+                                              ],
+                                    "totals":  {
+                                                   "inactive":  1
+                                               },
+                                    "interval":  60,
+                                    "lastEvaluation":  "2026-12-18T05:25:40Z",
+                                    "evaluationTime":  7.266282509
+                                }
+                            ],
+                 "totals":  {
+                                "inactive":  1
+                            }
+             }
+}
