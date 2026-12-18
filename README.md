@@ -77,11 +77,29 @@ kubectl create configmap grafana-alerting -n monitoring --from-file=alert-rules.
 ---
 
 ## Verification Evidence (`screenshots/`)
-- `screenshots/q1_docker_push.png` — Docker build & Docker Hub push (`imvishalsingh/bookstore-*:1.0.0`)
-- `screenshots/q1_k8s_status.png` — `kubectl get pods,svc,pvc -n bookstore`
-- `screenshots/q1_bookstore_ui.png` — Live Online Bookstore React UI
-- `screenshots/q1_api_test.png` — `GET /api/books`, `POST /api/orders`, and `GET /metrics`
-- `screenshots/q2_prometheus_targets.png` — Prometheus Targets (`bookstore-backend`, `kubernetes-cadvisor`, `prometheus` all `UP`)
-- `screenshots/q2_promql_queries.png` — All 3 PromQL query outputs
-- `screenshots/q2_grafana_dashboard.png` — Grafana **Online Bookstore Monitoring** dashboard
-- `screenshots/q2_grafana_alert.png` — Grafana **High HTTP 5xx Error Rate** alert rule
+
+### Q1 — Docker Hub Push, Kubernetes Deployment & Bookstore UI
+**1. Docker Build & Docker Hub Push (`imvishalsingh/bookstore-*:1.0.0`)**
+![Q1 Docker Push](screenshots/q1_docker_push.png)
+
+**2. Kubernetes Pods, Services & Bound PVC (`namespace: bookstore`)**
+![Q1 K8s Status](screenshots/q1_k8s_status.png)
+
+**3. Live Online Bookstore React UI**
+![Q1 Bookstore UI](screenshots/q1_bookstore_ui.png)
+
+**4. API Verification (`GET /api/books`, `POST /api/orders`, `GET /metrics`)**
+![Q1 API Test](screenshots/q1_api_test.png)
+
+### Q2 — Prometheus Targets, PromQL Queries, Grafana Dashboard & 5xx Alert
+**5. Prometheus Targets (`bookstore-backend`, `kubernetes-cadvisor`, `prometheus` UP)**
+![Q2 Prometheus Targets](screenshots/q2_prometheus_targets.png)
+
+**6. PromQL Query Outputs**
+![Q2 PromQL Queries](screenshots/q2_promql_queries.png)
+
+**7. Grafana Dashboard (`Online Bookstore Monitoring`)**
+![Q2 Grafana Dashboard](screenshots/q2_grafana_dashboard.png)
+
+**8. Grafana Alert Rule (`High HTTP 5xx Error Rate`)**
+![Q2 Grafana Alert](screenshots/q2_grafana_alert.png)
