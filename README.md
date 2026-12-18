@@ -413,6 +413,13 @@ Provisioned in `grafana/provisioning/alerting/high-5xx-alert.yaml`:
 
 ## Verified Deployment Evidence & URLs
 
+### Student & Submission Links
+- **Name:** Krish Gupta
+- **University Roll Number:** `2400291520136`
+- **Class:** `CSE(AI)-B`
+- **Forked Repository:** https://github.com/Krish6004/SSED-ESE-Set-A
+- **Pull Request:** https://github.com/atindeRR/SSED-ESE-Set-A/pull/80
+
 ### Docker Hub Images
 - **Backend Image**: `krish6004/bookstore-backend:1.0.0` (`https://hub.docker.com/r/krish6004/bookstore-backend`)
 - **Frontend Image**: `krish6004/bookstore-frontend:1.0.0` (`https://hub.docker.com/r/krish6004/bookstore-frontend`)
@@ -440,5 +447,5 @@ Provisioned in `grafana/provisioning/alerting/high-5xx-alert.yaml`:
 - [x] Prometheus scraping `bookstore-backend`, `kube-state-metrics`, and `kubernetes-cadvisor` (`UP`).
 - [x] Grafana dashboard (`Online Bookstore Monitoring`) and alert rule (`High HTTP 5xx Error Rate (>5% for 2m)`) provisioned and verified firing under controlled 5xx traffic.
 - [x] Screenshots saved in `screenshots/`.
-- [ ] Fork `atindeRR/SSED-ESE-Set-A`, commit & push all changes to your fork, and open the Pull Request with your Name, University Roll Number, Docker Hub links, and Application URLs.
+- [x] Forked `atindeRR/SSED-ESE-Set-A` (`Krish6004/SSED-ESE-Set-A`), pushed commits, and opened Pull Request #80 (`https://github.com/atindeRR/SSED-ESE-Set-A/pull/80`).
 
