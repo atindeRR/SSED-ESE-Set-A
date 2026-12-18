@@ -1,0 +1,26 @@
+# Helm values for kube-prometheus-stack
+grafana:
+  adminPassword: admin123
+prometheus:
+  prometheusSpec:
+    scrapeInterval: 15s
+    evaluationInterval: 15s
+    # same job as prometheus/prometheus.yml
+    additionalScrapeConfigs:
+      - job_name: bookstore-backend
+        metrics_path: /metrics
+        scrape_interval: 15s
+        kubernetes_sd_configs:
+          - role: endpoints
+            namespaces:
+              names: [bookstore]
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_service_name]
+            regex: backend
+            action: keep
+          - source_labels: [__meta_kubernetes_namespace]
+            target_label: namespace
+          - source_labels: [__meta_kubernetes_pod_name]
+            target_label: pod
+alertmanager:
+  enabled: true
