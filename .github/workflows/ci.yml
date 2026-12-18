@@ -1,0 +1,49 @@
+name: Bookstore CI Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build backend Docker image
+        run: docker build -t bookstore-backend:ci ./backend
+
+      - name: Build frontend Docker image
+        run: docker build -t bookstore-frontend:ci ./frontend
+
+      - name: Validate YAML and dashboard JSON
+        run: |
+          pip install pyyaml
+          python - <<'PY'
+          import pathlib
+          import yaml
+          import json
+
+          for folder in ['k8s', 'prometheus', 'grafana']:
+              for file in pathlib.Path(folder).glob('*.yaml'):
+                  list(yaml.safe_load_all(file.read_text()))
+                  print(f'Valid YAML: {file}')
+
+          json.loads(pathlib.Path('grafana/dashboard.json').read_text())
+          print('Valid Grafana dashboard JSON')
+          PY
+
+      - name: Validate Prometheus configuration
+        run: |
+          docker run --rm \
+            --entrypoint /bin/promtool \
+            -v "$PWD/prometheus:/config:ro" \
+            prom/prometheus:v2.55.1 \
+            check config --syntax-only /config/prometheus.yml

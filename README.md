@@ -213,3 +213,115 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+# Implementation and Deployment
+
+## Architecture
+React frontend served through Nginx, Express.js backend,
+PostgreSQL database, Prometheus monitoring and Grafana
+visualization, deployed on Minikube in the bookstore namespace.
+
+## Docker Images
+- sharmapranjal99/bookstore-frontend:1.0.1
+- sharmapranjal99/bookstore-backend:1.0.0
+
+## Kubernetes Setup
+
+Start Minikube and execute:
+
+    kubectl apply -f k8s/00-namespace.yaml
+    kubectl apply -f k8s/
+    kubectl get pods,svc,pvc -n bookstore
+
+The deployment uses ConfigMap, Secret, persistent storage,
+CPU/memory resource limits and backend health probes.
+Database connectivity uses Kubernetes service DNS.
+The database credentials are local demonstration values only.
+
+## Monitoring Setup
+
+    kubectl apply -f prometheus/rbac.yaml
+    kubectl apply -f prometheus/configmap.yaml
+    kubectl apply -f prometheus/deployment.yaml
+    kubectl apply -f grafana/deployment.yaml
+
+Prometheus scrapes backend HTTP metrics and Kubernetes
+container CPU metrics through cAdvisor.
+
+## Application Access
+
+Run each command in a separate terminal:
+
+    kubectl port-forward svc/frontend 8080:80 -n bookstore
+    kubectl port-forward svc/prometheus 9091:9090 -n bookstore
+    kubectl port-forward svc/grafana 3000:3000 -n bookstore
+
+- Bookstore: http://localhost:8080
+- Prometheus: http://localhost:9091
+- Grafana: http://localhost:3000
+
+These URLs require active local port forwarding.
+
+## PromQL Queries
+
+HTTP request rate:
+
+    sum(rate(http_requests_total[5m]))
+
+HTTP requests grouped by status code:
+
+    sum by (status_code) (http_requests_total)
+
+Total bookstore namespace container CPU usage:
+
+    sum(rate(container_cpu_usage_seconds_total{namespace="bookstore",container!="",container!="POD"}[5m]))
+
+## Grafana Dashboard
+
+Dashboard: Online Bookstore Monitoring
+
+Configure the Prometheus datasource using:
+http://prometheus.bookstore.svc.cluster.local:9090
+
+Import grafana/dashboard.json and select the Prometheus
+datasource.
+
+Panels:
+- HTTP Request Rate
+- HTTP Requests by Status Code
+- Backend CPU Usage
+- Backend Availability
+
+Availability represents successful Prometheus scraping,
+not Kubernetes pod readiness.
+
+## Alert Configuration
+
+Rule: Bookstore High HTTP 5xx Error Rate
+
+- Threshold: above 5 percent
+- Evaluation interval: 1 minute
+- Pending period: 2 minutes
+- Minimum request rate: above 0.1 requests/second
+- Configuration: grafana/alert-rules.yaml
+
+The alert was tested using controlled invalid-price requests
+against the local bookstore backend, producing HTTP 500.
+The rule transitioned from Normal to Pending to Firing.
+External email delivery was not configured.
+
+## Verification Results
+
+- All five pods Running and Ready
+- PostgreSQL PVC Bound
+- Book catalogue retrieved successfully
+- Demo order returned HTTP 201 Created
+- Prometheus backend and cAdvisor targets UP
+- Container CPU query returned a numeric result
+- Grafana dashboard configured with four panels
+- HTTP 5xx alert reached Firing state
+
+The demo order endpoint acknowledges orders without
+persisting them in the database.
