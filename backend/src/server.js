@@ -5,7 +5,18 @@ import client from 'prom-client';
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
-const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+
+function getDatabaseUrl() {
+  if (process.env.DATABASE_URL) return process.env.DATABASE_URL;
+  const host = process.env.DB_HOST || 'db';
+  const dbPort = process.env.DB_PORT || '5432';
+  const dbName = process.env.DB_NAME || process.env.POSTGRES_DB || 'bookstore';
+  const user = process.env.DB_USER || process.env.POSTGRES_USER || 'bookstore';
+  const pass = process.env.DB_PASSWORD || process.env.POSTGRES_PASSWORD || '';
+  return `postgresql://${encodeURIComponent(user)}:${encodeURIComponent(pass)}@${host}:${dbPort}/${dbName}`;
+}
+
+const pool = new pg.Pool({ connectionString: getDatabaseUrl() });
 app.use(cors());
 app.use(express.json());
 
@@ -34,7 +45,14 @@ async function initDb() {
   }
 }
 
-app.get('/health', (_req, res) => res.json({ status: 'ok' }));
+app.get('/health', async (_req, res) => {
+  try {
+    await pool.query('SELECT 1');
+    res.json({ status: 'ok', database: 'connected' });
+  } catch (err) {
+    res.status(503).json({ status: 'error', database: 'disconnected' });
+  }
+});
 app.get('/api/books', async (_req, res, next) => {
   try { res.json((await pool.query('SELECT * FROM books ORDER BY id')).rows); }
   catch (e) { next(e); }
@@ -51,6 +69,9 @@ app.post('/api/books', async (req, res, next) => {
 app.post('/api/orders', (req, res) => res.status(201).json({
   message: 'Demo order accepted', bookIds: req.body.bookIds || [], orderId: `ORD-${Date.now()}`
 }));
+app.all('/api/simulate-error', (_req, res) => {
+  res.status(500).json({ error: 'Simulated internal server error for alert testing' });
+});
 app.get('/metrics', async (_req, res) => {
   res.set('Content-Type', client.register.contentType);
   res.end(await client.register.metrics());
