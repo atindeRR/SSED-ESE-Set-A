@@ -235,7 +235,3 @@ An example error-rate expression, if the relevant metric labels are available:
 | Alert rule configuration and demonstration | 10 |
 | Documentation and evidence | 5 |
 | **Total** | **50** |
-
----
-
-Best of Luck
