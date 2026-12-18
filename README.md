@@ -213,3 +213,82 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+# Deployment, Monitoring & Verification Guide (Completed Solution)
+
+## 1. Docker Containerization (Phase 2)
+
+- **Backend (`backend/Dockerfile`):** `node:20-alpine`, `npm install --omit=dev`, non-root `node` user, `PORT=3000`, `DATABASE_URL` injected via environment variables.
+- **Frontend (`frontend/Dockerfile`):** Multi-stage build (`node:20-alpine` builder → `nginx:1.27-alpine` runtime) with `frontend/nginx.conf` proxying `/api/` and `/metrics` to `http://backend:3000`.
+- **Docker Images (tagged for Docker Hub):**
+  - `atinderr/bookstore-backend:latest` (222 MB)
+  - `atinderr/bookstore-frontend:latest` (73.8 MB)
+
+```powershell
+# Build & tag images
+docker build -t bookstore-backend:latest -t atinderr/bookstore-backend:latest ./backend
+docker build -t bookstore-frontend:latest -t atinderr/bookstore-frontend:latest ./frontend
+
+# Run locally with Docker Compose
+docker compose up -d --build
+```
+
+## 2. Kubernetes Deployment (Phase 3)
+
+All manifests are located in `k8s/`:
+
+- `k8s/00-namespace.yaml`: `bookstore` Namespace
+- `k8s/01-configmap.yaml`: `bookstore-config` (`POSTGRES_HOST=postgres.bookstore.svc.cluster.local`, `POSTGRES_PORT=5432`, `POSTGRES_DB=bookstore`, `PORT=3000`)
+- `k8s/02-secret.yaml`: `bookstore-secret` (`POSTGRES_USER`, `POSTGRES_PASSWORD`)
+- `k8s/03-database-pvc.yaml`: `postgres-pvc` (`1Gi`, `ReadWriteOnce`)
+- `k8s/04-database.yaml`: `postgres` Deployment (`postgres:16-alpine`) + ClusterIP Service (`5432`)
+- `k8s/05-backend.yaml`: `backend` Deployment (liveness/readiness probes on `/health`, CPU/memory requests & limits) + ClusterIP Service (`3000`)
+- `k8s/06-frontend.yaml`: `frontend` Deployment + NodePort Service (`80:30080`)
+- `k8s/07-ingress.yaml`: `bookstore-ingress` (`ingressClassName: nginx`, host `bookstore.local`)
+- `k8s/08-hpa.yaml`: `backend-hpa` (`autoscaling/v2`, 1–3 replicas at 70% CPU)
+
+```powershell
+# Deploy to Minikube
+minikube start -p bookstore --driver=docker
+minikube -p bookstore addons enable ingress
+minikube -p bookstore addons enable metrics-server
+minikube -p bookstore image load atinderr/bookstore-backend:latest
+minikube -p bookstore image load atinderr/bookstore-frontend:latest
+kubectl apply -f k8s/
+```
+
+## 3. Prometheus & Grafana Monitoring (Phase 4)
+
+- **Prometheus config:** `prometheus/prometheus.yml` (scrapes `backend.bookstore.svc.cluster.local:3000/metrics`, `kubernetes-cadvisor`, and `kube-state-metrics`)
+- **Monitoring stack manifests:** `monitoring/monitoring-stack.yaml`
+- **Grafana dashboard export:** `grafana/online-bookstore-dashboard.json` (**Online Bookstore Monitoring**)
+
+```powershell
+# Deploy monitoring stack
+kubectl create namespace monitoring --dry-run=client -o yaml | kubectl apply -f -
+kubectl create configmap prometheus-config --from-file=prometheus.yml=prometheus/prometheus.yml -n monitoring --dry-run=client -o yaml | kubectl apply -f -
+kubectl create configmap grafana-dashboard-json --from-file=online-bookstore-dashboard.json=grafana/online-bookstore-dashboard.json -n monitoring --dry-run=client -o yaml | kubectl apply -f -
+kubectl apply -f monitoring/monitoring-stack.yaml
+```
+
+### Access URLs (via `kubectl port-forward`)
+
+- **Frontend:** `kubectl port-forward -n bookstore svc/frontend 18080:80` → `http://localhost:18080/`
+- **Prometheus:** `kubectl port-forward -n monitoring svc/prometheus 19090:9090` → `http://localhost:19090/`
+- **Grafana:** `kubectl port-forward -n monitoring svc/grafana 13000:3000` → `http://localhost:13000/` (default `admin` / `admin`)
+
+### PromQL Queries
+
+1. **HTTP Request Rate:** `sum(rate(http_requests_total[5m]))`
+2. **HTTP Requests by Status Code:** `sum by (status_code) (http_requests_total)`
+3. **Container CPU Usage (`bookstore` namespace):** `sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", pod!=""}[5m]))` *(adapted from `container!="", container!="POD"` because Minikube cgroupv2 cAdvisor emits pod-level series)*
+4. **Backend Pod Availability:** `kube_deployment_status_replicas_available{namespace="bookstore", deployment="backend"}`
+
+### Alert Rule
+
+- **Rule Name:** `High HTTP 5xx Error Rate - Bookstore Backend`
+- **Expression:** `(sum(rate(http_requests_total{status_code=~"5.."}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100 > 5`
+- **Evaluation:** Every `30s`, pending `2m` (`for: 2m`), `noDataState: OK` (prevents false alerts when no traffic is served).
+
