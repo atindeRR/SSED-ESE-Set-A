@@ -128,7 +128,7 @@ Persistence check: add a book, `kubectl -n bookstore delete pod -l app=postgres`
 
 ### Part B: Grafana dashboard *Online Bookstore Monitoring*
 
-The Prometheus data source, the dashboard and the alert rule are provisioned from files, so `kubectl apply -k .` recreates them. The dashboard export is [grafana/dashboards/online-bookstore-dashboard.json](grafana/dashboards/online-bookstore-dashboard.json).
+The Prometheus data source, the dashboard and the alert rule are provisioned from files, so `kubectl apply -k .` recreates them. The dashboard source is [grafana/dashboards/online-bookstore-dashboard.json](grafana/dashboards/online-bookstore-dashboard.json). The JSON exported from the running Grafana (`GET /api/dashboards/uid/online-bookstore`) is [grafana/dashboards/online-bookstore-dashboard.export.json](grafana/dashboards/online-bookstore-dashboard.export.json).
 
 | Panel | Visualization | Query |
 |---|---|---|
