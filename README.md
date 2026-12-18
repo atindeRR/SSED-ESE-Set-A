@@ -1,5 +1,47 @@
 # SET A — ESE Question Paper SSED (AI316B)
 
+## Quick deployment (Docker Desktop Kubernetes)
+
+Images: `yashmishra2342/bookstore-backend:v1` and `yashmishra2342/bookstore-frontend:v1`.
+
+1. Start Docker Desktop, enable Kubernetes in Settings, and wait for its Kubernetes context to be ready.
+2. Build and push images from this repository root:
+
+```powershell
+docker login
+docker build -t yashmishra2342/bookstore-backend:v1 ./backend
+docker build -t yashmishra2342/bookstore-frontend:v1 ./frontend
+docker push yashmishra2342/bookstore-backend:v1
+docker push yashmishra2342/bookstore-frontend:v1
+```
+
+3. Deploy the bookstore:
+
+```powershell
+kubectl apply -f k8s/00-namespace.yaml
+kubectl apply -f k8s/
+kubectl get pods,svc,pvc -n bookstore
+kubectl port-forward -n bookstore svc/frontend 8080:80
+```
+
+Open `http://localhost:8080`. The catalogue and demo order use the same-origin `/api` proxy. Backend service: `backend.bookstore.svc.cluster.local:3000`; metrics: `/metrics`.
+
+## Monitoring
+
+Prometheus scrape config is in `prometheus/prometheus.yml`; target URL is `backend.bookstore.svc.cluster.local:3000/metrics`. Grafana and Prometheus run in the `bookstore` namespace. Port-forward Grafana with `kubectl port-forward -n bookstore svc/grafana 13001:3000` and sign in as `admin` / `bookstore-admin`; Prometheus is at `kubectl port-forward -n bookstore svc/prometheus 19090:9090`. The datasource and dashboard `Online Bookstore Monitoring` are already configured. The dashboard export is `grafana/online-bookstore-dashboard.json`; the alert export is `grafana/alert-rule.json` (also described in `grafana/alert-rule.yml`). Alert uses a 2-minute pending period, and missing 5xx samples are treated as zero to avoid false alerts during quiet periods. Alert delivery contact point is not required by the paper.
+
+PromQL:
+
+```promql
+sum(rate(http_requests_total[5m]))
+sum by (status_code) (http_requests_total)
+sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+```
+
+For a local app check: `kubectl port-forward -n bookstore svc/backend 3000:3000`, then visit `http://localhost:3000/api/books` and `http://localhost:3000/metrics`. Submit a demo order with `Invoke-RestMethod -Method Post -Uri http://localhost:3000/api/orders -ContentType 'application/json' -Body '{"bookIds":[1]}'`.
+
+Screenshots to capture for submission: `kubectl get pods,svc,pvc -n bookstore`, the loaded catalogue and successful order, Prometheus target showing UP, all dashboard panels populated, and the alert evaluation state. GitHub fork: `https://github.com/yashmishra23/SSED-ESE-Set-A`.
+
 ## Task: Deployment of Fullstack Applications in Kubernetes
 
 | Particular | Details |

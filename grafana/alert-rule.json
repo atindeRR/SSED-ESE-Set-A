@@ -1,0 +1,47 @@
+{
+    "id":  1,
+    "uid":  "cg7m4v01vsv7ke",
+    "orgID":  1,
+    "folderUID":  "general",
+    "ruleGroup":  "Bookstore",
+    "title":  "Bookstore HTTP 5xx error rate above 5 percent",
+    "condition":  "A",
+    "data":  [
+                 {
+                     "refId":  "A",
+                     "queryType":  "",
+                     "relativeTimeRange":  {
+                                               "from":  300,
+                                               "to":  0
+                                           },
+                     "datasourceUid":  "Prometheus",
+                     "model":  {
+                                   "datasource":  {
+                                                      "type":  "prometheus",
+                                                      "uid":  "Prometheus"
+                                                  },
+                                   "editorMode":  "code",
+                                   "expr":  "((sum(rate(http_requests_total{status_code=~\"5..\"}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100",
+                                   "instant":  true,
+                                   "intervalMs":  1000,
+                                   "maxDataPoints":  43200,
+                                   "range":  false,
+                                   "refId":  "A"
+                               }
+                 }
+             ],
+    "updated":  "2026-12-18T04:57:36Z",
+    "noDataState":  "NoData",
+    "execErrState":  "Error",
+    "for":  "2m",
+    "annotations":  {
+                        "summary":  "HTTP 5xx percentage exceeds 5% while requests are present."
+                    },
+    "labels":  {
+                   "severity":  "warning"
+               },
+    "provenance":  "api",
+    "isPaused":  false,
+    "notification_settings":  null,
+    "record":  null
+}
