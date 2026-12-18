@@ -213,3 +213,218 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+# Q1 Implementation — Online Bookstore
+
+## Student Details
+
+- Name: Vedansh Agarwal
+- GitHub: Morpheus-xz
+
+## Technology Stack
+
+- Frontend: React, Vite and Nginx
+- Backend: Node.js and Express
+- Database: PostgreSQL 16
+- Containerization: Docker
+- Orchestration: Kubernetes using Minikube
+
+## Docker Images
+
+- Backend: vedanshagarwal2007/bookstore-backend:1.0.0
+- Frontend: vedanshagarwal2007/bookstore-frontend:1.0.0
+
+## Docker Hub Registry Links
+
+- https://hub.docker.com/r/vedanshagarwal2007/bookstore-backend
+- https://hub.docker.com/r/vedanshagarwal2007/bookstore-frontend
+
+## Build Docker Images
+
+    docker build -t bookstore-backend:1.0.0 ./backend
+    docker build -t bookstore-frontend:1.0.0 ./frontend
+
+## Kubernetes Deployment
+
+Start Minikube:
+
+    minikube start --driver=docker
+
+Apply Kubernetes manifests:
+
+    kubectl apply -f k8s/00-namespace.yaml
+    kubectl apply -f k8s/01-configmap.yaml
+    kubectl apply -f k8s/02-secret.yaml
+    kubectl apply -f k8s/03-database-pvc.yaml
+    kubectl apply -f k8s/04-database.yaml
+    kubectl rollout status deployment/postgres -n bookstore
+    kubectl apply -f k8s/05-backend.yaml
+    kubectl rollout status deployment/backend -n bookstore
+    kubectl apply -f k8s/06-frontend.yaml
+
+Docker Hub images were successfully published.
+Local Minikube image loading was used to overcome
+Docker Hub HTTP 429 rate limiting during deployment.
+
+## Application URL
+
+    kubectl port-forward svc/frontend 8085:80 -n bookstore
+
+Application: http://localhost:8085
+
+The frontend is exposed using a Kubernetes NodePort Service.
+Port-forwarding provides local browser access on macOS.
+
+## Verification Commands
+
+    kubectl get deployments,pods,svc,pvc -n bookstore
+    kubectl get configmap,secret -n bookstore
+
+## API Testing
+
+List books:
+
+    curl http://localhost:8085/api/books
+
+Place demo order:
+
+    curl -X POST http://localhost:8085/api/orders \
+    -H "Content-Type: application/json" \
+    -d '{"bookIds":[1]}'
+
+Verified results:
+
+- Book catalogue successfully retrieved two books.
+- Demo order returned a successful response and order ID.
+- All three application Pods were Running and Ready.
+- PostgreSQL PVC was Bound with 1 GiB storage.
+- Backend liveness and readiness probes were configured.
+- CPU and memory requests and limits were configured.
+- Database connectivity uses Kubernetes Service DNS.
+
+## Configuration and Persistence
+
+A ConfigMap stores non-sensitive settings.
+A Kubernetes Secret supplies demonstration database credentials.
+PostgreSQL uses a PersistentVolumeClaim for persistent storage.
+The supplied credentials are for local demonstration only.
+
+## Screenshots
+
+Deployment and application testing evidence is available
+in the screenshots directory.
+
+
+---
+
+# Q2 Implementation — Monitoring and Alerting
+
+## Monitoring Stack
+
+- Prometheus
+- Grafana
+- Node.js prom-client
+- Kubernetes cAdvisor
+
+## Deployment Instructions
+
+    kubectl apply -f prometheus/configmap.yaml
+    kubectl apply -f prometheus/rbac.yaml
+    kubectl apply -f prometheus/deployment.yaml
+    kubectl apply -f grafana/deployment.yaml
+
+## Monitoring URLs
+
+Prometheus:
+
+    kubectl port-forward svc/prometheus 9090:9090 -n bookstore
+
+http://localhost:9090
+
+Grafana:
+
+    kubectl port-forward svc/grafana 3001:3000 -n bookstore
+
+http://localhost:3001
+
+## Prometheus Targets
+
+- bookstore-backend
+- kubernetes-cadvisor
+
+## Grafana Data Source
+
+http://prometheus.bookstore.svc.cluster.local:9090
+
+## Dashboard
+
+Dashboard name: Online Bookstore Monitoring
+
+Panels:
+- HTTP Request Rate
+- HTTP Requests by Status Code
+- Backend CPU Usage
+- Backend Scrape Availability
+
+The availability panel uses the Prometheus up metric.
+It measures scrape availability rather than Kubernetes
+Pod readiness from kube-state-metrics.
+
+The exported dashboard is available in grafana/dashboard.json.
+
+## Alerting
+
+Alert name: Bookstore High HTTP 5xx Error Rate
+
+- Threshold: Greater than 5 percent
+- Pending period: 2 minutes
+- Evaluation interval: 30 seconds
+- Minimum traffic condition: Implemented
+
+Successfully demonstrated the Pending and Firing alert states
+using controlled HTTP 500 errors.
+
+Alert configuration and export are available in grafana/.
+PromQL query documentation is available in prometheus/queries.md.
+
+## Verification
+
+- Application catalogue and order endpoints verified.
+- Prometheus collected application and container metrics.
+- HTTP request and CPU usage queries verified.
+- Grafana dashboard displayed live monitoring data.
+- HTTP 5xx alert successfully reached the Firing state.
+
+## Evidence
+
+The screenshots directory contains evidence of deployment,
+application testing, monitoring, dashboarding and alerting.
+
+
+---
+
+## Submission Details
+
+- Name: Vedansh Agarwal
+- University Roll Number: 202401100300276
+- Branch and Section: CSE-AI D
+- Subject: SSED (AI316B)
+- Examination: ESE Set A
+- Questions Attempted: Q1 and Q2
+
+## Reproducing Grafana Monitoring
+
+1. Open Grafana at http://localhost:3001.
+2. Add Prometheus as a data source using
+   http://prometheus.bookstore.svc.cluster.local:9090.
+3. Save and test the data source.
+4. Import grafana/dashboard-import.json.
+5. Select the configured Prometheus data source.
+6. Configure the alert using grafana/alert-rule.md
+   and the exported grafana/alert-rules.yaml.
+7. Verify live dashboard metrics and alert evaluation.
+
+All application and monitoring URLs are local
+and require the corresponding port-forward commands.
