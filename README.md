@@ -213,3 +213,48 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+# Online Bookstore — ESE Set A Submission
+
+## Kubernetes Deployment
+Namespace: bookstore
+
+Frontend: NodePort 30080
+Backend: backend.bookstore.svc.cluster.local:3000
+Database: postgres.bookstore.svc.cluster.local:5432
+
+PostgreSQL PVC: postgres-pvc (1Gi)
+
+## Monitoring
+Namespace: monitoring
+
+Prometheus: NodePort 30090
+Grafana: NodePort 30091
+cAdvisor: Service port 8080
+
+Grafana dashboard: Online Bookstore Monitoring
+
+Grafana login for local demonstration:
+Username: admin
+Password: admin
+
+## PromQL Queries
+See monitoring/queries/promql.md.
+
+## Alerting
+See monitoring/alerts/bookstore-5xx-alert.md.
+
+## Dashboard Export
+monitoring/grafana/online-bookstore-export.json
+
+## Verification commands
+kubectl get pods,svc,pvc -n bookstore
+kubectl get pods,svc -n monitoring
+
+## Demo order
+POST /api/orders
+Body: {"bookIds":[1]}
+
+## Evidence
+Store deployment, catalogue, Prometheus, dashboard and alert screenshots
+inside the evidence/ directory.
