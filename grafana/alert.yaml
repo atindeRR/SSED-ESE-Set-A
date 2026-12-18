@@ -3,7 +3,7 @@ groups:
   - orgId: 1
     name: Bookstore HTTP
     folder: Bookstore
-    interval: 15s
+    interval: 20s
     rules:
       - uid: bookstore-high-5xx
         title: Bookstore HTTP 5xx error rate above 5%
@@ -42,3 +42,4 @@ groups:
           summary: More than 5% of API requests return 5xx for two minutes.
         labels:
           severity: warning
+

@@ -1,25 +1,23 @@
 {
-  "tags": [
-    "bookstore"
-  ],
-  "uid": "online-bookstore",
-  "refresh": "10s",
-  "title": "Online Bookstore Monitoring",
-  "version": 1,
-  "schemaVersion": 39,
-  "time": {
-    "to": "now",
-    "from": "now-15m"
-  },
+  "id": 2,
   "panels": [
     {
-      "gridPos": {
-        "x": 0,
-        "y": 0.0,
-        "w": 12,
-        "h": 8
+      "datasource": {
+        "type": "prometheus",
+        "uid": "bookstore-prometheus"
       },
-      "title": "HTTP request rate",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0.0
+      },
       "id": 1,
       "targets": [
         {
@@ -28,26 +26,26 @@
           "refId": "A"
         }
       ],
-      "datasource": {
-        "uid": "bookstore-prometheus",
-        "type": "prometheus"
-      },
-      "fieldConfig": {
-        "overrides": [],
-        "defaults": {
-          "unit": "reqps"
-        }
-      },
+      "title": "HTTP request rate",
       "type": "timeseries"
     },
     {
-      "gridPos": {
-        "x": 12,
-        "y": 0.0,
-        "w": 12,
-        "h": 8
+      "datasource": {
+        "type": "prometheus",
+        "uid": "bookstore-prometheus"
       },
-      "title": "HTTP requests by status code",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0.0
+      },
       "id": 2,
       "targets": [
         {
@@ -56,54 +54,54 @@
           "refId": "A"
         }
       ],
-      "datasource": {
-        "uid": "bookstore-prometheus",
-        "type": "prometheus"
-      },
-      "fieldConfig": {
-        "overrides": [],
-        "defaults": {
-          "unit": "short"
-        }
-      },
+      "title": "HTTP requests by status code",
       "type": "timeseries"
     },
     {
-      "gridPos": {
-        "x": 0,
-        "y": 8.0,
-        "w": 12,
-        "h": 8
+      "datasource": {
+        "type": "prometheus",
+        "uid": "bookstore-prometheus"
       },
-      "title": "Backend CPU usage",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "cores"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8.0
+      },
       "id": 3,
       "targets": [
         {
-          "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"bookstore\",container=\"backend\"}[5m]))",
+          "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"bookstore\",pod=~\"backend-.*\",container=\"\"}[5m]))",
           "legendFormat": "CPU cores",
           "refId": "A"
         }
       ],
-      "datasource": {
-        "uid": "bookstore-prometheus",
-        "type": "prometheus"
-      },
-      "fieldConfig": {
-        "overrides": [],
-        "defaults": {
-          "unit": "cores"
-        }
-      },
+      "title": "Backend CPU usage",
       "type": "timeseries"
     },
     {
-      "gridPos": {
-        "x": 12,
-        "y": 8.0,
-        "w": 12,
-        "h": 8
+      "datasource": {
+        "type": "prometheus",
+        "uid": "bookstore-prometheus"
       },
-      "title": "Backend scrape availability",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8.0
+      },
       "id": 4,
       "targets": [
         {
@@ -112,17 +110,20 @@
           "refId": "A"
         }
       ],
-      "datasource": {
-        "uid": "bookstore-prometheus",
-        "type": "prometheus"
-      },
-      "fieldConfig": {
-        "overrides": [],
-        "defaults": {
-          "unit": "short"
-        }
-      },
+      "title": "Backend scrape availability",
       "type": "stat"
     }
-  ]
+  ],
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "tags": [
+    "bookstore"
+  ],
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "title": "Online Bookstore Monitoring",
+  "uid": "online-bookstore",
+  "version": 2
 }

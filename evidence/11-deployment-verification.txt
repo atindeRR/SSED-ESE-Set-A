@@ -1,0 +1,200 @@
+Online Bookstore verification — 2026-12-18 09:52:08 +05:30
+
+> kubectl get pods -n bookstore
+NAME                         READY   STATUS    RESTARTS        AGE     IP            NODE       NOMINATED NODE   READINESS GATES
+backend-cb77cdf79-9rm5j      1/1     Running   2 (2m59s ago)   3m41s   10.244.0.78   minikube   <none>           <none>
+frontend-6dd7f6774c-4r54j    1/1     Running   0               4m42s   10.244.0.74   minikube   <none>           <none>
+grafana-8557ccf8fb-t9m6m     1/1     Running   0               4m8s    10.244.0.75   minikube   <none>           <none>
+postgres-77666ffb54-zsrtq    1/1     Running   1 (3m2s ago)    4m7s    10.244.0.76   minikube   <none>           <none>
+prometheus-979bcbd7f-2j98p   1/1     Running   0               4m42s   10.244.0.72   minikube   <none>           <none>
+
+
+> kubectl get svc -n bookstore
+NAME         TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+backend      ClusterIP   10.109.81.243   <none>        3000/TCP       5m55s
+frontend     NodePort    10.102.10.90    <none>        80:31618/TCP   5m42s
+grafana      ClusterIP   10.99.253.240   <none>        3000/TCP       5m52s
+postgres     ClusterIP   10.110.45.16    <none>        5432/TCP       5m55s
+prometheus   ClusterIP   10.101.147.53   <none>        9090/TCP       5m52s
+
+
+> kubectl get pvc -n bookstore
+NAME            STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+postgres-data   Bound    pvc-4574a5b4-9c36-49ca-bc6c-52ec7e54a88a   1Gi        RWO            standard       <unset>                 5m55s
+
+
+> Registry backend tags
+{
+  "name": "ssed-bookstore-backend",
+  "tags": [
+    "1.0.0"
+  ]
+}
+
+
+> Registry frontend tags
+{
+  "name": "ssed-bookstore-frontend",
+  "tags": [
+    "1.0.0"
+  ]
+}
+
+
+> GET /api/books
+[
+  {
+    "id": 1,
+    "title": "The Kubernetes Book",
+    "author": "Nigel Poulton",
+    "price": "29.99",
+    "created_at": "2026-12-18T04:18:25.759Z"
+  },
+  {
+    "id": 2,
+    "title": "Designing Data-Intensive Applications",
+    "author": "Martin Kleppmann",
+    "price": "45.00",
+    "created_at": "2026-12-18T04:18:25.759Z"
+  }
+]
+
+
+> POST /api/orders
+HTTP 201 {"message":"Demo order accepted","bookIds":[1],"orderId":"ORD-1797567729219"}
+
+
+> Backend HTTP metric lines
+http_requests_total{method="GET",route="/health",status_code="200"} 48
+http_requests_total{method="GET",route="/api/demo-error",status_code="503"} 238
+http_requests_total{method="GET",route="/api/books",status_code="200"} 239
+http_requests_total{method="GET",route="/metrics",status_code="200"} 17
+http_requests_total{method="POST",route="/api/orders",status_code="201"} 2
+
+
+> Prometheus scrape targets
+
+scrapePool          health scrapeUrl
+----------          ------ ---------
+bookstore-backend   up     http://backend.bookstore.svc.cluster.local:3000/metrics
+kubernetes-cadvisor up     https://kubernetes.default.svc:443/api/v1/nodes/minikube/proxy/metrics/cadvisor
+
+
+
+> sum(rate(http_requests_total[5m]))
+{
+  "metric": {},
+  "value": [
+    1797567729.559,
+    "2.0829707245200186"
+  ]
+}
+
+
+> sum by (status_code) (http_requests_total)
+[
+  {
+    "metric": {
+      "status_code": "200"
+    },
+    "value": [
+      1797567729.655,
+      "292"
+    ]
+  },
+  {
+    "metric": {
+      "status_code": "503"
+    },
+    "value": [
+      1797567729.655,
+      "230"
+    ]
+  },
+  {
+    "metric": {
+      "status_code": "201"
+    },
+    "value": [
+      1797567729.655,
+      "1"
+    ]
+  }
+]
+
+
+> sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+
+
+> sum(rate(container_cpu_usage_seconds_total{namespace="bookstore",pod!="",container=""}[5m]))
+{
+  "metric": {},
+  "value": [
+    1797567729.848,
+    "0.05136559902574233"
+  ]
+}
+
+
+> Grafana observed alert state
+{
+  "status": "success",
+  "data": {
+    "groups": [
+      {
+        "name": "Bookstore HTTP",
+        "file": "Bookstore",
+        "rules": [
+          {
+            "state": "firing",
+            "name": "Bookstore HTTP 5xx error rate above 5%",
+            "query": "((sum(rate(http_requests_total{status_code=~\"5..\",route=~\"/api/.*\"}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{route=~\"/api/.*\"}[5m])), 0.001) * 100) and (sum(increase(http_requests_total{route=~\"/api/.*\"}[5m])) >= 10) or vector(0)",
+            "duration": 120,
+            "annotations": {
+              "summary": "More than 5% of API requests return 5xx for two minutes."
+            },
+            "activeAt": "2026-12-18T04:21:00Z",
+            "alerts": [
+              {
+                "labels": {
+                  "alertname": "Bookstore HTTP 5xx error rate above 5%",
+                  "grafana_folder": "Bookstore",
+                  "severity": "warning"
+                },
+                "annotations": {
+                  "summary": "More than 5% of API requests return 5xx for two minutes."
+                },
+                "state": "Alerting",
+                "activeAt": "2026-12-18T04:21:00Z",
+                "value": "1e+00"
+              }
+            ],
+            "totals": {
+              "alerting": 1
+            },
+            "totalsFiltered": {
+              "alerting": 1
+            },
+            "labels": {
+              "severity": "warning"
+            },
+            "health": "ok",
+            "type": "alerting",
+            "lastEvaluation": "2026-12-18T04:22:00Z",
+            "evaluationTime": 0.004702086
+          }
+        ],
+        "totals": {
+          "firing": 1
+        },
+        "interval": 20,
+        "lastEvaluation": "2026-12-18T04:22:00Z",
+        "evaluationTime": 0.004702086
+      }
+    ],
+    "totals": {
+      "firing": 1
+    }
+  }
+}
+

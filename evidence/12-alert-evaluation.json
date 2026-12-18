@@ -1,0 +1,60 @@
+{
+  "status": "success",
+  "data": {
+    "groups": [
+      {
+        "name": "Bookstore HTTP",
+        "file": "Bookstore",
+        "rules": [
+          {
+            "state": "firing",
+            "name": "Bookstore HTTP 5xx error rate above 5%",
+            "query": "((sum(rate(http_requests_total{status_code=~\"5..\",route=~\"/api/.*\"}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{route=~\"/api/.*\"}[5m])), 0.001) * 100) and (sum(increase(http_requests_total{route=~\"/api/.*\"}[5m])) >= 10) or vector(0)",
+            "duration": 120,
+            "annotations": {
+              "summary": "More than 5% of API requests return 5xx for two minutes."
+            },
+            "activeAt": "2026-12-18T04:21:00Z",
+            "alerts": [
+              {
+                "labels": {
+                  "alertname": "Bookstore HTTP 5xx error rate above 5%",
+                  "grafana_folder": "Bookstore",
+                  "severity": "warning"
+                },
+                "annotations": {
+                  "summary": "More than 5% of API requests return 5xx for two minutes."
+                },
+                "state": "Alerting",
+                "activeAt": "2026-12-18T04:21:00Z",
+                "value": "1e+00"
+              }
+            ],
+            "totals": {
+              "alerting": 1
+            },
+            "totalsFiltered": {
+              "alerting": 1
+            },
+            "labels": {
+              "severity": "warning"
+            },
+            "health": "ok",
+            "type": "alerting",
+            "lastEvaluation": "2026-12-18T04:22:00Z",
+            "evaluationTime": 0.004702086
+          }
+        ],
+        "totals": {
+          "firing": 1
+        },
+        "interval": 20,
+        "lastEvaluation": "2026-12-18T04:22:00Z",
+        "evaluationTime": 0.004702086
+      }
+    ],
+    "totals": {
+      "firing": 1
+    }
+  }
+}

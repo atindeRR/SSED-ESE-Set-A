@@ -42,13 +42,13 @@ minikube start --driver=docker
 docker pull localhost:5001/ssed-bookstore-backend:1.0.0
 docker pull localhost:5001/ssed-bookstore-frontend:1.0.0
 docker save -o bookstore-images.tar localhost:5001/ssed-bookstore-backend:1.0.0 localhost:5001/ssed-bookstore-frontend:1.0.0
-docker cp bookstore-images.tar minikube:/tmp/bookstore-images.tar
-docker exec minikube docker load -i /tmp/bookstore-images.tar
+docker cp bookstore-images.tar minikube:/root/bookstore-images.tar
+docker exec minikube docker load -i /root/bookstore-images.tar
 pwsh -File deploy.ps1
 kubectl -n bookstore get pods,svc,pvc
 ~~~
 
-The manifests use the bookstore namespace, a ClusterIP for PostgreSQL and backend, NodePort 30080 for frontend, ConfigMap for ports and host, Secret for demo credentials, PVC, CPU/memory constraints and HTTP health probes. The backend forms its database URL using Kubernetes Service DNS. Replace the demo Secret credentials for a real deployment.
+The manifests use the bookstore namespace, a ClusterIP for PostgreSQL and backend, dynamically assigned NodePort for frontend, ConfigMap for ports and host, Secret for demo credentials, PVC, CPU/memory constraints and HTTP health probes. The backend forms its database URL using Kubernetes Service DNS. Replace the demo Secret credentials for a real deployment.
 
 Forward ports in three separate terminals:
 
@@ -78,11 +78,11 @@ Prometheus uses the backend Service DNS and the kubelet cAdvisor endpoint throug
 | sum by (status_code) (http_requests_total) | Cumulative completed HTTP requests for each status code. |
 | sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m])) | Total namespace container CPU consumption in cores averaged over five minutes. |
 
-The backend CPU panel filters the same cAdvisor metric to container="backend". The availability panel uses up{job="bookstore-backend"}.
+The installed Minikube kubelet exposes namespace and pod labels on pod cgroups, but does not attach the container label to those series. The specified third query therefore returns no series. The verified equivalent is sum(rate(container_cpu_usage_seconds_total{namespace="bookstore",pod!="",container=""}[5m])). It includes one aggregate CPU series per pod and excludes unlabeled node/cgroup totals. The backend CPU panel uses pod=~"backend-.*" and container="" to select the backend pod aggregate. The availability panel uses up{job="bookstore-backend"} (1 means reachable).
 
 ### Alert
 
-The provisioned Grafana rule evaluates every 15 seconds, and fires after the percentage of 5xx API requests exceeds 5% for two minutes. The denominator is clamped and at least ten requests in five minutes are required. Health probes and monitoring scrapes are excluded from API error-rate calculation. A demo-only endpoint returns HTTP 503 when ENABLE_DEMO_ERRORS=true. Disable this variable after demonstrations.
+The provisioned Grafana rule evaluates every 20 seconds, and fires after the percentage of 5xx API requests exceeds 5% for two minutes. The denominator is clamped and at least ten requests in five minutes are required. Health probes and monitoring scrapes are excluded from API error-rate calculation. A demo-only endpoint returns HTTP 503 when ENABLE_DEMO_ERRORS=true. Disable this variable after demonstrations.
 
 ~~~powershell
 $end = (Get-Date).AddMinutes(3)
@@ -92,8 +92,26 @@ while ((Get-Date) -lt $end) {
 }
 ~~~
 
-Use the Prometheus targets page, query page, Grafana dashboard and alert rules page to verify live data. See the evidence directory for captured runtime output and screenshots.
+Use the Prometheus targets page, query page, Grafana dashboard and alert rules page to verify live data. The controlled run produced approximately 50% 5xx errors and Grafana reached Firing with health OK. Traffic and metrics are recorded in the evidence directory.
+
+## Submission evidence
+
+- [Bookstore catalogue](evidence/01-bookstore.jpg)
+- [Metrics endpoint](evidence/02-metrics.jpg)
+- [Prometheus targets UP](evidence/03-prometheus-targets.jpg)
+- [Query 1: request rate](evidence/04-query-request-rate.jpg)
+- [Query 2: status codes](evidence/05-query-status-code.jpg)
+- [Query 3: namespace CPU with available labels](evidence/06-query-namespace-cpu.jpg)
+- [Alert pending](evidence/07-alert-pending.jpg)
+- [Dashboard with all four panels](evidence/08-grafana-dashboard.jpg)
+- [Alert firing and threshold](evidence/09-alert-firing-rule.jpg)
+- [Alert details and 2-minute pending period](evidence/10-alert-details.jpg)
+- [Deployment, PVC, application API and query output](evidence/11-deployment-verification.txt)
+- [Alert evaluation API response](evidence/12-alert-evaluation.json)
+- [Docker image build and push output](evidence/13-image-build-and-push.txt)
 
 ## Question paper
 
 The original assignment requirements are preserved in QUESTION-PAPER.md.
+
+
