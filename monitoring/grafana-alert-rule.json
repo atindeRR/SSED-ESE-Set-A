@@ -1,0 +1,84 @@
+{
+  "title": "bookstore-5xx-alerts",
+  "folderUid": "bookstore-alerts",
+  "interval": 30,
+  "rules": [
+    {
+      "id": 1,
+      "uid": "fg7m8yp2hkr9ce",
+      "orgID": 1,
+      "folderUID": "bookstore-alerts",
+      "ruleGroup": "bookstore-5xx-alerts",
+      "title": "High HTTP 5xx Error Rate (>5%)",
+      "condition": "C",
+      "data": [
+        {
+          "refId": "A",
+          "queryType": "",
+          "relativeTimeRange": {
+            "from": 300,
+            "to": 0
+          },
+          "datasourceUid": "prometheus",
+          "model": {
+            "expr": "(sum(rate(http_requests_total{status_code=~\"5..\"}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100",
+            "instant": true,
+            "intervalMs": 1000,
+            "maxDataPoints": 43200,
+            "range": false,
+            "refId": "A"
+          }
+        },
+        {
+          "refId": "B",
+          "queryType": "",
+          "relativeTimeRange": {
+            "from": 300,
+            "to": 0
+          },
+          "datasourceUid": "prometheus",
+          "model": {
+            "expr": "sum(rate(http_requests_total[5m]))",
+            "instant": true,
+            "intervalMs": 1000,
+            "maxDataPoints": 43200,
+            "range": false,
+            "refId": "B"
+          }
+        },
+        {
+          "refId": "C",
+          "queryType": "",
+          "relativeTimeRange": {
+            "from": 300,
+            "to": 0
+          },
+          "datasourceUid": "__expr__",
+          "model": {
+            "expression": "$A > 5 && $B > 0.05",
+            "intervalMs": 1000,
+            "maxDataPoints": 43200,
+            "refId": "C",
+            "type": "math"
+          }
+        }
+      ],
+      "updated": "2026-12-18T05:42:13Z",
+      "noDataState": "OK",
+      "execErrState": "Error",
+      "annotations": {
+        "description": "5xx error rate is {{ $values.A.Value }}% at request rate {{ $values.B.Value }} req/s.",
+        "summary": "Online Bookstore HTTP 5xx error rate exceeded 5% for 2 consecutive minutes"
+      },
+      "labels": {
+        "service": "bookstore-backend",
+        "severity": "critical"
+      },
+      "isPaused": false,
+      "notification_settings": null,
+      "record": null,
+      "for": "2m",
+      "keep_firing_for": "0s"
+    }
+  ]
+}

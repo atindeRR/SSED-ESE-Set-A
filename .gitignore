@@ -1,0 +1,19 @@
+# Dependencies & build artifacts
+node_modules/
+frontend/dist/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+
+# Monitoring / local temp data
+grafana-data/
+prometheus-data/
+
