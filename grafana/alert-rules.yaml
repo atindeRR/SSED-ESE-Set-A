@@ -1,0 +1,77 @@
+# Grafana alert rule as code (Helm values fragment for grafana/grafana).
+# Used together with values.yaml:  -f grafana/values.yaml -f grafana/alert-rules.yaml
+#
+# Fires when more than 5% of backend requests return HTTP 5xx for 2 minutes,
+# but only while the backend serves more than 0.1 requests/second of real traffic.
+#
+# Kubernetes probes (/health) and Prometheus scrapes (/metrics) are excluded:
+# they alone produce ~0.36 req/s when the shop is idle, which would make the
+# minimum-traffic guard always true and dilute the error percentage.
+
+alerting:
+  rules.yaml:
+    apiVersion: 1
+    groups:
+      - orgId: 1
+        name: bookstore-backend-alerts
+        folder: Online Bookstore
+        interval: 30s                 # evaluation interval
+        rules:
+          - uid: bookstore-high-5xx-rate
+            title: Bookstore backend - HTTP 5xx error rate above 5%
+            condition: C
+            for: 2m                   # must stay true for 2 minutes (Pending -> Firing)
+            noDataState: OK
+            execErrState: Error
+            labels:
+              severity: critical
+              app: bookstore-backend
+            annotations:
+              summary: More than 5% of backend requests are failing with HTTP 5xx
+              # The chart runs Helm's tpl over this file, so Grafana's own
+              # {{ ... }} placeholders are wrapped in {{` ... `}} to pass through unchanged.
+              description: >-
+                5xx error rate is {{`{{ $values.A.Value | printf "%.1f" }}`}}% at
+                {{`{{ $values.B.Value | printf "%.2f" }}`}} req/s (threshold 5% for 2m,
+                minimum real traffic 0.1 req/s).
+            data:
+              # A: percentage of requests that returned 5xx over the last 2 minutes
+              - refId: A
+                datasourceUid: prometheus
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                model:
+                  refId: A
+                  datasource:
+                    type: prometheus
+                    uid: prometheus
+                  instant: true
+                  range: false
+                  expr: >-
+                    (sum(rate(http_requests_total{job="bookstore-backend",route!~"/health|/metrics",status_code=~"5.."}[2m])) or vector(0))
+                    / clamp_min(sum(rate(http_requests_total{job="bookstore-backend",route!~"/health|/metrics"}[2m])), 0.001) * 100
+              # B: real request rate (minimum-traffic guard)
+              - refId: B
+                datasourceUid: prometheus
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                model:
+                  refId: B
+                  datasource:
+                    type: prometheus
+                    uid: prometheus
+                  instant: true
+                  range: false
+                  expr: sum(rate(http_requests_total{job="bookstore-backend",route!~"/health|/metrics"}[2m]))
+              # C: the alert condition - error rate > 5% AND traffic > 0.1 req/s
+              - refId: C
+                datasourceUid: __expr__
+                model:
+                  refId: C
+                  type: math
+                  datasource:
+                    type: __expr__
+                    uid: __expr__
+                  expression: $A > 5 && $B > 0.1

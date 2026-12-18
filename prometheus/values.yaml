@@ -1,0 +1,47 @@
+# Helm values for prometheus-community/prometheus (chart version 31.3.1)
+#
+# Install / upgrade:
+#   helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+#   helm upgrade --install prometheus prometheus-community/prometheus \
+#     --version 31.3.1 -n monitoring --create-namespace -f prometheus/values.yaml
+
+# Not needed for this task (Grafana handles alerting in Q2 Part C)
+alertmanager:
+  enabled: false
+
+prometheus-pushgateway:
+  enabled: false
+
+# Kept: exposes Kubernetes object state (e.g. Pod readiness) for Grafana
+kube-state-metrics:
+  enabled: true
+
+# Kept: node-level CPU / memory / disk metrics
+prometheus-node-exporter:
+  enabled: true
+
+server:
+  global:
+    scrape_interval: 15s
+    evaluation_interval: 15s
+
+scrapeConfigs:
+  # Pushgateway is disabled, so its default scrape job is not needed
+  prometheus-pushgateway:
+    enabled: false
+
+  # Default jobs kept as-is (enabled by the chart):
+  #   kubernetes-nodes-cadvisor     -> container_cpu_usage_seconds_total etc.
+  #   kubernetes-service-endpoints  -> kube-state-metrics, node-exporter
+
+  # Online Bookstore backend (same job as prometheus/prometheus.yml)
+  bookstore-backend:
+    job_name: bookstore-backend
+    metrics_path: /metrics
+    scheme: http
+    static_configs:
+      - targets:
+          - backend.bookstore.svc.cluster.local:3000
+        labels:
+          app: bookstore-backend
+          namespace: bookstore

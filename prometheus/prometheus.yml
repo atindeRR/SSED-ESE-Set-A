@@ -1,0 +1,21 @@
+# Prometheus scrape configuration for the Online Bookstore backend.
+#
+# In the cluster this job is deployed through the Helm chart
+# (see prometheus/values.yaml -> scrapeConfigs.bookstore-backend).
+# The chart also adds its default Kubernetes jobs (cAdvisor, kube-state-metrics,
+# node-exporter, API server), which are needed for the container CPU query.
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: bookstore-backend
+    metrics_path: /metrics
+    scheme: http
+    static_configs:
+      - targets:
+          - backend.bookstore.svc.cluster.local:3000
+        labels:
+          app: bookstore-backend
+          namespace: bookstore

@@ -1,0 +1,58 @@
+# Helm values for grafana/grafana (chart version 10.5.15, Grafana 12.3.1)
+#
+# Install / upgrade (run from the repo root):
+#   helm repo add grafana https://grafana.github.io/helm-charts
+#   helm upgrade --install grafana grafana/grafana --version 10.5.15 -n monitoring \
+#     -f grafana/values.yaml -f grafana/alert-rules.yaml \
+#     --set-file 'dashboards.default.online-bookstore.json=grafana/dashboard-online-bookstore.json'
+#
+# The admin password is NOT stored here: the chart generates a random one
+# and keeps it in the Kubernetes Secret "grafana" (key: admin-password).
+
+image:
+  repository: grafana/grafana
+  tag: "12.3.1"
+  pullPolicy: IfNotPresent
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+# Data source: Prometheus server installed in the same "monitoring" namespace
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        uid: prometheus
+        type: prometheus
+        access: proxy
+        url: http://prometheus-server.monitoring.svc.cluster.local
+        isDefault: true
+        editable: false
+        jsonData:
+          timeInterval: 15s
+
+# Dashboards as code: tell Grafana to load dashboards from a folder ...
+dashboardProviders:
+  dashboardproviders.yaml:
+    apiVersion: 1
+    providers:
+      - name: default
+        orgId: 1
+        folder: Online Bookstore
+        type: file
+        disableDeletion: true
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards/default
+
+# ... and put the dashboard JSON into that folder.
+# The JSON itself is injected at install time with --set-file from
+# grafana/dashboard-online-bookstore.json (single source of truth).
+dashboards:
+  default: {}
