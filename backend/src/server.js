@@ -21,16 +21,25 @@ app.use((req, res, next) => {
   next();
 });
 
-async function initDb() {
-  await pool.query(`CREATE TABLE IF NOT EXISTS books (
-    id SERIAL PRIMARY KEY, title TEXT NOT NULL, author TEXT NOT NULL,
-    price NUMERIC(10,2) NOT NULL DEFAULT 0, created_at TIMESTAMPTZ DEFAULT NOW()
-  )`);
-  const count = await pool.query('SELECT COUNT(*) FROM books');
-  if (Number(count.rows[0].count) === 0) {
-    await pool.query(`INSERT INTO books(title,author,price) VALUES
-      ('The Kubernetes Book','Nigel Poulton',29.99),
-      ('Designing Data-Intensive Applications','Martin Kleppmann',45.00)`);
+async function initDb(retries = 10, delayMs = 3000) {
+  for (let i = 1; i <= retries; i++) {
+    try {
+      await pool.query(`CREATE TABLE IF NOT EXISTS books (
+        id SERIAL PRIMARY KEY, title TEXT NOT NULL, author TEXT NOT NULL,
+        price NUMERIC(10,2) NOT NULL DEFAULT 0, created_at TIMESTAMPTZ DEFAULT NOW()
+      )`);
+      const count = await pool.query('SELECT COUNT(*) FROM books');
+      if (Number(count.rows[0].count) === 0) {
+        await pool.query(`INSERT INTO books(title,author,price) VALUES
+          ('The Kubernetes Book','Nigel Poulton',29.99),
+          ('Designing Data-Intensive Applications','Martin Kleppmann',45.00)`);
+      }
+      return;
+    } catch (err) {
+      console.warn(`DB init attempt ${i}/${retries} failed: ${err.message}`);
+      if (i === retries) throw err;
+      await new Promise(r => setTimeout(r, delayMs));
+    }
   }
 }
 
@@ -51,6 +60,9 @@ app.post('/api/books', async (req, res, next) => {
 app.post('/api/orders', (req, res) => res.status(201).json({
   message: 'Demo order accepted', bookIds: req.body.bookIds || [], orderId: `ORD-${Date.now()}`
 }));
+app.get('/api/simulate-error', (_req, res) => {
+  res.status(500).json({ error: 'Simulated 5xx error for Prometheus/Grafana alert testing' });
+});
 app.get('/metrics', async (_req, res) => {
   res.set('Content-Type', client.register.contentType);
   res.end(await client.register.metrics());
