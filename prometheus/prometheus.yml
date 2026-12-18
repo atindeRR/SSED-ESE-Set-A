@@ -1,0 +1,31 @@
+global:
+  scrape_interval: 10s
+  evaluation_interval: 10s
+scrape_configs:
+  - job_name: bookstore-backend
+    static_configs:
+      - targets: ['backend.bookstore.svc.cluster.local:3000']
+        labels:
+          namespace: bookstore
+          service: backend
+  - job_name: prometheus
+    static_configs:
+      - targets: ['localhost:9090']
+  - job_name: kube-state-metrics
+    static_configs:
+      - targets: ['kube-state-metrics.bookstore.svc.cluster.local:8080']
+  - job_name: kubernetes-cadvisor
+    scheme: https
+    authorization:
+      credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+    tls_config:
+      ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+    kubernetes_sd_configs:
+      - role: node
+    relabel_configs:
+      - target_label: __address__
+        replacement: kubernetes.default.svc:443
+      - source_labels: [__meta_kubernetes_node_name]
+        target_label: __metrics_path__
+        regex: (.+)
+        replacement: /api/v1/nodes/${1}/proxy/metrics/cadvisor

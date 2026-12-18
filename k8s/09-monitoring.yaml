@@ -1,0 +1,515 @@
+{
+  "apiVersion": "v1",
+  "kind": "List",
+  "items": [
+    {
+      "apiVersion": "v1",
+      "kind": "ServiceAccount",
+      "metadata": {
+        "name": "prometheus",
+        "namespace": "bookstore"
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "ServiceAccount",
+      "metadata": {
+        "name": "kube-state-metrics",
+        "namespace": "bookstore"
+      }
+    },
+    {
+      "apiVersion": "rbac.authorization.k8s.io/v1",
+      "kind": "ClusterRole",
+      "metadata": {
+        "name": "bookstore-prometheus"
+      },
+      "rules": [
+        {
+          "apiGroups": [
+            ""
+          ],
+          "resources": [
+            "nodes",
+            "nodes/proxy",
+            "nodes/metrics"
+          ],
+          "verbs": [
+            "get",
+            "list",
+            "watch"
+          ]
+        },
+        {
+          "nonResourceURLs": [
+            "/metrics",
+            "/metrics/cadvisor"
+          ],
+          "verbs": [
+            "get"
+          ]
+        }
+      ]
+    },
+    {
+      "apiVersion": "rbac.authorization.k8s.io/v1",
+      "kind": "ClusterRole",
+      "metadata": {
+        "name": "bookstore-kube-state-metrics"
+      },
+      "rules": [
+        {
+          "apiGroups": [
+            ""
+          ],
+          "resources": [
+            "pods"
+          ],
+          "verbs": [
+            "list",
+            "watch"
+          ]
+        }
+      ]
+    },
+    {
+      "apiVersion": "rbac.authorization.k8s.io/v1",
+      "kind": "ClusterRoleBinding",
+      "metadata": {
+        "name": "bookstore-prometheus"
+      },
+      "roleRef": {
+        "apiGroup": "rbac.authorization.k8s.io",
+        "kind": "ClusterRole",
+        "name": "bookstore-prometheus"
+      },
+      "subjects": [
+        {
+          "kind": "ServiceAccount",
+          "name": "prometheus",
+          "namespace": "bookstore"
+        }
+      ]
+    },
+    {
+      "apiVersion": "rbac.authorization.k8s.io/v1",
+      "kind": "ClusterRoleBinding",
+      "metadata": {
+        "name": "bookstore-kube-state-metrics"
+      },
+      "roleRef": {
+        "apiGroup": "rbac.authorization.k8s.io",
+        "kind": "ClusterRole",
+        "name": "bookstore-kube-state-metrics"
+      },
+      "subjects": [
+        {
+          "kind": "ServiceAccount",
+          "name": "kube-state-metrics",
+          "namespace": "bookstore"
+        }
+      ]
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "ConfigMap",
+      "metadata": {
+        "name": "prometheus-config",
+        "namespace": "bookstore"
+      },
+      "data": {
+        "prometheus.yml": "global:\n  scrape_interval: 10s\n  evaluation_interval: 10s\nscrape_configs:\n  - job_name: bookstore-backend\n    static_configs:\n      - targets: ['backend.bookstore.svc.cluster.local:3000']\n        labels:\n          namespace: bookstore\n          service: backend\n  - job_name: prometheus\n    static_configs:\n      - targets: ['localhost:9090']\n  - job_name: kube-state-metrics\n    static_configs:\n      - targets: ['kube-state-metrics.bookstore.svc.cluster.local:8080']\n  - job_name: kubernetes-cadvisor\n    scheme: https\n    authorization:\n      credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token\n    tls_config:\n      ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt\n    kubernetes_sd_configs:\n      - role: node\n    relabel_configs:\n      - target_label: __address__\n        replacement: kubernetes.default.svc:443\n      - source_labels: [__meta_kubernetes_node_name]\n        target_label: __metrics_path__\n        regex: (.+)\n        replacement: /api/v1/nodes/${1}/proxy/metrics/cadvisor\n"
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "ConfigMap",
+      "metadata": {
+        "name": "grafana-datasources",
+        "namespace": "bookstore"
+      },
+      "data": {
+        "prometheus.yaml": "{\n  \"apiVersion\": 1,\n  \"datasources\": [\n    {\n      \"name\": \"Prometheus\",\n      \"uid\": \"bookstore-prometheus\",\n      \"type\": \"prometheus\",\n      \"access\": \"proxy\",\n      \"url\": \"http://prometheus:9090\",\n      \"isDefault\": true,\n      \"jsonData\": {\n        \"timeInterval\": \"10s\"\n      }\n    }\n  ]\n}\n"
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "ConfigMap",
+      "metadata": {
+        "name": "grafana-dashboard-provider",
+        "namespace": "bookstore"
+      },
+      "data": {
+        "bookstore.yaml": "{\n  \"apiVersion\": 1,\n  \"providers\": [\n    {\n      \"name\": \"bookstore\",\n      \"orgId\": 1,\n      \"folder\": \"Bookstore\",\n      \"type\": \"file\",\n      \"disableDeletion\": false,\n      \"updateIntervalSeconds\": 10,\n      \"options\": {\n        \"path\": \"/var/lib/grafana/dashboards\"\n      }\n    }\n  ]\n}\n"
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "ConfigMap",
+      "metadata": {
+        "name": "grafana-dashboard",
+        "namespace": "bookstore"
+      },
+      "data": {
+        "bookstore.json": "{\n  \"uid\": \"online-bookstore\",\n  \"title\": \"Online Bookstore Monitoring\",\n  \"schemaVersion\": 41,\n  \"version\": 1,\n  \"timezone\": \"browser\",\n  \"refresh\": \"10s\",\n  \"time\": {\n    \"from\": \"now-15m\",\n    \"to\": \"now\"\n  },\n  \"tags\": [\n    \"bookstore\"\n  ],\n  \"panels\": [\n    {\n      \"id\": 1,\n      \"title\": \"HTTP request rate\",\n      \"type\": \"timeseries\",\n      \"datasource\": {\n        \"type\": \"prometheus\",\n        \"uid\": \"bookstore-prometheus\"\n      },\n      \"gridPos\": {\n        \"x\": 0,\n        \"y\": 0,\n        \"w\": 12,\n        \"h\": 9\n      },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n          \"expr\": \"sum(rate(http_requests_total{job=\\\"bookstore-backend\\\"}[5m]))\",\n          \"legendFormat\": \"HTTP request rate\",\n          \"format\": \"time_series\",\n          \"instant\": false,\n          \"range\": true\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\": \"reqps\",\n          \"min\": 0\n        },\n        \"overrides\": []\n      },\n      \"options\": {\n        \"legend\": {\n          \"displayMode\": \"list\",\n          \"placement\": \"bottom\"\n        }\n      }\n    },\n    {\n      \"id\": 2,\n      \"title\": \"HTTP requests by status code\",\n      \"type\": \"barchart\",\n      \"datasource\": {\n        \"type\": \"prometheus\",\n        \"uid\": \"bookstore-prometheus\"\n      },\n      \"gridPos\": {\n        \"x\": 12,\n        \"y\": 0,\n        \"w\": 12,\n        \"h\": 9\n      },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n          \"expr\": \"sum by (status_code) (http_requests_total{job=\\\"bookstore-backend\\\"})\",\n          \"legendFormat\": \"{{status_code}}\",\n          \"format\": \"table\",\n          \"instant\": true,\n          \"range\": false\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\": \"short\",\n          \"min\": 0\n        },\n        \"overrides\": []\n      },\n      \"options\": {\n        \"orientation\": \"horizontal\",\n        \"showValue\": \"always\",\n        \"xField\": \"status_code\"\n      }\n    },\n    {\n      \"id\": 3,\n      \"title\": \"Backend CPU usage\",\n      \"type\": \"timeseries\",\n      \"datasource\": {\n        \"type\": \"prometheus\",\n        \"uid\": \"bookstore-prometheus\"\n      },\n      \"gridPos\": {\n        \"x\": 0,\n        \"y\": 9,\n        \"w\": 12,\n        \"h\": 9\n      },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n          \"expr\": \"sum(rate(container_cpu_usage_seconds_total{namespace=\\\"bookstore\\\",container=\\\"backend\\\",pod=~\\\"backend-.*\\\"}[5m]))\",\n          \"legendFormat\": \"Backend CPU usage\",\n          \"format\": \"time_series\",\n          \"instant\": false,\n          \"range\": true\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\": \"cores\",\n          \"min\": 0\n        },\n        \"overrides\": []\n      },\n      \"options\": {\n        \"legend\": {\n          \"displayMode\": \"list\",\n          \"placement\": \"bottom\"\n        }\n      }\n    },\n    {\n      \"id\": 4,\n      \"title\": \"Ready backend Pods\",\n      \"type\": \"stat\",\n      \"datasource\": {\n        \"type\": \"prometheus\",\n        \"uid\": \"bookstore-prometheus\"\n      },\n      \"gridPos\": {\n        \"x\": 12,\n        \"y\": 9,\n        \"w\": 12,\n        \"h\": 9\n      },\n      \"targets\": [\n        {\n          \"refId\": \"A\",\n          \"expr\": \"sum(kube_pod_status_ready{namespace=\\\"bookstore\\\",pod=~\\\"backend-.*\\\",condition=\\\"true\\\"})\",\n          \"legendFormat\": \"Ready backend Pods\",\n          \"format\": \"time_series\",\n          \"instant\": true,\n          \"range\": false\n        }\n      ],\n      \"fieldConfig\": {\n        \"defaults\": {\n          \"unit\": \"short\",\n          \"min\": 0\n        },\n        \"overrides\": []\n      },\n      \"options\": {\n        \"reduceOptions\": {\n          \"calcs\": [\n            \"lastNotNull\"\n          ],\n          \"values\": false\n        },\n        \"colorMode\": \"value\",\n        \"graphMode\": \"none\"\n      }\n    }\n  ]\n}\n"
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "ConfigMap",
+      "metadata": {
+        "name": "grafana-alerts",
+        "namespace": "bookstore"
+      },
+      "data": {
+        "bookstore.yaml": "{\n  \"apiVersion\": 1,\n  \"groups\": [\n    {\n      \"orgId\": 1,\n      \"name\": \"bookstore-alerts\",\n      \"folder\": \"Bookstore\",\n      \"interval\": \"10s\",\n      \"rules\": [\n        {\n          \"uid\": \"bookstore-high-5xx\",\n          \"title\": \"Bookstore HTTP 5xx above 5 percent\",\n          \"condition\": \"C\",\n          \"for\": \"2m\",\n          \"noDataState\": \"OK\",\n          \"execErrState\": \"Error\",\n          \"annotations\": {\n            \"summary\": \"More than 5% of bookstore HTTP requests failed for 2 minutes\",\n            \"description\": \"5-minute request rates; evaluates every 10 seconds; only evaluates above 0.1 requests/second. Health checks and metrics scrapes are excluded.\"\n          },\n          \"labels\": {\n            \"severity\": \"warning\",\n            \"application\": \"bookstore\"\n          },\n          \"isPaused\": false,\n          \"data\": [\n            {\n              \"refId\": \"A\",\n              \"datasourceUid\": \"bookstore-prometheus\",\n              \"relativeTimeRange\": {\n                \"from\": 300,\n                \"to\": 0\n              },\n              \"model\": {\n                \"refId\": \"A\",\n                \"expr\": \"(100 * (sum(rate(http_requests_total{job=\\\"bookstore-backend\\\",status_code=~\\\"5..\\\"}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\\\"bookstore-backend\\\"}[5m])), 0.001)) and (sum(rate(http_requests_total{job=\\\"bookstore-backend\\\"}[5m])) > 0.1)\",\n                \"instant\": true,\n                \"range\": false,\n                \"intervalMs\": 10000,\n                \"maxDataPoints\": 43200,\n                \"datasource\": {\n                  \"type\": \"prometheus\",\n                  \"uid\": \"bookstore-prometheus\"\n                }\n              }\n            },\n            {\n              \"refId\": \"B\",\n              \"datasourceUid\": \"__expr__\",\n              \"relativeTimeRange\": {\n                \"from\": 0,\n                \"to\": 0\n              },\n              \"model\": {\n                \"refId\": \"B\",\n                \"type\": \"reduce\",\n                \"expression\": \"A\",\n                \"reducer\": \"last\",\n                \"datasource\": {\n                  \"type\": \"__expr__\",\n                  \"uid\": \"__expr__\"\n                },\n                \"conditions\": []\n              }\n            },\n            {\n              \"refId\": \"C\",\n              \"datasourceUid\": \"__expr__\",\n              \"relativeTimeRange\": {\n                \"from\": 0,\n                \"to\": 0\n              },\n              \"model\": {\n                \"refId\": \"C\",\n                \"type\": \"threshold\",\n                \"expression\": \"B\",\n                \"datasource\": {\n                  \"type\": \"__expr__\",\n                  \"uid\": \"__expr__\"\n                },\n                \"conditions\": [\n                  {\n                    \"type\": \"query\",\n                    \"evaluator\": {\n                      \"type\": \"gt\",\n                      \"params\": [\n                        5\n                      ]\n                    },\n                    \"operator\": {\n                      \"type\": \"and\"\n                    },\n                    \"reducer\": {\n                      \"type\": \"last\",\n                      \"params\": []\n                    },\n                    \"query\": {\n                      \"params\": [\n                        \"C\"\n                      ]\n                    }\n                  }\n                ]\n              }\n            }\n          ]\n        }\n      ]\n    }\n  ]\n}\n"
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "prometheus",
+        "namespace": "bookstore"
+      },
+      "spec": {
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "prometheus"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "prometheus"
+            }
+          },
+          "spec": {
+            "serviceAccountName": "prometheus",
+            "securityContext": {
+              "fsGroup": 65534
+            },
+            "containers": [
+              {
+                "name": "prometheus",
+                "image": "prom/prometheus:v3.5.0",
+                "ports": [
+                  {
+                    "containerPort": 9090,
+                    "name": "http"
+                  }
+                ],
+                "resources": {
+                  "requests": {
+                    "cpu": "50m",
+                    "memory": "64Mi"
+                  },
+                  "limits": {
+                    "cpu": "500m",
+                    "memory": "512Mi"
+                  }
+                },
+                "volumeMounts": [
+                  {
+                    "name": "prometheus-config",
+                    "mountPath": "/etc/prometheus",
+                    "readOnly": true
+                  },
+                  {
+                    "name": "data",
+                    "mountPath": "/prometheus"
+                  }
+                ],
+                "args": [
+                  "--config.file=/etc/prometheus/prometheus.yml",
+                  "--storage.tsdb.retention.time=2d"
+                ],
+                "readinessProbe": {
+                  "httpGet": {
+                    "path": "/-/ready",
+                    "port": "http"
+                  }
+                },
+                "livenessProbe": {
+                  "httpGet": {
+                    "path": "/-/healthy",
+                    "port": "http"
+                  },
+                  "initialDelaySeconds": 15
+                }
+              }
+            ],
+            "volumes": [
+              {
+                "name": "prometheus-config",
+                "configMap": {
+                  "name": "prometheus-config"
+                }
+              },
+              {
+                "name": "data",
+                "emptyDir": {}
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "kube-state-metrics",
+        "namespace": "bookstore"
+      },
+      "spec": {
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "kube-state-metrics"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "kube-state-metrics"
+            }
+          },
+          "spec": {
+            "serviceAccountName": "kube-state-metrics",
+            "containers": [
+              {
+                "name": "kube-state-metrics",
+                "image": "registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.16.0",
+                "ports": [
+                  {
+                    "containerPort": 8080,
+                    "name": "http"
+                  }
+                ],
+                "resources": {
+                  "requests": {
+                    "cpu": "50m",
+                    "memory": "64Mi"
+                  },
+                  "limits": {
+                    "cpu": "500m",
+                    "memory": "512Mi"
+                  }
+                },
+                "volumeMounts": [],
+                "args": [
+                  "--resources=pods",
+                  "--namespaces=bookstore"
+                ]
+              }
+            ],
+            "volumes": []
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "grafana",
+        "namespace": "bookstore"
+      },
+      "spec": {
+        "replicas": 1,
+        "selector": {
+          "matchLabels": {
+            "app": "grafana"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "grafana"
+            }
+          },
+          "spec": {
+            "securityContext": {
+              "fsGroup": 472
+            },
+            "containers": [
+              {
+                "name": "grafana",
+                "image": "grafana/grafana:12.1.1",
+                "ports": [
+                  {
+                    "containerPort": 3000,
+                    "name": "http"
+                  }
+                ],
+                "resources": {
+                  "requests": {
+                    "cpu": "50m",
+                    "memory": "64Mi"
+                  },
+                  "limits": {
+                    "cpu": "500m",
+                    "memory": "512Mi"
+                  }
+                },
+                "volumeMounts": [
+                  {
+                    "name": "grafana-datasources",
+                    "mountPath": "/etc/grafana/provisioning/datasources",
+                    "readOnly": true
+                  },
+                  {
+                    "name": "grafana-dashboard-provider",
+                    "mountPath": "/etc/grafana/provisioning/dashboards",
+                    "readOnly": true
+                  },
+                  {
+                    "name": "grafana-dashboard",
+                    "mountPath": "/var/lib/grafana/dashboards",
+                    "readOnly": true
+                  },
+                  {
+                    "name": "grafana-alerts",
+                    "mountPath": "/etc/grafana/provisioning/alerting",
+                    "readOnly": true
+                  },
+                  {
+                    "name": "data",
+                    "mountPath": "/var/lib/grafana"
+                  }
+                ],
+                "env": [
+                  {
+                    "name": "GF_SECURITY_ADMIN_USER",
+                    "value": "admin"
+                  },
+                  {
+                    "name": "GF_SECURITY_ADMIN_PASSWORD",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "grafana-admin",
+                        "key": "password"
+                      }
+                    }
+                  },
+                  {
+                    "name": "GF_USERS_ALLOW_SIGN_UP",
+                    "value": "false"
+                  }
+                ],
+                "readinessProbe": {
+                  "httpGet": {
+                    "path": "/api/health",
+                    "port": "http"
+                  },
+                  "initialDelaySeconds": 10
+                },
+                "livenessProbe": {
+                  "httpGet": {
+                    "path": "/api/health",
+                    "port": "http"
+                  },
+                  "initialDelaySeconds": 30
+                }
+              }
+            ],
+            "volumes": [
+              {
+                "name": "grafana-datasources",
+                "configMap": {
+                  "name": "grafana-datasources"
+                }
+              },
+              {
+                "name": "grafana-dashboard-provider",
+                "configMap": {
+                  "name": "grafana-dashboard-provider"
+                }
+              },
+              {
+                "name": "grafana-dashboard",
+                "configMap": {
+                  "name": "grafana-dashboard"
+                }
+              },
+              {
+                "name": "grafana-alerts",
+                "configMap": {
+                  "name": "grafana-alerts"
+                }
+              },
+              {
+                "name": "data",
+                "emptyDir": {}
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "prometheus",
+        "namespace": "bookstore"
+      },
+      "spec": {
+        "type": "NodePort",
+        "selector": {
+          "app": "prometheus"
+        },
+        "ports": [
+          {
+            "port": 9090,
+            "targetPort": "http",
+            "nodePort": 30090
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "grafana",
+        "namespace": "bookstore"
+      },
+      "spec": {
+        "type": "NodePort",
+        "selector": {
+          "app": "grafana"
+        },
+        "ports": [
+          {
+            "port": 3000,
+            "targetPort": "http",
+            "nodePort": 30300
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "kube-state-metrics",
+        "namespace": "bookstore"
+      },
+      "spec": {
+        "type": "ClusterIP",
+        "selector": {
+          "app": "kube-state-metrics"
+        },
+        "ports": [
+          {
+            "port": 8080,
+            "targetPort": "http"
+          }
+        ]
+      }
+    }
+  ]
+}

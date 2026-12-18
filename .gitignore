@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+work/
+*.log
+secrets/
+evidence/
+submission/*
+!submission/Anant_Singhal_SSED_Set_A.pdf
+outputs/
