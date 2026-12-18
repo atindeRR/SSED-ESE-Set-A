@@ -228,4 +228,4 @@ Aman Upadhyay | 202401100300032
 | Prometheus | http://localhost:19090 |
 | Grafana | http://localhost:13000 |
 
-The frontend and backend use the image tags `untamed12wukong/bookstore-frontend:v1` and `untamed12wukong/bookstore-backend:v1`. The fork uses a NodePort frontend and local port-forwards for the demonstration. See [deployment and verification steps](SET-A-STEPS.md), [live dashboard export](monitoring/bookstore-dashboard-export.json), [PromQL explanations](monitoring/queries.md), [alert provisioning](monitoring/alert-values.yaml), and [the screenshot report](evidence/Set-A-Evidence.pdf).
+The frontend and backend use the image tags `untamed12wukong/bookstore-frontend:v1` and `untamed12wukong/bookstore-backend:v1`. The fork uses a NodePort frontend and local port-forwards for the demonstration. See [deployment and verification steps](SET-A-STEPS.md), [live dashboard export](monitoring/bookstore-dashboard-export.json), [PromQL explanations](monitoring/queries.md), [alert provisioning](monitoring/alert-values.yaml), and [the screenshot report](evidence/SET-A-202401100300032.pdf).
