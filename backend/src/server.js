@@ -16,7 +16,7 @@ const httpRequests = new client.Counter({
 });
 app.use((req, res, next) => {
   res.on('finish', () => httpRequests.inc({
-    method: req.method, route: req.route?.path || req.path, status_code: String(res.statusCode)
+    method: req.method, route: req.route?.path || 'unmatched', status_code: String(res.statusCode)
   }));
   next();
 });
@@ -34,6 +34,9 @@ async function initDb() {
   }
 }
 
+if (process.env.ALERT_TEST === 'true') {
+  app.get('/api/test-error', (_req, res) => res.sendStatus(503));
+}
 app.get('/health', (_req, res) => res.json({ status: 'ok' }));
 app.get('/api/books', async (_req, res, next) => {
   try { res.json((await pool.query('SELECT * FROM books ORDER BY id')).rows); }

@@ -1,0 +1,87 @@
+name: ankitsharma bookstore verification
+on:
+  push:
+    branches: [main, ankitsharma/bookstore]
+    paths: ['.github/workflows/bookstore.yml', 'verify.py', 'deploy.py', 'k8s/**', 'grafana/**', 'prometheus/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  verify:
+    if: github.repository == 'Ankitsam25/SSED-ESE-Set-A'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare ankitsharma submission branch
+        run: |
+          git config user.name ankitsharma
+          git config user.email Ankitsam25@users.noreply.github.com
+          if git ls-remote --exit-code origin refs/heads/ankitsharma/bookstore; then
+            git fetch origin refs/heads/ankitsharma/bookstore
+            git switch -C ankitsharma/bookstore FETCH_HEAD
+            exit 0
+          fi
+          git switch -c ankitsharma/bookstore
+          src=e4414b97d4e36afcf94b733e1855b8e095ed1a23
+          git fetch --depth=1 https://github.com/atindeRR/SSED-ESE-Set-A.git refs/pull/33/head
+          test "$(git rev-parse FETCH_HEAD)" = "$src"
+          git restore --source="$src" --staged --worktree -- frontend backend k8s .gitignore
+          git commit -m 'Adapt the Set A bookstore containers and Kubernetes deployment from PR 33'
+          git restore --source="$src" --staged --worktree -- grafana prometheus deploy.py verify.py EXAM.md
+          git commit -m 'Include the source monitoring stack and browser verification tests'
+          git show "$src:README.md" > README.md
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('README.md')
+          s=p.read_text().split('## Q1 | Build and deploy')[1]
+          s=re.sub(r'github.com/[^/]+/SSED-ESE-Set-A','github.com/Ankitsam25/SSED-ESE-Set-A',s)
+          s=re.sub(r'--branch [^ ]+', '--branch ankitsharma/bookstore',s)
+          s=re.sub(r'python deploy.py [^ ]+ v1','python deploy.py ankit25686 v1',s)
+          s=s.replace('check.yml','bookstore.yml')
+          p.write_text('''# Online Bookstore | Set A
+
+          Ankit Sharma | 202401100300049 | Morning shift
+
+          [Fork](https://github.com/Ankitsam25/SSED-ESE-Set-A) · [Implementation](https://github.com/Ankitsam25/SSED-ESE-Set-A/tree/ankitsharma/bookstore) · [Evidence](evidence/) · [Question paper](EXAM.md)
+
+          This deployment reuses the application, manifests and verification tests from [Set A PR #33](https://github.com/atindeRR/SSED-ESE-Set-A/pull/33). The same image builds were republished under ankit25686. This fork runs its own Kind verification. The cluster is temporary and the local URLs require port forwarding.
+
+          - [ankit25686/bookstore-backend:v1](https://hub.docker.com/r/ankit25686/bookstore-backend/tags)
+          - [ankit25686/bookstore-frontend:v1](https://hub.docker.com/r/ankit25686/bookstore-frontend/tags)
+
+          ## Q1 | Build and deploy'''+s)
+          PY
+          git add README.md
+          git commit -m 'Document Ankit Sharma deployment and registry links'
+          git push origin HEAD:ankitsharma/bookstore
+      - uses: helm/kind-action@v1
+        with:
+          cluster_name: ese-bookstore
+          version: v0.27.0
+          node_image: kindest/node:v1.32.2
+      - name: Deploy and verify ankit25686 images
+        run: |
+          mkdir -p evidence
+          echo "https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > evidence/run.txt
+          for image in postgres:16-alpine ankit25686/bookstore-backend:v1 ankit25686/bookstore-frontend:v1 prom/prometheus:v3.5.0 grafana/grafana:11.6.5; do
+            docker pull --platform linux/amd64 "$image"
+            docker image inspect --format '{{index .RepoDigests 0}}' "$image" >> evidence/registry.txt
+            docker save --platform linux/amd64 "$image" | docker exec -i ese-bookstore-control-plane ctr -n k8s.io images import --platform linux/amd64 -
+          done
+          docker cp ese-bookstore-control-plane:/var/lib/kubelet/pki/kubelet.crt /tmp/node.crt
+          python deploy.py ankit25686 v1 --kind-cert /tmp/node.crt
+          python -m pip install playwright
+          python -m playwright install chromium
+          python verify.py
+          kubectl -n bookstore get pods,svc,pvc -o wide | tee evidence/cluster.txt
+          kubectl -n bookstore get events --sort-by=.lastTimestamp | tail -30 > evidence/events.txt
+          git add evidence/
+          git commit -m 'Capture fresh Kind, Prometheus and Grafana evidence for ankitsharma'
+          git push origin HEAD:ankitsharma/bookstore
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ankitsharma-evidence
+          path: evidence/

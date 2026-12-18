@@ -1,0 +1,58 @@
+{
+  "sum(rate(http_requests_total[5m]))": [
+    {
+      "metric": {},
+      "value": [
+        1797572648.974,
+        "0.9652109611064699"
+      ]
+    }
+  ],
+  "sum by (status_code) (http_requests_total)": [
+    {
+      "metric": {
+        "status_code": "200"
+      },
+      "value": [
+        1797572652.189,
+        "174"
+      ]
+    },
+    {
+      "metric": {
+        "status_code": "201"
+      },
+      "value": [
+        1797572652.189,
+        "1"
+      ]
+    },
+    {
+      "metric": {
+        "status_code": "304"
+      },
+      "value": [
+        1797572652.189,
+        "1"
+      ]
+    },
+    {
+      "metric": {
+        "status_code": "503"
+      },
+      "value": [
+        1797572652.189,
+        "105"
+      ]
+    }
+  ],
+  "sum(rate(container_cpu_usage_seconds_total{namespace=\"bookstore\", container!=\"\", container!=\"POD\"}[5m]))": [
+    {
+      "metric": {},
+      "value": [
+        1797572655.406,
+        "0.011325887061167847"
+      ]
+    }
+  ]
+}

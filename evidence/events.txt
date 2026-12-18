@@ -1,0 +1,30 @@
+5m58s       Normal    Started                 pod/prometheus-bc945454f-p84wh    Started container prometheus
+5m56s       Normal    ProvisioningSucceeded   persistentvolumeclaim/books       Successfully provisioned volume pvc-ddf49284-f488-47cf-af32-a969a6ce7371
+5m55s       Normal    Pulled                  pod/postgres-558bd88b6d-2rfdh     Container image "postgres:16-alpine" already present on machine
+5m55s       Normal    Scheduled               pod/postgres-558bd88b6d-2rfdh     Successfully assigned bookstore/postgres-558bd88b6d-2rfdh to ese-bookstore-control-plane
+5m55s       Normal    Created                 pod/postgres-558bd88b6d-2rfdh     Created container: postgres
+5m55s       Normal    Started                 pod/postgres-558bd88b6d-2rfdh     Started container postgres
+5m54s       Warning   Unhealthy               pod/postgres-558bd88b6d-2rfdh     Readiness probe failed: /run/postgresql:5432 - no response
+5m49s       Warning   BackOff                 pod/backend-57fc7b4987-57vw6      Back-off restarting failed container backend in pod backend-57fc7b4987-57vw6_bookstore(843be9e8-fd5d-4c73-b242-1e4bec588728)
+5m36s       Normal    Started                 pod/backend-57fc7b4987-57vw6      Started container backend
+5m36s       Normal    Created                 pod/backend-57fc7b4987-57vw6      Created container: backend
+5m36s       Normal    Pulled                  pod/backend-57fc7b4987-57vw6      Container image "ankit25686/bookstore-backend:v1" already present on machine
+5m36s       Warning   Unhealthy               pod/backend-57fc7b4987-57vw6      Readiness probe failed: Get "http://10.244.0.5:3000/health": dial tcp 10.244.0.5:3000: connect: connection refused
+5m22s       Normal    SuccessfulDelete        replicaset/backend-57fc7b4987     Deleted pod: backend-57fc7b4987-57vw6
+5m22s       Normal    Killing                 pod/backend-57fc7b4987-57vw6      Stopping container backend
+5m22s       Normal    ScalingReplicaSet       deployment/backend                Scaled down replica set backend-57fc7b4987 from 1 to 0
+4m51s       Normal    SuccessfulCreate        replicaset/backend-fd68b7c49      Created pod: backend-fd68b7c49-7cgxx
+4m51s       Normal    Created                 pod/backend-fd68b7c49-7cgxx       Created container: backend
+4m51s       Normal    Scheduled               pod/backend-fd68b7c49-7cgxx       Successfully assigned bookstore/backend-fd68b7c49-7cgxx to ese-bookstore-control-plane
+4m51s       Normal    ScalingReplicaSet       deployment/backend                Scaled up replica set backend-fd68b7c49 from 0 to 1
+4m51s       Normal    Pulled                  pod/backend-fd68b7c49-7cgxx       Container image "ankit25686/bookstore-backend:v1" already present on machine
+4m50s       Normal    Started                 pod/backend-fd68b7c49-7cgxx       Started container backend
+32s         Normal    ScalingReplicaSet       deployment/backend                Scaled down replica set backend-fd68b7c49 from 1 to 0
+32s         Normal    SuccessfulDelete        replicaset/backend-fd68b7c49      Deleted pod: backend-fd68b7c49-7cgxx
+32s         Normal    Killing                 pod/backend-fd68b7c49-7cgxx       Stopping container backend
+1s          Normal    Scheduled               pod/backend-57fc7b4987-7z5lm      Successfully assigned bookstore/backend-57fc7b4987-7z5lm to ese-bookstore-control-plane
+1s          Normal    ScalingReplicaSet       deployment/backend                Scaled up replica set backend-57fc7b4987 from 0 to 1
+1s          Normal    SuccessfulCreate        replicaset/backend-57fc7b4987     Created pod: backend-57fc7b4987-7z5lm
+1s          Normal    Started                 pod/backend-57fc7b4987-7z5lm      Started container backend
+1s          Normal    Created                 pod/backend-57fc7b4987-7z5lm      Created container: backend
+1s          Normal    Pulled                  pod/backend-57fc7b4987-7z5lm      Container image "ankit25686/bookstore-backend:v1" already present on machine
