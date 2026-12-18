@@ -213,3 +213,61 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+## Implementation, Setup & Verification Guide
+
+Full screenshots and detailed verification evidence are documented in [REPORT.md](REPORT.md) and stored in [screenshots/](screenshots/).
+
+### 1. Docker Images (Docker Hub)
+- **Backend:** `luckysingh7220/bookstore-backend:1.0` (`luckysingh7220/bookstore-backend:latest`) — [backend/Dockerfile](backend/Dockerfile)
+- **Frontend:** `luckysingh7220/bookstore-frontend:1.0` (`luckysingh7220/bookstore-frontend:latest`) — [frontend/Dockerfile](frontend/Dockerfile)
+
+```powershell
+docker compose build
+docker tag ssed-ese-set-a-backend:latest luckysingh7220/bookstore-backend:1.0
+docker tag ssed-ese-set-a-frontend:latest luckysingh7220/bookstore-frontend:1.0
+docker push luckysingh7220/bookstore-backend:1.0
+docker push luckysingh7220/bookstore-frontend:1.0
+```
+
+### 2. Deploy Online Bookstore to Kubernetes (`bookstore` namespace)
+```powershell
+kubectl apply -f k8s/
+kubectl rollout status deployment/postgres -n bookstore
+kubectl rollout status deployment/backend -n bookstore
+kubectl rollout status deployment/frontend -n bookstore
+kubectl get pods,svc,pvc,ingress,configmap,secret -n bookstore
+```
+
+### 3. Deploy Prometheus, kube-state-metrics & Grafana (`monitoring` namespace)
+```powershell
+kubectl apply -f k8s/monitoring/00-monitoring-namespace.yaml
+kubectl create configmap prometheus-config --from-file=prometheus.yml=prometheus/prometheus.yml -n monitoring --dry-run=client -o yaml | kubectl apply -f -
+kubectl create configmap grafana-dashboards --from-file=bookstore-dashboard.json=grafana/bookstore-dashboard.json -n monitoring --dry-run=client -o yaml | kubectl apply -f -
+kubectl apply -f k8s/monitoring/
+kubectl get pods,svc -n monitoring
+```
+
+### 4. Access URLs (via `kubectl port-forward` or NodePort)
+| Component | NodePort | Port-Forward Command | Local URL |
+|---|---|---|---|
+| Bookstore Frontend | `30080` | `kubectl port-forward -n bookstore svc/frontend 18080:80` | http://localhost:18080 |
+| Bookstore Backend | ClusterIP (`3000`) | `kubectl port-forward -n bookstore svc/backend 18081:3000` | http://localhost:18081/metrics |
+| Prometheus | `30090` | `kubectl port-forward -n monitoring svc/prometheus 19090:9090` | http://localhost:19090 |
+| Grafana (`admin` / `admin`) | `30300` | `kubectl port-forward -n monitoring svc/grafana 13000:3000` | http://localhost:13000/d/bookstore-monitoring/online-bookstore-monitoring |
+
+### 5. Verification & Alert Testing
+```powershell
+# Verify catalogue & demo order
+curl.exe -s http://localhost:18080/api/books
+curl.exe -s -X POST http://localhost:18080/api/orders -H "Content-Type: application/json" -d '{\"bookIds\":[1]}'
+
+# Trigger controlled 5xx errors to test the "High HTTP 5xx Error Rate" Grafana alert (>5% for 2m, min traffic >= 0.05 req/s)
+1..30 | ForEach-Object { curl.exe -s http://localhost:18080/api/error-test > $null; Start-Sleep -Seconds 5 }
+```
+- **Grafana Dashboard JSON:** [grafana/bookstore-dashboard.json](grafana/bookstore-dashboard.json)
+- **Grafana Alert Rule JSON:** [grafana/alert-rule.json](grafana/alert-rule.json)
+- **Prometheus Config:** [prometheus/prometheus.yml](prometheus/prometheus.yml)
+
