@@ -213,3 +213,79 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+
+---
+
+# Solution — Online Bookstore on Kubernetes
+
+**Name:** Shourya Garg
+**Roll No:** 202401100300238
+**GitHub fork:** https://github.com/Shourya72Krishna/SSED-ESE-Set-A
+**Docker Hub images:**
+- https://hub.docker.com/r/shaurkristan/bookstore-backend (tag `1.0`)
+- https://hub.docker.com/r/shaurkristan/bookstore-frontend (tag `1.0`)
+
+## Setup (Minikube)
+
+```bash
+minikube start --driver=docker
+minikube addons enable ingress
+docker build -t shaurkristan/bookstore-backend:1.0 ./backend
+docker build -t shaurkristan/bookstore-frontend:1.0 ./frontend
+docker push shaurkristan/bookstore-backend:1.0
+docker push shaurkristan/bookstore-frontend:1.0
+kubectl apply -f k8s/00-namespace.yaml
+kubectl apply -f k8s/
+```
+
+Note: Docker Hub rate-limited (429) pulls inside Minikube, so the images were pulled on the host and loaded with `minikube image load`.
+The Secret holds demo credentials only.
+
+## Application URLs
+
+- Application (Ingress via `minikube tunnel`): http://127.0.0.1
+- Prometheus (port-forward 9090): http://localhost:9090
+- Grafana (port-forward 3001): http://localhost:3001 (admin / admin123, demo password)
+
+## Q1 — Containerization and Deployment
+
+- Backend Dockerfile: Node 20 Alpine, production dependencies only, runs as non-root user.
+- Frontend Dockerfile: multi-stage build (Node builds Vite app, nginx serves it and proxies `/api/` to the `backend` Service).
+- Frontend API calls use relative paths (`/api/...`) so they go through nginx inside the cluster.
+- Backend gets `DATABASE_URL` built from ConfigMap (host `db`, database, port) and Secret (user, password) values using Kubernetes Service DNS.
+- Manifests in `k8s/`: Namespace `bookstore`, ConfigMap, Secret, PVC (1Gi), Deployments for db, backend and frontend, ClusterIP Services, Ingress.
+- Backend has CPU/memory requests and limits (frontend too) and readiness/liveness probes on `/health`.
+
+Verification:
+```bash
+kubectl get pods,svc,pvc -n bookstore
+kubectl get configmap,secret,ingress -n bookstore
+curl http://127.0.0.1/api/books
+curl -X POST http://127.0.0.1/api/orders -H "Content-Type: application/json" -d '{"bookIds":[1]}'
+```
+
+## Q2 — Monitoring
+
+- Backend exposes Prometheus metrics at `/metrics` (`prom-client`): `http_requests_total{method,route,status_code}` plus default process metrics.
+- Prometheus and Grafana installed with Helm (`kube-prometheus-stack`, release `monitoring`, namespace `monitoring`).
+- `k8s/09-servicemonitor.yaml` makes Prometheus scrape the backend Service in `bookstore`. A standalone scrape config is in `prometheus/prometheus.yml`.
+- Target status: backend `UP` (screenshot).
+
+PromQL queries:
+1. `sum(rate(http_requests_total[5m]))` — total request rate (req/s) over 5 minutes.
+2. `sum by (status_code) (http_requests_total)` — request counts split by HTTP status code.
+3. `sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))` — CPU cores used by bookstore containers.
+
+Grafana dashboard **Online Bookstore Monitoring** (`grafana/online-bookstore-dashboard.json`):
+request rate, requests by status code, backend CPU, backend pods ready.
+
+Alert rule **High HTTP 5xx Error Rate**:
+- Expression: 5xx request rate / total request rate x 100, above 5%.
+- Evaluation every 30s, pending period 2 minutes.
+- False-alert protection: denominator uses `clamp_min(..., 0.001)`, so with no traffic the value is 0% and does not fire.
+- Demo: scaled the `db` Deployment to 0 and sent requests so `/api/books` returned HTTP 500; alert went Pending, then Firing. Database was scaled back to 1 afterwards.
+
+## Screenshots
+
+See `docs/screenshots/`.
