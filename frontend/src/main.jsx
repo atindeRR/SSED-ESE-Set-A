@@ -1,30 +1,98 @@
+
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
 
+// Use relative URLs so Nginx can forward requests to the backend.
+const API_BASE = import.meta.env.VITE_API_URL || '';
+
 function App() {
   const [books, setBooks] = useState([]);
   const [message, setMessage] = useState('Loading catalogue...');
-  async function load() {
+  const [loading, setLoading] = useState(false);
+
+  async function loadBooks() {
     try {
-      const r = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:3000'}/api/books`);
-      if (!r.ok) throw new Error('API unavailable');
-      setBooks(await r.json()); setMessage('');
-    } catch { setMessage('Could not load books. Check that the backend is running.'); }
+      const response = await fetch(`${API_BASE}/api/books`);
+
+      if (!response.ok) {
+        throw new Error('Unable to fetch books');
+      }
+
+      const data = await response.json();
+      setBooks(data);
+      setMessage('');
+    } catch (error) {
+      setMessage('Could not load books. Check backend connection.');
+    }
   }
-  useEffect(() => { load(); }, []);
-  async function order(book) {
-    const r = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:3000'}/api/orders`, {
-      method: 'POST', headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({bookIds:[book.id]})
-    });
-    const data = await r.json(); alert(data.message);
+
+  useEffect(() => {
+    loadBooks();
+  }, []);
+
+  async function orderBook(book) {
+    try {
+      setLoading(true);
+
+      const response = await fetch(`${API_BASE}/api/orders`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          bookIds: [book.id]
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Order failed');
+      }
+
+      alert(data.message || 'Demo order placed successfully!');
+    } catch (error) {
+      alert(error.message || 'Could not place order.');
+    } finally {
+      setLoading(false);
+    }
   }
-  return <main><header><h1>Campus Bookstore</h1><p>Explore the starter catalogue</p></header>
-    {message && <p>{message}</p>}<section className="grid">{books.map(b =>
-      <article key={b.id}><h2>{b.title}</h2><p>by {b.author}</p>
-        <strong>${Number(b.price).toFixed(2)}</strong>
-        <button onClick={() => order(b)}>Place demo order</button></article>)}</section>
-    <footer>React frontend · Node API · PostgreSQL</footer></main>;
+
+  return (
+    <main>
+      <header>
+        <h1>Campus Bookstore</h1>
+        <p>Explore the starter catalogue</p>
+      </header>
+
+      {message && <p>{message}</p>}
+
+      <section className="grid">
+        {books.map((book) => (
+          <article key={book.id}>
+            <h2>{book.title}</h2>
+            <p>By {book.author}</p>
+
+            <strong>
+              ${Number(book.price).toFixed(2)}
+            </strong>
+
+            <button
+              onClick={() => orderBook(book)}
+              disabled={loading}
+            >
+              {loading ? 'Processing...' : 'Place demo order'}
+            </button>
+          </article>
+        ))}
+      </section>
+
+      <footer>
+        React frontend · Node API · PostgreSQL
+      </footer>
+    </main>
+  );
 }
+
 createRoot(document.getElementById('root')).render(<App />);

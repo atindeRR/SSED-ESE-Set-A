@@ -1,0 +1,12 @@
+
+server:
+  extraFlags:
+    - web.enable-lifecycle
+
+extraScrapeConfigs: |
+  - job_name: "bookstore-backend"
+    metrics_path: /metrics
+    scrape_interval: 15s
+    static_configs:
+      - targets:
+          - "backend.bookstore.svc.cluster.local:3000"
