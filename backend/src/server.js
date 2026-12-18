@@ -34,6 +34,11 @@ async function initDb() {
   }
 }
 
+// Enabled only during the controlled Grafana alert demonstration.
+if (process.env.ALERT_DEMO === 'true') {
+  app.get('/api/demo-status', (_req, res) => res.status(503).json({ demo: true }));
+}
+
 app.get('/health', (_req, res) => res.json({ status: 'ok' }));
 app.get('/api/books', async (_req, res, next) => {
   try { res.json((await pool.query('SELECT * FROM books ORDER BY id')).rows); }
