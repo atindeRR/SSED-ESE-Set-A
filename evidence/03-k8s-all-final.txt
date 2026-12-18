@@ -1,0 +1,33 @@
+NAME                            READY   STATUS        RESTARTS   AGE     IP            NODE       NOMINATED NODE   READINESS GATES
+pod/backend-6cbcf7d954-gh6pb    1/1     Terminating   0          8m35s   10.244.0.14   minikube   <none>           <none>
+pod/backend-8cc85f48c-dv4fc     1/1     Running       0          26s     10.244.0.16   minikube   <none>           <none>
+pod/frontend-79f7c9db7f-gq7hd   1/1     Running       0          30m     10.244.0.5    minikube   <none>           <none>
+pod/postgres-58886669d9-cwlw4   1/1     Running       0          28m     10.244.0.8    minikube   <none>           <none>
+
+NAME               TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE   SELECTOR
+service/backend    ClusterIP   10.108.83.190    <none>        3000/TCP       30m   app=backend
+service/frontend   NodePort    10.103.101.186   <none>        80:30080/TCP   30m   app=frontend
+service/postgres   ClusterIP   10.108.240.169   <none>        5432/TCP       30m   app=postgres
+
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                                   SELECTOR
+deployment.apps/backend    1/1     1            1           30m   backend      techshashank7/bookstore-backend:1.0.1    app=backend
+deployment.apps/frontend   1/1     1            1           30m   frontend     techshashank7/bookstore-frontend:1.0.0   app=frontend
+deployment.apps/postgres   1/1     1            1           30m   postgres     postgres:16-alpine                       app=postgres
+
+NAME                                  DESIRED   CURRENT   READY   AGE     CONTAINERS   IMAGES                                   SELECTOR
+replicaset.apps/backend-5b556cf74c    0         0         0       26s     backend      techshashank7/bookstore-backend:1.0.1    app=backend,pod-template-hash=5b556cf74c
+replicaset.apps/backend-6cbcf7d954    0         0         0       8m35s   backend      techshashank7/bookstore-backend:1.0.1    app=backend,pod-template-hash=6cbcf7d954
+replicaset.apps/backend-77579d7bbd    0         0         0       30m     backend      techshashank7/bookstore-backend:1.0.0    app=backend,pod-template-hash=77579d7bbd
+replicaset.apps/backend-8cc85f48c     1         1         1       28m     backend      techshashank7/bookstore-backend:1.0.1    app=backend,pod-template-hash=8cc85f48c
+replicaset.apps/frontend-79f7c9db7f   1         1         1       30m     frontend     techshashank7/bookstore-frontend:1.0.0   app=frontend,pod-template-hash=79f7c9db7f
+replicaset.apps/postgres-58886669d9   1         1         1       30m     postgres     postgres:16-alpine                       app=postgres,pod-template-hash=58886669d9
+
+NAME                                 STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE   VOLUMEMODE
+persistentvolumeclaim/postgres-pvc   Bound    pvc-1c86b992-9dde-42a5-8783-b325e3b91598   1Gi        RWO            standard       <unset>                 30m   Filesystem
+
+NAME                         DATA   AGE
+configmap/bookstore-config   5      30m
+configmap/kube-root-ca.crt   1      30m
+
+NAME                      TYPE     DATA   AGE
+secret/bookstore-secret   Opaque   2      30m

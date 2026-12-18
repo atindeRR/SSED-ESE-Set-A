@@ -1,0 +1,6 @@
+techshashank7/bookstore-backend:1.0.1 (206MB)
+techshashank7/bookstore-backend:latest (206MB)
+techshashank7/bookstore-frontend:1.0.0 (102MB)
+techshashank7/bookstore-frontend:latest (102MB)
+techshashank7/bookstore-backend:1.0.0 (206MB)
+postgres:16-alpine (420MB)

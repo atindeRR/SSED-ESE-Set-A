@@ -1,0 +1,53 @@
+{
+  "status": "success",
+  "data": {
+    "resultType": "vector",
+    "result": [
+      {
+        "metric": {
+          "status_code": "200"
+        },
+        "value": [
+          1797568707.123,
+          "119"
+        ]
+      },
+      {
+        "metric": {
+          "status_code": "503"
+        },
+        "value": [
+          1797568707.123,
+          "2"
+        ]
+      },
+      {
+        "metric": {
+          "status_code": "201"
+        },
+        "value": [
+          1797568707.123,
+          "11"
+        ]
+      },
+      {
+        "metric": {
+          "status_code": "400"
+        },
+        "value": [
+          1797568707.123,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "status_code": "404"
+        },
+        "value": [
+          1797568707.123,
+          "1"
+        ]
+      }
+    ]
+  }
+}

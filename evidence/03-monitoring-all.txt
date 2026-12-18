@@ -1,0 +1,18 @@
+NAME                             READY   STATUS    RESTARTS   AGE   IP            NODE       NOMINATED NODE   READINESS GATES
+pod/grafana-5c76ccd57c-7qg29     1/1     Running   0          12m   10.244.0.13   minikube   <none>           <none>
+pod/prometheus-d4f4b4596-qxgtm   1/1     Running   0          26m   10.244.0.9    minikube   <none>           <none>
+
+NAME                 TYPE       CLUSTER-IP       EXTERNAL-IP   PORT(S)          AGE   SELECTOR
+service/grafana      NodePort   10.103.251.212   <none>        3000:30030/TCP   20m   app=grafana
+service/prometheus   NodePort   10.110.170.184   <none>        9090:30090/TCP   26m   app=prometheus
+
+NAME                         READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                   SELECTOR
+deployment.apps/grafana      1/1     1            1           20m   grafana      grafana/grafana:latest   app=grafana
+deployment.apps/prometheus   1/1     1            1           26m   prometheus   prom/prometheus:latest   app=prometheus
+
+NAME                                   DESIRED   CURRENT   READY   AGE   CONTAINERS   IMAGES                   SELECTOR
+replicaset.apps/grafana-59d967cb9c     0         0         0       12m   grafana      grafana/grafana:latest   app=grafana,pod-template-hash=59d967cb9c
+replicaset.apps/grafana-5c76ccd57c     1         1         1       12m   grafana      grafana/grafana:latest   app=grafana,pod-template-hash=5c76ccd57c
+replicaset.apps/grafana-664b5bd495     0         0         0       17m   grafana      grafana/grafana:latest   app=grafana,pod-template-hash=664b5bd495
+replicaset.apps/grafana-79c59fc854     0         0         0       20m   grafana      grafana/grafana:latest   app=grafana,pod-template-hash=79c59fc854
+replicaset.apps/prometheus-d4f4b4596   1         1         1       26m   prometheus   prom/prometheus:latest   app=prometheus,pod-template-hash=d4f4b4596

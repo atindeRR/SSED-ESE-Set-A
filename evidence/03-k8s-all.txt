@@ -1,0 +1,19 @@
+NAME                            READY   STATUS    RESTARTS   AGE   IP           NODE       NOMINATED NODE   READINESS GATES
+pod/backend-77579d7bbd-ldwg8    1/1     Running   0          67s   10.244.0.4   minikube   <none>           <none>
+pod/frontend-79f7c9db7f-gq7hd   1/1     Running   0          66s   10.244.0.5   minikube   <none>           <none>
+pod/postgres-58886669d9-vdzpt   1/1     Running   0          68s   10.244.0.3   minikube   <none>           <none>
+
+NAME               TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE   SELECTOR
+service/backend    ClusterIP   10.108.83.190    <none>        3000/TCP       67s   app=backend
+service/frontend   NodePort    10.103.101.186   <none>        80:30080/TCP   66s   app=frontend
+service/postgres   ClusterIP   10.108.240.169   <none>        5432/TCP       68s   app=postgres
+
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                                   SELECTOR
+deployment.apps/backend    1/1     1            1           67s   backend      techshashank7/bookstore-backend:1.0.0    app=backend
+deployment.apps/frontend   1/1     1            1           66s   frontend     techshashank7/bookstore-frontend:1.0.0   app=frontend
+deployment.apps/postgres   1/1     1            1           68s   postgres     postgres:16-alpine                       app=postgres
+
+NAME                                  DESIRED   CURRENT   READY   AGE   CONTAINERS   IMAGES                                   SELECTOR
+replicaset.apps/backend-77579d7bbd    1         1         1       67s   backend      techshashank7/bookstore-backend:1.0.0    app=backend,pod-template-hash=77579d7bbd
+replicaset.apps/frontend-79f7c9db7f   1         1         1       66s   frontend     techshashank7/bookstore-frontend:1.0.0   app=frontend,pod-template-hash=79f7c9db7f
+replicaset.apps/postgres-58886669d9   1         1         1       68s   postgres     postgres:16-alpine                       app=postgres,pod-template-hash=58886669d9

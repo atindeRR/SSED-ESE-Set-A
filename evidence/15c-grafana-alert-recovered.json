@@ -1,0 +1,49 @@
+{
+  "state": "inactive",
+  "name": "High HTTP 5xx Error Rate (>5% for 2m)",
+  "query": "((sum(rate(http_requests_total{status_code=~\"5..\"}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100 | sum(rate(http_requests_total[5m])) or vector(0)",
+  "queriedDatasourceUIDs": [
+    "prometheus",
+    "prometheus"
+  ],
+  "duration": 120,
+  "annotations": {
+    "description": "5xx error percentage exceeded 5% while total request rate exceeded 0.05 req/s.",
+    "summary": "Bookstore HTTP 5xx error rate exceeded 5% continuously for 2 minutes"
+  },
+  "alerts": [
+    {
+      "labels": {
+        "alertname": "High HTTP 5xx Error Rate (>5% for 2m)",
+        "grafana_folder": "Bookstore Alerts",
+        "service": "bookstore-backend",
+        "severity": "critical"
+      },
+      "annotations": {
+        "description": "5xx error percentage exceeded 5% while total request rate exceeded 0.05 req/s.",
+        "summary": "Bookstore HTTP 5xx error rate exceeded 5% continuously for 2 minutes"
+      },
+      "state": "Normal",
+      "activeAt": "2026-12-18T05:02:30Z",
+      "value": ""
+    }
+  ],
+  "totals": {
+    "normal": 1
+  },
+  "totalsFiltered": {
+    "normal": 1
+  },
+  "uid": "bookstore-high-5xx-rate",
+  "folderUid": "bg7m4fefhkqgwa",
+  "labels": {
+    "service": "bookstore-backend",
+    "severity": "critical"
+  },
+  "health": "ok",
+  "type": "alerting",
+  "lastEvaluation": "2026-12-18T05:03:20Z",
+  "evaluationTime": 0.008089628,
+  "isPaused": false,
+  "provenance": "file"
+}

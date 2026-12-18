@@ -1,0 +1,478 @@
+=== Building bookstore-backend:1.0.0 ===
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile:
+#1 transferring dockerfile: 572B 0.0s done
+#1 DONE 4.0s
+
+#2 [internal] load metadata for docker.io/library/node:20-alpine
+#2 DONE 0.5s
+
+#3 [internal] load .dockerignore
+#3 transferring context:
+#3 transferring context: 89B 0.1s done
+#3 DONE 1.0s
+
+#4 [deps 1/4] FROM docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293
+#4 resolve docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293
+#4 resolve docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293 1.3s done
+#4 DONE 1.3s
+
+#5 [internal] load build context
+#5 ...
+
+#6 [deps 2/4] WORKDIR /app
+#6 CACHED
+
+#5 [internal] load build context
+#5 transferring context: 41.28kB 0.1s done
+#5 DONE 2.9s
+
+#7 [stage-1 3/6] RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+#7 ...
+
+#8 [deps 3/4] COPY package.json package-lock.json ./
+#8 DONE 5.0s
+
+#7 [stage-1 3/6] RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+#7 ...
+
+#9 [deps 4/4] RUN npm ci --omit=dev && npm cache clean --force
+#9 ...
+
+#7 [stage-1 3/6] RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+#7 DONE 21.5s
+
+#9 [deps 4/4] RUN npm ci --omit=dev && npm cache clean --force
+#9 80.64 npm warn deprecated prom-client@15.1.3: prom-client has been replaced by @prometheus-io/client
+#9 81.39 
+#9 81.39 added 88 packages, and audited 89 packages in 49s
+#9 81.39 
+#9 81.39 19 packages are looking for funding
+#9 81.39   run `npm fund` for details
+#9 81.39 
+#9 81.39 found 0 vulnerabilities
+#9 81.39 npm notice
+#9 81.39 npm notice New major version of npm available! 10.8.2 -> 12.2.3
+#9 81.39 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#9 81.39 npm notice To update run: npm install -g npm@12.2.3
+#9 81.39 npm notice
+#9 81.70 npm warn using --force Recommended protections disabled.
+#9 DONE 93.6s
+
+#10 [stage-1 4/6] COPY --from=deps /app/node_modules ./node_modules
+#10 DONE 6.9s
+
+#11 [stage-1 5/6] COPY package.json package-lock.json ./
+#11 DONE 3.7s
+
+#12 [stage-1 6/6] COPY src ./src
+#12 DONE 0.2s
+
+#13 exporting to image
+#13 exporting layers
+#13 exporting layers 2.4s done
+#13 exporting manifest sha256:868558513b2d7fe6d58a21fdfab2ad4b28dafbb5d7b5451fac72389dc9788a5b
+#13 exporting manifest sha256:868558513b2d7fe6d58a21fdfab2ad4b28dafbb5d7b5451fac72389dc9788a5b 0.2s done
+#13 exporting config sha256:ebb42f5c76a2ff469abff28106b33f4aadda55e3bc00dfd26f90a8553bed5ecb
+#13 exporting config sha256:ebb42f5c76a2ff469abff28106b33f4aadda55e3bc00dfd26f90a8553bed5ecb 0.3s done
+#13 exporting attestation manifest sha256:1185bcec662c93e9b8d809cd5b1df416e50e95380c8891c16b992e88c46ba4b4
+#13 exporting attestation manifest sha256:1185bcec662c93e9b8d809cd5b1df416e50e95380c8891c16b992e88c46ba4b4 0.1s done
+#13 exporting manifest list sha256:56a961883ae56c981171224a9552280509f3a9433082f32bb5f1a305d16232c0 0.1s done
+#13 naming to docker.io/techshashank7/bookstore-backend:1.0.0 0.1s done
+#13 unpacking to docker.io/techshashank7/bookstore-backend:1.0.0
+#13 unpacking to docker.io/techshashank7/bookstore-backend:1.0.0 1.8s done
+#13 naming to docker.io/techshashank7/bookstore-backend:latest 0.0s done
+#13 unpacking to docker.io/techshashank7/bookstore-backend:latest 0.1s done
+#13 DONE 5.4s
+=== Building bookstore-frontend:1.0.0 ===
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile:
+#1 transferring dockerfile: 540B 0.0s done
+#1 DONE 0.2s
+
+#2 [internal] load metadata for docker.io/library/node:20-alpine
+#2 DONE 0.1s
+
+#3 [internal] load metadata for docker.io/library/nginx:alpine
+#3 DONE 0.2s
+
+#4 [internal] load .dockerignore
+#4 transferring context:
+#4 transferring context: 94B done
+#4 DONE 0.1s
+
+#5 [internal] load build context
+#5 DONE 0.0s
+
+#6 [stage-1 1/3] FROM docker.io/library/nginx:alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
+#6 resolve docker.io/library/nginx:alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
+#6 resolve docker.io/library/nginx:alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8 0.2s done
+#6 CACHED
+
+#7 [builder 1/7] FROM docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293
+#7 resolve docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293 0.2s done
+#7 DONE 0.2s
+
+#5 [internal] load build context
+#5 transferring context: 60.84kB 0.0s done
+#5 DONE -2.2s
+
+#8 [builder 2/7] WORKDIR /app
+#8 CACHED
+
+#9 [stage-1 2/3] COPY nginx.conf /etc/nginx/conf.d/default.conf
+#9 DONE 5.5s
+
+#10 [builder 3/7] COPY package.json package-lock.json ./
+#10 DONE 5.5s
+
+#11 [builder 4/7] RUN npm ci
+#11 17.87 
+#11 17.87 added 63 packages, and audited 64 packages in 16s
+#11 17.87 
+#11 17.87 7 packages are looking for funding
+#11 17.87   run `npm fund` for details
+#11 17.92 
+#11 17.92 2 vulnerabilities (1 moderate, 1 critical)
+#11 17.92 
+#11 17.92 To address all issues (including breaking changes), run:
+#11 17.92   npm audit fix --force
+#11 17.92 
+#11 17.92 Run `npm audit` for details.
+#11 17.92 npm notice
+#11 17.92 npm notice New major version of npm available! 10.8.2 -> 12.2.3
+#11 17.92 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#11 17.92 npm notice To update run: npm install -g npm@12.2.3
+#11 17.92 npm notice
+#11 DONE 19.6s
+
+#12 [builder 5/7] COPY index.html vite.config.js ./
+#12 DONE 0.3s
+
+#13 [builder 6/7] COPY src ./src
+#13 DONE 0.4s
+
+#14 [builder 7/7] RUN npm run build
+#14 1.708 
+#14 1.708 > bookstore-frontend@1.0.0 build
+#14 1.708 > vite build
+#14 1.708 
+#14 2.903 vite v5.4.21 building for production...
+#14 3.095 transforming...
+#14 4.366 ✓ 30 modules transformed.
+#14 4.543 rendering chunks...
+#14 4.557 computing gzip size...
+#14 4.845 dist/index.html                   0.17 kB │ gzip:  0.15 kB
+#14 4.934 dist/assets/index-B8Obe3SH.css    0.55 kB │ gzip:  0.33 kB
+#14 4.934 dist/assets/index-DXEkOW43.js   143.73 kB │ gzip: 46.37 kB
+#14 4.935 ✓ built in 1.92s
+#14 DONE 6.3s
+
+#15 [stage-1 3/3] COPY --from=builder /app/dist /usr/share/nginx/html
+#15 DONE 7.8s
+
+#16 exporting to image
+#16 exporting layers
+#16 exporting layers 18.5s done
+#16 exporting manifest sha256:a35be4d293a2339b27d58c0bcf4b35f713fe4b798f07e8eb88905cbfd13e0f00 0.0s done
+#16 exporting config sha256:bf419d2c1447bc5edab1a413cebd27df028f609b2ea14ce3b180efd3014748de 0.0s done
+#16 exporting attestation manifest sha256:7bf243201920a4dec253b8538c26f7efe4bc67bdcc162332cdfb9808cda07c72 0.1s done
+#16 exporting manifest list sha256:9173d384de7fc7fb34bcd748e8c7aed88b4dd0b1cc46d4496b884a1c0baefc20
+#16 exporting manifest list sha256:9173d384de7fc7fb34bcd748e8c7aed88b4dd0b1cc46d4496b884a1c0baefc20 0.0s done
+#16 naming to docker.io/techshashank7/bookstore-frontend:1.0.0 done
+#16 unpacking to docker.io/techshashank7/bookstore-frontend:1.0.0 0.1s done
+#16 naming to docker.io/techshashank7/bookstore-frontend:latest done
+#16 unpacking to docker.io/techshashank7/bookstore-frontend:latest 0.0s done
+#16 DONE 19.0s
+=== Built Images ===
+techshashank7/bookstore-frontend:1.0.0 (102MB)
+techshashank7/bookstore-frontend:latest (102MB)
+techshashank7/bookstore-backend:1.0.0 (206MB)
+techshashank7/bookstore-backend:latest (206MB)
+=== Backend 1.0.1 incremental build & push ===
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 572B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/node:20-alpine
+#2 DONE 0.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 89B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 3.55kB done
+#4 DONE 0.0s
+
+#5 [deps 1/4] FROM docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293
+#5 resolve docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293 0.1s done
+#5 DONE 0.1s
+
+#6 [deps 2/4] WORKDIR /app
+#6 CACHED
+
+#7 [stage-1 3/6] RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+#7 CACHED
+
+#8 [deps 3/4] COPY package.json package-lock.json ./
+#8 CACHED
+
+#9 [deps 4/4] RUN npm ci --omit=dev && npm cache clean --force
+#9 CACHED
+
+#10 [stage-1 4/6] COPY --from=deps /app/node_modules ./node_modules
+#10 CACHED
+
+#11 [stage-1 5/6] COPY package.json package-lock.json ./
+#11 CACHED
+
+#12 [stage-1 6/6] COPY src ./src
+#12 DONE 0.1s
+
+#13 exporting to image
+#13 exporting layers 0.1s done
+#13 exporting manifest sha256:1451768a4379f8a306aea69d48d7c34a0295f1f4ccc6abad5d2baaa07f6cf484 0.0s done
+#13 exporting config sha256:febdd01486e2f90b8467aca040284481528376d9cae884b0db8dd80a2472ed70 0.0s done
+#13 exporting attestation manifest sha256:59077a8f5211a127c2ed4e5419bc0fc7632f5deca0df1ebeefa998d9060776b3
+#13 exporting attestation manifest sha256:59077a8f5211a127c2ed4e5419bc0fc7632f5deca0df1ebeefa998d9060776b3 0.0s done
+#13 exporting manifest list sha256:0b78b1a714a8d817bf2de44f7c1864dd6a7326349dada39fe41dcfd499fc7d97 0.0s done
+#13 naming to docker.io/techshashank7/bookstore-backend:1.0.1 done
+#13 unpacking to docker.io/techshashank7/bookstore-backend:1.0.1 0.1s done
+#13 naming to docker.io/techshashank7/bookstore-backend:latest done
+#13 unpacking to docker.io/techshashank7/bookstore-backend:latest 0.0s done
+#13 DONE 0.6s
+The push refers to repository [docker.io/techshashank7/bookstore-backend]
+2c623c49b20e: Waiting
+44136fa355b3: Waiting
+6a0ac1617861: Waiting
+4feea04c1543: Waiting
+2c623c49b20e: Waiting
+44136fa355b3: Waiting
+6a0ac1617861: Waiting
+4feea04c1543: Waiting
+4feea04c1543: Waiting
+2c623c49b20e: Waiting
+44136fa355b3: Waiting
+6a0ac1617861: Waiting
+4feea04c1543: Waiting
+2c623c49b20e: Waiting
+44136fa355b3: Waiting
+6a0ac1617861: Waiting
+2c623c49b20e: Waiting
+44136fa355b3: Waiting
+6a0ac1617861: Waiting
+4feea04c1543: Waiting
+4feea04c1543: Waiting
+2c623c49b20e: Waiting
+44136fa355b3: Waiting
+6a0ac1617861: Waiting
+6a0ac1617861: Waiting
+4feea04c1543: Waiting
+2c623c49b20e: Waiting
+44136fa355b3: Waiting
+4feea04c1543: Waiting
+2c623c49b20e: Waiting
+44136fa355b3: Waiting
+6a0ac1617861: Waiting
+4feea04c1543: Waiting
+2c623c49b20e: Waiting
+44136fa355b3: Waiting
+6a0ac1617861: Waiting
+4feea04c1543: Waiting
+2c623c49b20e: Waiting
+44136fa355b3: Waiting
+6a0ac1617861: Waiting
+4feea04c1543: Waiting
+2c623c49b20e: Waiting
+44136fa355b3: Waiting
+6a0ac1617861: Waiting
+44136fa355b3: Waiting
+6a0ac1617861: Waiting
+4feea04c1543: Waiting
+2c623c49b20e: Waiting
+44136fa355b3: Waiting
+6a0ac1617861: Waiting
+4feea04c1543: Waiting
+2c623c49b20e: Waiting
+4feea04c1543: Waiting
+2c623c49b20e: Waiting
+44136fa355b3: Waiting
+6a0ac1617861: Waiting
+4feea04c1543: Waiting
+2c623c49b20e: Waiting
+44136fa355b3: Waiting
+6a0ac1617861: Waiting
+4feea04c1543: Waiting
+2c623c49b20e: Waiting
+44136fa355b3: Waiting
+6a0ac1617861: Waiting
+4feea04c1543: Layer already exists
+2c623c49b20e: Waiting
+44136fa355b3: Waiting
+6a0ac1617861: Waiting
+b2cbbfe903b0: Waiting
+2c623c49b20e: Waiting
+44136fa355b3: Waiting
+6a0ac1617861: Waiting
+b2cbbfe903b0: Waiting
+2c623c49b20e: Waiting
+44136fa355b3: Waiting
+6a0ac1617861: Waiting
+b2cbbfe903b0: Waiting
+fff4e2c1b189: Waiting
+2c623c49b20e: Waiting
+44136fa355b3: Already exists
+6a0ac1617861: Waiting
+b2cbbfe903b0: Waiting
+b2cbbfe903b0: Waiting
+fff4e2c1b189: Waiting
+2c623c49b20e: Waiting
+6a0ac1617861: Waiting
+2c623c49b20e: Waiting
+6a0ac1617861: Waiting
+b2cbbfe903b0: Waiting
+fff4e2c1b189: Waiting
+6a0ac1617861: Layer already exists
+b2cbbfe903b0: Layer already exists
+611c30fab188: Waiting
+d0168751b951: Waiting
+fff4e2c1b189: Layer already exists
+2c623c49b20e: Waiting
+608bc96ac8e0: Waiting
+608bc96ac8e0: Waiting
+611c30fab188: Waiting
+d0168751b951: Waiting
+611c30fab188: Waiting
+d0168751b951: Waiting
+608bc96ac8e0: Waiting
+b68e583726cd: Waiting
+611c30fab188: Layer already exists
+d0168751b951: Layer already exists
+bfa82a93c2b2: Waiting
+608bc96ac8e0: Layer already exists
+bfa82a93c2b2: Waiting
+b68e583726cd: Waiting
+b68e583726cd: Waiting
+bfa82a93c2b2: Layer already exists
+b68e583726cd: Waiting
+b68e583726cd: Waiting
+2c623c49b20e: Pushed
+b68e583726cd: Waiting
+b68e583726cd: Pushed
+1.0.1: digest: sha256:0b78b1a714a8d817bf2de44f7c1864dd6a7326349dada39fe41dcfd499fc7d97 size: 856
+The push refers to repository [docker.io/techshashank7/bookstore-backend]
+4feea04c1543: Waiting
+44136fa355b3: Waiting
+2c623c49b20e: Waiting
+6a0ac1617861: Waiting
+6a0ac1617861: Waiting
+4feea04c1543: Waiting
+44136fa355b3: Waiting
+2c623c49b20e: Waiting
+6a0ac1617861: Waiting
+4feea04c1543: Waiting
+44136fa355b3: Waiting
+2c623c49b20e: Waiting
+2c623c49b20e: Waiting
+6a0ac1617861: Waiting
+4feea04c1543: Waiting
+44136fa355b3: Waiting
+4feea04c1543: Waiting
+44136fa355b3: Waiting
+2c623c49b20e: Waiting
+6a0ac1617861: Waiting
+4feea04c1543: Waiting
+44136fa355b3: Waiting
+2c623c49b20e: Waiting
+6a0ac1617861: Waiting
+2c623c49b20e: Waiting
+6a0ac1617861: Waiting
+4feea04c1543: Waiting
+44136fa355b3: Waiting
+4feea04c1543: Waiting
+44136fa355b3: Waiting
+2c623c49b20e: Waiting
+6a0ac1617861: Waiting
+4feea04c1543: Waiting
+44136fa355b3: Waiting
+2c623c49b20e: Waiting
+6a0ac1617861: Waiting
+2c623c49b20e: Waiting
+6a0ac1617861: Waiting
+4feea04c1543: Waiting
+44136fa355b3: Waiting
+4feea04c1543: Waiting
+44136fa355b3: Waiting
+2c623c49b20e: Waiting
+6a0ac1617861: Waiting
+6a0ac1617861: Waiting
+4feea04c1543: Waiting
+44136fa355b3: Waiting
+2c623c49b20e: Waiting
+4feea04c1543: Waiting
+44136fa355b3: Waiting
+2c623c49b20e: Waiting
+6a0ac1617861: Waiting
+4feea04c1543: Waiting
+44136fa355b3: Waiting
+2c623c49b20e: Waiting
+6a0ac1617861: Waiting
+4feea04c1543: Waiting
+44136fa355b3: Waiting
+2c623c49b20e: Waiting
+6a0ac1617861: Waiting
+6a0ac1617861: Layer already exists
+b2cbbfe903b0: Waiting
+fff4e2c1b189: Waiting
+4feea04c1543: Layer already exists
+44136fa355b3: Waiting
+2c623c49b20e: Waiting
+b2cbbfe903b0: Waiting
+fff4e2c1b189: Waiting
+44136fa355b3: Waiting
+2c623c49b20e: Waiting
+2c623c49b20e: Already exists
+608bc96ac8e0: Waiting
+b2cbbfe903b0: Waiting
+fff4e2c1b189: Waiting
+611c30fab188: Waiting
+44136fa355b3: Already exists
+b2cbbfe903b0: Waiting
+fff4e2c1b189: Waiting
+611c30fab188: Waiting
+608bc96ac8e0: Waiting
+608bc96ac8e0: Waiting
+b2cbbfe903b0: Waiting
+fff4e2c1b189: Waiting
+611c30fab188: Waiting
+611c30fab188: Layer already exists
+d0168751b951: Waiting
+bfa82a93c2b2: Waiting
+608bc96ac8e0: Layer already exists
+b2cbbfe903b0: Layer already exists
+fff4e2c1b189: Layer already exists
+b68e583726cd: Waiting
+b68e583726cd: Waiting
+d0168751b951: Waiting
+bfa82a93c2b2: Waiting
+b68e583726cd: Waiting
+d0168751b951: Waiting
+bfa82a93c2b2: Waiting
+d0168751b951: Layer already exists
+bfa82a93c2b2: Waiting
+b68e583726cd: Waiting
+b68e583726cd: Layer already exists
+bfa82a93c2b2: Layer already exists
+latest: digest: sha256:0b78b1a714a8d817bf2de44f7c1864dd6a7326349dada39fe41dcfd499fc7d97 size: 856
+deployment.apps/backend configured
+service/backend unchanged
+Waiting for deployment "backend" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "backend" rollout to finish: 1 old replicas are pending termination...
+deployment "backend" successfully rolled out

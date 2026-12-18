@@ -1,0 +1,40 @@
+{
+  "repo": "techshashank7/bookstore-backend",
+  "tags": [
+    {
+      "name": "latest",
+      "full_size": 50431950,
+      "last_updated": "2026-12-18T04:34:52.12047Z",
+      "digest": "sha256:0b78b1a714a8d817bf2de44f7c1864dd6a7326349dada39fe41dcfd499fc7d97"
+    },
+    {
+      "name": "1.0.1",
+      "full_size": 50431950,
+      "last_updated": "2026-12-18T04:34:46.937143Z",
+      "digest": "sha256:0b78b1a714a8d817bf2de44f7c1864dd6a7326349dada39fe41dcfd499fc7d97"
+    },
+    {
+      "name": "1.0.0",
+      "full_size": 50431910,
+      "last_updated": "2026-12-18T04:31:51.689894Z",
+      "digest": "sha256:56a961883ae56c981171224a9552280509f3a9433082f32bb5f1a305d16232c0"
+    }
+  ]
+}
+{
+  "repo": "techshashank7/bookstore-frontend",
+  "tags": [
+    {
+      "name": "latest",
+      "full_size": 28839578,
+      "last_updated": "2026-12-18T04:32:18.15049Z",
+      "digest": "sha256:9173d384de7fc7fb34bcd748e8c7aed88b4dd0b1cc46d4496b884a1c0baefc20"
+    },
+    {
+      "name": "1.0.0",
+      "full_size": 28839578,
+      "last_updated": "2026-12-18T04:32:10.914347Z",
+      "digest": "sha256:9173d384de7fc7fb34bcd748e8c7aed88b4dd0b1cc46d4496b884a1c0baefc20"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "job": "bookstore-backend",
+  "instance": "backend.bookstore.svc.cluster.local:3000",
+  "health": "up",
+  "scrapeUrl": "http://backend.bookstore.svc.cluster.local:3000/metrics"
+}
+{
+  "job": "kubernetes-cadvisor",
+  "instance": "minikube",
+  "health": "up",
+  "scrapeUrl": "https://kubernetes.default.svc:443/api/v1/nodes/minikube/proxy/metrics/cadvisor"
+}
+{
+  "job": "prometheus",
+  "instance": "localhost:9090",
+  "health": "up",
+  "scrapeUrl": "http://localhost:9090/metrics"
+}
