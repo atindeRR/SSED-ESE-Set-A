@@ -1,0 +1,30 @@
+Name:      docker.io/aasshhi/bookstore-backend:1.0.0
+MediaType: application/vnd.oci.image.index.v1+json
+Digest:    sha256:d7973dec003e9abeed607659a7e976a98e8fec0b0600cabe9ef55c6ecaaec656
+           
+Manifests: 
+  Name:        docker.io/aasshhi/bookstore-backend:1.0.0@sha256:0be1e6d9103db97aa54f2b5e0870418c8df3a740fe3da894dcca5e659c41afe4
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/arm64
+               
+  Name:        docker.io/aasshhi/bookstore-backend:1.0.0@sha256:bc5b636ea18e76d8c9ed8009c2bcb5283459e45220eec37152006b6fb9cde43b
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    vnd.docker.reference.digest: sha256:0be1e6d9103db97aa54f2b5e0870418c8df3a740fe3da894dcca5e659c41afe4
+    vnd.docker.reference.type:   attestation-manifest
+Name:      docker.io/aasshhi/bookstore-frontend:1.0.0
+MediaType: application/vnd.oci.image.index.v1+json
+Digest:    sha256:f6cef00bba6aff6b41712b64aad6807142d9224172237d98b42f62dfa2e5defe
+           
+Manifests: 
+  Name:        docker.io/aasshhi/bookstore-frontend:1.0.0@sha256:a9c137524750e1cff0fd718afc8855a82d09f5148ec77ec1d3d564d1e7078b8f
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    linux/arm64
+               
+  Name:        docker.io/aasshhi/bookstore-frontend:1.0.0@sha256:9bec80dbfa8c31c7245e3755f4084dacbadd5f396fc627d5f641d1e96f308c81
+  MediaType:   application/vnd.oci.image.manifest.v1+json
+  Platform:    unknown/unknown
+  Annotations: 
+    vnd.docker.reference.digest: sha256:a9c137524750e1cff0fd718afc8855a82d09f5148ec77ec1d3d564d1e7078b8f
+    vnd.docker.reference.type:   attestation-manifest
