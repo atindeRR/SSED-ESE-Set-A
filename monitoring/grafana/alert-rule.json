@@ -1,0 +1,58 @@
+{
+  "uid": "bookstore-high-5xx",
+  "title": "Online Bookstore - High HTTP 5xx Error Rate",
+  "ruleGroup": "bookstore-alerts",
+  "folderUID": "bookstore-alerts",
+  "condition": "B",
+  "data": [
+    {
+      "refId": "A",
+      "queryType": "",
+      "relativeTimeRange": { "from": 300, "to": 0 },
+      "datasourceUid": "prometheus",
+      "model": {
+        "datasource": { "type": "prometheus", "uid": "prometheus" },
+        "editorMode": "code",
+        "expr": "(sum(rate(http_requests_total{status_code=~\"5..\"}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100 and on() (sum(rate(http_requests_total[5m])) > 0.01)",
+        "instant": true,
+        "intervalMs": 1000,
+        "maxDataPoints": 43200,
+        "range": false,
+        "refId": "A"
+      }
+    },
+    {
+      "refId": "B",
+      "queryType": "",
+      "relativeTimeRange": { "from": 0, "to": 0 },
+      "datasourceUid": "__expr__",
+      "model": {
+        "conditions": [
+          {
+            "evaluator": { "params": [5], "type": "gt" },
+            "operator": { "type": "and" },
+            "query": { "params": [] },
+            "reducer": { "params": [], "type": "last" },
+            "type": "query"
+          }
+        ],
+        "datasource": { "type": "__expr__", "uid": "__expr__" },
+        "expression": "A",
+        "refId": "B",
+        "type": "threshold"
+      }
+    }
+  ],
+  "noDataState": "OK",
+  "execErrState": "Alerting",
+  "for": "2m",
+  "annotations": {
+    "summary": "HTTP 5xx error rate exceeded 5% for 2 minutes",
+    "description": "The ratio of 5xx responses to all HTTP requests for the Online Bookstore backend has exceeded 5% for two consecutive minutes (with a minimum-traffic guard to avoid false alerts while idle)."
+  },
+  "labels": {
+    "severity": "warning",
+    "service": "bookstore-backend"
+  },
+  "isPaused": false
+}

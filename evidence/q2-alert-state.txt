@@ -1,0 +1,66 @@
+$ Grafana alert rule state (while 5xx test traffic was running)
+Fri Dec 18 05:29:17 AM UTC 2026
+{
+    "status": "success",
+    "data": {
+        "groups": [
+            {
+                "name": "bookstore-alerts",
+                "file": "Bookstore Alerts",
+                "rules": [
+                    {
+                        "state": "firing",
+                        "name": "Online Bookstore - High HTTP 5xx Error Rate",
+                        "query": "(sum(rate(http_requests_total{status_code=~\"5..\"}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100 and on() (sum(rate(http_requests_total[5m])) > 0.01)",
+                        "duration": 120,
+                        "annotations": {
+                            "description": "The ratio of 5xx responses to all HTTP requests for the Online Bookstore backend has exceeded 5% for two consecutive minutes (with a minimum-traffic guard to avoid false alerts while idle).",
+                            "summary": "HTTP 5xx error rate exceeded 5% for 2 minutes"
+                        },
+                        "activeAt": "2026-12-18T05:27:00Z",
+                        "alerts": [
+                            {
+                                "labels": {
+                                    "alertname": "Online Bookstore - High HTTP 5xx Error Rate",
+                                    "grafana_folder": "Bookstore Alerts",
+                                    "service": "bookstore-backend",
+                                    "severity": "warning"
+                                },
+                                "annotations": {
+                                    "description": "The ratio of 5xx responses to all HTTP requests for the Online Bookstore backend has exceeded 5% for two consecutive minutes (with a minimum-traffic guard to avoid false alerts while idle).",
+                                    "summary": "HTTP 5xx error rate exceeded 5% for 2 minutes"
+                                },
+                                "state": "Alerting",
+                                "activeAt": "2026-12-18T05:27:00Z",
+                                "value": "1e+00"
+                            }
+                        ],
+                        "totals": {
+                            "alerting": 1
+                        },
+                        "totalsFiltered": {
+                            "alerting": 1
+                        },
+                        "labels": {
+                            "service": "bookstore-backend",
+                            "severity": "warning"
+                        },
+                        "health": "ok",
+                        "type": "alerting",
+                        "lastEvaluation": "2026-12-18T05:27:00Z",
+                        "evaluationTime": 0.017654564
+                    }
+                ],
+                "totals": {
+                    "firing": 1
+                },
+                "interval": 60,
+                "lastEvaluation": "2026-12-18T05:27:00Z",
+                "evaluationTime": 0.017654564
+            }
+        ],
+        "totals": {
+            "firing": 1
+        }
+    }
+}
