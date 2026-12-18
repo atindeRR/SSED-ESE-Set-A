@@ -20,7 +20,7 @@ services:
       DATABASE_URL: postgresql://bookstore:change-me@db:5432/bookstore
       PORT: "3000"
     ports:
-      - "3000:3000"
+      - "3001:3000"
     depends_on:
       db:
         condition: service_healthy
@@ -29,7 +29,7 @@ services:
     build: ./frontend
     image: bookstore-frontend:local
     ports:
-      - "8080:80"
+      - "8081:80"
     depends_on:
       - backend
 

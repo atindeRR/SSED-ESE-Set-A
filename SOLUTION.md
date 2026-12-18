@@ -158,10 +158,10 @@ Functional test — catalogue and a demo order:
 
 ```bash
 # List books (through the frontend proxy, or directly via backend)
-curl -s http://localhost:8080/api/books
+curl http://localhost:8081/api/books
 
 # Place a demo order
-curl -s -X POST http://localhost:8080/api/orders \
+curl -X POST http://localhost:8081/api/orders \
   -H 'Content-Type: application/json' \
   -d '{"bookIds":[1]}'
 ```
@@ -187,9 +187,9 @@ The repo ships `prometheus/prometheus.yml`. It scrapes pods labeled `app=backend
 Quick local run (outside cluster, for a quick check):
 
 ```bash
-docker run --rm -p 9090:9090 \
-  -v "$PWD/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml" \
-  prom/prometheus
+docker compose up -d --build
+# frontend: http://localhost:8081  (backend API also on http://localhost:3001)
+# Note: port 3000 may already be used by another project; compose maps to 3001/8081.
 ```
 
 Open `http://localhost:9090/targets` → the `bookstore-backend` target should be **UP** (from inside the cluster it must reach the backend Service/pod; if running Prometheus in-cluster, use the in-cluster service DNS `backend.bookstore.svc:3000` or the pod annotation approach already configured).
@@ -284,7 +284,22 @@ The `B > 0.1` guard prevents false alerts when there is no traffic; `for: 2m` en
 
 ---
 
-## 10. Submitting (per the paper's instructions)
+## 11. Verified locally (evidence)
+
+Run on 2026-12-18 with Docker Desktop running:
+
+- `docker build` succeeded for both `backend/Dockerfile` → `bookstore-backend:v1` and `frontend/Dockerfile` → `bookstore-frontend:v1` (multi-stage Vite build + nginx runtime).
+- `docker compose up -d` → `db` healthy, `backend` and `frontend` started.
+- `curl http://localhost:8081/api/books` → returns both seeded books (`The Kubernetes Book` 29.99, `Designing Data-Intensive Applications` 45.00).
+- `curl -X POST http://localhost:8081/api/orders -H 'Content-Type: application/json' -d '{"bookIds":[1]}'` → `201 {"message":"Demo order accepted","bookIds":[1],"orderId":"ORD-..."}`.
+- `curl http://localhost:3001/health` → `{"status":"ok"}`.
+- `curl http://localhost:3001/metrics` → `http_requests_total` counters incl. `{method="POST",route="/api/orders",status_code="201"} 1`, plus `process_cpu_seconds_total` and `process_resident_memory_bytes`.
+
+Note: the repo had no `package-lock.json`, so `npm ci` failed; lockfiles were generated and both Dockerfiles use `npm install` instead. Also, port 3000 was occupied by another project on this machine, so compose maps 3001/8081.
+
+---
+
+## 12. Submitting (per the paper's instructions)
 
 1. **Fork** the original repo to your GitHub account (if you haven't).
 2. Commit and push your changes to **your fork**:
