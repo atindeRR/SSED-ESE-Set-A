@@ -1,0 +1,15 @@
+groups:
+  - name: bookstore-alerts
+    interval: 15s
+    rules:
+      - alert: BookstoreHigh5xxErrorRate
+        expr: |
+          sum(rate(http_requests_total{job="bookstore-backend",status_code=~"5.."}[2m]))
+          / clamp_min(sum(rate(http_requests_total{job="bookstore-backend"}[2m])), 0.001) * 100 > 5
+          and sum(rate(http_requests_total{job="bookstore-backend"}[2m])) > 0.01
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: Online Bookstore HTTP 5xx rate is above 5%
+          description: More than 5% of backend requests have returned 5xx for two minutes.

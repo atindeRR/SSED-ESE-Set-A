@@ -1,0 +1,66 @@
+SSED ESE Set-A Kubernetes verification
+Student: Ankit Kumar Gupta (202401100300048)
+Date: 2026-12-18
+
+CLUSTER
+Kind 0.33.0; Kubernetes server 1.37.0
+Node bookstore-assessment-control-plane: Ready
+
+FINAL WORKLOADS
+backend: 2/2 Pods Running/Ready, zero restarts
+frontend: 2/2 Pods Running/Ready, zero restarts
+postgres: 1/1 Pod Running/Ready, zero restarts
+prometheus: 1/1 Pod Running/Ready, zero restarts
+grafana: 1/1 Pod Running/Ready, zero restarts
+
+SERVICES AND STORAGE
+ClusterIP Services: backend, frontend, postgres, prometheus, grafana
+PVC postgres-data: Bound, 1 Gi, ReadWriteOnce, standard StorageClass
+Ingress bookstore.local is defined. Kind access used the permitted port-forward fallback.
+
+IMAGES
+ankit5661/bookstore-backend:1.0.0 (public tag verified)
+digest sha256:bcef87e389ba3f2793ce9910346b872470fee18dee365959700d618d220b0581
+ankit5661/bookstore-frontend:1.0.0 (public tag verified)
+digest sha256:9dee9f90d58f84f487d36fddc763c215caf69a118608128ef8fd0dbc45856801
+
+APPLICATION TESTS
+GET /api/books: catalogue returned from Kubernetes
+POST /api/orders: HTTP 201, Demo order accepted with order ID
+PostgreSQL persistence: record "Kubernetes Persistence Evidence" remained after two PostgreSQL Pod replacements
+Backend resilience fix verified: both replicas remained Ready with zero restarts after database replacement
+
+CONFIGURATION
+ConfigMap: APP_PORT=3000, POSTGRES_DB=bookstore, POSTGRES_HOST=postgres, POSTGRES_PORT=5432
+Secret: Opaque; keys POSTGRES_PASSWORD and POSTGRES_USER; values REDACTED
+Backend requests: cpu=100m, memory=128Mi; limits: cpu=500m, memory=256Mi
+Frontend requests: cpu=50m, memory=64Mi; limits: cpu=200m, memory=128Mi
+Backend probes: readiness=/health, liveness=/health
+Frontend probes: readiness=/healthz, liveness=/healthz
+
+PROMETHEUS TARGETS
+Two bookstore-backend targets: UP, no scrape errors
+Kubernetes cAdvisor target: UP, no scrape errors
+
+PROMQL ACTUAL RESULTS
+sum(rate(http_requests_total[5m])) = 0.4016015873015873 requests/second
+sum by (status_code) (http_requests_total): status 200 = 233 at verification time
+sum(rate(container_cpu_usage_seconds_total{namespace="bookstore",container!="",container!="POD"}[5m])) = 0.018302860901991538 cores
+Backend-only container CPU = 0.003700324444444446 cores
+Both current backend availability series = 1
+
+GRAFANA
+Health: database ok; version 11.5.2
+Dashboard: Online Bookstore Monitoring; four populated panels
+Panels: HTTP Request Rate, HTTP Requests by Status Code, Backend CPU Usage, Backend Availability
+Alert: Bookstore HTTP 5xx rate above 5 percent; condition C; for 2m; minimum traffic >0.01 requests/second
+
+CONTROLLED ALERT TEST
+260/260 controlled Kubernetes HTTP 500 responses completed
+Prometheus alert BookstoreHigh5xxErrorRate: FIRING, health ok, 52.44% at verification
+Grafana alert instance: active, 55.91% 5xx, 1.61 requests/second
+
+SOURCE CONTROL
+Fork: https://github.com/ankitgupta56/SSED-ESE-Set-A
+Pull Request: https://github.com/atindeRR/SSED-ESE-Set-A/pull/126 (OPEN)
+Official verifier: not present in upstream repository; no official score claimed

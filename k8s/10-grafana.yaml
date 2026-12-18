@@ -1,0 +1,127 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-provisioning
+  namespace: bookstore
+data:
+  datasource.yml: |
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        type: prometheus
+        uid: bookstore-prometheus
+        access: proxy
+        url: http://prometheus:9090
+        isDefault: true
+        editable: false
+  dashboard-provider.yml: |
+    apiVersion: 1
+    providers:
+      - name: Online Bookstore
+        folder: Bookstore
+        type: file
+        disableDeletion: true
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards
+  alert.yml: |
+    apiVersion: 1
+    groups:
+      - orgId: 1
+        name: Online Bookstore Alerts
+        folder: Bookstore
+        interval: 1m
+        rules:
+          - uid: bookstore-high-5xx
+            title: Bookstore HTTP 5xx rate above 5 percent
+            condition: C
+            for: 2m
+            noDataState: OK
+            execErrState: Error
+            annotations:
+              summary: Backend 5xx rate has exceeded 5% for two minutes.
+            labels: {severity: warning}
+            data:
+              - refId: A
+                relativeTimeRange: {from: 300, to: 0}
+                datasourceUid: bookstore-prometheus
+                model:
+                  datasource: {type: prometheus, uid: bookstore-prometheus}
+                  editorMode: code
+                  expr: '(sum(rate(http_requests_total{status_code=~"5.."}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100'
+                  instant: true
+                  intervalMs: 15000
+                  maxDataPoints: 43200
+                  refId: A
+              - refId: B
+                relativeTimeRange: {from: 300, to: 0}
+                datasourceUid: bookstore-prometheus
+                model:
+                  datasource: {type: prometheus, uid: bookstore-prometheus}
+                  editorMode: code
+                  expr: 'sum(rate(http_requests_total[5m]))'
+                  instant: true
+                  intervalMs: 15000
+                  maxDataPoints: 43200
+                  refId: B
+              - refId: C
+                datasourceUid: __expr__
+                model:
+                  type: math
+                  expression: '$A > 5 && $B > 0.01'
+                  refId: C
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grafana
+  namespace: bookstore
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: grafana}
+  template:
+    metadata:
+      labels: {app: grafana}
+    spec:
+      containers:
+        - name: grafana
+          image: grafana/grafana:11.5.2
+          imagePullPolicy: IfNotPresent
+          ports:
+            - {name: http, containerPort: 3000}
+          env:
+            - {name: GF_SECURITY_ADMIN_USER, value: admin}
+            - name: GF_SECURITY_ADMIN_PASSWORD
+              valueFrom: {secretKeyRef: {name: grafana-admin, key: password}}
+            - {name: GF_USERS_ALLOW_SIGN_UP, value: "false"}
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 512Mi}
+          readinessProbe:
+            httpGet: {path: /api/health, port: http}
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          volumeMounts:
+            - {name: datasource, mountPath: /etc/grafana/provisioning/datasources}
+            - {name: providers, mountPath: /etc/grafana/provisioning/dashboards}
+            - {name: alerts, mountPath: /etc/grafana/provisioning/alerting}
+            - {name: dashboards, mountPath: /var/lib/grafana/dashboards}
+      volumes:
+        - name: datasource
+          configMap: {name: grafana-provisioning, items: [{key: datasource.yml, path: datasource.yml}]}
+        - name: providers
+          configMap: {name: grafana-provisioning, items: [{key: dashboard-provider.yml, path: dashboard-provider.yml}]}
+        - name: alerts
+          configMap: {name: grafana-provisioning, items: [{key: alert.yml, path: alert.yml}]}
+        - {name: dashboards, configMap: {name: grafana-dashboard}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: grafana
+  namespace: bookstore
+spec:
+  selector: {app: grafana}
+  ports:
+    - {name: http, port: 3000, targetPort: http}

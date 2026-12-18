@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSED ESE Set-A Practical Assessment Report</title>
+<style>
+@page { size: A4; margin: 15mm 16mm 16mm; }
+* { box-sizing: border-box; }
+body { margin: 0; color: #1f2937; font: 10.5pt/1.42 Arial, Helvetica, sans-serif; }
+.sheet { position: relative; min-height: 265mm; padding-bottom: 10mm; page-break-after: always; break-after: page; }
+.sheet:last-child { page-break-after: auto; break-after: auto; }
+.cover { display: flex; min-height: 265mm; flex-direction: column; justify-content: center; text-align: center; }
+.cover .rule { width: 72px; height: 4px; margin: 16px auto 22px; background: #1d4ed8; }
+.cover h1 { margin: 0; font-size: 25pt; line-height: 1.18; letter-spacing: .2px; }
+.cover h2 { margin: 13px 0 4px; border: 0; font-size: 15pt; font-weight: 600; }
+.subtitle { margin: 0 0 18px; color: #475569; font-size: 11pt; }
+h1, h2, h3 { color: #172554; break-after: avoid; page-break-after: avoid; }
+h2 { margin: 0 0 12px; padding-bottom: 5px; border-bottom: 2px solid #cbd5e1; font-size: 16pt; }
+h3 { margin: 14px 0 7px; font-size: 12pt; }
+p { margin: 7px 0; orphans: 3; widows: 3; }
+ul, ol { margin: 5px 0 10px 22px; padding: 0; }
+li { margin: 3px 0; }
+table { width: 100%; margin: 9px 0 14px; border-collapse: collapse; font-size: 9.4pt; break-inside: avoid; page-break-inside: avoid; }
+th, td { padding: 6px 7px; border: 1px solid #aebbd0; vertical-align: top; }
+th { background: #eaf0fb; color: #172554; text-align: left; }
+.details { width: 82%; margin: 22px auto 16px; font-size: 10.5pt; text-align: left; }
+.details th { width: 42%; }
+code { padding: 1px 3px; border-radius: 2px; background: #f1f5f9; font-family: Consolas, monospace; font-size: .94em; }
+pre { margin: 9px 0 12px; padding: 9px 11px; border: 1px solid #cbd5e1; border-left: 4px solid #2563eb; background: #f8fafc; white-space: pre-wrap; font: 9pt/1.35 Consolas, monospace; break-inside: avoid; }
+figure { margin: 10px 0 13px; break-inside: avoid; page-break-inside: avoid; text-align: center; }
+figure img { display: block; width: auto; max-width: 100%; max-height: 157mm; margin: 0 auto; border: 1px solid #94a3b8; object-fit: contain; }
+figcaption { margin-top: 6px; color: #475569; font-size: 9pt; line-height: 1.3; }
+.compact-image img { max-height: 132mm; }
+.alert-image img { max-height: 83mm; }
+.result, .note { margin: 10px 0; padding: 9px 11px; break-inside: avoid; page-break-inside: avoid; }
+.result { border-left: 4px solid #238636; background: #edf9f0; }
+.note { border-left: 4px solid #b7791f; background: #fff8db; }
+.links { margin-top: 16px; font-size: 9.5pt; }
+a { color: #1155aa; overflow-wrap: anywhere; text-decoration: none; }
+.page-number { position: absolute; right: 0; bottom: 0; left: 0; color: #64748b; font-size: 8.5pt; text-align: center; }
+@media print { html, body { width: 210mm; } .sheet { min-height: 265mm; } }
+</style>
+</head>
+<body>
+<section class="sheet cover">
+  <div>
+    <h1>SSED ESE Set-A<br>Practical Assessment Report</h1>
+    <div class="rule"></div>
+    <h2>Deployment and Monitoring of an Online Bookstore</h2>
+    <p class="subtitle">Software Systems Engineering and DevOps</p>
+    <table class="details">
+      <tr><th>Name</th><td>Ankit Kumar Gupta</td></tr>
+      <tr><th>Branch</th><td>CSE (AI)</td></tr>
+      <tr><th>Section</th><td>A</td></tr>
+      <tr><th>Set</th><td>A</td></tr>
+      <tr><th>University Roll Number</th><td>202401100300048</td></tr>
+      <tr><th>Date</th><td>18 December 2026</td></tr>
+    </table>
+    <div class="links">
+      <p><strong>GitHub Fork:</strong> <a href="https://github.com/ankitgupta56/SSED-ESE-Set-A">github.com/ankitgupta56/SSED-ESE-Set-A</a></p>
+      <p><strong>Pull Request:</strong> <a href="https://github.com/atindeRR/SSED-ESE-Set-A/pull/126">github.com/atindeRR/SSED-ESE-Set-A/pull/126</a></p>
+    </div>
+  </div>
+  <div class="page-number">Page 1 of 9</div>
+</section>
+
+<section class="sheet">
+  <h2>1. Aim and Environment</h2>
+  <p>The objective of this practical assessment was to containerize the supplied React, Node.js/Express and PostgreSQL application, deploy it on Kubernetes, and implement application and infrastructure monitoring with Prometheus and Grafana.</p>
+  <table>
+    <tr><th>Component</th><th>Verified environment</th></tr>
+    <tr><td>Container runtime</td><td>Docker Desktop, Docker Engine 29.9.3</td></tr>
+    <tr><td>Kubernetes</td><td>Kind 0.33.0, Kubernetes server 1.37.0</td></tr>
+    <tr><td>Namespace</td><td><code>bookstore</code></td></tr>
+    <tr><td>Application images</td><td><code>ankit5661/bookstore-backend:1.0.0</code><br><code>ankit5661/bookstore-frontend:1.0.0</code></td></tr>
+    <tr><td>Monitoring</td><td>Prometheus 3.2.1 and Grafana 11.5.2</td></tr>
+  </table>
+  <p><strong>Docker Hub repositories:</strong></p>
+  <ul>
+    <li><a href="https://hub.docker.com/r/ankit5661/bookstore-backend/tags">Backend image repository</a></li>
+    <li><a href="https://hub.docker.com/r/ankit5661/bookstore-frontend/tags">Frontend image repository</a></li>
+  </ul>
+  <h2>2. Question 1 — Containerization and Kubernetes Deployment</h2>
+  <h3>2.1 Implementation</h3>
+  <ul>
+    <li>The React frontend uses a multi-stage Node.js build followed by an Nginx runtime image.</li>
+    <li>The backend uses an optimized Node Alpine image and runs as the non-root <code>node</code> user.</li>
+    <li>PostgreSQL connection settings are supplied through environment variables, a ConfigMap and a runtime Kubernetes Secret.</li>
+    <li>Runtime passwords were generated for the deployment and were not committed or included in the evidence.</li>
+    <li>The backend and frontend define CPU and memory requests, limits, readiness probes and liveness probes.</li>
+    <li>PostgreSQL uses a 1 Gi ReadWriteOnce PersistentVolumeClaim.</li>
+  </ul>
+  <div class="page-number">Page 2 of 9</div>
+</section>
+
+<section class="sheet">
+  <h2>3. Kubernetes Application Evidence</h2>
+  <p>The final <code>bookstore</code> namespace contained seven Running and Ready Pods with zero restarts: two backend replicas, two frontend replicas, PostgreSQL, Prometheus and Grafana. The PostgreSQL PVC was Bound.</p>
+  <div class="result"><strong>Functional verification:</strong> the catalogue request succeeded; the demo order request returned HTTP 201; and a test record remained available after two PostgreSQL Pod replacements. Both backend replicas remained Ready after the second replacement.</div>
+  <figure>
+    <img src="artifacts/evidence/16-k8s-book-catalogue.png" alt="Online Bookstore catalogue served by Kubernetes">
+    <figcaption><strong>Figure 1.</strong> Online Bookstore catalogue served from the Kubernetes frontend Service through port-forward.</figcaption>
+  </figure>
+  <table>
+    <tr><th>Deployment</th><th>Requests</th><th>Limits</th><th>Readiness / Liveness</th></tr>
+    <tr><td>Backend</td><td>100m CPU, 128 MiB</td><td>500m CPU, 256 MiB</td><td><code>/health</code> / <code>/health</code></td></tr>
+    <tr><td>Frontend</td><td>50m CPU, 64 MiB</td><td>200m CPU, 128 MiB</td><td><code>/healthz</code> / <code>/healthz</code></td></tr>
+  </table>
+  <div class="page-number">Page 3 of 9</div>
+</section>
+
+<section class="sheet">
+  <h2>4. Question 2 — Prometheus Target Verification</h2>
+  <p>Prometheus was deployed inside the <code>bookstore</code> namespace. Kubernetes service discovery identified both backend endpoints. Kubelet cAdvisor was scraped through the Kubernetes API to provide actual container CPU metrics.</p>
+  <figure>
+    <img src="artifacts/evidence/17-k8s-prometheus-targets.png" alt="Prometheus targets for Kubernetes deployment">
+    <figcaption><strong>Figure 2.</strong> Both backend targets and the Kubernetes cAdvisor target are UP with no scrape error.</figcaption>
+  </figure>
+  <h3>4.1 Backend Metrics</h3>
+  <p>The backend exposes Prometheus-compatible metrics at <code>/metrics</code>. The custom <code>http_requests_total</code> counter is labelled by HTTP method, route and status code, and standard Node.js process metrics are also collected.</p>
+  <div class="page-number">Page 4 of 9</div>
+</section>
+
+<section class="sheet">
+  <h2>5. Required PromQL Query 1 — HTTP Request Rate</h2>
+  <pre>sum(rate(http_requests_total[5m]))</pre>
+  <p>This query calculates the total average HTTP request rate per second over the preceding five minutes.</p>
+  <figure class="compact-image">
+    <img src="artifacts/evidence/20-k8s-promql-request-rate.png" alt="PromQL HTTP request rate result">
+    <figcaption><strong>Figure 3.</strong> HTTP request-rate query executed against metrics from the Kubernetes backend.</figcaption>
+  </figure>
+  <div class="result"><strong>Recorded result:</strong> 0.4016015873 requests per second.</div>
+  <div class="page-number">Page 5 of 9</div>
+</section>
+
+<section class="sheet">
+  <h2>6. Required PromQL Query 2 — Requests by Status Code</h2>
+  <pre>sum by (status_code) (http_requests_total)</pre>
+  <p>This query groups cumulative backend requests by their HTTP response status code.</p>
+  <figure class="compact-image">
+    <img src="artifacts/evidence/21-k8s-promql-status-code.png" alt="PromQL requests grouped by status code">
+    <figcaption><strong>Figure 4.</strong> Requests grouped by status code, including genuine 200 and controlled 500 series.</figcaption>
+  </figure>
+  <div class="result"><strong>Recorded result:</strong> at the initial verification point, status 200 had 233 requests. The controlled alert demonstration subsequently produced the 500 series.</div>
+  <div class="page-number">Page 6 of 9</div>
+</section>
+
+<section class="sheet">
+  <h2>7. Required PromQL Query 3 — Kubernetes Container CPU</h2>
+  <pre>sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))</pre>
+  <p>This query calculates CPU cores used by non-infrastructure containers in the <code>bookstore</code> namespace.</p>
+  <figure class="compact-image">
+    <img src="artifacts/evidence/22-k8s-promql-container-cpu.png" alt="PromQL Kubernetes container CPU result">
+    <figcaption><strong>Figure 5.</strong> Kubernetes container CPU usage obtained from cAdvisor metrics.</figcaption>
+  </figure>
+  <div class="result"><strong>Recorded result:</strong> 0.0183028609 cores for the namespace; backend-only CPU usage was 0.0037003244 cores.</div>
+  <div class="page-number">Page 7 of 9</div>
+</section>
+
+<section class="sheet">
+  <h2>8. Grafana Dashboard</h2>
+  <p>The provisioned dashboard is named <strong>Online Bookstore Monitoring</strong> and contains the required operational views:</p>
+  <ol>
+    <li>HTTP request rate over time;</li>
+    <li>HTTP requests grouped by status code;</li>
+    <li>backend CPU usage based on Kubernetes cAdvisor data; and</li>
+    <li>backend availability based on backend scrape health.</li>
+  </ol>
+  <figure>
+    <img src="artifacts/evidence/19-k8s-grafana-dashboard.png" alt="Online Bookstore Monitoring Grafana dashboard">
+    <figcaption><strong>Figure 6.</strong> All four Grafana panels populated from the active Kubernetes deployment.</figcaption>
+  </figure>
+  <p class="note"><strong>Technical limitation:</strong> kube-state-metrics was not available in the local Kind environment, so backend scrape health was used as the documented availability indicator.</p>
+  <div class="page-number">Page 8 of 9</div>
+</section>
+
+<section class="sheet">
+  <h2>9. Alerting Demonstration</h2>
+  <p>The alert evaluates the HTTP 5xx percentage and fires when it remains above 5% for two consecutive minutes. A total-traffic condition above 0.01 requests per second, together with <code>clamp_min</code>, prevents false alerts when the application is idle.</p>
+  <div class="result"><strong>Controlled demonstration:</strong> 260 of 260 requests returned HTTP 500. Prometheus reported FIRING at 52.44%; Grafana reported the alert active at 55.91% with 1.61 requests per second.</div>
+  <figure class="alert-image">
+    <img src="artifacts/evidence/18-k8s-alert-firing.png" alt="Prometheus alert firing">
+    <figcaption><strong>Figure 7.</strong> Genuine FIRING state for <code>BookstoreHigh5xxErrorRate</code>.</figcaption>
+  </figure>
+  <figure class="alert-image">
+    <img src="artifacts/evidence/23-k8s-grafana-alert-rule.png" alt="Grafana provisioned alert rules">
+    <figcaption><strong>Figure 8.</strong> Grafana Alerting page showing the provisioned Online Bookstore rule and Prometheus-managed rule.</figcaption>
+  </figure>
+  <h3>9.1 Result</h3>
+  <p>The Online Bookstore was successfully containerized, published to Docker Hub, deployed on Kubernetes with persistent PostgreSQL storage, monitored by in-cluster Prometheus and Grafana, and protected by a verified HTTP 5xx alert. Reproduction commands, configurations, dashboard export and genuine execution evidence are included with the submission.</p>
+  <div class="page-number">Page 9 of 9</div>
+</section>
+</body>
+</html>

@@ -6,6 +6,9 @@ import client from 'prom-client';
 const app = express();
 const port = Number(process.env.PORT || 3000);
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+pool.on('error', error => {
+  console.error('Unexpected idle PostgreSQL client error', error.message);
+});
 app.use(cors());
 app.use(express.json());
 
@@ -51,6 +54,10 @@ app.post('/api/books', async (req, res, next) => {
 app.post('/api/orders', (req, res) => res.status(201).json({
   message: 'Demo order accepted', bookIds: req.body.bookIds || [], orderId: `ORD-${Date.now()}`
 }));
+app.get('/api/test-error', (_req, res) => {
+  if (process.env.ENABLE_TEST_ERROR !== 'true') return res.status(404).json({ error: 'Not found' });
+  res.status(500).json({ error: 'Controlled monitoring test error' });
+});
 app.get('/metrics', async (_req, res) => {
   res.set('Content-Type', client.register.contentType);
   res.end(await client.register.metrics());
@@ -59,5 +66,19 @@ app.use((err, _req, res, _next) => {
   console.error(err); res.status(500).json({ error: 'Internal server error' });
 });
 
-initDb().then(() => app.listen(port, '0.0.0.0', () => console.log(`Bookstore API on ${port}`)))
-  .catch(err => { console.error('Database initialization failed', err); process.exit(1); });
+async function start() {
+  const attempts = Number(process.env.DB_CONNECT_RETRIES || 10);
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    try {
+      await initDb();
+      app.listen(port, '0.0.0.0', () => console.log(`Bookstore API on ${port}`));
+      return;
+    } catch (error) {
+      if (attempt === attempts) throw error;
+      console.error(`Database connection attempt ${attempt}/${attempts} failed; retrying...`);
+      await new Promise(resolve => setTimeout(resolve, 3000));
+    }
+  }
+}
+
+start().catch(err => { console.error('Database initialization failed', err); process.exit(1); });

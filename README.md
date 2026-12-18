@@ -1,5 +1,108 @@
 # SET A — ESE Question Paper SSED (AI316B)
 
+## Completed by
+
+| Field | Value |
+|---|---|
+| Name | Ankit Kumar Gupta |
+| Branch | CSE (AI) |
+| Section | A |
+| Set | A |
+| University Roll Number | 202401100300048 |
+| Date | 18 December 2026 |
+
+## Quick start and URLs
+
+Copy `.env.example` to `.env`, choose non-default passwords, then run:
+
+```bash
+docker compose up --build -d
+docker compose ps
+```
+
+- Application: <http://localhost:8080>
+- Backend health through frontend proxy: <http://localhost:8080/healthz>
+- Books API: <http://localhost:8080/api/books>
+- Prometheus: <http://localhost:9090>
+- Grafana: <http://localhost:3001> (local default: `admin` / value of `GRAFANA_ADMIN_PASSWORD`)
+- Dashboard: **Bookstore / Online Bookstore Monitoring**
+
+Docker Hub images:
+
+- <https://hub.docker.com/r/ankit5661/bookstore-backend/tags>
+- <https://hub.docker.com/r/ankit5661/bookstore-frontend/tags>
+
+GitHub fork: <https://github.com/ankitgupta56/SSED-ESE-Set-A>
+
+Mandatory Pull Request: <https://github.com/atindeRR/SSED-ESE-Set-A/pull/126>
+
+Test a demo order:
+
+```bash
+curl -X POST http://localhost:8080/api/orders \
+  -H "Content-Type: application/json" \
+  -d '{"bookIds":[1]}'
+```
+
+PromQL used by the assessment:
+
+```promql
+sum(rate(http_requests_total[5m]))
+sum by (status_code) (http_requests_total)
+sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+```
+
+The Compose dashboard uses `process_cpu_seconds_total{job="bookstore-backend"}` because Compose does not provide Kubernetes cAdvisor metrics. The Kubernetes query above is used when cAdvisor/container metrics are available. The alert requires both an error percentage above 5% and total traffic above 0.01 requests/second, preventing false alerts during idle periods. The controlled `/api/test-error` endpoint is enabled only by the supplied local/Kubernetes assessment configuration.
+
+## Kubernetes deployment
+
+The live assessment was verified on Kind v0.33.0 with Kubernetes v1.37.0. Create the Namespace, then create real credentials at runtime rather than committing them:
+
+```powershell
+kubectl apply -f k8s/00-namespace.yaml
+$dbPassword = [guid]::NewGuid().ToString('N')
+kubectl create secret generic bookstore-secret -n bookstore `
+  --from-literal=POSTGRES_USER=bookstore `
+  --from-literal=POSTGRES_PASSWORD=$dbPassword
+Remove-Variable dbPassword
+```
+
+`k8s/02-secret.yaml` is an assessment template only and must not be applied without replacing its placeholder. Deploy the application:
+
+```powershell
+kubectl apply -f k8s/01-configmap.yaml -f k8s/03-database-pvc.yaml `
+  -f k8s/04-database.yaml -f k8s/05-backend.yaml -f k8s/06-frontend.yaml `
+  -f k8s/07-ingress.yaml -f k8s/08-hpa.yaml
+kubectl rollout status deployment/postgres -n bookstore
+kubectl rollout status deployment/backend -n bookstore
+kubectl rollout status deployment/frontend -n bookstore
+kubectl port-forward -n bookstore service/frontend 18080:80
+```
+
+Deploy monitoring with another runtime-only password and the exported dashboard:
+
+```powershell
+$grafanaPassword = [guid]::NewGuid().ToString('N')
+kubectl create secret generic grafana-admin -n bookstore --from-literal=password=$grafanaPassword
+Remove-Variable grafanaPassword
+kubectl create configmap grafana-dashboard -n bookstore `
+  --from-file=online-bookstore-monitoring.json=grafana/dashboards/online-bookstore-monitoring.json
+kubectl apply -f k8s/09-prometheus.yaml -f k8s/10-grafana.yaml
+kubectl port-forward -n bookstore service/prometheus 19090:9090
+kubectl port-forward -n bookstore service/grafana 13001:3000
+```
+
+Kind has no Ingress controller by default, so port-forward was used as the permitted fallback. Full verification commands and evidence names are in `SCREENSHOT_CHECKLIST.md`.
+
+## Final assessment documents
+
+- Academic PDF report: `SSED-ESE-Set-A-202401100300048-Report.pdf`
+- Execution report: `EXECUTION_REPORT.md`
+- Requirement audit: `MASTER_CHECKLIST.md`
+- Screenshot checklist: `SCREENSHOT_CHECKLIST.md`
+- Viva preparation: `VIVA_PREPARATION.md`
+- Genuine evidence: `artifacts/`
+
 ## Task: Deployment of Fullstack Applications in Kubernetes
 
 | Particular | Details |

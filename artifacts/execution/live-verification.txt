@@ -1,0 +1,45 @@
+SSED ESE Set-A live verification
+Student: Ankit Kumar Gupta (202401100300048)
+Date: 2026-12-18
+
+APPLICATION IMAGES
+ankit5661/bookstore-backend:1.0.0 - built and pushed successfully
+ankit5661/bookstore-frontend:1.0.0 - built and pushed successfully
+Frontend image build used Vite 8.4.4 and reported 0 vulnerabilities.
+Backend image build reported 0 vulnerabilities.
+
+COMPOSE SERVICE STATUS
+backend    Up (healthy)
+db         Up (healthy)
+frontend   Up (healthy), localhost:8080->80
+prometheus Up, localhost:9090->9090
+grafana    Up, localhost:3001->3000
+
+FUNCTIONAL TESTS
+GET /api/books: HTTP 200; catalogue returned.
+POST /api/orders with {"bookIds":[1]}: HTTP 201; Demo order accepted.
+POST /api/books: HTTP 201; evidence book created.
+GET /metrics: HTTP 200; http_requests_total and process_cpu_seconds_total present.
+GET /api/test-error: controlled HTTP 500 returned.
+Database container restarted and the created evidence book remained present.
+
+PROMETHEUS
+Target: http://backend:3000/metrics
+Health: up
+Last error: empty
+sum(rate(http_requests_total[5m])) = 0.12235352929414116
+sum by (status_code) (http_requests_total): 200=41, 201=2, 500=1
+sum(rate(process_cpu_seconds_total{job="bookstore-backend"}[5m])) = 0.0007920115796840638
+BookstoreHigh5xxErrorRate rule after controlled test: health=ok, state=firing, for=120 seconds.
+
+GRAFANA
+Health: database=ok, version=11.5.2
+Datasource: Prometheus, uid=bookstore-prometheus, default=true
+Dashboard: Online Bookstore Monitoring, uid=online-bookstore-monitoring
+Alert: Bookstore HTTP 5xx rate above 5 percent, for=2m, condition=C
+Grafana alert instance after 260 controlled 5xx responses: active; evaluated 5xx=84.42%, traffic=1.08 requests/second.
+
+KUBERNETES
+Docker Desktop Kubernetes capability detected: v1.36.1, kind mode, one node.
+State: disabled. Cluster execution therefore remains a documented manual action.
+The upstream repository contains no official verifier; no official score is claimed.
