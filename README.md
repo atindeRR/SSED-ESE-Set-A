@@ -1,3 +1,198 @@
+# Online Bookstore — Kubernetes Deployment & Monitoring (SSED-ESE Set A)
+
+## 1. Project Overview & Architecture
+
+This repository implements, containerizes, deploys, and monitors the **Online Bookstore** full-stack application on Kubernetes (Minikube):
+
+```
+Browser
+  │  http://localhost:8088 (via kubectl port-forward) / NodePort 30088
+  ▼
+Frontend (Nginx + React/Vite)  ──► /api/*  ──► Backend (Node.js/Express :3000) ──► PostgreSQL (:5432 + 1Gi PVC)
+                                                       │
+                                                       ▼ /metrics (prom-client)
+Prometheus (:9090) ◄── scrapes Backend, cAdvisor & kube-state-metrics (:8080)
+  │
+  ▼
+Grafana (:3000) ──► Dashboard: "Online Bookstore Monitoring" + Alert: "High HTTP 5xx Error Rate (>5%)"
+```
+
+---
+
+## 2. Prerequisites
+
+- Docker Desktop (with WSL2 integration on Windows)
+- `kubectl` and `minikube` (or Kind/another Kubernetes cluster)
+- `git` and `gh` CLI (optional, for PR creation)
+
+---
+
+## 3. Local Setup (Docker Compose)
+
+1. Copy `.env.example` to `.env` and adjust values if needed.
+2. Start all services locally:
+   ```bash
+   docker compose up --build
+   ```
+3. Access the frontend at `http://localhost:8080` and backend API at `http://localhost:3000/api/books`.
+
+---
+
+## 4. Docker Build & Run Instructions
+
+```bash
+# Build backend image
+docker build -t 4furged/bookstore-backend:1.0.0 ./backend
+
+# Build multi-stage frontend image
+docker build -t 4furged/bookstore-frontend:1.0.0 ./frontend
+```
+
+---
+
+## 5. Docker Images & Registry Details
+
+| Component | Image Name | Registry Link |
+|---|---|---|
+| Backend | `4furged/bookstore-backend:1.0.0` (`:latest`) | https://hub.docker.com/r/4furged/bookstore-backend |
+| Frontend | `4furged/bookstore-frontend:1.0.0` (`:latest`) | https://hub.docker.com/r/4furged/bookstore-frontend |
+
+---
+
+## 6. Environment Variables & Configuration
+
+- **ConfigMap (`bookstore-config`):** `POSTGRES_DB=bookstore`, `POSTGRES_HOST=postgres`, `POSTGRES_PORT=5432`, `PORT=3000`, `NODE_ENV=production`.
+- **Secret (`bookstore-secret`):** `POSTGRES_USER`, `POSTGRES_PASSWORD`, `DATABASE_URL` (`postgresql://bookstore:<password>@postgres:5432/bookstore`).
+- **Frontend API Routing:** `frontend/src/main.jsx` uses relative `/api/...` paths so `frontend/nginx.conf` proxies `/api/` and `/metrics` to `http://backend:3000`.
+
+---
+
+## 7. Kubernetes Deployment Instructions
+
+### Q1 — Application (`bookstore` namespace)
+```bash
+kubectl apply -f k8s/
+kubectl wait --for=condition=ready pod --all -n bookstore --timeout=120s
+```
+
+### Q2 — Monitoring Stack (`monitoring` namespace)
+```bash
+kubectl apply -f k8s/monitoring/
+kubectl wait --for=condition=ready pod --all -n monitoring --timeout=180s
+```
+
+---
+
+## 8. Frontend Application URL
+
+In Minikube (Docker driver on WSL2), expose the frontend to your browser with:
+```bash
+kubectl port-forward -n bookstore svc/frontend 8088:80
+```
+- **Frontend URL:** `http://localhost:8088` (NodePort `30088` is also configured on `svc/frontend`, and `k8s/07-ingress.yaml` defines `bookstore.local`).
+
+---
+
+## 9. Prometheus Access & Scrape Configuration
+
+- **Configuration:** [`prometheus/prometheus.yml`](prometheus/prometheus.yml) and [`k8s/monitoring/02-prometheus-config.yaml`](k8s/monitoring/02-prometheus-config.yaml)
+- **Scrape Targets:**
+  - `bookstore-backend`: `backend.bookstore.svc.cluster.local:3000/metrics`
+  - `kube-state-metrics`: `kube-state-metrics.monitoring.svc.cluster.local:8080`
+  - `kubernetes-cadvisor`: Kubelet `/metrics/cadvisor` via Kubernetes API server proxy
+  - `prometheus`: `localhost:9090`
+- **Access Prometheus UI:**
+  ```bash
+  kubectl port-forward -n monitoring svc/prometheus 9090:9090
+  ```
+  Open `http://localhost:9090`.
+
+---
+
+## 10. PromQL Queries & Explanations
+
+1. **HTTP Request Rate (req/s)**
+   ```promql
+   sum(rate(http_requests_total[5m]))
+   ```
+   *Measures:* Total per-second rate of HTTP requests handled by the backend averaged over a 5-minute sliding window. *Interpretation:* Higher values indicate increased API traffic; `0` means no recent requests.
+
+2. **HTTP Requests Grouped by Status Code**
+   ```promql
+   sum by (status_code) (http_requests_total)
+   ```
+   *Measures:* Cumulative count of HTTP responses broken down by HTTP status code (`200`, `201`, `400`, `500`, etc.). *Interpretation:* Helps distinguish healthy `2xx` responses from `4xx` client errors or `5xx` server failures.
+
+3. **Backend / Bookstore Namespace CPU Usage (cores)**
+   ```promql
+   sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+   ```
+   *Measures:* Total CPU cores consumed by containers in the `bookstore` namespace (excluding pause `POD` containers), averaged over 5 minutes. *Interpretation:* `0.01` means 1% of one CPU core.
+
+---
+
+## 11. Grafana Data Source Setup
+
+- Automatically provisioned via [`grafana/provisioning/datasources/prometheus.yaml`](grafana/provisioning/datasources/prometheus.yaml):
+  - **Name:** `Prometheus` (`uid: prometheus`)
+  - **URL:** `http://prometheus.monitoring.svc.cluster.local:9090`
+- **Access Grafana UI:**
+  ```bash
+  kubectl port-forward -n monitoring svc/grafana 3001:3000
+  ```
+  Open `http://localhost:3001` (credentials: `admin` / `admin`).
+
+---
+
+## 12. Grafana Dashboard Details
+
+- **Dashboard Name:** `Online Bookstore Monitoring`
+- **Provisioned JSON:** [`grafana/dashboards/online-bookstore-monitoring.json`](grafana/dashboards/online-bookstore-monitoring.json)
+- **Panels:**
+  1. **HTTP Request Rate Over Time** (`timeseries`, unit: `reqps`) — `sum(rate(http_requests_total[5m]))`
+  2. **HTTP Requests by Status Code** (`timeseries`) — `sum by (status_code) (http_requests_total)`
+  3. **Backend CPU Usage** (`timeseries`, unit: `short` cores) — `sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))`
+  4. **Backend Pod Availability / Readiness** (`stat`) — `sum(kube_pod_status_ready{namespace="bookstore", pod=~"backend-.*", condition="true"})`
+
+---
+
+## 13. Grafana Alert Rule Details
+
+- **Provisioned Rule:** [`grafana/provisioning/alerting/bookstore-alerts.yaml`](grafana/provisioning/alerting/bookstore-alerts.yaml)
+- **Rule Name:** `High HTTP 5xx Error Rate (>5%)` (Folder: `Bookstore`, Evaluation Interval: `1m`, Pending Duration `for`: `2m`)
+- **Condition (`$A > 5 && $B > 0.01`):**
+  - `$A` (5xx Error Percentage):
+    ```promql
+    ((sum(rate(http_requests_total{status_code=~"5.."}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100
+    ```
+  - `$B` (Minimum-Traffic Guard): `sum(rate(http_requests_total[5m])) > 0.01` — prevents false alerts when the service is idle.
+
+---
+
+## 14. Verification Commands
+
+```bash
+kubectl get pods,svc,pvc,configmap,secrets,ingress -n bookstore
+kubectl get pods,svc -n monitoring
+kubectl logs -n bookstore deploy/backend
+```
+
+---
+
+## 15. Screenshots / Evidence List
+
+- **Q1:** `q1-docker-images.png`, `q1-kubernetes-pods.png`, `q1-kubernetes-services.png`, `q1-pvc-status.png`, `q1-book-catalogue.png`, `q1-demo-order.png`
+- **Q2:** `q2-prometheus-targets.png`, `q2-promql-request-rate.png`, `q2-promql-status-codes.png`, `q2-promql-cpu.png`, `q2-grafana-datasource.png`, `q2-grafana-dashboard.png`, `q2-grafana-alert.png`
+
+---
+
+## 16. Known Limitations
+
+- In Minikube using the Docker driver on Windows/WSL2, NodePort IPs (`minikube ip`) are inside the Docker VM network, so `kubectl port-forward` is used to expose services to `localhost` in the Windows browser.
+- `backend-hpa` targets CPU utilization (`80%`), which requires the `metrics-server` Minikube addon (`minikube addons enable metrics-server`) to display live percentage in `kubectl get hpa`.
+
+---
+
 # SET A — ESE Question Paper SSED (AI316B)
 
 ## Task: Deployment of Fullstack Applications in Kubernetes
