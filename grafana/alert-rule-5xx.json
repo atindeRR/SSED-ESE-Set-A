@@ -1,0 +1,82 @@
+{
+  "title": "bookstore-slo-alerts",
+  "folderUid": "bookstore-alerts",
+  "interval": 30,
+  "rules": [
+    {
+      "id": 1,
+      "uid": "ag7m5njwop8n4b",
+      "orgID": 1,
+      "folderUID": "bookstore-alerts",
+      "ruleGroup": "bookstore-slo-alerts",
+      "title": "High HTTP 5xx Error Rate (>5%)",
+      "condition": "C",
+      "data": [
+        {
+          "refId": "A",
+          "queryType": "",
+          "relativeTimeRange": {
+            "from": 300,
+            "to": 0
+          },
+          "datasourceUid": "prometheus",
+          "model": {
+            "expr": "((sum(rate(http_requests_total{status_code=~\"5..\"}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100",
+            "instant": true,
+            "intervalMs": 1000,
+            "maxDataPoints": 43200,
+            "refId": "A"
+          }
+        },
+        {
+          "refId": "B",
+          "queryType": "",
+          "relativeTimeRange": {
+            "from": 300,
+            "to": 0
+          },
+          "datasourceUid": "prometheus",
+          "model": {
+            "expr": "sum(rate(http_requests_total[5m])) or vector(0)",
+            "instant": true,
+            "intervalMs": 1000,
+            "maxDataPoints": 43200,
+            "refId": "B"
+          }
+        },
+        {
+          "refId": "C",
+          "queryType": "",
+          "relativeTimeRange": {
+            "from": 300,
+            "to": 0
+          },
+          "datasourceUid": "__expr__",
+          "model": {
+            "expression": "$A > 5 && $B > 0.05",
+            "intervalMs": 1000,
+            "maxDataPoints": 43200,
+            "refId": "C",
+            "type": "math"
+          }
+        }
+      ],
+      "updated": "2026-12-18T05:05:07Z",
+      "noDataState": "OK",
+      "execErrState": "Error",
+      "for": "2m",
+      "annotations": {
+        "description": "5xx error rate is {{ $values.A.Value }}% with total request rate {{ $values.B.Value }} req/s (minimum traffic guard > 0.05 req/s).",
+        "summary": "Online Bookstore HTTP 5xx error rate exceeded 5% for 2 consecutive minutes"
+      },
+      "labels": {
+        "namespace": "bookstore",
+        "service": "bookstore-backend",
+        "severity": "critical"
+      },
+      "isPaused": false,
+      "notification_settings": null,
+      "record": null
+    }
+  ]
+}
