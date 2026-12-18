@@ -1,0 +1,70 @@
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: bookstore-http
+    folder: Online Bookstore
+    interval: 1m
+    rules:
+      - uid: bookstore-http-5xx
+        title: HTTP 5xx error rate exceeds 5 percent
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: prometheus
+            model:
+              datasource:
+                type: prometheus
+                uid: prometheus
+              editorMode: code
+              expr: |
+                (
+                  sum(rate(http_requests_total{status_code=~"5.."}[5m]))
+                  /
+                  clamp_min(sum(rate(http_requests_total[5m])), 0.001)
+                ) * 100
+                and on()
+                (sum(rate(http_requests_total[5m])) > 0.05)
+              instant: true
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: A
+              reducer: last
+              refId: B
+              type: reduce
+          - refId: C
+            relativeTimeRange:
+              from: 600
+              to: 0
+            datasourceUid: __expr__
+            model:
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: B
+              refId: C
+              type: threshold
+              conditions:
+                - evaluator:
+                    params:
+                      - 5
+                    type: gt
+        noDataState: OK
+        execErrState: Error
+        for: 2m
+        annotations:
+          summary: Bookstore HTTP 5xx error rate is above 5%
+          description: The rule stays quiet when traffic is below 0.05 requests per second, so an idle bookstore does not raise a false alert. clamp_min avoids dividing by zero.
+        labels:
+          severity: warning
+        isPaused: false

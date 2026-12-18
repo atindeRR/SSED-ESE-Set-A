@@ -213,3 +213,168 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+# Deployment guide
+
+This repository deploys the Online Bookstore (React, Node.js/Express, PostgreSQL) on Kubernetes and monitors it with Prometheus and Grafana.
+
+Images:
+
+| Image | Tag |
+|---|---|
+| `abhishekvx/bookstore-backend` | `1.0` |
+| `abhishekvx/bookstore-frontend` | `1.0` |
+
+### Registry submission
+
+Docker Hub namespace: `abhishekvx`. Public repositories:
+- https://hub.docker.com/r/abhishekvx/bookstore-backend (`abhishekvx/bookstore-backend:1.0`)
+- https://hub.docker.com/r/abhishekvx/bookstore-frontend (`abhishekvx/bookstore-frontend:1.0`)
+
+Lab database password (also stored in `k8s/02-secret.yaml`): `bookstore-pass`. Grafana login: `admin` / `admin`.
+
+## Application URLs (Kind cluster `bookstore`)
+
+| Surface | URL |
+|---|---|
+| Bookstore UI | http://localhost:30080 |
+| Backend health | `kubectl port-forward -n bookstore svc/backend 3000:3000` then http://localhost:3000/health |
+| Books API | http://localhost:30080/api/books |
+| Demo order | `POST` http://localhost:30080/api/orders |
+| Prometheus | http://localhost:30090 |
+| Grafana dashboard | http://localhost:30030/d/online-bookstore |
+| Ingress host (after an ingress controller is installed) | http://bookstore.local |
+
+The frontend nginx container proxies `/api/` to the backend Service DNS name `backend.bookstore.svc.cluster.local:3000`. The backend reads `DATABASE_URL` from the Secret, which points at `postgres.bookstore.svc.cluster.local` via the short name `postgres`.
+
+## 1. Build the images
+
+```powershell
+docker build -t abhishekvx/bookstore-backend:1.0 ./backend
+docker build -t abhishekvx/bookstore-frontend:1.0 ./frontend
+```
+
+The frontend Dockerfile is a multi-stage build (Node compile, then nginx). The production bundle calls the API on the same origin, so nginx can proxy `/api`. Local `npm run dev` still uses `http://localhost:3000`.
+
+Push after `docker login` (registry push needs your Docker Hub credentials):
+
+```powershell
+docker push abhishekvx/bookstore-backend:1.0
+docker push abhishekvx/bookstore-frontend:1.0
+```
+
+## 2. Create a cluster and load the images
+
+Kind config: `k8s/kind-config.yaml` (host ports 30080, 30090, and 30030).
+
+```powershell
+kind create cluster --config k8s/kind-config.yaml
+kind load docker-image abhishekvx/bookstore-backend:1.0 --name bookstore
+kind load docker-image abhishekvx/bookstore-frontend:1.0 --name bookstore
+```
+
+Minikube equivalent: `minikube start`, then `minikube image load` for both images. With a remote registry and `imagePullPolicy: IfNotPresent`, a pushed image is used when it is not already present on the node.
+
+## 3. Deploy the bookstore
+
+```powershell
+kubectl apply -k .
+kubectl rollout status deployment/postgres -n bookstore
+kubectl rollout status deployment/backend -n bookstore
+kubectl rollout status deployment/frontend -n bookstore
+kubectl rollout status deployment/prometheus -n monitoring
+kubectl rollout status deployment/grafana -n monitoring
+```
+
+What this creates:
+
+- Namespace `bookstore`.
+- ConfigMap `bookstore-config` for database name, host, port, and API port.
+- Secret `bookstore-secret` for the PostgreSQL user, password, and `DATABASE_URL`.
+- PersistentVolumeClaim `postgres-pvc` (1Gi) mounted by PostgreSQL.
+- Deployments and Services for PostgreSQL (ClusterIP), backend (ClusterIP), and frontend (NodePort 30080).
+- CPU and memory requests and limits on the frontend and backend.
+- Backend startup, readiness, and liveness probes on `/health`.
+- Ingress `bookstore` for host `bookstore.local` (use NodePort when no ingress controller is installed).
+- HorizontalPodAutoscaler for the backend (needs metrics-server before it can scale).
+- Prometheus, Grafana, and kube-state-metrics in namespace `monitoring`.
+
+## 4. Verify the bookstore
+
+```powershell
+kubectl get pods,svc,pvc -n bookstore
+curl http://localhost:30080/api/books
+curl -X POST http://localhost:30080/api/orders -H "Content-Type: application/json" -d "{\"bookIds\":[1]}"
+```
+
+Open http://localhost:30080, confirm the catalogue, and place a demo order.
+
+Backend metrics:
+
+```powershell
+kubectl port-forward -n bookstore svc/backend 3000:3000
+curl http://localhost:3000/metrics
+```
+
+`http_requests_total` is counted by `prom-client` with labels `method`, `route`, and `status_code`. Default process metrics are collected as well.
+
+## 5. Prometheus
+
+Scrape config: `prometheus/prometheus.yml`.
+
+- Job `bookstore-backend` scrapes `backend.bookstore.svc.cluster.local:3000/metrics`.
+- Job `kube-state-metrics` scrapes pod and deployment availability.
+- Job `kubernetes-cadvisor` scrapes container CPU through the Kubernetes API.
+
+Open http://localhost:30090/targets and confirm `bookstore-backend` is UP.
+
+PromQL:
+
+| Query | Meaning |
+|---|---|
+| `sum(rate(http_requests_total[5m]))` | Total HTTP request rate over 5 minutes, in requests per second. |
+| `sum by (status_code) (http_requests_total)` | Cumulative requests split by status code. |
+| `sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))` | CPU cores used by containers in the bookstore namespace. |
+
+Run them at http://localhost:30090/graph.
+
+## 6. Grafana
+
+Dashboard export: `grafana/dashboards/online-bookstore-monitoring.json`.
+
+Name: **Online Bookstore Monitoring**. Panels:
+
+1. HTTP request rate over time — `sum(rate(http_requests_total[5m]))`.
+2. HTTP requests grouped by status code — `sum by (status_code) (http_requests_total)`.
+3. Backend CPU usage — container CPU for the backend container, plus process CPU from the application metrics.
+4. Backend Pod availability — available Deployment replicas and ready Pods from kube-state-metrics.
+
+Open http://localhost:30030 (admin / admin) and the dashboard **Online Bookstore Monitoring**.
+
+## 7. Alert rule
+
+Provisioned rule: `grafana/provisioning/alerting/rules.yaml`.
+
+- Name: **HTTP 5xx error rate exceeds 5 percent**.
+- Evaluation interval: 1 minute.
+- Pending period: 2 minutes (`for: 2m`), so the condition must hold for two consecutive minutes.
+- Expression: 5xx rate divided by total rate, multiplied by 100. `clamp_min(..., 0.001)` prevents division by zero.
+- Minimum traffic: the ratio is kept only when `sum(rate(http_requests_total[5m])) > 0.05`. Below that, Prometheus returns no series and the rule's no-data state is OK, so an idle site does not page.
+
+Generate HTTP 500s (the UI keeps serving 200s as well; call the test route directly for a high error ratio):
+
+```powershell
+1..40 | ForEach-Object { curl -s -o NUL -w "%{http_code}`n" http://localhost:30080/api/error-test }
+```
+
+In Grafana, open Alerting → Alert rules. The rule stays Normal until the 5xx percentage is above 5 for 2 minutes, then it becomes Firing. No email contact point is configured.
+
+## Local Docker Compose (optional)
+
+```powershell
+docker compose up --build
+```
+
+UI: http://localhost:8080. API: http://localhost:3000.

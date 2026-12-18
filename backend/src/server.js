@@ -21,7 +21,21 @@ app.use((req, res, next) => {
   next();
 });
 
+async function waitForDb() {
+  for (let attempt = 1; attempt <= 30; attempt++) {
+    try {
+      await pool.query('SELECT 1');
+      return;
+    } catch (err) {
+      console.error(`Database not ready (attempt ${attempt}/30): ${err.message}`);
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+    }
+  }
+  throw new Error('Database did not become ready');
+}
+
 async function initDb() {
+  await waitForDb();
   await pool.query(`CREATE TABLE IF NOT EXISTS books (
     id SERIAL PRIMARY KEY, title TEXT NOT NULL, author TEXT NOT NULL,
     price NUMERIC(10,2) NOT NULL DEFAULT 0, created_at TIMESTAMPTZ DEFAULT NOW()
@@ -51,12 +65,17 @@ app.post('/api/books', async (req, res, next) => {
 app.post('/api/orders', (req, res) => res.status(201).json({
   message: 'Demo order accepted', bookIds: req.body.bookIds || [], orderId: `ORD-${Date.now()}`
 }));
+app.get('/api/error-test', (_req, res) => {
+  res.status(500).json({ error: 'Simulated HTTP 500 for alert testing' });
+});
 app.get('/metrics', async (_req, res) => {
   res.set('Content-Type', client.register.contentType);
   res.end(await client.register.metrics());
 });
 app.use((err, _req, res, _next) => {
-  console.error(err); res.status(500).json({ error: 'Internal server error' });
+  const status = Number(err.status || err.statusCode) || 500;
+  if (status >= 500) console.error(err);
+  res.status(status).json({ error: status >= 500 ? 'Internal server error' : err.message });
 });
 
 initDb().then(() => app.listen(port, '0.0.0.0', () => console.log(`Bookstore API on ${port}`)))
