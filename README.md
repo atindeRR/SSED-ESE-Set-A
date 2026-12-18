@@ -213,3 +213,113 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+
+# Online Bookstore — Implementation and Deployment
+
+## Repository
+https://github.com/BroCode436/SSED-ESE-Set-A
+
+## Architecture
+- Frontend: React + Vite + Nginx
+- Backend: Node.js + Express
+- Database: PostgreSQL 16
+- Orchestration: Kubernetes on Minikube
+- Monitoring: Prometheus and Grafana
+
+## Docker Images
+- bookstore-frontend:v1
+- bookstore-backend:v1
+
+Images are built locally and loaded into Minikube. Public registry push is pending.
+
+## Kubernetes Manifests
+- k8s/00-namespace.yaml
+- k8s/01-configmap.yaml
+- k8s/02-secret.yaml
+- k8s/03-database-pvc.yaml
+- k8s/04-database.yaml
+- k8s/05-backend.yaml
+- k8s/06-frontend.yaml
+- k8s/07-prometheus.yaml
+- k8s/08-grafana.yaml
+
+## Application Access
+Frontend:
+http://localhost:18080
+
+Start frontend:
+kubectl port-forward -n bookstore service/frontend 18080:80
+
+## Verification
+kubectl get pods -n bookstore
+kubectl get svc -n bookstore
+kubectl get pvc -n bookstore
+
+The frontend catalogue was verified and a demo order returned "Demo order accepted".
+
+## Prometheus
+Configuration: prometheus/prometheus.yml
+Alert rules: prometheus/alert-rules.yml
+Targets: http://localhost:19090/targets
+
+Start:
+kubectl port-forward -n bookstore service/prometheus 19090:9090
+
+## PromQL Queries
+
+HTTP request rate:
+sum(rate(http_requests_total[5m]))
+
+Requests by status:
+sum by (status_code) (http_requests_total)
+
+Backend CPU:
+sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+
+## Grafana
+URL: http://localhost:13000
+
+Start:
+kubectl port-forward -n bookstore service/grafana 13000:3000
+
+Prometheus data source:
+http://prometheus.bookstore.svc.cluster.local:9090
+
+Dashboard currently contains HTTP Request Rate and HTTP 5xx Error Rate panels.
+
+Prometheus alert rule: HighHTTP5xxErrorRate
+Condition: HTTP 5xx error rate above 5% for 2 minutes.
+
+## Pending Deliverables
+- Push Docker images to a public registry.
+- Add remaining Grafana dashboard panels.
+- Configure Grafana-native alerting.
+- Export Grafana dashboard JSON.
+- Collect and organize final screenshots.
+- Create Pull Request to the instructor repository.
+
+## Security
+The Secret manifest contains placeholders only. Replace them with local credentials before applying. Never commit real passwords.
+
+## Grafana Dashboard Export
+
+The exported Grafana dashboard JSON is available at:
+
+`grafana/bookstore-dashboard.json`
+
+Import this file into Grafana to restore the Bookstore Monitoring dashboard.
+
+## Kubernetes Pod Readiness Monitoring
+
+Prometheus scrapes kube-state-metrics from:
+
+`kube-state-metrics.kube-system.svc.cluster.local:8080`
+
+The Grafana dashboard includes a Kubernetes Pod Readiness panel using:
+
+`kube_pod_status_ready{namespace="bookstore", condition="true"}`
+
+The dashboard JSON export is stored at `grafana/bookstore-dashboard.json`.
