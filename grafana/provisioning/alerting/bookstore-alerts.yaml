@@ -1,0 +1,54 @@
+# Grafana-managed alert rule: HTTP 5xx error rate > 5% for 2 consecutive minutes.
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: bookstore-http
+    folder: Bookstore
+    interval: 1m                    # evaluation interval
+    rules:
+      - uid: bookstore-high-5xx
+        title: Bookstore API - HTTP 5xx error rate above 5%
+        condition: C
+        for: 2m                     # must be breaching for 2 consecutive evaluations (2 minutes)
+        noDataState: OK             # no/low traffic => query returns nothing => not an alert
+        execErrState: Error
+        annotations:
+          summary: Backend 5xx error rate is {{ printf "%.1f" $values.B.Value }}% (threshold 5%)
+          description: >-
+            More than 5% of API requests to the bookstore backend returned HTTP 5xx over the
+            last 5 minutes. Only evaluated while traffic exceeds 0.1 req/s (probe and
+            /metrics scrape traffic is excluded) to avoid false alerts when idle.
+        labels:
+          severity: critical
+          team: bookstore
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              range: false
+              expr: |
+                (
+                  sum(rate(http_requests_total{namespace="bookstore", status_code=~"5..", route!~"/metrics|/health"}[5m]))
+                  /
+                  clamp_min(sum(rate(http_requests_total{namespace="bookstore", route!~"/metrics|/health"}[5m])), 0.001)
+                ) * 100
+                and on()
+                sum(rate(http_requests_total{namespace="bookstore", route!~"/metrics|/health"}[5m])) > 0.1
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: reduce
+              expression: A
+              reducer: last
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator: { type: gt, params: [5] }

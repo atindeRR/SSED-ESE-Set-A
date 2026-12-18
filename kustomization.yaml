@@ -1,0 +1,35 @@
+# Deploy everything (app + monitoring):  kubectl apply -k .
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - k8s/00-namespace.yaml
+  - k8s/01-configmap.yaml
+  - k8s/02-secret.yaml
+  - k8s/03-database-pvc.yaml
+  - k8s/04-database.yaml
+  - k8s/05-backend.yaml
+  - k8s/06-frontend.yaml
+  - k8s/07-ingress.yaml
+  - k8s/08-hpa.yaml
+  - monitoring/00-namespace.yaml
+  - monitoring/01-prometheus.yaml
+  - monitoring/02-kube-state-metrics.yaml
+  - monitoring/03-grafana.yaml
+generatorOptions:
+  disableNameSuffixHash: false
+configMapGenerator:
+  - name: prometheus-config
+    namespace: monitoring
+    files: [prometheus/prometheus.yml]
+  - name: grafana-datasources
+    namespace: monitoring
+    files: [grafana/provisioning/datasources/prometheus.yaml]
+  - name: grafana-dashboard-providers
+    namespace: monitoring
+    files: [grafana/provisioning/dashboards/provider.yaml]
+  - name: grafana-alerting
+    namespace: monitoring
+    files: [grafana/provisioning/alerting/bookstore-alerts.yaml]
+  - name: grafana-dashboards
+    namespace: monitoring
+    files: [grafana/dashboards/online-bookstore-monitoring.json]
