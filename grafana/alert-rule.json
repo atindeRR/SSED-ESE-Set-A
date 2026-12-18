@@ -1,0 +1,56 @@
+{
+  "title": "High HTTP 5xx Error Rate - Online Bookstore",
+  "ruleGroup": "bookstore-alerts",
+  "folderUID": "bookstore-alerts",
+  "orgID": 1,
+  "condition": "C",
+  "noDataState": "OK",
+  "execErrState": "Error",
+  "for": "2m",
+  "annotations": {
+    "summary": "Online Bookstore HTTP 5xx error rate exceeded 5% for 2 minutes",
+    "description": "The backend service in namespace bookstore is serving >5% HTTP 5xx responses while total traffic meets the minimum-traffic threshold (>= 0.05 req/s)."
+  },
+  "labels": {
+    "severity": "critical",
+    "service": "bookstore-backend",
+    "namespace": "bookstore"
+  },
+  "data": [
+    {
+      "refId": "A",
+      "queryType": "",
+      "relativeTimeRange": { "from": 600, "to": 0 },
+      "datasourceUid": "prometheus",
+      "model": {
+        "expr": "((sum(rate(http_requests_total{status_code=~\"5..\"}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100",
+        "instant": true,
+        "range": false,
+        "refId": "A"
+      }
+    },
+    {
+      "refId": "B",
+      "queryType": "",
+      "relativeTimeRange": { "from": 600, "to": 0 },
+      "datasourceUid": "prometheus",
+      "model": {
+        "expr": "sum(rate(http_requests_total[5m]))",
+        "instant": true,
+        "range": false,
+        "refId": "B"
+      }
+    },
+    {
+      "refId": "C",
+      "queryType": "",
+      "relativeTimeRange": { "from": 600, "to": 0 },
+      "datasourceUid": "__expr__",
+      "model": {
+        "type": "math",
+        "expression": "$A > 5 && $B >= 0.05",
+        "refId": "C"
+      }
+    }
+  ]
+}
