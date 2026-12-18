@@ -11,7 +11,7 @@
 | PVC and persistence | 4 | `k8s/03-database-pvc.yaml`, `k8s/04-database.yaml`, `docs/evidence/q1/persistence.txt` |
 | Ingress, NodePort, connectivity | 4 | `k8s/06-frontend.yaml`, `k8s/07-ingress.yaml`; `docs/evidence/q1/frontend.txt`, `books.txt`, `order.txt`, `health.txt` |
 | Resource limits and health probes | 4 | `k8s/05-backend.yaml`, `k8s/06-frontend.yaml`; `docs/evidence/q1/backend-describe.txt` |
-| Demonstration and evidence | 4 | `docs/evidence/q1/*.txt`; final command screenshots still listed in `README.md` |
+| Demonstration and evidence | 4 | `docs/evidence/q1/*.txt`; `docs/screenshots/q1-pods.png`, `q1-order-success.png`; remaining screenshots listed in `README.md` |
 | Documentation and submission quality | 4 | `README.md`, `docs/CHECKLIST.md`, `docs/PROMQL.md`, `scripts/deploy-all.sh` |
 
 ## Q2 - Monitoring, Dashboarding and Alerting (50 marks)
@@ -19,8 +19,8 @@
 | Marking row | Marks | Evidence |
 |---|---:|---|
 | Backend metrics and instrumentation | 6 | `backend/src/server.js`, `docs/evidence/q1/metrics.txt`, `docs/screenshots/q2-backend-metrics.png` |
-| Prometheus scrape configuration and target verification | 6 | `prometheus/prometheus.yml`, `k8s/10-prometheus.yaml`, `docs/evidence/q2/targets.json`; recapture targets screenshot after cAdvisor fix |
-| Three PromQL queries and interpretations | 8 | `docs/PROMQL.md`, `docs/evidence/q2/promql-http-rate.json`, `promql-status.json`, `promql-cpu.json`; three query screenshots still required |
-| Grafana source and dashboard panels | 15 | `k8s/12-grafana.yaml`, `grafana/online-bookstore-dashboard.json`, live Grafana API; dashboard screenshot still required |
-| Alert rule and demonstration | 10 | `grafana/provisioning/alerting/bookstore-alert.yaml`, `docs/evidence/q2/grafana-alert-rules.json`; capture rule, firing, and normal-state screenshots |
+| Prometheus scrape configuration and target verification | 6 | `prometheus/prometheus.yml`, `k8s/10-prometheus.yaml`, `docs/evidence/q2/targets.json`, `docs/screenshots/q2-prom-targets-up.png` |
+| Three PromQL queries and interpretations | 8 | `docs/PROMQL.md`, `docs/evidence/q2/promql-http-rate.json`, `promql-status.json`, `promql-cpu.json`, `docs/screenshots/q2-promql-1.png`, `q2-promql-2.png`, `q2-promql-3.png` |
+| Grafana source and dashboard panels | 15 | `k8s/12-grafana.yaml`, `grafana/online-bookstore-dashboard.json`, live Grafana API, `docs/screenshots/q2-dashboard-all-panels.png` |
+| Alert rule and demonstration | 10 | `grafana/provisioning/alerting/bookstore-alert.yaml`, `docs/evidence/q2/grafana-alert-rules.json`; screenshots for rule, firing, and normal states are still required |
 | Documentation and evidence | 5 | `README.md`, `docs/CHECKLIST.md`, `scripts/generate-traffic.sh`, Q2 evidence outputs |

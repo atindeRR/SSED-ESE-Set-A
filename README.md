@@ -125,12 +125,17 @@ Run the four-minute traffic command for the firing demonstration. After it compl
 
 `Bookstore High HTTP 5xx Error Rate` alerts when the 5xx share is above 5% for 2 minutes. Evaluation is every minute. The expression uses `clamp_min` and requires total traffic above 0.1 requests/second; `No data` is `OK`, preventing false alerts during idle periods.
 
-## Screenshots
+## Screenshots and submission evidence
 
-- Captured: `q1-catalogue-ui.png`, `q1-backend-health.png`, `q2-backend-metrics.png`, `q2-grafana-login.png`
-- Repository/registry context: `fork-repository.png`, `pull-request.png`, `dockerhub-backend.png`, `dockerhub-frontend.png`
-- `q2-targets-pre-fix.png` records the cAdvisor target before its scrape configuration was corrected; do not use it as final target evidence.
-- Still required: `q1-pods.png`, `q1-svc-pvc.png`, `q1-order-success.png`, `q2-prom-targets-up.png`, `q2-promql-1.png`, `q2-promql-2.png`, `q2-promql-3.png`, `q2-dashboard-all-panels.png`, `q2-alert-rule.png`, `q2-alert-firing.png`, `q2-alert-normal.png`
+Application screenshots in `docs/screenshots/`:
+
+- Q1: `q1-pods.png`, `q1-order-success.png`, `q1-catalogue-ui.png`, `q1-backend-health.png`
+- Q2: `q2-prom-targets-up.png`, `q2-promql-1.png`, `q2-promql-2.png`, `q2-promql-3.png`, `q2-dashboard-all-panels.png`, `q2-backend-metrics.png`, `q2-grafana-login.png`
+- Repository and registry context: `fork-repository.png`, `pull-request.png`, `dockerhub-backend.png`, `dockerhub-frontend.png`, `docker-desktop-kind.png`
+
+Still required for the final evidence set: `q1-svc-pvc.png`, `q2-alert-rule.png`, `q2-alert-firing.png`, and `q2-alert-normal.png`.
+
+`q2-targets-pre-fix.png` records cAdvisor before its scrape configuration was corrected. Do not use it as final target evidence; use `q2-prom-targets-up.png`.
 
 ## Troubleshooting
 
