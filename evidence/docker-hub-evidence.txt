@@ -1,0 +1,6 @@
+Repository: https://hub.docker.com/r/akshitvats01/bookstore-backend
+  - tag: latest | digest: sha256:59e45d28f3923e8a985a97a9ee59a2cb5b986f21d3c9d47bda3c8bca4d7f9a30 | updated: 2026-12-18T05:17:34.704434Z
+  - tag: 1.0.0 | digest: sha256:59e45d28f3923e8a985a97a9ee59a2cb5b986f21d3c9d47bda3c8bca4d7f9a30 | updated: 2026-12-18T05:17:28.408446Z
+Repository: https://hub.docker.com/r/akshitvats01/bookstore-frontend
+  - tag: latest | digest: sha256:e7b3988730436ea4fecc86c651698466de6018106da61882cc57c3e2b1a99bda | updated: 2026-12-18T04:18:22.125858Z
+  - tag: 1.0.0 | digest: sha256:e7b3988730436ea4fecc86c651698466de6018106da61882cc57c3e2b1a99bda | updated: 2026-12-18T04:18:14.408765Z

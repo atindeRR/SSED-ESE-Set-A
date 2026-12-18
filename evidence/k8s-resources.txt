@@ -1,0 +1,50 @@
+﻿NAME                            READY   STATUS    RESTARTS        AGE   IP           NODE                              NOMINATED NODE   READINESS GATES
+pod/backend-7f7698974b-d5jwc    1/1     Running   5 (22m ago)     25m   10.244.0.5   bookstore-cluster-control-plane   <none>           <none>
+pod/frontend-65858f8d48-7zh7f   1/1     Running   1 (6m32s ago)   25m   10.244.0.8   bookstore-cluster-control-plane   <none>           <none>
+pod/frontend-65858f8d48-pkxrs   1/1     Running   0               25m   10.244.0.7   bookstore-cluster-control-plane   <none>           <none>
+pod/postgres-658bd5f469-xn7sn   1/1     Running   0               25m   10.244.0.9   bookstore-cluster-control-plane   <none>           <none>
+
+NAME               TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE   SELECTOR
+service/backend    ClusterIP   10.96.225.56   <none>        3000/TCP       25m   app=backend
+service/frontend   NodePort    10.96.212.36   <none>        80:30080/TCP   25m   app=frontend
+service/postgres   ClusterIP   10.96.180.44   <none>        5432/TCP       25m   app=postgres
+
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                                  SELECTOR
+deployment.apps/backend    1/1     1            1           25m   backend      akshitvats01/bookstore-backend:1.0.0    app=backend
+deployment.apps/frontend   2/2     2            2           25m   frontend     akshitvats01/bookstore-frontend:1.0.0   app=frontend
+deployment.apps/postgres   1/1     1            1           25m   postgres     postgres:16-alpine                      app=postgres
+
+NAME                                  DESIRED   CURRENT   READY   AGE   CONTAINERS   IMAGES                                  SELECTOR
+replicaset.apps/backend-7f7698974b    1         1         1       25m   backend      akshitvats01/bookstore-backend:1.0.0    app=backend,pod-template-hash=7f7698974b
+replicaset.apps/frontend-65858f8d48   2         2         2       25m   frontend     akshitvats01/bookstore-frontend:1.0.0   app=frontend,pod-template-hash=65858f8d48
+replicaset.apps/postgres-658bd5f469   1         1         1       25m   postgres     postgres:16-alpine                      app=postgres,pod-template-hash=658bd5f469
+
+NAME                                              REFERENCE            TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/backend-hpa   Deployment/backend   cpu: <unknown>/70%   1         3         1          25m
+
+NAME                                 STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE   VOLUMEMODE
+persistentvolumeclaim/postgres-pvc   Bound    pvc-795b19ca-3a3d-453a-a8a2-a525c7e7567e   1Gi        RWO            standard       <unset>                 25m   Filesystem
+
+NAME                                          CLASS   HOSTS   ADDRESS   PORTS   AGE
+ingress.networking.k8s.io/bookstore-ingress   nginx   *                 80      25m
+
+NAME                         DATA   AGE
+configmap/bookstore-config   4      25m
+configmap/kube-root-ca.crt   1      25m
+
+NAME                      TYPE     DATA   AGE
+secret/bookstore-secret   Opaque   2      25m
+NAME                                                       READY   STATUS    RESTARTS        AGE   IP            NODE                              NOMINATED NODE   READINESS GATES
+pod/monitoring-grafana-5c65dff5c9-ggh98                    3/3     Running   1 (8m30s ago)   19m   10.244.0.13   bookstore-cluster-control-plane   <none>           <none>
+pod/monitoring-kube-prometheus-operator-6b77dd6c5b-9chgk   1/1     Running   2 (11m ago)     19m   10.244.0.11   bookstore-cluster-control-plane   <none>           <none>
+pod/monitoring-kube-state-metrics-ff7ff689b-cf6ql          1/1     Running   2 (9m57s ago)   19m   10.244.0.12   bookstore-cluster-control-plane   <none>           <none>
+pod/monitoring-prometheus-node-exporter-5bzjg              1/1     Running   0               19m   172.24.0.2    bookstore-cluster-control-plane   <none>           <none>
+pod/prometheus-monitoring-kube-prometheus-prometheus-0     2/2     Running   0               19m   10.244.0.14   bookstore-cluster-control-plane   <none>           <none>
+
+NAME                                            TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)                         AGE   SELECTOR
+service/monitoring-grafana                      NodePort    10.96.129.153   <none>        80:30300/TCP                    19m   app.kubernetes.io/instance=monitoring,app.kubernetes.io/name=grafana
+service/monitoring-kube-prometheus-operator     ClusterIP   10.96.97.112    <none>        443/TCP                         19m   app=kube-prometheus-stack-operator,release=monitoring
+service/monitoring-kube-prometheus-prometheus   NodePort    10.96.127.64    <none>        9090:30090/TCP,8080:32441/TCP   19m   app.kubernetes.io/name=prometheus,operator.prometheus.io/name=monitoring-kube-prometheus-prometheus
+service/monitoring-kube-state-metrics           ClusterIP   10.96.196.71    <none>        8080/TCP                        19m   app.kubernetes.io/instance=monitoring,app.kubernetes.io/name=kube-state-metrics
+service/monitoring-prometheus-node-exporter     ClusterIP   10.96.71.252    <none>        9100/TCP                        19m   app.kubernetes.io/instance=monitoring,app.kubernetes.io/name=prometheus-node-exporter
+service/prometheus-operated                     ClusterIP   None            <none>        9090/TCP                        19m   app.kubernetes.io/name=prometheus

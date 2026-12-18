@@ -1,0 +1,7 @@
+﻿IMAGE                                    ID             DISK USAGE   CONTENT SIZE   EXTRA
+akshitvats01/bookstore-backend:1.0.0     1ff397bb704a        206MB         50.5MB        
+akshitvats01/bookstore-backend:latest    1ff397bb704a        206MB         50.5MB        
+akshitvats01/bookstore-frontend:1.0.0    e7b398873043       73.8MB           21MB        
+akshitvats01/bookstore-frontend:latest   e7b398873043       73.8MB           21MB        
+akshitvats01/taskflow-backend:latest     97538684e651        223MB         52.5MB   U    
+akshitvats01/taskflow-frontend:latest    0db493b96270       93.9MB         26.4MB   U    
