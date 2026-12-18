@@ -3,7 +3,7 @@ groups:
   - orgId: 1
     name: bookstore-errors
     folder: Online Bookstore
-    interval: 5s
+    interval: 1m
     rules:
       - uid: bookstore-http-5xx
         title: Bookstore HTTP 5xx error rate above 5 percent

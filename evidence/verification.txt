@@ -33,7 +33,7 @@ sum(rate(process_cpu_seconds_total{job="bookstore-backend"}[5m])) returned 0.010
 Grafana:
 Datasource Prometheus configured.
 Dashboard Online Bookstore Monitoring installed (UID online-bookstore; four panels).
-Alert Bookstore HTTP 5xx error rate above 5 percent configured with a 2 minute pending period.
+Alert Bookstore HTTP 5xx error rate above 5 percent configured with a 1 minute evaluation interval and a 2 minute pending period.
 After correcting no-error handling, Grafana Alertmanager returned no active alerts.
 
 Local access (start the listed kubectl port-forward commands from the README):
