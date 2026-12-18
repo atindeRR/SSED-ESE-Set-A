@@ -1,0 +1,36 @@
+# Local dependencies, build output, and credentials
+**/node_modules/
+**/dist/
+**/__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+
+# Generated evidence must be reviewed/redacted before explicitly adding it.
+docs/evidence/*
+!docs/evidence/screenshots/
+!docs/evidence/screenshots/*.png
+
+# Consolidated submission documentation lives in the root README only.
+/SUBMISSION.md
+/docs/*.md
+/docs/evidence/*.md
+/monitoring/README.md
+
+# Local validation and evidence-generation helpers are not submission deliverables.
+tests/
+backend/test/
+scripts/*
+!scripts/traffic.py
+k8s/optional/
+/.dockerignore
+backend/.gitignore
+frontend/.gitignore
+
+# Local tools and editor state
+.tools/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
