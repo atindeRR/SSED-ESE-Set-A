@@ -1,0 +1,16 @@
+{
+  "uid": "bookstore-high-5xx-rate",
+  "title": "High HTTP 5xx Error Rate (>5%)",
+  "folder": "Bookstore Alerts",
+  "ruleGroup": "Bookstore HTTP Alerts",
+  "interval": "10s",
+  "for": "2m",
+  "condition": "C",
+  "expressions": {
+    "A_error_rate_pct": "((sum(rate(http_requests_total{status_code=~\"5..\"}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100",
+    "B_min_traffic_rps": "sum(rate(http_requests_total[5m]))",
+    "C_alert_condition": "$A > 5 && $B > 0.01"
+  },
+  "noDataState": "OK",
+  "execErrState": "OK"
+}
