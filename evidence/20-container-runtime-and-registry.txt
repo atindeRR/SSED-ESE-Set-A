@@ -1,0 +1,127 @@
+Runtime verification: 2026-12-18 10:05:11 +05:30
+
+> docker image ls (bookstore images)
+vivvvekk/ssed-bookstore-frontend:1.0.0  5ad6fabb195f  72.2MB
+localhost:5001/ssed-bookstore-frontend:1.0.0  9abba7b948ae  72.2MB
+localhost:5001/ssed-bookstore-backend:1.0.0  dcfc0d74b835  206MB
+vivvvekk/ssed-bookstore-backend:1.0.0  78dabccf4b48  206MB
+
+> docker ps (Minikube and registry)
+CONTAINER ID   IMAGE                                 COMMAND                  CREATED        STATUS          PORTS                                                                                                                                  NAMES
+37ef34c392cc   gcr.io/k8s-minikube/kicbase:v0.0.46   "/usr/local/bin/entr…"   12 hours ago   Up 23 minutes   127.0.0.1:61143->22/tcp, 127.0.0.1:61144->2376/tcp, 127.0.0.1:61141->5000/tcp, 127.0.0.1:61142->8443/tcp, 127.0.0.1:61145->32443/tcp   minikube
+119c4eb3454d   registry:2                            "/entrypoint.sh /etc…"   12 hours ago   Up 23 minutes   0.0.0.0:5001->5000/tcp, [::]:5001->5000/tcp                                                                                            taskflow-local-registry
+
+
+> kubectl get nodes
+NAME       STATUS   ROLES           AGE   VERSION
+minikube   Ready    control-plane   11h   v1.30.0
+
+
+> kubectl get pods -n bookstore -o wide
+NAME                         READY   STATUS    RESTARTS      AGE   IP            NODE       NOMINATED NODE   READINESS GATES
+backend-cb77cdf79-9rm5j      1/1     Running   2 (16m ago)   16m   10.244.0.78   minikube   <none>           <none>
+frontend-6dd7f6774c-4r54j    1/1     Running   0             17m   10.244.0.74   minikube   <none>           <none>
+grafana-8557ccf8fb-t9m6m     1/1     Running   0             17m   10.244.0.75   minikube   <none>           <none>
+postgres-77666ffb54-zsrtq    1/1     Running   1 (16m ago)   17m   10.244.0.76   minikube   <none>           <none>
+prometheus-979bcbd7f-2j98p   1/1     Running   0             17m   10.244.0.72   minikube   <none>           <none>
+
+
+> kubectl get svc,pvc -n bookstore
+NAME                 TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+service/backend      ClusterIP   10.109.81.243   <none>        3000/TCP       19m
+service/frontend     NodePort    10.102.10.90    <none>        80:31618/TCP   18m
+service/grafana      ClusterIP   10.99.253.240   <none>        3000/TCP       18m
+service/postgres     ClusterIP   10.110.45.16    <none>        5432/TCP       19m
+service/prometheus   ClusterIP   10.101.147.53   <none>        9090/TCP       18m
+
+NAME                                  STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/postgres-data   Bound    pvc-4574a5b4-9c36-49ca-bc6c-52ec7e54a88a   1Gi        RWO            standard       <unset>                 19m
+
+
+> Kubernetes application container IDs and images
+POD                          IMAGE                                          CONTAINER
+backend-cb77cdf79-9rm5j      localhost:5001/ssed-bookstore-backend:1.0.0    docker://86c7ece411ca7222bf18a49d37729e504090675b6813a662164c68884fd6d733
+frontend-6dd7f6774c-4r54j    localhost:5001/ssed-bookstore-frontend:1.0.0   docker://c6ce25110b287287c7da0e2ed0a8e52ce1a63ccc95fd662796b93a705716fff4
+grafana-8557ccf8fb-t9m6m     grafana/grafana:11.4.0                         docker://37730babd6a489008d8ac201d60f3840ff4ee24a41191a88ceccd095ce65baf9
+postgres-77666ffb54-zsrtq    postgres:16-alpine                             docker://e751e751183ae5a893dc53a801014165cb7482adde9d09cd80c9a621a1623b28
+prometheus-979bcbd7f-2j98p   prom/prometheus:v3.1.0                         docker://b30a08c0199bf0dc94c1e6e3741042d1ab8160c1b4dc705cae87aaf7e63ca19b
+
+
+> Docker containers inside Minikube
+k8s_backend_backend-cb77cdf79-9rm5j_bookstore_35c35138-8d95-4470-aa13-e11f8313ba66_2 42e9c7c91fe9 Up 15 minutes
+k8s_postgres_postgres-77666ffb54-zsrtq_bookstore_301d079b-46fc-4490-a62b-2c6efa6c2a7c_1 f67ed0fd7192 Up 16 minutes
+k8s_POD_backend-cb77cdf79-9rm5j_bookstore_35c35138-8d95-4470-aa13-e11f8313ba66_0 registry.k8s.io/pause:3.9 Up 16 minutes
+k8s_POD_postgres-77666ffb54-zsrtq_bookstore_301d079b-46fc-4490-a62b-2c6efa6c2a7c_0 registry.k8s.io/pause:3.9 Up 17 minutes
+k8s_grafana_grafana-8557ccf8fb-t9m6m_bookstore_705f74d4-cf71-483f-b9fa-02f521badcd5_0 c0b69935a246 Up 17 minutes
+k8s_POD_grafana-8557ccf8fb-t9m6m_bookstore_705f74d4-cf71-483f-b9fa-02f521badcd5_0 registry.k8s.io/pause:3.9 Up 17 minutes
+k8s_frontend_frontend-6dd7f6774c-4r54j_bookstore_1237a600-7adf-476b-aedc-dc3cfd3c77eb_0 845cb9415947 Up 17 minutes
+k8s_prometheus_prometheus-979bcbd7f-2j98p_bookstore_fad5c831-6951-4468-933b-f8285996bcc8_0 b03768b531a2 Up 17 minutes
+k8s_POD_prometheus-979bcbd7f-2j98p_bookstore_fad5c831-6951-4468-933b-f8285996bcc8_0 registry.k8s.io/pause:3.9 Up 17 minutes
+k8s_POD_frontend-6dd7f6774c-4r54j_bookstore_1237a600-7adf-476b-aedc-dc3cfd3c77eb_0 registry.k8s.io/pause:3.9 Up 17 minutes
+
+
+
+> Registry manifest ssed-bookstore-backend
+Docker-Content-Digest: sha256:dcfc0d74b835afee0e0ede41a9d77b19579837966661d6844cd7008672589a26
+{
+  "schemaVersion": 2,
+  "mediaType": "application/vnd.oci.image.index.v1+json",
+  "manifests": [
+    {
+      "mediaType": "application/vnd.oci.image.manifest.v1+json",
+      "digest": "sha256:a163b402f075b949f05ed7a51244c62a4a4c26fef3417e3e2c1de7378802fbdf",
+      "size": 1812,
+      "platform": {
+        "architecture": "amd64",
+        "os": "linux"
+      }
+    },
+    {
+      "mediaType": "application/vnd.oci.image.manifest.v1+json",
+      "digest": "sha256:8f4cd19de16d2e8720718b94c2dc16e486099c68db3f82ec9271184a6c4469a2",
+      "size": 837,
+      "annotations": {
+        "vnd.docker.reference.digest": "sha256:a163b402f075b949f05ed7a51244c62a4a4c26fef3417e3e2c1de7378802fbdf",
+        "vnd.docker.reference.type": "attestation-manifest"
+      },
+      "platform": {
+        "architecture": "unknown",
+        "os": "unknown"
+      }
+    }
+  ]
+}
+
+> Registry manifest ssed-bookstore-frontend
+Docker-Content-Digest: sha256:9abba7b948aebb5ce5d37dd7ab0735804d81f3937aae9ff2244228a7998d1b82
+{
+  "schemaVersion": 2,
+  "mediaType": "application/vnd.oci.image.index.v1+json",
+  "manifests": [
+    {
+      "mediaType": "application/vnd.oci.image.manifest.v1+json",
+      "digest": "sha256:a7b93465bf6e77b7d8e9e83e8d728144c99e14b1d1e4f4dbbb5f066174001f25",
+      "size": 2187,
+      "platform": {
+        "architecture": "amd64",
+        "os": "linux"
+      }
+    },
+    {
+      "mediaType": "application/vnd.oci.image.manifest.v1+json",
+      "digest": "sha256:7f6a198d1619125889052ae29aa0f27c5b642a560abc32fb3438f7cfb0e07dcc",
+      "size": 837,
+      "annotations": {
+        "vnd.docker.reference.digest": "sha256:a7b93465bf6e77b7d8e9e83e8d728144c99e14b1d1e4f4dbbb5f066174001f25",
+        "vnd.docker.reference.type": "attestation-manifest"
+      },
+      "platform": {
+        "architecture": "unknown",
+        "os": "unknown"
+      }
+    }
+  ]
+}
+
+> GitHub pull request
+{"headRefOid":"9798838ec1172d8cbdd6c412555eae4301b45cef","isDraft":false,"mergeable":"MERGEABLE","state":"OPEN","url":"https://github.com/atindeRR/SSED-ESE-Set-A/pull/1"}
