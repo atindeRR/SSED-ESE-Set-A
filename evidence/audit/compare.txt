@@ -1,0 +1,15 @@
+Image v1
+285e43c7b0063d57ce70e937b3d2aa3dfa4580d534fcca97fc73cff3d025f54e  /app/src/server.js
+6b5c6a8cb94dd85e43fd5454f398667a147049767049a40368b7e18fb0fb5370  /app/package.json
+339f56a2525aa074c53688d486bcba604c97b02c20df0fff4fd5a4ffc705a9ba  /app/package-lock.json
+Image audit
+50034811d9f91a14f5336e8f9577c61c434ea31f76410e5ee3f200319cbe2dd2  /app/src/server.js
+6b5c6a8cb94dd85e43fd5454f398667a147049767049a40368b7e18fb0fb5370  /app/package.json
+339f56a2525aa074c53688d486bcba604c97b02c20df0fff4fd5a4ffc705a9ba  /app/package-lock.json
+50034811D9F91A14F5336E8F9577C61C434EA31F76410E5EE3F200319CBE2DD2  server.js
+6B5C6A8CB94DD85E43FD5454F398667A147049767049A40368B7E18FB0FB5370  package.json
+Equal line content in deployed v1 and checkout = True
+Normalized v1
+44ee54a718dc11d5fbf34367752cf77b35120de2fd576c9dba3341b9b7a13f7e  -
+Normalized audit
+44ee54a718dc11d5fbf34367752cf77b35120de2fd576c9dba3341b9b7a13f7e  -

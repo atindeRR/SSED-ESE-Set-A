@@ -1,0 +1,52 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 212B 0.1s done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/node:22-alpine
+#2 ...
+
+#3 [auth] library/node:pull token for registry-1.docker.io
+#3 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/node:22-alpine
+#2 DONE 4.6s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 2.98kB 0.0s done
+#5 DONE 0.0s
+
+#6 [1/5] FROM docker.io/library/node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400
+#6 resolve docker.io/library/node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 0.1s done
+#6 DONE 0.1s
+
+#7 [3/5] COPY package.json .
+#7 CACHED
+
+#8 [2/5] WORKDIR /app
+#8 CACHED
+
+#9 [4/5] RUN npm install --omit=dev --no-audit --no-fund
+#9 CACHED
+
+#10 [5/5] COPY src src
+#10 DONE 0.1s
+
+#11 exporting to image
+#11 exporting layers
+#11 exporting layers 0.3s done
+#11 exporting manifest sha256:a39ecb9a3a778755026b59d2ce34c0ac27703245a93712c8caaa5a944d591229 0.0s done
+#11 exporting config sha256:c3bd5709fa7919c2cf0e6bdd4b2024624ae543aa2e69b53e5ccde40a8fde12aa 0.1s done
+#11 exporting attestation manifest sha256:e2b69ebdd6c118ff31a5b88a454c36b8aa310b202919079640495d4dc0c6faf1 0.0s done
+#11 exporting manifest list sha256:3c2153c33ba6d1dbf094afe7a352b0aa1237c045191dbc24d77aa4baa366bbab
+#11 exporting manifest list sha256:3c2153c33ba6d1dbf094afe7a352b0aa1237c045191dbc24d77aa4baa366bbab 0.0s done
+#11 naming to localhost:5000/seta-api:audit done
+#11 unpacking to localhost:5000/seta-api:audit 0.1s done
+#11 DONE 0.7s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/o7aqbb9yitj5365v9gknwpq1n

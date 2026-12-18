@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+*.kubeconfig
+node_modules/
+dist/
+*.pem
+*.key
+*.pfx
+.tools/
+kubeconfig
+*.local
+

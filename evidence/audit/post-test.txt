@@ -1,0 +1,15 @@
+/drill 404
+
+title                                 price
+-----                                 -----
+The Kubernetes Book                   29.99
+Designing Data-Intensive Applications 45.00
+
+
+
+health scrapeUrl
+------ ---------
+up     http://backend.bookstore.svc.cluster.local:3000/metrics
+up     https://172.19.0.3:10250/metrics/cadvisor
+
+

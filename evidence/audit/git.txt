@@ -1,0 +1,9 @@
+origin	https://github.com/SUMEDHA-UX/SSED-ESE-Set-A.git (fetch)
+origin	https://github.com/SUMEDHA-UX/SSED-ESE-Set-A.git (push)
+practice/seta
+5173879 Document isolated rehearsal with screenshots and alert recovery
+31aa92b Monitor the isolated Kind cluster and test the bookstore error alert
+641b964 Deploy bookstore services with PostgreSQL persistence and health checks
+c9463bf Build React and Express images and route browser requests through Nginx
+c270a2f Update Dockerfile
+00a6ee9 Guard isolated deployments, resolve the kubelet dynamically and verify drill cleanup

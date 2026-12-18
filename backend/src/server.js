@@ -34,6 +34,7 @@ async function initDb() {
   }
 }
 
+if (process.env.DRILL === 'true') app.get('/drill', (_, res) => res.sendStatus(503));
 app.get('/health', (_req, res) => res.json({ status: 'ok' }));
 app.get('/api/books', async (_req, res, next) => {
   try { res.json((await pool.query('SELECT * FROM books ORDER BY id')).rows); }
@@ -61,3 +62,4 @@ app.use((err, _req, res, _next) => {
 
 initDb().then(() => app.listen(port, '0.0.0.0', () => console.log(`Bookstore API on ${port}`)))
   .catch(err => { console.error('Database initialization failed', err); process.exit(1); });
+

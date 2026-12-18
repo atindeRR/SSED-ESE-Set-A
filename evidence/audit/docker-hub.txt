@@ -1,0 +1,14 @@
+https://hub.docker.com/r/sumedha1245/seta-api
+Public tag v1 verified via anonymous API: sha256:60b4df89119392c3c0eac49698c26737bdb5aeb05a9014b9e85209954c581ea9
+v1: digest: sha256:60b4df89119392c3c0eac49698c26737bdb5aeb05a9014b9e85209954c581ea9 size: 856
+v1: Pulling from sumedha1245/seta-api
+Digest: sha256:60b4df89119392c3c0eac49698c26737bdb5aeb05a9014b9e85209954c581ea9
+Status: Image is up to date for sumedha1245/seta-api:v1
+docker.io/sumedha1245/seta-api:v1
+https://hub.docker.com/r/sumedha1245/seta-web
+Public tag v1 verified via anonymous API: sha256:59d01240d2d938f2ef9ae43fb5f0f70b878ee544b260e8801f87a82862bd63b5
+v1: digest: sha256:59d01240d2d938f2ef9ae43fb5f0f70b878ee544b260e8801f87a82862bd63b5 size: 856
+v1: Pulling from sumedha1245/seta-web
+Digest: sha256:59d01240d2d938f2ef9ae43fb5f0f70b878ee544b260e8801f87a82862bd63b5
+Status: Image is up to date for sumedha1245/seta-web:v1
+docker.io/sumedha1245/seta-web:v1

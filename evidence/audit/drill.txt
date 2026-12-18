@@ -1,0 +1,20 @@
+deployment.apps/backend env updated
+Waiting for deployment "backend" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "backend" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "backend" rollout to finish: 0 of 1 updated replicas are available...
+deployment "backend" successfully rolled out
+2026-12-18T05:01:11.646Z 20 503
+2026-12-18T05:01:31.729Z 40 503
+2026-12-18T05:01:51.797Z 60 503
+2026-12-18T05:02:11.857Z 80 503
+2026-12-18T05:02:31.913Z 100 503
+2026-12-18T05:02:51.971Z 120 503
+2026-12-18T05:03:12.035Z 140 503
+2026-12-18T05:03:32.097Z 160 503
+2026-12-18T05:03:52.161Z 180 503
+2026-12-18T05:04:12.219Z 200 503
+deployment.apps/backend env updated
+Waiting for deployment "backend" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "backend" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "backend" rollout to finish: 0 of 1 updated replicas are available...
+deployment "backend" successfully rolled out

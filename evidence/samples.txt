@@ -1,0 +1,73 @@
+targets nd.bookstore.svc.cluster.local:3000/metrics	UP	
+instance="backend.bookstore.svc.cluster.local:3000"job="backend"
+	3.168s ago	
+10.975ms
+	
+kubelet (1/1 up)show less
+Endpoint	State	Labels	Last Scrape	Scrape Duration	Error
+https://172.19.0.3:10250/metrics/cadvisor	UP	
+instance="172.19.0.3:10250"job="kubelet"
+	2.989s ago	
+122.379ms
+	
+q1 Prometheus
+Alerts
+Graph
+Status
+Help
+Use local time
+Enable query history
+Enable autocomplete
+Enable highlighting
+Enable linter
+sum(rate(http_requests_total[5m]))
+Execute
+Table
+Graph
+Load time: 128ms   Resolution: 14s   Result series: 1
+{}
+	0.05972748888888889
+Remove Panel
+Add Panel
+q2 theus
+Alerts
+Graph
+Status
+Help
+Use local time
+Enable query history
+Enable autocomplete
+Enable highlighting
+Enable linter
+sum by (status_code) (http_requests_total)
+Execute
+Table
+Graph
+Load time: 46ms   Resolution: 14s   Result series: 3
+{status_code="200"}
+	4
+
+{status_code="503"}
+	7
+
+{status_code="201"}
+	1
+Remove Panel
+Add Panel
+q3 ph
+Status
+Help
+Use local time
+Enable query history
+Enable autocomplete
+Enable highlighting
+Enable linter
+sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+Execute
+Table
+Graph
+Load time: 57ms   Resolution: 14s   Result series: 1
+{}
+	0.030013771273929058
+Remove Panel
+Add Panel

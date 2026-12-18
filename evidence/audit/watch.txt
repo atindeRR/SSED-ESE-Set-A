@@ -1,0 +1,92 @@
+dashboard Last 15 minutes
+Refresh
+10s
+HTTP requests per second
+Requests/s
+Requests by response code
+HTTP 200
+HTTP 201
+HTTP 404
+HTTP 503
+Backend CPU in cores
+CPU cores
+Backend scrape availability
+1
+rules ta sources
+Dashboard
+Select dashboard
+State
+Firing
+Normal
+Pending
+Rule type
+Alert
+Recording
+Health
+Ok
+No Data
+Error
+Contact point
+Choose
+Search
+View as
+Grouped
+List
+State
+1 rule
+1 firing
+Grafana-managed
+Export rules
+Bookstore  Bookstore checks
+1 firing
+|
+10s
+|
+Provisioned
+|
+Data source-managed
+New recording rule
+
+No rules found.
+rule ncrease(http_requests_total[5m])) >= 20) or vector(0)
+Table
+(100 * (sum(rate(http_requests_total{status_code=~"5.."}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) and (sum(increase(http_requests_total[5m])) >= 20) or vector(0)
+58.48364
+B
+Threshold
+Alert condition
+Input
+A
+Is above
+5
+Series 1
+1
+Firing
+threshold ncrease(http_requests_total[5m])) >= 20) or vector(0)
+Table
+(100 * (sum(rate(http_requests_total{status_code=~"5.."}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) and (sum(increase(http_requests_total[5m])) >= 20) or vector(0)
+58.48364
+B
+Threshold
+Alert condition
+Input
+A
+Is above
+5
+Series 1
+1
+Firing
+recovery  (sum(increase(http_requests_total[5m])) >= 20) or vector(0)
+Table
+(100 * (sum(rate(http_requests_total{status_code=~"5.."}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) and (sum(increase(http_requests_total[5m])) >= 20) or vector(0)
+0
+B
+Threshold
+Alert condition
+Input
+A
+Is above
+5
+Series 1
+0
+Normal

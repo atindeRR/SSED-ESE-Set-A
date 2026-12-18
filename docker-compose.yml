@@ -1,0 +1,2 @@
+# Set A runs on Kubernetes. See README.md for the Kind setup.
+services: {}

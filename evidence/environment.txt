@@ -1,0 +1,7 @@
+Docker Engine 29.9.3
+NAME                      STATUS   ROLES           AGE     VERSION
+node/seta-control-plane   Ready    control-plane   2m31s   v1.33.1
+
+NAME                                             PROVISIONER             RECLAIMPOLICY   VOLUMEBINDINGMODE      ALLOWVOLUMEEXPANSION   AGE
+storageclass.storage.k8s.io/standard (default)   rancher.io/local-path   Delete          WaitForFirstConsumer   false                  2m22s
+nginx version: nginx/1.28.3

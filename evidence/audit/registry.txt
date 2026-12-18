@@ -1,0 +1,22 @@
+v1: Pulling from seta-api
+Digest: sha256:60b4df89119392c3c0eac49698c26737bdb5aeb05a9014b9e85209954c581ea9
+Status: Image is up to date for localhost:5000/seta-api:v1
+localhost:5000/seta-api:v1
+{
+  "name": "seta-api",
+  "tags": [
+    "audit",
+    "v1"
+  ]
+}
+v1: Pulling from seta-web
+Digest: sha256:59d01240d2d938f2ef9ae43fb5f0f70b878ee544b260e8801f87a82862bd63b5
+Status: Image is up to date for localhost:5000/seta-web:v1
+localhost:5000/seta-web:v1
+{
+  "name": "seta-web",
+  "tags": [
+    "audit",
+    "v1"
+  ]
+}

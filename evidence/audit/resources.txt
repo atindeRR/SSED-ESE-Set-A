@@ -1,0 +1,61 @@
+NAME        STATUS   AGE
+bookstore   Active   27m
+NAME                              READY   STATUS    RESTARTS   AGE
+pod/backend-7df57647c-8vzwr       1/1     Running   0          20s
+pod/frontend-76d8948fd5-zjltr     1/1     Running   0          26m
+pod/grafana-565bb8fbc-gfjf5       1/1     Running   0          26m
+pod/postgres-cb68bfb4d-h2f59      1/1     Running   0          27m
+pod/prometheus-66df666ddc-6ndht   1/1     Running   0          26m
+
+NAME                         READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/backend      1/1     1            1           26m
+deployment.apps/frontend     1/1     1            1           26m
+deployment.apps/grafana      1/1     1            1           26m
+deployment.apps/postgres     1/1     1            1           27m
+deployment.apps/prometheus   1/1     1            1           26m
+
+NAME                 TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+service/backend      ClusterIP   10.96.50.96     <none>        3000/TCP       26m
+service/frontend     NodePort    10.96.134.53    <none>        80:31157/TCP   26m
+service/grafana      ClusterIP   10.96.221.89    <none>        3000/TCP       26m
+service/postgres     ClusterIP   10.96.114.157   <none>        5432/TCP       27m
+service/prometheus   ClusterIP   10.96.218.201   <none>        9090/TCP       26m
+
+NAME                          STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/books   Bound    pvc-5ae581bf-cc30-4814-a0e5-15e627d4a54e   1Gi        RWO            standard       <unset>                 27m
+{"DB_HOST":"postgres","PORT":"3000","POSTGRES_DB":"books"}
+NAME   TYPE     DATA   AGE
+db     Opaque   2      27m
+NAME               ADDRESSTYPE   PORTS   ENDPOINTS     AGE
+backend-m5hlh      IPv4          3000    10.244.0.14   26m
+frontend-gbxlq     IPv4          80      10.244.0.8    26m
+grafana-f77gg      IPv4          3000    10.244.0.10   26m
+postgres-2zzrh     IPv4          5432    10.244.0.6    27m
+prometheus-pmpc9   IPv4          9090    10.244.0.9    26m
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+Configured database host postgres
+DNS 10.96.114.157
+{"status":"ok"}
+ id |                 title                 | price 
+----+---------------------------------------+-------
+  1 | The Kubernetes Book                   | 29.99
+  2 | Designing Data-Intensive Applications | 45.00
+(2 rows)
+
+books mounted at /var/lib/postgresql/data
+         data_directory          
+---------------------------------
+ /var/lib/postgresql/data/pgdata
+(1 row)
+
+
+KubeStateMetricsDeployments : 0
+
+frontend {"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"50m","memory":"64Mi"}}
+backend {"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"50m","memory":"64Mi"}}
+{"failureThreshold":3,"httpGet":{"path":"/health","port":3000,"scheme":"HTTP"},"initialDelaySeconds":15,"periodSeconds":10,"successThreshold":1,"timeoutSeconds":1}
+{"failureThreshold":3,"httpGet":{"path":"/health","port":3000,"scheme":"HTTP"},"periodSeconds":5,"successThreshold":1,"timeoutSeconds":1}
+Checking /etc/prometheus/prometheus.yml
+ SUCCESS: /etc/prometheus/prometheus.yml is valid prometheus config file syntax
+

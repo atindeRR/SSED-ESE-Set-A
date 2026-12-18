@@ -1,0 +1,40 @@
+NAME                              READY   STATUS    RESTARTS   AGE
+pod/backend-7df57647c-64bk6       1/1     Running   0          2m3s
+pod/frontend-76d8948fd5-zjltr     1/1     Running   0          7m11s
+pod/grafana-565bb8fbc-gfjf5       1/1     Running   0          7m
+pod/postgres-cb68bfb4d-h2f59      1/1     Running   0          7m49s
+pod/prometheus-66df666ddc-6ndht   1/1     Running   0          7m
+
+NAME                 TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+service/backend      ClusterIP   10.96.50.96     <none>        3000/TCP       7m19s
+service/frontend     NodePort    10.96.134.53    <none>        80:31157/TCP   7m11s
+service/grafana      ClusterIP   10.96.221.89    <none>        3000/TCP       7m
+service/postgres     ClusterIP   10.96.114.157   <none>        5432/TCP       7m49s
+service/prometheus   ClusterIP   10.96.218.201   <none>        9090/TCP       7m
+
+NAME                          STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/books   Bound    pvc-5ae581bf-cc30-4814-a0e5-15e627d4a54e   1Gi        RWO            standard       <unset>                 7m50s
+
+title                                 author           price
+-----                                 ------           -----
+The Kubernetes Book                   Nigel Poulton    29.99
+Designing Data-Intensive Applications Martin Kleppmann 45.00
+
+
+health scrapeUrl
+------ ---------
+up     http://backend.bookstore.svc.cluster.local:3000/metrics
+up     https://172.19.0.3:10250/metrics/cadvisor
+
+sum(rate(http_requests_total[5m]))
+ 0.8687611852603111
+sum by (status_code) (http_requests_total)
+200 44
+404 1
+sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+ 0.03385375017200453
+
+database version
+-------- -------
+ok       11.6.0
+

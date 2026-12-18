@@ -1,0 +1,16 @@
+NAME                              READY   STATUS    RESTARTS   AGE
+pod/backend-7df57647c-8vzwr       1/1     Running   0          26s
+pod/frontend-76d8948fd5-zjltr     1/1     Running   0          26m
+pod/grafana-565bb8fbc-gfjf5       1/1     Running   0          26m
+pod/postgres-cb68bfb4d-h2f59      1/1     Running   0          27m
+pod/prometheus-66df666ddc-6ndht   1/1     Running   0          26m
+
+NAME                 TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+service/backend      ClusterIP   10.96.50.96     <none>        3000/TCP       26m
+service/frontend     NodePort    10.96.134.53    <none>        80:31157/TCP   26m
+service/grafana      ClusterIP   10.96.221.89    <none>        3000/TCP       26m
+service/postgres     ClusterIP   10.96.114.157   <none>        5432/TCP       27m
+service/prometheus   ClusterIP   10.96.218.201   <none>        9090/TCP       26m
+
+NAME                          STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/books   Bound    pvc-5ae581bf-cc30-4814-a0e5-15e627d4a54e   1Gi        RWO            standard       <unset>                 27m

@@ -1,0 +1,42 @@
+The push refers to repository [localhost:5000/seta-api]
+25ad975b7712: Waiting
+43bce86366d5: Waiting
+da0a1c98e295: Waiting
+44136fa355b3: Waiting
+25ad975b7712: Waiting
+43bce86366d5: Waiting
+da0a1c98e295: Waiting
+44136fa355b3: Waiting
+25ad975b7712: Waiting
+43bce86366d5: Waiting
+da0a1c98e295: Waiting
+44136fa355b3: Waiting
+25ad975b7712: Waiting
+43bce86366d5: Waiting
+da0a1c98e295: Waiting
+44136fa355b3: Waiting
+25ad975b7712: Waiting
+43bce86366d5: Waiting
+da0a1c98e295: Waiting
+44136fa355b3: Waiting
+43bce86366d5: Waiting
+da0a1c98e295: Waiting
+44136fa355b3: Waiting
+25ad975b7712: Waiting
+b010ad9adf5f: Waiting
+25ad975b7712: Layer already exists
+43bce86366d5: Waiting
+da0a1c98e295: Layer already exists
+44136fa355b3: Already exists
+be473da11ce7: Waiting
+34f7e5454db8: Waiting
+5aad86d563a3: Layer already exists
+43bce86366d5: Waiting
+2b9e978c1513: Layer already exists
+2b288408dc3f: Waiting
+be473da11ce7: Layer already exists
+34f7e5454db8: Layer already exists
+b010ad9adf5f: Layer already exists
+2b288408dc3f: Pushed
+43bce86366d5: Pushed
+audit: digest: sha256:3c2153c33ba6d1dbf094afe7a352b0aa1237c045191dbc24d77aa4baa366bbab size: 856

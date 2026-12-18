@@ -1,0 +1,24 @@
+NAME                         READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/backend      1/1     1            1           30s
+deployment.apps/frontend     1/1     1            1           22s
+deployment.apps/grafana      1/1     1            1           11s
+deployment.apps/postgres     1/1     1            1           60s
+deployment.apps/prometheus   1/1     1            1           11s
+
+NAME                 TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+service/backend      ClusterIP   10.96.50.96     <none>        3000/TCP       30s
+service/frontend     NodePort    10.96.134.53    <none>        80:31157/TCP   22s
+service/grafana      ClusterIP   10.96.221.89    <none>        3000/TCP       11s
+service/postgres     ClusterIP   10.96.114.157   <none>        5432/TCP       60s
+service/prometheus   ClusterIP   10.96.218.201   <none>        9090/TCP       11s
+
+NAME                          STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/books   Bound    pvc-5ae581bf-cc30-4814-a0e5-15e627d4a54e   1Gi        RWO            standard       <unset>                 61s
+
+NAME                         DATA   AGE
+configmap/boards             4      12s
+configmap/kube-root-ca.crt   1      63s
+configmap/prom               1      12s
+configmap/settings           3      62s
+NAME   TYPE     DATA   AGE
+db     Opaque   2      62s

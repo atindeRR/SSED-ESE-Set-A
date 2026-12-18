@@ -1,0 +1,13 @@
+{"DB_HOST":"postgres","PORT":"3000","POSTGRES_DB":"books"}
+NAME   TYPE     DATA   AGE
+db     Opaque   2      27m
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+Configured database host postgres
+DNS 10.96.114.157
+{"status":"ok"}
+  1 | The Kubernetes Book                   | 29.99
+  2 | Designing Data-Intensive Applications | 45.00
+books mounted at /var/lib/postgresql/data
+         data_directory          
+ /var/lib/postgresql/data/pgdata
+KubeStateMetricsDeployments : 0

@@ -1,0 +1,35 @@
+{
+  "state": "inactive",
+  "name": "Bookstore HTTP 5xx above 5 percent",
+  "query": "(100 * (sum(rate(http_requests_total{status_code=~\"5..\"}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) and (sum(increase(http_requests_total[5m])) >= 20) or vector(0)",
+  "duration": 120,
+  "annotations": {
+    "summary": "More than 5% HTTP failures for two minutes with at least 20 requests in five minutes"
+  },
+  "alerts": [
+    {
+      "labels": {
+        "alertname": "Bookstore HTTP 5xx above 5 percent",
+        "grafana_folder": "Bookstore"
+      },
+      "annotations": {
+        "summary": "More than 5% HTTP failures for two minutes with at least 20 requests in five minutes"
+      },
+      "state": "Normal",
+      "activeAt": "2026-12-18T05:09:10Z",
+      "value": ""
+    }
+  ],
+  "totals": {
+    "normal": 1
+  },
+  "totalsFiltered": {
+    "normal": 1
+  },
+  "uid": "books5xx",
+  "folderUid": "fg7m3bdex4ow0b",
+  "health": "ok",
+  "type": "alerting",
+  "lastEvaluation": "2026-12-18T05:09:10Z",
+  "evaluationTime": 0.005463269
+}

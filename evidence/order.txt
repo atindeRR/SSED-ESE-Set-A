@@ -1,0 +1,44 @@
+catalogue Campus Bookstore
+
+Explore the starter catalogue
+
+The Kubernetes Book
+
+by Nigel Poulton
+
+$29.99
+Place demo order
+Designing Data-Intensive Applications
+
+by Martin Kleppmann
+
+$45.00
+Place demo order
+React frontend · Node API · PostgreSQL
+201 {"message":"Demo order accepted","bookIds":[1],"orderId":"ORD-1797568787937"}
+order Campus Bookstore
+
+Explore the starter catalogue
+
+Demo order accepted · ORD-1797568787937
+
+The Kubernetes Book
+
+by Nigel Poulton
+
+$29.99
+Place demo order
+Designing Data-Intensive Applications
+
+by Martin Kleppmann
+
+$45.00
+Place demo order
+React frontend · Node API · PostgreSQL
+metrics equests
+# TYPE http_requests_total counter
+http_requests_total{method="GET",route="/health",status_code="200"} 2
+http_requests_total{method="GET",route="/drill",status_code="503"} 5
+http_requests_total{method="GET",route="/api/books",status_code="200"} 1
+http_requests_total{method="POST",route="/api/orders",status_code="201"} 1
+

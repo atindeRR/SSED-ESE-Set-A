@@ -1,0 +1,11 @@
+#11 naming to localhost:5000/seta-api:audit done
+audit: digest: sha256:3c2153c33ba6d1dbf094afe7a352b0aa1237c045191dbc24d77aa4baa366bbab size: 856
+seta-api audit and v1 have identical filesystem layers = False
+#16 naming to localhost:5000/seta-web:audit
+#16 naming to localhost:5000/seta-web:audit done
+audit: digest: sha256:78c96b25e06518c996faeccf0e56705a67a2e4e4f91ea8308d29a745c7a98a96 size: 856
+seta-web audit and v1 have identical filesystem layers = True
+Digest: sha256:60b4df89119392c3c0eac49698c26737bdb5aeb05a9014b9e85209954c581ea9
+Status: Image is up to date for localhost:5000/seta-api:v1
+Digest: sha256:59d01240d2d938f2ef9ae43fb5f0f70b878ee544b260e8801f87a82862bd63b5
+Status: Image is up to date for localhost:5000/seta-web:v1

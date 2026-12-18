@@ -1,0 +1,6 @@
+POD                           IMAGE                        IMAGE_ID
+backend-7df57647c-8vzwr       localhost:5000/seta-api:v1   sha256:96ae1d002cbba3770aaca878a63bcb5a42e6b5d9bee42cbfd1f80f92ecf9d939
+frontend-76d8948fd5-zjltr     localhost:5000/seta-web:v1   sha256:5ea6ebb8f4a4700990e3aa778be477d281457f0345de4aeb4a337042f30c263b
+grafana-565bb8fbc-gfjf5       grafana/grafana:11.6.0       sha256:5c42a1c2e40bdbf0d7c55cbef9f51ba8a8c928678ac16421e321f4ca246e2ac3
+postgres-cb68bfb4d-h2f59      postgres:16-alpine           sha256:f67ed0fd71923a18e1e67a6a1a3592056b3b85616fdff9c8dc17ef2ea0ebc729
+prometheus-66df666ddc-6ndht   prom/prometheus:v2.55.1      sha256:899b369f202e252dfef80f3999e981a3d7fc7445228aa6098177acaf50349a76

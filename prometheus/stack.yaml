@@ -1,0 +1,89 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: scraper, namespace: bookstore}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: bookstore-metrics}
+rules:
+- apiGroups: [""]
+  resources: ["nodes/metrics"]
+  verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: {name: bookstore-metrics}
+roleRef: {kind: ClusterRole, name: bookstore-metrics, apiGroup: rbac.authorization.k8s.io}
+subjects: [{kind: ServiceAccount, name: scraper, namespace: bookstore}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: prometheus, namespace: bookstore}
+spec:
+  type: ClusterIP
+  selector: {app: prometheus}
+  ports: [{port: 9090, targetPort: 9090}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: prometheus, namespace: bookstore}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: prometheus}}
+  template:
+    metadata:
+      labels: {app: prometheus}
+    spec:
+      serviceAccountName: scraper
+      containers:
+      - name: prometheus
+        image: prom/prometheus:v2.55.1
+        imagePullPolicy: IfNotPresent
+        ports: [{containerPort: 9090}]
+        resources:
+          requests: {cpu: 50m, memory: 64Mi}
+          limits: {cpu: 500m, memory: 512Mi}
+        volumeMounts:
+        - {name: config, mountPath: /etc/prometheus}
+      volumes:
+      - {name: config, configMap: {name: prom}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: grafana, namespace: bookstore}
+spec:
+  type: ClusterIP
+  selector: {app: grafana}
+  ports: [{port: 3000, targetPort: 3000}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: grafana, namespace: bookstore}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: grafana}}
+  template:
+    metadata:
+      labels: {app: grafana}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - name: grafana
+        image: grafana/grafana:11.6.0
+        imagePullPolicy: IfNotPresent
+        ports: [{containerPort: 3000}]
+        resources:
+          requests: {cpu: 50m, memory: 64Mi}
+          limits: {cpu: 500m, memory: 512Mi}
+        env:
+        - name: GF_SECURITY_ADMIN_PASSWORD
+          valueFrom: {secretKeyRef: {name: grafana, key: password}}
+        volumeMounts:
+        - {name: config, mountPath: /etc/grafana/provisioning/datasources/books.yaml, subPath: source.yaml}
+        - {name: config, mountPath: /etc/grafana/provisioning/dashboards/books.yaml, subPath: provider.yaml}
+        - {name: config, mountPath: /etc/grafana/provisioning/alerting/books.yaml, subPath: alert.yaml}
+        - {name: config, mountPath: /var/lib/books/dashboard.json, subPath: dashboard.json}
+      volumes:
+      - {name: config, configMap: {name: boards}}

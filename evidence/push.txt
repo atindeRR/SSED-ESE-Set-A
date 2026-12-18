@@ -1,0 +1,43 @@
+The push refers to repository [localhost:5000/seta-api]
+bb64b8e54169: Waiting
+44136fa355b3: Waiting
+da0a1c98e295: Waiting
+25ad975b7712: Waiting
+25ad975b7712: Waiting
+bb64b8e54169: Waiting
+44136fa355b3: Waiting
+da0a1c98e295: Waiting
+25ad975b7712: Waiting
+bb64b8e54169: Waiting
+44136fa355b3: Waiting
+da0a1c98e295: Waiting
+25ad975b7712: Waiting
+bb64b8e54169: Waiting
+44136fa355b3: Waiting
+da0a1c98e295: Waiting
+bb64b8e54169: Waiting
+44136fa355b3: Waiting
+da0a1c98e295: Waiting
+25ad975b7712: Waiting
+25ad975b7712: Waiting
+bb64b8e54169: Waiting
+44136fa355b3: Waiting
+da0a1c98e295: Waiting
+44136fa355b3: Waiting
+da0a1c98e295: Waiting
+25ad975b7712: Waiting
+bb64b8e54169: Waiting
+25ad975b7712: Mounted from ssed-backend
+44136fa355b3: Mounted from ssed-frontend
+da0a1c98e295: Mounted from ssed-backend
+b010ad9adf5f: Mounted from ssed-backend
+5aad86d563a3: Waiting
+14b6fede6e39: Waiting
+bb64b8e54169: Pushed
+34f7e5454db8: Mounted from ssed-backend
+be473da11ce7: Mounted from ssed-backend
+2b9e978c1513: Waiting
+5aad86d563a3: Pushed
+14b6fede6e39: Pushed
+2b9e978c1513: Pushed
+v1: digest: sha256:60b4df89119392c3c0eac49698c26737bdb5aeb05a9014b9e85209954c581ea9 size: 856
