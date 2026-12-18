@@ -1,0 +1,10 @@
+# Local Kubernetes secrets
+k8s/02-secret.yaml
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Local/generated files
+*.log

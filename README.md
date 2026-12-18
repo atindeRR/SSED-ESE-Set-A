@@ -213,3 +213,47 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+@'
+
+---
+
+# Implementation and Deployment Guide
+
+## 1. Docker Images
+
+The application uses multi-stage frontend containerization and a production-oriented Node.js backend image.
+
+| Component | Docker Hub Image |
+|---|---|
+| Backend | `suryanksb/bookstore-backend:1.0` |
+| Frontend | `suryanksb/bookstore-frontend:1.0` |
+
+- Backend: https://hub.docker.com/r/suryanksb/bookstore-backend
+- Frontend: https://hub.docker.com/r/suryanksb/bookstore-frontend
+
+## 2. Kubernetes Deployment
+
+The application runs in the `bookstore` namespace.
+
+Resources include:
+- PostgreSQL Deployment, Service and persistent volume claim.
+- Backend Deployment and ClusterIP Service.
+- Frontend Deployment and ClusterIP Service.
+- ConfigMap for non-sensitive configuration.
+- Kubernetes Secret for database credentials.
+- Prometheus and Grafana Deployments and Services.
+- kube-state-metrics for Kubernetes Pod metrics.
+
+### Create namespace and secrets
+
+```powershell
+kubectl apply -f k8s/00-namespace.yaml
+
+kubectl create secret generic bookstore-secret -n bookstore `
+  --from-literal=POSTGRES_PASSWORD='<YOUR_DB_PASSWORD>' `
+  --from-literal=DATABASE_URL='postgresql://bookstore:<YOUR_DB_PASSWORD>@postgres:5432/bookstore'
+
+kubectl create secret generic grafana-secret -n bookstore `
+  --from-literal=admin-user=admin `
+  --from-literal=admin-password='<YOUR_GRAFANA_PASSWORD>'
