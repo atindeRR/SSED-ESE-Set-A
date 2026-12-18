@@ -213,3 +213,97 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+
+---
+
+## Solution, Setup & Verification Guide
+
+### 1. Docker Images (Docker Hub: `aryanhub`)
+- **Backend:** `aryanhub/bookstore-backend:v1` ([backend/Dockerfile](backend/Dockerfile))
+- **Frontend (Multi-stage):** `aryanhub/bookstore-frontend:v1` ([frontend/Dockerfile](frontend/Dockerfile))
+
+```bash
+docker build -t aryanhub/bookstore-backend:v1 ./backend
+docker build -t aryanhub/bookstore-frontend:v1 ./frontend
+docker push aryanhub/bookstore-backend:v1
+docker push aryanhub/bookstore-frontend:v1
+```
+
+### 2. Kubernetes Deployment (`bookstore` Namespace)
+Manifests in [k8s/](k8s/):
+- `00-namespace.yaml` — `bookstore` Namespace
+- `01-configmap.yaml` — `DB_HOST` (`postgres.bookstore.svc.cluster.local`), `DB_PORT`, `POSTGRES_DB`, `PORT`
+- `02-secret.yaml` — PostgreSQL credentials
+- `03-database-pvc.yaml` — 1Gi `PersistentVolumeClaim` (`postgres-pvc`)
+- `04-database.yaml` — PostgreSQL `Deployment` + `ClusterIP` `Service` (`postgres`)
+- `05-backend.yaml` — Backend `Deployment` (requests/limits, `/health` liveness & readiness probes) + `ClusterIP` `Service` (`backend:3000`)
+- `06-frontend.yaml` — Frontend `Deployment` (requests/limits) + `NodePort` `Service` (`frontend:80` -> `30080`)
+- `07-ingress.yaml` — `Ingress` routing `/` to `frontend:80`
+
+```bash
+kubectl apply -f k8s/00-namespace.yaml -f k8s/01-configmap.yaml -f k8s/02-secret.yaml \
+  -f k8s/03-database-pvc.yaml -f k8s/04-database.yaml -f k8s/05-backend.yaml \
+  -f k8s/06-frontend.yaml -f k8s/07-ingress.yaml
+```
+
+### 3. Application & Monitoring URLs (Local Kind Cluster)
+- **Bookstore Frontend:** `http://localhost:30080`
+- **Bookstore API (`/api/books`, `/api/orders`, `/metrics`):** `http://localhost:30080/api/books`
+- **Prometheus UI:** `http://localhost:30090`
+- **Grafana UI:** `http://localhost:30030` (username: `admin`, password: `admin`)
+
+### 4. Monitoring, PromQL & Alerting
+- **Scrape Config:** [prometheus/prometheus.yml](prometheus/prometheus.yml) and Kubernetes `ServiceMonitor` [prometheus/servicemonitor.yaml](prometheus/servicemonitor.yaml)
+- **Grafana Dashboard Export:** [prometheus/online-bookstore-dashboard.json](prometheus/online-bookstore-dashboard.json) (`Online Bookstore Monitoring`)
+- **Grafana Alert Rule Export:** [prometheus/alert-rule.json](prometheus/alert-rule.json) (`Bookstore High HTTP 5xx Error Rate` — triggers when 5xx rate exceeds 5% for 2m, using `clamp_min(..., 0.001)` to prevent false alerts at zero traffic)
+
+**PromQL Queries:**
+1. **HTTP Request Rate:** `sum(rate(http_requests_total[5m]))` — Measures total requests/sec across all routes and status codes over a 5-minute window.
+2. **HTTP Requests by Status Code:** `sum by (status_code) (http_requests_total)` — Aggregates cumulative request counts grouped by HTTP status code (`200`, `201`, `500`, etc.).
+3. **Namespace Container CPU:** `sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))` — Measures total CPU cores consumed by application containers in the `bookstore` namespace.
+
+
+### 5. How to Reproduce the Monitoring Setup
+1. **Install Prometheus & Grafana (`kube-prometheus-stack` via Helm):**
+   ```bash
+   helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+   helm repo update
+   helm install monitoring prometheus-community/kube-prometheus-stack \
+     --namespace monitoring --create-namespace \
+     --set prometheus.prometheusSpec.serviceMonitorSelectorNilUsesHelmValues=false \
+     --set prometheus.service.type=NodePort \
+     --set prometheus.service.nodePort=30090 \
+     --set grafana.service.type=NodePort \
+     --set grafana.service.nodePort=30030 \
+     --set grafana.adminPassword=admin
+   ```
+2. **Apply the Backend `ServiceMonitor`:**
+   ```bash
+   kubectl apply -f prometheus/servicemonitor.yaml
+   ```
+3. **Provision the Grafana Dashboard:**
+   ```bash
+   kubectl create configmap online-bookstore-dashboard -n monitoring \
+     --from-file=online-bookstore-dashboard.json=prometheus/online-bookstore-dashboard.json \
+     --dry-run=client -o yaml | kubectl apply -f -
+   kubectl label configmap online-bookstore-dashboard -n monitoring grafana_dashboard=1 --overwrite
+   ```
+4. **Verify Pods, Target & Alerting:**
+   ```bash
+   kubectl get pods,svc,pvc -n bookstore
+   kubectl get pods,svc -n monitoring
+   curl -i http://localhost:30080/api/books
+   curl -i -X POST http://localhost:30080/api/orders -H "Content-Type: application/json" -d '{"bookIds":[1]}'
+   ```
+   - Open `http://localhost:30090/targets` to confirm `bookstore-backend-monitor` is `UP`.
+   - Open `http://localhost:30030` (`admin`/`admin`) → **Dashboards** → **Online Bookstore Monitoring**.
+   - Import or review `prometheus/alert-rule.json` under **Alerting → Alert rules**, and trigger controlled `500` errors with:
+     ```bash
+     for i in $(seq 1 12); do
+       curl -s -o /dev/null -X POST http://localhost:30080/api/books \
+         -H "Content-Type: application/json" \
+         -d '{"title":"Test","author":"Test","price":"invalid"}'
+       sleep 15
+     done
+     ```
