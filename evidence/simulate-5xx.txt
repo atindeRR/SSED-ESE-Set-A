@@ -1,0 +1,9 @@
+[10:17:50] scaling postgres to 0 (simulated database outage)
+deployment.apps/postgres scaled
+pod/postgres-5f569869dd-6pnqt condition met
+[10:22:21] /api/books during outage: 279 x 5xx, 0 x non-5xx
+[10:22:21] restoring postgres
+deployment.apps/postgres scaled
+Waiting for deployment "postgres" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "postgres" rollout to finish: 0 of 1 updated replicas are available...
+deployment "postgres" successfully rolled out
