@@ -1,0 +1,11 @@
+apiVersion: 1
+providers:
+  - name: 'Online Bookstore Dashboards'
+    orgId: 1
+    folder: 'Bookstore Monitoring'
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/dashboards
