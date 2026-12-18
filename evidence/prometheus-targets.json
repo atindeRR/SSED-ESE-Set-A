@@ -1,0 +1,26 @@
+﻿[
+    {
+        "scrapePool":  "bookstore-backend",
+        "scrapeUrl":  "http://backend.bookstore.svc.cluster.local:3000/metrics",
+        "health":  "up",
+        "lastScrape":  "2026-12-18T04:48:36.802294461Z"
+    },
+    {
+        "scrapePool":  "kube-state-metrics",
+        "scrapeUrl":  "http://kube-state-metrics.monitoring.svc.cluster.local:8080/metrics",
+        "health":  "up",
+        "lastScrape":  "2026-12-18T04:48:43.490967989Z"
+    },
+    {
+        "scrapePool":  "kubernetes-nodes-cadvisor",
+        "scrapeUrl":  "https://kubernetes.default.svc:443/api/v1/nodes/bookstore-control-plane/proxy/metrics/cadvisor",
+        "health":  "up",
+        "lastScrape":  "2026-12-18T04:48:37.94833072Z"
+    },
+    {
+        "scrapePool":  "prometheus",
+        "scrapeUrl":  "http://localhost:9090/metrics",
+        "health":  "up",
+        "lastScrape":  "2026-12-18T04:48:39.375062717Z"
+    }
+]

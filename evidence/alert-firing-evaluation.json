@@ -1,0 +1,75 @@
+﻿{
+    "status":  "success",
+    "data":  {
+                 "groups":  [
+                                {
+                                    "name":  "bookstore-api-alerts",
+                                    "file":  "Bookstore Alerts",
+                                    "folderUid":  "bookstore-alerts",
+                                    "rules":  [
+                                                  {
+                                                      "state":  "firing",
+                                                      "name":  "Bookstore High HTTP 5xx Error Rate",
+                                                      "query":  "((sum(rate(http_requests_total{status_code=~\"5..\"}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100 | sum(rate(http_requests_total[5m]))",
+                                                      "queriedDatasourceUIDs":  [
+                                                                                    "prometheus-bookstore",
+                                                                                    "prometheus-bookstore"
+                                                                                ],
+                                                      "duration":  120,
+                                                      "annotations":  {
+                                                                          "description":  "5xx error percentage is {{ $values.A.Value }}% with total request rate {{ $values.B.Value }} req/s (minimum traffic threshold \u003e 0.05 req/s).",
+                                                                          "summary":  "Online Bookstore HTTP 5xx error rate exceeded 5% for 2 consecutive minutes"
+                                                                      },
+                                                      "activeAt":  "2026-12-18T04:44:00Z",
+                                                      "alerts":  [
+                                                                     {
+                                                                         "labels":  {
+                                                                                        "alertname":  "Bookstore High HTTP 5xx Error Rate",
+                                                                                        "grafana_folder":  "Bookstore Alerts",
+                                                                                        "namespace":  "bookstore",
+                                                                                        "service":  "bookstore-backend",
+                                                                                        "severity":  "critical"
+                                                                                    },
+                                                                         "annotations":  {
+                                                                                             "description":  "5xx error percentage is 28.387096774193548% with total request rate 0.5302299487558411 req/s (minimum traffic threshold \u003e 0.05 req/s).",
+                                                                                             "summary":  "Online Bookstore HTTP 5xx error rate exceeded 5% for 2 consecutive minutes"
+                                                                                         },
+                                                                         "state":  "Alerting",
+                                                                         "activeAt":  "2026-12-18T04:44:00Z",
+                                                                         "value":  "1e+00"
+                                                                     }
+                                                                 ],
+                                                      "totals":  {
+                                                                     "alerting":  1
+                                                                 },
+                                                      "totalsFiltered":  {
+                                                                             "alerting":  1
+                                                                         },
+                                                      "uid":  "fg7m30gukqpkwc",
+                                                      "folderUid":  "bookstore-alerts",
+                                                      "labels":  {
+                                                                     "namespace":  "bookstore",
+                                                                     "service":  "bookstore-backend",
+                                                                     "severity":  "critical"
+                                                                 },
+                                                      "health":  "ok",
+                                                      "type":  "alerting",
+                                                      "lastEvaluation":  "2026-12-18T04:46:30Z",
+                                                      "evaluationTime":  0.009111129,
+                                                      "isPaused":  false,
+                                                      "provenance":  "api"
+                                                  }
+                                              ],
+                                    "totals":  {
+                                                   "firing":  1
+                                               },
+                                    "interval":  30,
+                                    "lastEvaluation":  "2026-12-18T04:46:30Z",
+                                    "evaluationTime":  0.009111129
+                                }
+                            ],
+                 "totals":  {
+                                "firing":  1
+                            }
+             }
+}
