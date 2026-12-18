@@ -1,0 +1,128 @@
+{
+  "tags": [
+    "bookstore"
+  ],
+  "uid": "online-bookstore",
+  "refresh": "10s",
+  "title": "Online Bookstore Monitoring",
+  "version": 1,
+  "schemaVersion": 39,
+  "time": {
+    "to": "now",
+    "from": "now-15m"
+  },
+  "panels": [
+    {
+      "gridPos": {
+        "x": 0,
+        "y": 0.0,
+        "w": 12,
+        "h": 8
+      },
+      "title": "HTTP request rate",
+      "id": 1,
+      "targets": [
+        {
+          "expr": "sum(rate(http_requests_total[5m]))",
+          "legendFormat": "Requests/s",
+          "refId": "A"
+        }
+      ],
+      "datasource": {
+        "uid": "bookstore-prometheus",
+        "type": "prometheus"
+      },
+      "fieldConfig": {
+        "overrides": [],
+        "defaults": {
+          "unit": "reqps"
+        }
+      },
+      "type": "timeseries"
+    },
+    {
+      "gridPos": {
+        "x": 12,
+        "y": 0.0,
+        "w": 12,
+        "h": 8
+      },
+      "title": "HTTP requests by status code",
+      "id": 2,
+      "targets": [
+        {
+          "expr": "sum by (status_code) (http_requests_total)",
+          "legendFormat": "{{status_code}}",
+          "refId": "A"
+        }
+      ],
+      "datasource": {
+        "uid": "bookstore-prometheus",
+        "type": "prometheus"
+      },
+      "fieldConfig": {
+        "overrides": [],
+        "defaults": {
+          "unit": "short"
+        }
+      },
+      "type": "timeseries"
+    },
+    {
+      "gridPos": {
+        "x": 0,
+        "y": 8.0,
+        "w": 12,
+        "h": 8
+      },
+      "title": "Backend CPU usage",
+      "id": 3,
+      "targets": [
+        {
+          "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"bookstore\",container=\"backend\"}[5m]))",
+          "legendFormat": "CPU cores",
+          "refId": "A"
+        }
+      ],
+      "datasource": {
+        "uid": "bookstore-prometheus",
+        "type": "prometheus"
+      },
+      "fieldConfig": {
+        "overrides": [],
+        "defaults": {
+          "unit": "cores"
+        }
+      },
+      "type": "timeseries"
+    },
+    {
+      "gridPos": {
+        "x": 12,
+        "y": 8.0,
+        "w": 12,
+        "h": 8
+      },
+      "title": "Backend scrape availability",
+      "id": 4,
+      "targets": [
+        {
+          "expr": "up{job=\"bookstore-backend\"}",
+          "legendFormat": "Backend UP",
+          "refId": "A"
+        }
+      ],
+      "datasource": {
+        "uid": "bookstore-prometheus",
+        "type": "prometheus"
+      },
+      "fieldConfig": {
+        "overrides": [],
+        "defaults": {
+          "unit": "short"
+        }
+      },
+      "type": "stat"
+    }
+  ]
+}
