@@ -213,3 +213,96 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+# Implementation & Submission Documentation
+
+## 1. Student & Repository Details
+- **GitHub Fork URL:** `https://github.com/ShivamKumar1440/SSED-ESE-Set-A`
+- **Docker Hub Images:**
+  - Backend: `shivam22504/bookstore-backend:1.0` (`https://hub.docker.com/r/shivam22504/bookstore-backend`)
+  - Frontend: `shivam22504/bookstore-frontend:1.0` (`https://hub.docker.com/r/shivam22504/bookstore-frontend`)
+- **Application & Monitoring Access URLs (via `kubectl port-forward`):**
+  - Bookstore Frontend: `http://localhost:8080`
+  - Backend Metrics: `http://localhost:8080/metrics`
+  - Prometheus UI: `http://localhost:9090`
+  - Grafana UI: `http://localhost:3000` (login: `admin` / `admin`)
+
+---
+
+## 2. Q1 Setup — Containerization & Kubernetes Deployment
+
+### Build & Push Docker Images
+```powershell
+docker compose build
+docker tag ssed-ese-set-a-backend:latest shivam22504/bookstore-backend:1.0
+docker tag ssed-ese-set-a-frontend:latest shivam22504/bookstore-frontend:1.0
+docker push shivam22504/bookstore-backend:1.0
+docker push shivam22504/bookstore-frontend:1.0
+```
+
+### Deploy to Kubernetes (`bookstore` Namespace)
+```powershell
+kubectl apply -f k8s/
+kubectl get pods,svc,pvc -n bookstore
+```
+
+### Access & Verify the Application
+```powershell
+kubectl port-forward -n bookstore svc/frontend 8080:80
+```
+- Open `http://localhost:8080` in a browser, verify the book catalogue loads, and click **Place demo order**.
+- CLI verification:
+  ```powershell
+  curl.exe -s http://localhost:8080/api/books
+  curl.exe -s -X POST http://localhost:8080/api/orders -H "Content-Type: application/json" -d '{\"bookIds\":[1]}'
+  curl.exe -s http://localhost:8080/metrics
+  ```
+
+---
+
+## 3. Q2 Setup — Prometheus, Grafana & Alerting
+
+### Deploy Monitoring Stack (`monitoring` Namespace)
+```powershell
+kubectl apply -f monitoring/00-namespace.yaml
+kubectl create configmap prometheus-config -n monitoring --from-file=prometheus.yml=prometheus/prometheus.yml --dry-run=client -o yaml | kubectl apply -f -
+kubectl apply -f monitoring/
+kubectl get pods,svc -n monitoring
+```
+
+### Access Prometheus & Grafana
+Run in separate terminals:
+```powershell
+kubectl port-forward -n monitoring svc/prometheus 9090:9090
+kubectl port-forward -n monitoring svc/grafana 3000:3000
+```
+
+### Required PromQL Queries & Explanations
+1. **HTTP Request Rate (`sum(rate(http_requests_total[5m]))`):**
+   Calculates the per-second rate of all HTTP requests averaged over the last 5 minutes across the backend.
+2. **HTTP Requests Grouped by Status Code (`sum by (status_code) (http_requests_total)`):**
+   Totals cumulative HTTP requests grouped by response status code (`200`, `201`, `500`, etc.) so successes and errors can be compared.
+3. **CPU Usage in `bookstore` Namespace (`sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))`):**
+   Measures total CPU cores per second consumed by application containers in the `bookstore` namespace (excluding empty and `POD` pause containers).
+
+### Grafana Dashboard & Alert Rule
+- **Dashboard Export:** [`grafana/online-bookstore-dashboard.json`](grafana/online-bookstore-dashboard.json) (**Online Bookstore Monitoring** with panels for HTTP request rate, requests by status code, backend CPU usage, and backend Pod readiness via `kube-state-metrics`).
+- **Alert Rule (`High HTTP 5xx Error Rate (>5%)`):**
+  - **Query A (5xx Error %):**
+    ```promql
+    ((sum(rate(http_requests_total{status_code=~"5.."}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100
+    ```
+  - **Query B (Total Request Rate):** `sum(rate(http_requests_total[5m])) or vector(0)`
+  - **Condition (`C`):** `$A > 5 && $B >= 0.05` for `2m` (`30s` evaluation interval).
+  - **False-Alert Prevention:** `clamp_min(..., 0.001)` prevents division by zero, `or vector(0)` prevents `NoData` when no 5xx errors exist yet, and `$B >= 0.05` ensures the alert only fires when meaningful traffic is present.
+- **Controlled 5xx Alert Test (Optional Demonstration):**
+  ```powershell
+  # Temporarily scale postgres to 0 so /api/books returns HTTP 500 (while /health stays 200)
+  kubectl scale deployment postgres -n bookstore --replicas=0
+  1..30 | ForEach-Object { curl.exe -s http://localhost:8080/api/books > $null; Start-Sleep -Seconds 5 }
+  # After ~2 minutes, observe the alert rule in Grafana Alerting -> Firing, then restore:
+  kubectl scale deployment postgres -n bookstore --replicas=1
+  ```
+
