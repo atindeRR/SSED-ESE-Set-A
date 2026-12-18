@@ -15,6 +15,7 @@ const httpRequests = new client.Counter({
   labelNames: ['method', 'route', 'status_code']
 });
 app.use((req, res, next) => {
+  if (req.path === '/metrics') return next();
   res.on('finish', () => httpRequests.inc({
     method: req.method, route: req.route?.path || req.path, status_code: String(res.statusCode)
   }));
