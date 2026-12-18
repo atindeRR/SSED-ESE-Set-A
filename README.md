@@ -213,3 +213,110 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+# Implementation and Verification
+
+## Docker Images
+
+- Backend: rajayadav89/bookstore-backend:1.0
+- Frontend: rajayadav89/bookstore-frontend:1.1
+- PostgreSQL: postgres:16-alpine
+
+## Application URLs
+
+- Bookstore: http://localhost:30080
+- Prometheus: http://localhost:30090
+- Grafana: http://localhost:30030
+
+These URLs are accessible on the local Docker Desktop Kubernetes cluster.
+
+## Kubernetes Deployment
+
+Apply the manifests in this order:
+
+```bash
+kubectl apply -f k8s/00-namespace.yaml
+kubectl apply -f k8s/01-configmap.yaml
+kubectl apply -f k8s/02-secret.yaml
+kubectl apply -f k8s/03-database-pvc.yaml
+kubectl apply -f k8s/04-database.yaml
+kubectl rollout status deployment/postgres -n bookstore
+kubectl apply -f k8s/05-backend.yaml
+kubectl rollout status deployment/backend -n bookstore
+kubectl apply -f k8s/06-frontend.yaml
+kubectl apply -f k8s/09-prometheus-config.yaml
+kubectl apply -f k8s/10-monitoring.yaml
+```
+
+## Verification
+
+```bash
+kubectl get pods -n bookstore
+kubectl get svc -n bookstore
+kubectl get pvc -n bookstore
+```
+
+The frontend successfully displays books and accepts demo orders.
+PostgreSQL uses persistent storage, and the backend uses Kubernetes
+service DNS and environment-based database configuration.
+
+The supplied database password is only a local practice placeholder.
+
+## Prometheus Queries
+
+HTTP request rate:
+
+```promql
+sum(rate(http_requests_total[5m]))
+```
+
+Shows the average HTTP requests per second.
+
+HTTP requests by status code:
+
+```promql
+sum by (status_code) (http_requests_total)
+```
+
+Groups cumulative requests by HTTP response status.
+
+Bookstore namespace CPU usage:
+
+```promql
+sum(rate(container_cpu_usage_seconds_total{namespace="bookstore"}[5m]))
+```
+
+Shows namespace CPU usage in CPU cores. The container label was
+omitted because it is unavailable in this Kubernetes environment.
+
+## Grafana Dashboard
+
+Dashboard: Online Bookstore Monitoring
+
+Panels:
+- HTTP request rate
+- HTTP requests by status code
+- Backend CPU usage
+- Backend scrape availability
+
+Import the dashboard JSON from the grafana directory.
+Prometheus is automatically provisioned as the Grafana data source.
+
+## Alerting
+
+Rule: Bookstore High HTTP 5xx Error Rate
+
+- Threshold: Above 5 percent
+- Evaluation interval: 1 minute
+- Pending period: 2 minutes
+- Minimum API request rate: 0.01 requests per second
+
+Health and metrics endpoints are excluded to avoid counting probe
+and scrape traffic as application requests.
+
+A temporary vector(10) expression was used to demonstrate the
+alert condition using a simulated 10 percent error rate.
+This simulation does not represent an actual application failure.
+

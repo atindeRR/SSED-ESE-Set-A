@@ -1,0 +1,15 @@
+apiVersion: v1
+data:
+  prometheus.yml: "global:\n  scrape_interval: 15s\n\nscrape_configs:\n  - job_name:
+    bookstore-backend\n    metrics_path: /metrics\n    static_configs:\n      - targets:
+    [\"backend.bookstore.svc.cluster.local:3000\"]\n\n  - job_name: kubernetes-cadvisor\n
+    \   scheme: https\n    bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token\n
+    \   tls_config:\n      ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt\n
+    \   kubernetes_sd_configs:\n      - role: node\n    relabel_configs:\n      -
+    target_label: __address__\n        replacement: kubernetes.default.svc:443\n      -
+    source_labels: [__meta_kubernetes_node_name]\n        target_label: __metrics_path__\n
+    \       replacement: /api/v1/nodes/$1/proxy/metrics/cadvisor\r\n"
+kind: ConfigMap
+metadata:
+  name: prometheus-config
+  namespace: bookstore
