@@ -213,3 +213,94 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+# Solution & Submission Documentation
+
+## 1. Docker Images & Registry Links
+
+- **Backend Image:** `rachitgrg/bookstore-backend:1.0` — https://hub.docker.com/r/rachitgrg/bookstore-backend
+- **Frontend Image:** `rachitgrg/bookstore-frontend:1.0` — https://hub.docker.com/r/rachitgrg/bookstore-frontend
+
+Build and push commands:
+```powershell
+docker compose build
+docker push rachitgrg/bookstore-backend:1.0
+docker push rachitgrg/bookstore-frontend:1.0
+```
+
+## 2. Q1 — Kubernetes Deployment (`bookstore` Namespace)
+
+Manifests in `k8s/`:
+- `00-namespace.yaml` — `bookstore` namespace
+- `01-configmap.yaml` — `PORT`, `DB_HOST` (`postgres`), `DB_PORT` (`5432`), `POSTGRES_DB` (`bookstore`)
+- `02-secret.yaml` — `POSTGRES_USER`, `POSTGRES_PASSWORD`
+- `03-database-pvc.yaml` — `1Gi` `ReadWriteOnce` PVC (`postgres-pvc`)
+- `04-database.yaml` — PostgreSQL Deployment (`postgres:16-alpine`) + `ClusterIP` Service (`postgres:5432`)
+- `05-backend.yaml` — Backend Deployment (resource requests/limits, `/health` liveness & readiness probes, `DATABASE_URL` built from ConfigMap/Secret using Kubernetes Service DNS) + `ClusterIP` Service (`backend:3000`)
+- `06-frontend.yaml` — Frontend Deployment (resource requests/limits, `/` probes) + `NodePort` Service (`30080`)
+- `07-ingress.yaml` — Standard `Ingress` routing `/` to `frontend:80`
+- `08-hpa.yaml` — `HorizontalPodAutoscaler` for `backend`
+
+Deploy and verify:
+```powershell
+kubectl apply -f k8s/
+kubectl get pods -n bookstore
+kubectl get svc -n bookstore
+kubectl get pvc -n bookstore
+```
+
+## 3. Application & Monitoring URLs
+
+Cluster: Docker Desktop Kubernetes (`kind`, single node). Access via `kubectl port-forward`:
+
+| Component | Port-Forward Command | Local URL |
+|---|---|---|
+| Bookstore Frontend | `kubectl port-forward -n bookstore svc/frontend 8085:80` | http://localhost:8085 |
+| Backend Metrics (`/metrics`) | Proxied via Frontend Nginx (`/metrics`) | http://localhost:8085/metrics |
+| Prometheus UI | `kubectl port-forward -n monitoring svc/prometheus 9090:9090` | http://localhost:9090 |
+| Grafana UI (`admin` / `admin`) | `kubectl port-forward -n monitoring svc/grafana 3001:3000` | http://localhost:3001 |
+
+*(Note: `NodePort` services are also configured on `30080` for Frontend, `30090` for Prometheus, and `30300` for Grafana.)*
+
+## 4. Q2 — Monitoring, PromQL Queries, Dashboard & Alerting
+
+### Setup
+- Prometheus scrape config: `prometheus/prometheus.yml`
+- Kubernetes monitoring stack (Prometheus + RBAC + `kube-state-metrics` + Grafana with provisioned Prometheus datasource):
+```powershell
+kubectl apply -f monitoring/k8s-monitoring.yaml
+kubectl get pods -n monitoring
+```
+- Exported Grafana dashboard (`Online Bookstore Monitoring`): `monitoring/bookstore-dashboard.json`
+
+### PromQL Queries & Explanations
+
+1. **HTTP Request Rate (`sum(rate(http_requests_total[5m]))`)**
+   - Computes the per-second rate of all HTTP requests across all routes and status codes averaged over a 5-minute window, indicating overall backend traffic volume.
+2. **HTTP Requests Grouped by Status Code (`sum by (status_code) (http_requests_total)`)**
+   - Aggregates cumulative HTTP request counts partitioned by `status_code` (`200`, `201`, `304`, `500`, etc.), allowing quick visibility into successful vs. client/server error responses.
+3. **CPU Usage for Containers in `bookstore` Namespace (`sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))`)**
+   - Sums the CPU cores/second consumed by application containers in the `bookstore` namespace (excluding empty and pause `POD` cgroups) over 5 minutes; filtered to `container="backend"` for the backend CPU panel.
+
+### Grafana Alert Rule (`High HTTP 5xx Error Rate`)
+
+- **Condition:** HTTP 5xx error rate exceeds `5%` for `2` consecutive minutes (`1m` evaluation interval, `2m` pending period).
+- **Expression (Query A):**
+```promql
+(
+  (sum(rate(http_requests_total{status_code=~"5.."}[5m])) or vector(0))
+  /
+  clamp_min(sum(rate(http_requests_total[5m])), 0.001)
+) * 100
+*
+(sum(rate(http_requests_total[5m])) > bool 0.05)
+```
+- **Minimum-Traffic Guard:** Multiplying by `(sum(rate(http_requests_total[5m])) > bool 0.05)` ensures the alert evaluates to `0` whenever total traffic is `<= 0.05 req/s`, preventing false positives during idle or near-zero traffic periods. `or vector(0)` ensures `0` is returned rather than `No data` before any `5xx` occurs, and `clamp_min(..., 0.001)` prevents division by zero.
+- **Controlled Verification:** Sending invalid `price` payloads (`{"title":"test","author":"test","price":"bad-price"}`) to `POST /api/books` triggers PostgreSQL cast errors returning HTTP `500`, transitioning the rule from `Normal` → `Pending` → `Firing`.
+
+## 5. Evidence & Screenshots
+
+All deployment, verification, Prometheus, Grafana dashboard, and alert screenshots are placed in `screenshots/`.
+
