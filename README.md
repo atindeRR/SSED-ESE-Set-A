@@ -213,3 +213,67 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+# Submission Summary, URLs & Reproduction Guide
+
+## Deliverables Documentation
+- **Deliverables:** [DELIVERABLES.md](DELIVERABLES.md)
+
+## Container Registry URLs
+- **Backend (`vsnvi/bookstore-backend:1.0.0`):** https://hub.docker.com/r/vsnvi/bookstore-backend
+- **Frontend (`vsnvi/bookstore-frontend:1.0.0`):** https://hub.docker.com/r/vsnvi/bookstore-frontend
+
+## Application & Monitoring URLs (Local Kind Cluster `bookstore`)
+- **Online Bookstore Frontend (NodePort):** http://localhost:30080
+- **Backend Health Endpoint (via Frontend proxy):** http://localhost:30080/health
+- **Books API:** http://localhost:30080/api/books
+- **Metrics Endpoint:** http://localhost:30080/metrics
+- **Prometheus UI (port-forward):** `kubectl port-forward -n monitoring svc/prometheus 9090:9090` → http://localhost:9090
+- **Grafana UI (port-forward, `admin` / `admin`):** `kubectl port-forward -n monitoring svc/grafana 3001:3000` → http://localhost:3001
+
+## Setup & Reproduction Steps
+
+### 1. Build & Push Docker Images (Q1 Part A)
+```powershell
+docker build -t vsnvi/bookstore-backend:1.0.0 ./backend
+docker build -t vsnvi/bookstore-frontend:1.0.0 ./frontend
+docker push vsnvi/bookstore-backend:1.0.0
+docker push vsnvi/bookstore-frontend:1.0.0
+```
+*(Or test locally with `docker compose up -d --build`.)*
+
+### 2. Deploy Application to Kubernetes (Q1 Part B)
+```powershell
+kubectl apply -f k8s/
+kubectl rollout status deployment/postgres -n bookstore
+kubectl rollout status deployment/backend -n bookstore
+kubectl rollout status deployment/frontend -n bookstore
+```
+
+### 3. Deploy Prometheus, kube-state-metrics & Grafana (Q2)
+```powershell
+kubectl apply -f k8s/monitoring/00-monitoring-namespace.yaml
+kubectl create configmap prometheus-config --from-file=prometheus/prometheus.yml -n monitoring --dry-run=client -o yaml | kubectl apply -f -
+kubectl apply -f k8s/monitoring/
+kubectl rollout status deployment/prometheus -n monitoring
+kubectl rollout status deployment/kube-state-metrics -n monitoring
+kubectl rollout status deployment/grafana -n monitoring
+```
+- Open Grafana (`kubectl port-forward -n monitoring svc/grafana 3001:3000`, login `admin`/`admin`), import [grafana/bookstore-dashboard.json](grafana/bookstore-dashboard.json), and configure/import the alert rule from [grafana/alert-rule.json](grafana/alert-rule.json).
+
+## Quick Verification Steps
+```powershell
+# Verify Q1 workloads
+kubectl get pods,svc,pvc,ingress -n bookstore
+
+# Verify Q2 monitoring workloads
+kubectl get pods,svc -n monitoring
+
+# Test application endpoints
+Invoke-RestMethod http://localhost:30080/health
+Invoke-RestMethod http://localhost:30080/api/books
+Invoke-RestMethod -Method Post -Uri http://localhost:30080/api/orders -ContentType "application/json" -Body '{"bookIds":[1]}'
+```
+
