@@ -1,0 +1,19 @@
+
+groups:
+  - name: bookstore-alerts
+    rules:
+      - alert: HighHTTP5xxErrorRate
+        expr: |
+          (
+            sum(rate(http_requests_total{status_code=~"5.."}[5m]))
+            /
+            clamp_min(sum(rate(http_requests_total[5m])), 0.001)
+          ) * 100 > 5
+          and
+          sum(rate(http_requests_total[5m])) > 0.1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High HTTP 5xx error rate"
+          description: "HTTP 5xx responses exceed 5% of requests for 2 minutes."
