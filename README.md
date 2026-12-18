@@ -9,7 +9,7 @@
 | **Maximum Marks** | 100 (Question 1: 50 Marks, Question 2: 50 Marks) |
 | **GitHub Fork URL** | https://github.com/prakharrsiingh/SSED-ESE-Set-A |
 | **Original Instructor Repo** | https://github.com/atindeRR/SSED-ESE-Set-A |
-| **Pull Request URL** | *(Pending final PR creation after verification)* |
+| **Pull Request URL** | https://github.com/atindeRR/SSED-ESE-Set-A/pull/99 |
 
 ---
 
@@ -285,6 +285,7 @@ Provisioned from `monitoring/grafana-alert-rule.yaml`:
 | ![Grafana Alert Config](screenshots/20-grafana-alert-configuration.png) | Alert rule configuration and Normal evaluation status |
 | ![Grafana Alert Firing](screenshots/21-grafana-alert-evaluation.png) | Alert rule in Firing state during controlled 5xx test |
 | ![Grafana Alert Recovery](screenshots/21b-grafana-alert-recovery.png) | Alert rule recovered back to Normal state |
+| ![GitHub Pull Request](screenshots/22-github-pull-request.png) | Pull Request #99 submitted to atindeRR/SSED-ESE-Set-A |
 
 *(Command-line verification logs for Docker builds, pushes, `kubectl` resources, PVC binding, Ingress routing, and alert transitions are preserved in `evidence/`.)*
 
