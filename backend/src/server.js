@@ -5,7 +5,10 @@ import client from 'prom-client';
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
-const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+const connectionString =
+  process.env.DATABASE_URL ||
+  `postgresql://${encodeURIComponent(process.env.DB_USER || 'bookstore')}:${encodeURIComponent(process.env.DB_PASSWORD || 'change-me')}@${process.env.DB_HOST || 'localhost'}:${process.env.DB_PORT || 5432}/${process.env.DB_NAME || 'bookstore'}`;
+const pool = new pg.Pool({ connectionString });
 app.use(cors());
 app.use(express.json());
 
@@ -54,6 +57,9 @@ app.post('/api/orders', (req, res) => res.status(201).json({
 app.get('/metrics', async (_req, res) => {
   res.set('Content-Type', client.register.contentType);
   res.end(await client.register.metrics());
+});
+app.get(['/test-error', '/api/test-error'], (_req, res) => {
+  res.status(500).json({ error: 'Simulated 500 Internal Server Error for alerting demo' });
 });
 app.use((err, _req, res, _next) => {
   console.error(err); res.status(500).json({ error: 'Internal server error' });
