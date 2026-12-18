@@ -4,7 +4,7 @@
 - **Name:** Vibhor Gupta
 - **Roll Number:** 202401100300277
 - **Section:** AI - D
-- **Fork Repository:** https://github.com/vibhorg62/SSED-ESE-Vibhor_Gupta *(verify your exact fork URL)*
+- **Fork Repository:** https://github.com/vibhorg62/SSED-ESE-Vibhor_Gupta 
 
 ## Docker Hub Images
 - **Frontend (`1.0.0`):** https://hub.docker.com/r/vibhorgupta01/bookstore-frontend (`vibhorgupta01/bookstore-frontend:1.0.0`)
