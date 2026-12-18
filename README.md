@@ -42,6 +42,8 @@ For a local app check: `kubectl port-forward -n bookstore svc/backend 3000:3000`
 
 Screenshots to capture for submission: `kubectl get pods,svc,pvc -n bookstore`, the loaded catalogue and successful order, Prometheus target showing UP, all dashboard panels populated, and the alert evaluation state. GitHub fork: `https://github.com/yashmishra23/SSED-ESE-Set-A`.
 
+Recorded command/API verification results are in `evidence/verification.txt`.
+
 ## Task: Deployment of Fullstack Applications in Kubernetes
 
 | Particular | Details |
