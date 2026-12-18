@@ -12,7 +12,7 @@
 | **Task** | Deployment and Monitoring of an Online Bookstore on Kubernetes |
 | **Forked GitHub Repository** | https://github.com/pranjal224153/SSED-ESE-Set-A |
 | **Upstream GitHub Repository** | https://github.com/atindeRR/SSED-ESE-Set-A |
-| **Pull Request Link (Create / View)** | https://github.com/atindeRR/SSED-ESE-Set-A/compare/main...pranjal224153:SSED-ESE-Set-A:main?expand=1 |
+| **Pull Request URL** | https://github.com/atindeRR/SSED-ESE-Set-A/pull/194 |
 | **Docker Hub — Backend Image** | https://hub.docker.com/r/aspranjal/bookstore-backend (`aspranjal/bookstore-backend:1.0.0`, `:latest`) |
 | **Docker Hub — Frontend Image** | https://hub.docker.com/r/aspranjal/bookstore-frontend (`aspranjal/bookstore-frontend:1.0.0`, `:latest`) |
 | **Frontend Application URL** | `http://localhost:8080` (`kubectl port-forward -n bookstore svc/frontend 8080:80`) / NodePort `30080` |
@@ -23,7 +23,7 @@
 
 ## 2. Pull Request Description (Copy-Paste for GitHub PR)
 
-- **PR Compare URL:** https://github.com/atindeRR/SSED-ESE-Set-A/compare/main...pranjal224153:SSED-ESE-Set-A:main?expand=1
+- **Submitted PR URL:** https://github.com/atindeRR/SSED-ESE-Set-A/pull/194
 - **PR Title:** `SSED Set A Submission — Pranjal Yagyasaini (202401100300175, CSE-AI Sec C)`
 - **PR Body:**
 
@@ -225,7 +225,7 @@ Prometheus (`prometheus/prometheus.yml`) scrapes `bookstore-backend` (`backend.b
 ## 5. Moodle Final Submission Checklist
 
 - [x] **Forked GitHub Repository URL:** https://github.com/pranjal224153/SSED-ESE-Set-A
-- [ ] **GitHub Pull Request URL:** Open https://github.com/atindeRR/SSED-ESE-Set-A/compare/main...pranjal224153:SSED-ESE-Set-A:main?expand=1 -> Click **Create pull request** -> Paste the resulting PR URL on Moodle
+- [x] **GitHub Pull Request URL:** https://github.com/atindeRR/SSED-ESE-Set-A/pull/194
 - [x] **Docker Hub Images:** `aspranjal/bookstore-backend:1.0.0`, `aspranjal/bookstore-frontend:1.0.0`
 - [x] **Kubernetes Manifests, Prometheus Config, Grafana Dashboard & Alert JSONs:** Committed in `k8s/`, `prometheus/`, `grafana/`
 - [x] **Screenshots & Verification Evidence:** Committed in `screenshots/` and `docs/`

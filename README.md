@@ -10,6 +10,7 @@
 | **Course / Exam** | SSED (AI316B) — ESE Set A |
 | **Forked GitHub Repository** | https://github.com/pranjal224153/SSED-ESE-Set-A |
 | **Upstream Repository** | https://github.com/atindeRR/SSED-ESE-Set-A |
+| **GitHub Pull Request** | https://github.com/atindeRR/SSED-ESE-Set-A/pull/194 |
 | **Backend Docker Image** | `aspranjal/bookstore-backend:1.0.0` (`latest`) — [Docker Hub](https://hub.docker.com/r/aspranjal/bookstore-backend) |
 | **Frontend Docker Image** | `aspranjal/bookstore-frontend:1.0.0` (`latest`) — [Docker Hub](https://hub.docker.com/r/aspranjal/bookstore-frontend) |
 | **Application URL (Port-Forward / NodePort)** | `http://localhost:8080` (via `kubectl port-forward -n bookstore svc/frontend 8080:80`) / NodePort `30080` |
