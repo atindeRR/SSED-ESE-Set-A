@@ -1,0 +1,4 @@
+﻿# kubectl get ingress -n bookstore
+
+NAME                CLASS   HOSTS   ADDRESS      PORTS   AGE
+bookstore-ingress   nginx   *       172.18.0.5   80      16m

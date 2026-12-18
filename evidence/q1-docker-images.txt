@@ -1,0 +1,9 @@
+﻿# Docker images built and pushed
+
+
+samveg30/bookstore-frontend:1.0
+samveg30/bookstore-frontend:latest
+samveg30/bookstore-backend:1.0
+samveg30/bookstore-backend:latest
+
+

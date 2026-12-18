@@ -1,0 +1,21 @@
+# Q1 B.4 — Ingress exposing the frontend.
+# Host-less rule => works for http://localhost with the ingress-nginx controller
+# on Docker Desktop (no /etc/hosts edit needed). The frontend's nginx then
+# proxies /api/* and /metrics to the backend Service internally.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: bookstore-ingress
+  namespace: bookstore
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port:
+                  number: 80

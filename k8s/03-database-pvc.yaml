@@ -1,0 +1,13 @@
+# Q1 B.7 — PVC for PostgreSQL data persistence.
+# Docker Desktop ships a default StorageClass, so this binds dynamically.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-pvc
+  namespace: bookstore
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi

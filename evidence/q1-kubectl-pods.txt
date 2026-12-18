@@ -1,0 +1,5 @@
+﻿# kubectl get pods -n bookstore
+
+NAME                        READY   STATUS    RESTARTS      AGE   IP           NODE                    NOMINATED NODE   READINESS GATES
+backend-6fd897468b-d62j9    1/1     Running   3 (20m ago)   22m   10.244.0.8   desktop-control-plane   <none>           <none>
+frontend-5d9d7c4545-ght49   1/1     Running   0             22m   10.244.0.9   desktop-control-plane   <none>           <none>

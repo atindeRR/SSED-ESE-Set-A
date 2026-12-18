@@ -1,0 +1,23 @@
+# Optional extra (not required by the question paper): HPA for the backend.
+# NOTE: requires metrics-server, which is not installed in the Docker Desktop
+# cluster by default — therefore this manifest is provided for completeness but
+# is not applied as part of the graded deployment.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: backend
+  namespace: bookstore
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: backend
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70

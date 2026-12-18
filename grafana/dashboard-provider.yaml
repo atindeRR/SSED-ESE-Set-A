@@ -1,0 +1,15 @@
+# Grafana provisioning — dashboard file provider.
+# Mounted at /etc/grafana/provisioning/dashboards/provider.yaml
+apiVersion: 1
+
+providers:
+  - name: bookstore-dashboards
+    orgId: 1
+    folder: Bookstore
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30
+    allowUiUpdates: true
+    options:
+      path: /var/lib/grafana/dashboards
+      foldersFromFilesStructure: false
