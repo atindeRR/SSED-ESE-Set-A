@@ -1,0 +1,19 @@
+# Routes all HTTP traffic to the frontend; the frontend's nginx proxies /api/* to the backend Service.
+# No ingressClassName: the cluster's default class is used (Traefik on k3d, nginx on Minikube
+# after `minikube addons enable ingress`). Set ingressClassName: nginx if your cluster has no default.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: bookstore-ingress
+  namespace: bookstore
+spec:
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port:
+                  name: http

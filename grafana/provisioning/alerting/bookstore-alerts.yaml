@@ -1,0 +1,59 @@
+# Grafana-managed alert rule (Q2 Part C).
+# Fires when the HTTP 5xx error rate is above 5% for 2 consecutive minutes (group evaluated every 1m).
+#
+# False-alert protection:
+#  * Query A only returns a value while real user traffic exceeds 0.05 req/s (~15 requests per 5 min);
+#    "and on() (...)" drops the result otherwise, so idle periods yield No Data, mapped to OK.
+#  * Prometheus scrapes (/metrics) and kubelet probes (/health) are excluded from the denominator,
+#    so they neither dilute the error ratio nor count as "traffic".
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: bookstore-availability
+    folder: Online Bookstore
+    interval: 1m
+    rules:
+      - uid: bookstore-high-5xx-rate
+        title: Bookstore High 5xx Error Rate
+        condition: C
+        for: 2m
+        noDataState: OK
+        execErrState: Error
+        labels:
+          severity: critical
+          service: bookstore-backend
+        annotations:
+          summary: Bookstore backend 5xx error rate is {{ printf "%.1f" $values.B.Value }}% (threshold 5%)
+          description: More than 5% of /api requests to the bookstore backend returned HTTP 5xx for 2 minutes.
+          __dashboardUid__: online-bookstore
+          __panelId__: "4"
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: |
+                (
+                  (sum(rate(http_requests_total{status_code=~"5.."}[5m])) or vector(0))
+                  /
+                  clamp_min(sum(rate(http_requests_total{route!~"/metrics|/health"}[5m])), 0.001)
+                ) * 100
+                and on()
+                (sum(rate(http_requests_total{route!~"/metrics|/health"}[5m])) > 0.05)
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: reduce
+              expression: A
+              reducer: last
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator: { type: gt, params: [5] }
