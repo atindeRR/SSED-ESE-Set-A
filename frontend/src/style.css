@@ -1,6 +1,29 @@
-*{box-sizing:border-box}body{margin:0;background:#f4f6fb;color:#182033;font:16px system-ui}
-main{max-width:1000px;margin:auto;padding:32px}header{padding:24px;border-radius:16px;background:#172554;color:white}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:24px}
-article{background:white;border:1px solid #e3e7ef;border-radius:12px;padding:20px}
-button{display:block;margin-top:18px;padding:10px 14px;border:0;border-radius:8px;background:#2563eb;color:white;cursor:pointer}
-footer{margin-top:30px;color:#667085}
+* { box-sizing: border-box; }
+body { margin: 0; background: #f4f6fb; color: #182033; font: 16px/1.5 system-ui, -apple-system, sans-serif; }
+main { max-width: 1040px; margin: auto; padding: 32px 24px; }
+header { padding: 24px 28px; border-radius: 16px; background: linear-gradient(135deg, #172554, #1e3a8a); color: white; }
+header h1 { margin: 0 0 6px; font-size: 1.85rem; }
+header p { margin: 0; opacity: 0.9; }
+.status-msg { margin-top: 16px; color: #475467; }
+.banner.success { margin-top: 18px; padding: 14px 18px; border-radius: 10px; background: #ecfdf3; border: 1px solid #abefc6; color: #067647; }
+.details-card { margin-top: 20px; padding: 22px; background: white; border: 1px solid #bfdbfe; border-radius: 14px; box-shadow: 0 4px 16px rgba(37, 99, 235, 0.08); }
+.details-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.details-header h2 { margin: 6px 0 4px; }
+.badge { display: inline-block; padding: 2px 10px; font-size: 12px; font-weight: 600; border-radius: 999px; background: #eff6ff; color: #1d4ed8; }
+.description { color: #344054; margin: 12px 0 16px; }
+.details-actions { display: flex; align-items: center; justify-content: space-between; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 16px; margin-top: 24px; }
+article { display: flex; flex-direction: column; justify-content: space-between; background: white; border: 1px solid #e3e7ef; border-radius: 12px; padding: 20px; }
+article h2 { margin: 0 0 6px; font-size: 1.15rem; }
+.author { margin: 0 0 12px; color: #475467; font-size: 0.95rem; }
+.price { font-size: 1.15rem; color: #0f172a; }
+.card-actions { display: flex; gap: 8px; margin-top: 16px; }
+button { padding: 9px 14px; border: 0; border-radius: 8px; background: #2563eb; color: white; font-weight: 500; cursor: pointer; }
+button:hover { background: #1d4ed8; }
+button.secondary { background: #eef2ff; color: #1e40af; }
+button.secondary:hover { background: #e0e7ff; }
+.orders-section { margin-top: 28px; padding: 18px 20px; background: white; border: 1px solid #e3e7ef; border-radius: 12px; }
+.orders-section h3 { margin: 0 0 12px; font-size: 1rem; }
+.orders-list { display: flex; flex-direction: column; gap: 8px; }
+.order-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: #f8fafc; border-radius: 8px; font-size: 0.9rem; }
+footer { margin-top: 32px; color: #667085; font-size: 0.9rem; }
