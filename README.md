@@ -1,5 +1,9 @@
 # Online Bookstore — Kubernetes Deployment & Monitoring (SSED ESE Set A)
 
+- **Student Name:** Deepak Kumar
+- **University Roll Number:** `2400291520092`
+- **Forked Repository:** https://github.com/kr-deepak17/SSED-ESE-Set-A
+
 Fullstack deployment and observability setup for the **Online Bookstore** application (`React + Vite` frontend, `Node.js + Express` backend, `PostgreSQL` database) on Kubernetes (`kind-ssed-lab`), monitored with **Prometheus**, **kube-state-metrics**, **cAdvisor**, and **Grafana**.
 
 ---
