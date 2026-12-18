@@ -1,0 +1,59 @@
+apiVersion: 1
+groups:
+    - orgId: 1
+      name: bookstore-alerts-30s
+      folder: Bookstore
+      interval: 30s
+      rules:
+        - uid: fg7m4vac23280c
+          title: Bookstore High HTTP 5xx Error Rate
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: bookstore-prom
+              model:
+                editorMode: code
+                expr: ((sum(rate(http_requests_total{status_code=~"5.."}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total[5m])), 0.001) * 100) * (sum(rate(http_requests_total[5m])) >= bool 0.1)
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 5
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: NoData
+          execErrState: Error
+          for: 2m
+          annotations:
+            description: The bookstore backend HTTP 5xx error rate has exceeded 5% for two consecutive minutes.
+            summary: Bookstore HTTP 5xx error rate exceeded 5%.
+          isPaused: false
+          notification_settings:
+            receiver: grafana-default-email
