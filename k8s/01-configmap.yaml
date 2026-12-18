@@ -4,7 +4,7 @@ metadata:
   name: bookstore-config
   namespace: bookstore
 data:
-  DB_HOST: postgres
+  DB_HOST: "postgres.bookstore.svc.cluster.local"
   DB_PORT: "5432"
-  DB_NAME: bookstore
+  POSTGRES_DB: "bookstore"
   PORT: "3000"
