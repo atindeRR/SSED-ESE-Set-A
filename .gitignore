@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+secrets/
+*.secret.yaml
+*.secret.yml
+**/*secret*.yaml
+**/*secret*.yml
+node_modules/
+dist/
+coverage/
+*.log

@@ -1,0 +1,17 @@
+# Optional alternative exposure; requires an Ingress controller. The default
+# installation uses the frontend NodePort in 06-frontend.yaml.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: bookstore
+  namespace: bookstore
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: bookstore.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service: { name: frontend, port: { number: 80 } }

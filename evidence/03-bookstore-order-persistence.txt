@@ -1,0 +1,4 @@
+Read-only PostgreSQL query: orders WHERE id = 1
+kubectl exec -n bookstore deploy/postgres -- psql -U bookstore_user -d bookstore -Atc "SELECT ... WHERE id = 1;"
+
+ORD-1|{1}|2026-12-18 06:03:33

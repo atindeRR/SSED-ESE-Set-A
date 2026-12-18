@@ -213,3 +213,9 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+## Implementation guide
+
+The implementation, deployment, monitoring, troubleshooting, verification, and evidence instructions are in [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md). The complete original examination paper and marking scheme above are preserved from the starter repository.

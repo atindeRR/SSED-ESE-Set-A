@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: grafana-dashboard, namespace: bookstore }
+data:
+  online-bookstore.json: |
+    {
+      "uid":"online-bookstore","title":"Online Bookstore Monitoring","schemaVersion":39,"version":1,"refresh":"15s","time":{"from":"now-1h","to":"now"},
+      "panels":[
+        {"id":1,"title":"HTTP request rate","type":"timeseries","gridPos":{"h":8,"w":12,"x":0,"y":0},"datasource":{"type":"prometheus","uid":"prometheus"},"targets":[{"expr":"sum(rate(http_requests_total{namespace=\"bookstore\"}[5m]))","legendFormat":"requests/sec","refId":"A"}],"fieldConfig":{"defaults":{"unit":"reqps"},"overrides":[]}},
+        {"id":2,"title":"HTTP requests by status code","type":"timeseries","gridPos":{"h":8,"w":12,"x":12,"y":0},"datasource":{"type":"prometheus","uid":"prometheus"},"targets":[{"expr":"sum by (status_code) (http_requests_total{namespace=\"bookstore\"})","legendFormat":"{{status_code}}","refId":"A"}]},
+        {"id":3,"title":"Backend CPU usage","type":"timeseries","gridPos":{"h":8,"w":12,"x":0,"y":8},"datasource":{"type":"prometheus","uid":"prometheus"},"targets":[{"expr":"sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"bookstore\",pod=~\"backend-.*\",container!=\"\",container!=\"POD\"}[5m]))","legendFormat":"{{pod}}","refId":"A"}],"fieldConfig":{"defaults":{"unit":"cores"},"overrides":[]}},
+        {"id":4,"title":"Backend Pod readiness","type":"stat","gridPos":{"h":8,"w":12,"x":12,"y":8},"datasource":{"type":"prometheus","uid":"prometheus"},"targets":[{"expr":"sum(kube_pod_status_ready{namespace=\"bookstore\",pod=~\"backend-.*\",condition=\"true\"})","legendFormat":"Ready backend pods","refId":"A"}],"options":{"reduceOptions":{"calcs":["lastNotNull"],"fields":"","values":false}}}
+      ]
+    }

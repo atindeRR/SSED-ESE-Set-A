@@ -26,6 +26,9 @@ async function initDb() {
     id SERIAL PRIMARY KEY, title TEXT NOT NULL, author TEXT NOT NULL,
     price NUMERIC(10,2) NOT NULL DEFAULT 0, created_at TIMESTAMPTZ DEFAULT NOW()
   )`);
+  await pool.query(`CREATE TABLE IF NOT EXISTS orders (
+    id BIGSERIAL PRIMARY KEY, book_ids INTEGER[] NOT NULL, created_at TIMESTAMPTZ DEFAULT NOW()
+  )`);
   const count = await pool.query('SELECT COUNT(*) FROM books');
   if (Number(count.rows[0].count) === 0) {
     await pool.query(`INSERT INTO books(title,author,price) VALUES
@@ -48,9 +51,16 @@ app.post('/api/books', async (req, res, next) => {
     res.status(201).json(result.rows[0]);
   } catch (e) { next(e); }
 });
-app.post('/api/orders', (req, res) => res.status(201).json({
-  message: 'Demo order accepted', bookIds: req.body.bookIds || [], orderId: `ORD-${Date.now()}`
-}));
+app.post('/api/orders', async (req, res, next) => {
+  try {
+    const bookIds = req.body.bookIds;
+    if (!Array.isArray(bookIds) || bookIds.length === 0 || bookIds.some(id => !Number.isInteger(Number(id)))) {
+      return res.status(400).json({ error: 'bookIds must be a non-empty array of integers' });
+    }
+    const result = await pool.query('INSERT INTO orders(book_ids) VALUES($1) RETURNING id, book_ids, created_at', [bookIds]);
+    res.status(201).json({ message: 'Demo order accepted', orderId: `ORD-${result.rows[0].id}`, ...result.rows[0] });
+  } catch (e) { next(e); }
+});
 app.get('/metrics', async (_req, res) => {
   res.set('Content-Type', client.register.contentType);
   res.end(await client.register.metrics());
