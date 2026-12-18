@@ -213,3 +213,208 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+# Implementation & Submission Documentation
+
+> **Note:** Kubernetes image downloads/cluster deployment have not yet been executed in this environment. Replace registry placeholders or load images locally into Minikube once your cluster is ready, then fill in the verification evidence and screenshots below.
+
+## 1. Repository Architecture
+
+- `backend/` — Node.js/Express REST API (`server.js`) with PostgreSQL (`pg`), `/health` database readiness/liveness probe, and Prometheus instrumentation (`/metrics` via `prom-client`).
+- `frontend/` — React + Vite UI served via Nginx (`nginx.conf`) in a multi-stage Docker build, proxying `/api/` and `/metrics` to `http://backend:3000`.
+- `k8s/` — Standard Kubernetes manifests for the `bookstore` Namespace:
+  - `00-namespace.yaml` — `bookstore` Namespace
+  - `01-configmap.yaml` — Non-sensitive configuration (`PORT`, `DB_HOST`, `DB_PORT`, `POSTGRES_DB`)
+  - `02-secret.yaml` — PostgreSQL credentials (`POSTGRES_USER`, `POSTGRES_PASSWORD`)
+  - `03-database-pvc.yaml` — 1Gi `ReadWriteOnce` PersistentVolumeClaim (`postgres-pvc`)
+  - `04-database.yaml` — PostgreSQL 16 Deployment (`Recreate` strategy, `PGDATA` subpath, probes) and `ClusterIP` Service (`postgres`)
+  - `05-backend.yaml` — Backend Deployment (ConfigMap/Secret env interpolation for `DATABASE_URL`, `/health` probes, resource requests/limits, Prometheus annotations) and `ClusterIP` Service (`backend`)
+  - `06-frontend.yaml` — Frontend Deployment (resource requests/limits, HTTP probes) and `NodePort` Service (`frontend` on port `30080`)
+  - `07-ingress.yaml` — Ingress (`bookstore.local` -> `frontend:80`)
+  - `08-hpa.yaml` — `HorizontalPodAutoscaler` (`backend-hpa`, CPU 70%, 1–4 replicas)
+  - `monitoring/prometheus.yaml` & `monitoring/grafana.yaml` — Optional Kubernetes deployment manifests for Prometheus (`NodePort 30090`) and Grafana (`NodePort 30300`)
+- `prometheus/` — `prometheus.yml` (Kubernetes scrape config targeting `backend.bookstore.svc.cluster.local:3000`) and `prometheus.docker.yml` (Docker Compose scrape config targeting `backend:3000`).
+- `grafana/` — `online-bookstore-dashboard.json` (**Online Bookstore Monitoring** dashboard export), datasource/dashboard provisioning files, and `provisioning/alerting/high-5xx-error-rate.yaml` (alert rule for HTTP 5xx > 5% for 2m).
+- `docker-compose.yml` — Local full-stack composition (`db`, `backend`, `frontend`, `prometheus`, `grafana`).
+
+---
+
+## 2. Q1 Setup & Deployment Steps
+
+### Part A — Build & Push Docker Images
+
+```bash
+# Build backend and frontend images
+docker build -t shriyans3000/bookstore-backend:1.0.0 ./backend
+docker build -t shriyans3000/bookstore-frontend:1.0.0 ./frontend
+
+# Optional: push to Docker Hub (requires docker login)
+docker push shriyans3000/bookstore-backend:1.0.0
+docker push shriyans3000/bookstore-frontend:1.0.0
+
+# Or load directly into Minikube without pulling from Docker Hub
+minikube image load shriyans3000/bookstore-backend:1.0.0
+minikube image load shriyans3000/bookstore-frontend:1.0.0
+```
+
+- **Docker Hub / Registry Images (configured in manifests):**
+  - Backend: `shriyans3000/bookstore-backend:1.0.0` (verify/push pending)
+  - Frontend: `shriyans3000/bookstore-frontend:1.0.0` (verify/push pending)
+
+### Local Verification with Docker Compose
+
+```bash
+docker compose up --build -d
+```
+
+- Frontend: `http://localhost:8080`
+- Backend API / Health / Metrics: `http://localhost:3000/api/books`, `http://localhost:3000/health`, `http://localhost:3000/metrics`
+- Prometheus: `http://localhost:9090`
+- Grafana: `http://localhost:3001` (default credentials: `admin` / `admin`)
+
+### Part B — Deploy to Kubernetes
+
+```bash
+kubectl apply -f k8s/00-namespace.yaml
+kubectl apply -f k8s/01-configmap.yaml
+kubectl apply -f k8s/02-secret.yaml
+kubectl apply -f k8s/03-database-pvc.yaml
+kubectl apply -f k8s/04-database.yaml
+kubectl apply -f k8s/05-backend.yaml
+kubectl apply -f k8s/06-frontend.yaml
+# Optional: Ingress requires an Ingress controller (e.g., `minikube addons enable ingress`);
+# NodePort (port 30080 on Service `frontend`) works without Ingress.
+kubectl apply -f k8s/07-ingress.yaml
+# HPA requires metrics-server (`minikube addons enable metrics-server`)
+kubectl apply -f k8s/08-hpa.yaml
+```
+
+Enable `metrics-server` in Minikube (required for `backend-hpa` in `08-hpa.yaml`):
+
+```bash
+minikube addons enable metrics-server
+kubectl get pods -n kube-system -l k8s-app=metrics-server
+```
+
+Verify Q1 resources:
+
+```bash
+kubectl get pods -n bookstore
+kubectl get svc -n bookstore
+kubectl get pvc -n bookstore
+kubectl get hpa -n bookstore
+kubectl top pods -n bookstore
+kubectl get ingress -n bookstore
+```
+
+Access the application:
+
+```bash
+# Option 1: Minikube NodePort service URL
+minikube service frontend -n bookstore --url
+
+# Option 2: Port-forward
+kubectl port-forward -n bookstore svc/frontend 8080:80
+
+# Option 3: Ingress (after `minikube addons enable ingress` and mapping `bookstore.local` to Minikube IP)
+curl -H "Host: bookstore.local" http://<MINIKUBE_IP>/api/books
+```
+
+Test listing books and placing a demo order:
+
+```bash
+curl http://localhost:8080/api/books
+curl -X POST http://localhost:8080/api/orders \
+  -H "Content-Type: application/json" \
+  -d '{"bookIds":[1]}'
+```
+
+---
+
+## 3. Q2 Monitoring, Dashboarding & Alerting Setup
+
+### Deploy Prometheus and Grafana on Kubernetes
+
+```bash
+kubectl create configmap grafana-dashboard-json \
+  --from-file=online-bookstore-dashboard.json=grafana/online-bookstore-dashboard.json \
+  -n bookstore --dry-run=client -o yaml | kubectl apply -f -
+
+kubectl create configmap grafana-alerting-rules \
+  --from-file=high-5xx-error-rate.yaml=grafana/provisioning/alerting/high-5xx-error-rate.yaml \
+  -n bookstore --dry-run=client -o yaml | kubectl apply -f -
+
+kubectl apply -f k8s/monitoring/prometheus.yaml
+kubectl apply -f k8s/monitoring/grafana.yaml
+```
+
+Access Prometheus (`30090`) and Grafana (`30300`):
+
+```bash
+kubectl port-forward -n bookstore svc/prometheus 9090:9090
+kubectl port-forward -n bookstore svc/grafana 3001:3000
+```
+
+### PromQL Queries & Interpretation
+
+1. **HTTP request rate (5m rolling average):**
+   ```promql
+   sum(rate(http_requests_total[5m]))
+   ```
+   Measures total requests per second across all routes and status codes in the backend.
+
+2. **HTTP requests grouped by status code:**
+   ```promql
+   sum by (status_code) (http_requests_total)
+   ```
+   Displays cumulative request counts broken down by HTTP status code (`200`, `201`, `400`, `500`, etc.) to identify success vs. client/server error trends.
+
+3. **CPU usage for containers in the `bookstore` namespace:**
+   ```promql
+   sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+   ```
+   Calculates total CPU cores consumed by application containers in the `bookstore` namespace (requires cAdvisor/kubelet metrics; `rate(process_cpu_seconds_total{job="bookstore-backend"}[5m])` is also included as a fallback in the dashboard).
+
+### Grafana Dashboard & Alert Rule
+
+- **Dashboard:** [grafana/online-bookstore-dashboard.json](grafana/online-bookstore-dashboard.json) (**Online Bookstore Monitoring**)
+  1. *HTTP Request Rate Over Time* (`sum(rate(http_requests_total[5m]))`)
+  2. *HTTP Requests Grouped by Status Code* (`sum by (status_code) (http_requests_total)`)
+  3. *Backend CPU Usage* (`container_cpu_usage_seconds_total` + `process_cpu_seconds_total` fallback)
+  4. *Backend Pod Availability & Readiness* (`kube_pod_status_ready` + `up{job="bookstore-backend"}` fallback)
+  5. *HTTP 5xx Error Rate (%)* (visualizes the 5% threshold)
+- **Alert Rule:** [grafana/provisioning/alerting/high-5xx-error-rate.yaml](grafana/provisioning/alerting/high-5xx-error-rate.yaml)
+  - **Rule Name:** `High HTTP 5xx Error Rate (> 5%)`
+  - **Evaluation Interval:** `1m`, **Pending Period (`for`):** `2m`
+  - **Expression:**
+    - `A`: `((sum(rate(http_requests_total{status_code=~"5.."}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100`
+    - `B`: `sum(rate(http_requests_total[5m])) or vector(0)`
+    - `C` (condition): `$A > 5 && $B >= 0.01`
+  - **False-Alert Prevention:** Combining `clamp_min(..., 0.001)` with the minimum-traffic guard `$B >= 0.01` (at least 3 requests over a 5m window) and `noDataState: OK` ensures that zero-traffic periods or a single isolated error do not cause division-by-zero or false-positive alerts.
+
+### Controlled Alert Verification Procedure
+
+Once deployed, generate a brief mix of normal requests and invalid requests that trigger `500` responses (e.g., non-numeric `price` on `POST /api/books`):
+
+```bash
+# Generate baseline 200 traffic + controlled 500 error traffic (> 5% error ratio)
+for i in {1..10}; do curl -s http://localhost:8080/api/books >/dev/null; done
+for i in {1..5}; do
+  curl -s -X POST http://localhost:8080/api/books \
+    -H "Content-Type: application/json" \
+    -d '{"title":"Alert Test","author":"Test","price":"invalid-number"}' >/dev/null
+done
+```
+
+---
+
+## 4. Submission Checklist (To Complete After Cluster Deployment)
+
+- **Student Name:** _[Enter Name]_
+- **University Roll Number:** _[Enter Roll Number]_
+- **Forked GitHub Repository:** `https://github.com/Shriyans3000/SSED-ESE-Set-A`
+- **Pull Request URL:** _[Pending — create after pushing]_
+- **Application URL:** _[Pending live Minikube/Ingress verification]_
+- **Screenshots / Evidence:** _[Pending — capture `kubectl get pods/svc/pvc`, bookstore UI, `/metrics`, Prometheus Targets `UP`, PromQL outputs, Grafana panels, and Alert rule Firing/Pending state]_
