@@ -135,10 +135,12 @@ Use the Prometheus targets page, query page, Grafana dashboard and alert rules p
 - [Kubernetes manifests](evidence/26-github-kubernetes-manifests.jpg)
 - [Prometheus configuration](evidence/27-github-prometheus-config.jpg)
 - [Grafana configuration files](evidence/28-github-grafana-files.jpg)
+- [Local extracted project folder](evidence/29-local-project-folder.jpg)
 
 ## Question paper
 
 The original assignment requirements are preserved in QUESTION-PAPER.md.
+
 
 
 
