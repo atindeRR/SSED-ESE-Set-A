@@ -1,0 +1,55 @@
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: bookstore-http
+    folder: Online Bookstore
+    interval: 15s
+    rules:
+      - uid: bookstore-http-error-rate
+        title: Bookstore HTTP 5xx above 5 percent
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: {from: 120, to: 0}
+            datasourceUid: bookstore-prometheus
+            model:
+              datasource: {type: prometheus, uid: bookstore-prometheus}
+              editorMode: code
+              instant: true
+              range: false
+              refId: A
+              expr: >-
+                (
+                  100 * sum(rate(http_requests_total{job="bookstore-backend",route=~"/api/.*",status_code=~"5.."}[1m]))
+                  / clamp_min(sum(rate(http_requests_total{job="bookstore-backend",route=~"/api/.*"}[1m])), 0.001)
+                  and sum(increase(http_requests_total{job="bookstore-backend",route=~"/api/.*"}[1m])) >= 10
+                ) or vector(0)
+          - refId: B
+            relativeTimeRange: {from: 0, to: 0}
+            datasourceUid: __expr__
+            model:
+              datasource: {type: __expr__, uid: __expr__}
+              type: reduce
+              expression: A
+              reducer: last
+              refId: B
+          - refId: C
+            relativeTimeRange: {from: 0, to: 0}
+            datasourceUid: __expr__
+            model:
+              datasource: {type: __expr__, uid: __expr__}
+              type: threshold
+              expression: B
+              refId: C
+              conditions:
+                - evaluator: {type: gt, params: [5]}
+                  query: {params: [C]}
+                  reducer: {type: last, params: []}
+                  operator: {type: and}
+        noDataState: OK
+        execErrState: Error
+        for: 2m
+        annotations:
+          summary: HTTP 5xx exceeds 5% in the Bookstore API for two minutes
+          description: Evaluation every 15s; suppressed unless at least 10 API requests are observed in the last minute.
+        labels: {severity: warning}

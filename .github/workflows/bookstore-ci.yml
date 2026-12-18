@@ -1,0 +1,84 @@
+name: Set A Bookstore CI/CD
+
+on:
+  push:
+    branches: [set-a-implementation]
+    paths-ignore: ['submission/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME || 'surajkumar1111' }}
+  IMAGE_TAG: set-a-${{ github.sha }}
+  FRONTEND_PORT: "18080"
+
+jobs:
+  build-publish-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PUBLISH_TO_DOCKER_HUB: ${{ secrets.DOCKERHUB_TOKEN != '' }}
+    steps:
+      - name: Check out implementation
+        uses: actions/checkout@v4
+      - name: Authenticate to Docker Hub
+        if: env.PUBLISH_TO_DOCKER_HUB == 'true'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ env.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Build and publish backend image
+        run: |
+          docker build --provenance=false -t "$DOCKERHUB_USERNAME/bookstore-backend:$IMAGE_TAG" backend
+          if [ "$PUBLISH_TO_DOCKER_HUB" = true ]; then
+            docker push "$DOCKERHUB_USERNAME/bookstore-backend:$IMAGE_TAG"
+          fi
+      - name: Build and publish frontend image
+        run: |
+          docker build --provenance=false -t "$DOCKERHUB_USERNAME/bookstore-frontend:$IMAGE_TAG" frontend
+          if [ "$PUBLISH_TO_DOCKER_HUB" = true ]; then
+            docker push "$DOCKERHUB_USERNAME/bookstore-frontend:$IMAGE_TAG"
+          fi
+      - name: Prepare isolated deployment settings
+        run: |
+          password="$(openssl rand -hex 24)"
+          echo "::add-mask::$password"
+          echo "POSTGRES_PASSWORD=$password" >> "$GITHUB_ENV"
+          echo "DATABASE_URL=postgresql://bookstore:$password@db:5432/bookstore" >> "$GITHUB_ENV"
+      - name: Pull versioned images using Docker Compose
+        run: |
+          if [ "$PUBLISH_TO_DOCKER_HUB" = true ]; then
+            docker compose pull
+          else
+            docker compose pull db
+          fi
+      - name: Deploy and wait for the application
+        run: |
+          docker compose up -d --wait --wait-timeout 90 --pull never
+          docker compose ps
+      - name: Verify backend health
+        run: |
+          curl --fail --show-error http://127.0.0.1:18080/health | tee backend-health.json
+          jq -e '.status == "ok" and .database == "ok"' backend-health.json
+      - name: Verify frontend, catalogue and demo order
+        run: bash scripts/smoke-test.sh http://127.0.0.1:18080
+      - name: Record successful CI/CD status
+        run: |
+          {
+            if [ "$PUBLISH_TO_DOCKER_HUB" = true ]; then
+              echo '## Online Bookstore CI/CD verified'
+              echo 'Docker Hub authentication, both image pushes and Compose image pulls passed.'
+              echo "- Backend: https://hub.docker.com/r/$DOCKERHUB_USERNAME/bookstore-backend/tags?name=$IMAGE_TAG"
+              echo "- Frontend: https://hub.docker.com/r/$DOCKERHUB_USERNAME/bookstore-frontend/tags?name=$IMAGE_TAG"
+            else
+              echo '## Online Bookstore CI validation passed'
+              echo 'Publishing and the application image pulls were skipped. Add DOCKERHUB_TOKEN for the full CI/CD run.'
+            fi
+            echo 'Compose deployment, backend health, frontend, catalogue and demo order all passed.'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Clean up runner resources
+        if: always()
+        run: |
+          if [ -n "${POSTGRES_PASSWORD:-}" ]; then docker compose down --volumes; fi

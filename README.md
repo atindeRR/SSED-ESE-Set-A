@@ -1,5 +1,61 @@
 # SET A — ESE Question Paper SSED (AI316B)
 
+## Implementation and verification
+
+This branch adds Docker images, Compose verification, a Kind-compatible Kubernetes deployment, Prometheus scraping and Grafana monitoring for the same Campus Bookstore. Use the public image tags below for the local deployment. GitHub Actions publishes a separate immutable commit tag for each CI run.
+
+| Item | Location |
+|---|---|
+| Frontend image | [Docker Hub](https://hub.docker.com/r/surajkumar1111/bookstore-frontend/tags?name=set-a) |
+| Backend image | [Docker Hub](https://hub.docker.com/r/surajkumar1111/bookstore-backend/tags?name=set-a) |
+| Kubernetes app | http://127.0.0.1:18081 |
+| Compose app | http://127.0.0.1:18080 |
+| Prometheus | http://127.0.0.1:19090 |
+| Grafana dashboard | http://127.0.0.1:13000/d/bookstore-monitoring/online-bookstore-monitoring |
+
+### Deploy and test
+
+Run these commands at the repository root in Bash. The database password is generated for this deployment. Keep it out of Git.
+
+```bash
+kind create cluster --name bookstore-set-a
+kubectl apply -f k8s/00-namespace.yaml
+DB_PASSWORD=$(openssl rand -hex 24)
+kubectl -n bookstore create secret generic bookstore-db \
+  --from-literal=POSTGRES_USER=bookstore --from-literal=POSTGRES_PASSWORD="$DB_PASSWORD"
+kubectl apply -k k8s
+kubectl -n bookstore rollout status deployment/bookstore-db --timeout=180s
+kubectl -n bookstore rollout status deployment/bookstore-backend --timeout=180s
+kubectl -n bookstore rollout status deployment/bookstore-frontend --timeout=180s
+kubectl -n bookstore get deployment,pod,svc,pvc
+kubectl -n bookstore port-forward svc/frontend 18081:80
+```
+
+In a new terminal, run `curl -fsS http://127.0.0.1:18081/health` and `bash scripts/smoke-test.sh http://127.0.0.1:18081`. Open the URL and place a demo order to see its reference. Kubernetes stores PostgreSQL data in the `bookstore-data` PVC. The `/health` response includes a database connectivity check.
+
+### Monitoring
+
+Run `bash scripts/deploy-monitoring.sh`. After the Deployments become ready, start the following forwards in separate terminals:
+
+```bash
+kubectl -n bookstore port-forward svc/prometheus 19090:9090
+kubectl -n bookstore port-forward svc/grafana 13000:3000
+```
+
+Prometheus scrapes the backend Service, kube-state-metrics and kubelet cAdvisor. In Grafana, open **Online Bookstore Monitoring**. The JSON export is in `monitoring/bookstore-dashboard.json`.
+
+| PromQL | Interpretation |
+|---|---|
+| `sum(rate(http_requests_total[5m]))` | Total requests per second, averaged over five minutes. |
+| `sum by (status_code) (http_requests_total)` | Cumulative HTTP requests grouped by response status. |
+| `sum(rate(container_cpu_usage_seconds_total{namespace="bookstore",container!="",container!="POD"}[5m]))` | CPU usage in cores for Bookstore namespace containers. |
+
+The Grafana rule evaluates every 15 seconds and fires after a 5xx share above 5% holds for two minutes. It requires at least ten API requests in a one-minute window. For a controlled test, enable the demo endpoint with `kubectl -n bookstore set env deployment/bookstore-backend ENABLE_DEMO_ERRORS=true`, wait for rollout, and send repeated requests to `/api/demo-error` alongside regular `/api/books` traffic. The endpoint returns 503 only while the environment variable is set. Remove it after the demonstration with `kubectl -n bookstore set env deployment/bookstore-backend ENABLE_DEMO_ERRORS-`.
+
+### GitHub Actions
+
+On the personal fork, add a read/write Docker Hub token as the `DOCKERHUB_TOKEN` repository secret. `DOCKERHUB_USERNAME` is an optional repository variable. Push the implementation branch or manually dispatch **Set A Bookstore CI/CD**. It authenticates, builds and pushes both images, pulls and deploys them through Compose, and verifies health, frontend, catalogue and a demo order.
+
 ## Task: Deployment of Fullstack Applications in Kubernetes
 
 | Particular | Details |
