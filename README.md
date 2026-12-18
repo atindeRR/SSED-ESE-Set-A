@@ -213,3 +213,137 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+# Solution & Deployment Documentation
+
+## 1. Container Images (Docker Hub)
+
+- **Backend Image:** `kumararyan99pk/bookstore-backend:1.0` (`kumararyan99pk/bookstore-backend:latest`)  
+  - Registry URL: https://hub.docker.com/r/kumararyan99pk/bookstore-backend
+  - Dockerfile: [`backend/Dockerfile`](backend/Dockerfile) (`node:20-alpine`, non-root `node` user, connects to PostgreSQL via `DATABASE_URL` or `DB_HOST`/`DB_PORT`/`DB_NAME`/`POSTGRES_USER`/`POSTGRES_PASSWORD` environment variables)
+- **Frontend Image:** `kumararyan99pk/bookstore-frontend:1.0` (`kumararyan99pk/bookstore-frontend:latest`)  
+  - Registry URL: https://hub.docker.com/r/kumararyan99pk/bookstore-frontend
+  - Dockerfile: [`frontend/Dockerfile`](frontend/Dockerfile) (multi-stage build: `node:20-alpine` Vite builder -> `nginx:1.27-alpine` serving static bundle and reverse-proxying `/api/`, `/health`, and `/metrics` to `http://backend:3000`)
+
+### Build & Push Commands
+```bash
+docker build -t kumararyan99pk/bookstore-backend:1.0 -t kumararyan99pk/bookstore-backend:latest ./backend
+docker build -t kumararyan99pk/bookstore-frontend:1.0 -t kumararyan99pk/bookstore-frontend:latest ./frontend
+
+docker push kumararyan99pk/bookstore-backend:1.0
+docker push kumararyan99pk/bookstore-backend:latest
+docker push kumararyan99pk/bookstore-frontend:1.0
+docker push kumararyan99pk/bookstore-frontend:latest
+```
+
+---
+
+## 2. Kubernetes Deployment (Q1)
+
+### Manifests Overview (`k8s/`)
+| File | Resource(s) | Purpose |
+|---|---|---|
+| [`k8s/00-namespace.yaml`](k8s/00-namespace.yaml) | `Namespace/bookstore` | Dedicated namespace for the Online Bookstore |
+| [`k8s/01-configmap.yaml`](k8s/01-configmap.yaml) | `ConfigMap/bookstore-config` | `DB_HOST` (`postgres.bookstore.svc.cluster.local`), `DB_PORT` (`5432`), `POSTGRES_DB` (`bookstore`), `PORT` (`3000`) |
+| [`k8s/02-secret.yaml`](k8s/02-secret.yaml) | `Secret/bookstore-secret` | PostgreSQL credentials (`POSTGRES_USER`, `POSTGRES_PASSWORD`) |
+| [`k8s/03-database-pvc.yaml`](k8s/03-database-pvc.yaml) | `PersistentVolumeClaim/postgres-pvc` | `1Gi` `ReadWriteOnce` persistent storage for PostgreSQL |
+| [`k8s/04-database.yaml`](k8s/04-database.yaml) | `Deployment/postgres`, `Service/postgres` | PostgreSQL 16 (`ClusterIP` on port `5432`) with PVC mount & `pg_isready` probes |
+| [`k8s/05-backend.yaml`](k8s/05-backend.yaml) | `Deployment/backend`, `Service/backend` | Node.js API (`ClusterIP` on port `3000`), `/health` liveness & readiness probes, CPU/memory requests & limits, Prometheus scrape annotations |
+| [`k8s/06-frontend.yaml`](k8s/06-frontend.yaml) | `Deployment/frontend`, `Service/frontend` | React/Nginx frontend (`NodePort` `30081`), CPU/memory requests & limits |
+| [`k8s/07-ingress.yaml`](k8s/07-ingress.yaml) | `Ingress/bookstore-ingress` | Standard `nginx` Ingress routing `/` -> `frontend:80`, `/api` & `/health` & `/metrics` -> `backend:3000` |
+| [`k8s/08-hpa.yaml`](k8s/08-hpa.yaml) | `HorizontalPodAutoscaler/backend-hpa` | Autoscaling `backend` from 1 to 3 replicas at 70% CPU |
+
+### Deploy & Verify Q1
+```bash
+kubectl apply -f k8s/00-namespace.yaml -f k8s/01-configmap.yaml -f k8s/02-secret.yaml \
+  -f k8s/03-database-pvc.yaml -f k8s/04-database.yaml -f k8s/05-backend.yaml \
+  -f k8s/06-frontend.yaml -f k8s/08-hpa.yaml
+
+# Verify pods, services, and PVC
+kubectl get pods -n bookstore
+kubectl get svc -n bookstore
+kubectl get pvc -n bookstore
+
+# Expose frontend locally (or access Minikube NodePort 30081)
+kubectl port-forward -n bookstore svc/frontend 8081:80
+```
+
+- **Frontend URL:** `http://localhost:8081` (or `http://<minikube-ip>:30081`)
+- **API Verification:**
+  ```bash
+  curl http://localhost:8081/api/books
+  curl -X POST http://localhost:8081/api/orders -H "Content-Type: application/json" -d '{"bookIds":[1]}'
+  curl http://localhost:8081/health
+  curl http://localhost:8081/metrics
+  ```
+
+---
+
+## 3. Monitoring, Dashboarding & Alerting (Q2)
+
+### Monitoring Stack Manifests (`k8s/monitoring/` & `prometheus/prometheus.yml`)
+- [`prometheus/prometheus.yml`](prometheus/prometheus.yml): Scrape configuration for `prometheus`, `bookstore-backend` (`backend.bookstore.svc.cluster.local:3000/metrics`), `kube-state-metrics` (`kube-state-metrics.monitoring.svc.cluster.local:8080`), and `kubernetes-cadvisor` (kubelet cAdvisor metrics).
+- [`k8s/monitoring/00-monitoring-namespace.yaml`](k8s/monitoring/00-monitoring-namespace.yaml): `Namespace/monitoring`
+- [`k8s/monitoring/01-prometheus.yaml`](k8s/monitoring/01-prometheus.yaml): Prometheus `v2.54.1` with RBAC `ClusterRole` & `NodePort` `30090`
+- [`k8s/monitoring/02-kube-state-metrics.yaml`](k8s/monitoring/02-kube-state-metrics.yaml): `kube-state-metrics` `v2.13.0` with RBAC
+- [`k8s/monitoring/03-grafana.yaml`](k8s/monitoring/03-grafana.yaml): Grafana `11.2.2` with provisioned Prometheus datasource (`NodePort` `30300`, default login `admin`/`admin`)
+
+### Deploy & Access Monitoring
+```bash
+kubectl apply -f k8s/monitoring/
+kubectl get pods -n monitoring
+
+kubectl port-forward -n monitoring svc/prometheus 9091:9090
+kubectl port-forward -n monitoring svc/grafana 3001:3000
+```
+- **Prometheus UI:** `http://localhost:9091` (Targets page: `http://localhost:9091/targets`)
+- **Grafana UI:** `http://localhost:3001` (Username: `admin`, Password: `admin`)
+
+### PromQL Queries & Explanations
+1. **HTTP Request Rate:**
+   ```promql
+   sum(rate(http_requests_total[5m]))
+   ```
+   Computes the aggregate per-second rate of HTTP requests across all routes and status codes over a 5-minute rolling window.
+
+2. **HTTP Requests Grouped by Status Code:**
+   ```promql
+   sum by (status_code) (http_requests_total)
+   ```
+   Aggregates total HTTP request counts grouped by HTTP response `status_code` (`200`, `201`, `500`, etc.) to monitor normal vs. error traffic.
+
+3. **CPU Usage for Containers in `bookstore` Namespace:**
+   ```promql
+   sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+   ```
+   Measures total CPU cores consumed by all workload containers in the `bookstore` namespace (filtering out empty container labels and `POD` pause containers) using cAdvisor metrics.
+
+### Grafana Dashboard (`grafana/online-bookstore-dashboard.json`)
+Dashboard Name: **Online Bookstore Monitoring**
+1. **HTTP Request Rate Over Time** (`timeseries`) — `sum(rate(http_requests_total[5m]))`
+2. **HTTP Requests Grouped by Status Code** (`timeseries`) — `sum by (status_code) (http_requests_total)`
+3. **Backend CPU Usage** (`timeseries`) — cAdvisor `container_cpu_usage_seconds_total{namespace="bookstore", container="backend"}` and Node.js `process_cpu_seconds_total`
+4. **Backend Pod Readiness** (`stat`) — `sum(kube_pod_status_ready{namespace="bookstore", pod=~"backend-.*", condition="true"})`
+5. **HTTP 5xx Error Rate (%)** (`timeseries`) — 5xx error percentage with 5% threshold line
+
+### Alert Rule Configuration (`grafana/alert-rule.json`)
+- **Rule Name:** `High HTTP 5xx Error Rate (>5%)`
+- **Folder / Group:** `Bookstore Alerts` / `bookstore-http-alerts`
+- **Evaluation Interval:** `30s` | **Pending Period (`for`):** `2m`
+- **Condition PromQL:**
+  ```promql
+  ((sum(rate(http_requests_total{status_code=~"5.."}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100 and (sum(rate(http_requests_total[5m])) > 0.01)
+  ```
+- **False-Alert Prevention:**
+  - `and (sum(rate(http_requests_total[5m])) > 0.01)` requires a minimum traffic rate (`> 0.01 req/s`) before evaluating the error percentage.
+  - `noDataState: OK` keeps the rule in `Normal` state during idle/zero-traffic periods.
+  - `or vector(0)` ensures that when traffic is active with zero 5xx responses, the expression evaluates cleanly to `0%` instead of `NoData`.
+- **Controlled Test Procedure:**
+  Generate normal requests and simulated HTTP 500 errors via `/api/error-test`:
+  ```bash
+  for i in $(seq 1 25); do curl -s http://localhost:8081/api/error-test > /dev/null; done
+  ```
+  The 5xx error ratio exceeds 5%, transitioning the alert from `Normal` -> `Pending` -> `Firing` after 2 consecutive minutes.
+
