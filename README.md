@@ -213,3 +213,151 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+
+---
+
+# Implementation & Verification Documentation
+
+## 1. Project Overview & Architecture
+
+The Online Bookstore is a three-tier containerized web application deployed on Kubernetes (Minikube with Docker driver):
+
+```
+Browser (http://localhost:30081)
+   │
+   ▼  NodePort 30081 (port-forwarded to localhost:30081)
+Frontend Pod (Nginx + React 18 / Vite static bundle)
+   ├── /          ──► /usr/share/nginx/html/index.html
+   ├── /api/*     ──► http://backend:3000/api/* (ClusterIP Service)
+   └── /metrics   ──► http://backend:3000/metrics (ClusterIP Service)
+                        │
+                        ▼  Kubernetes Service DNS (db.bookstore.svc.cluster.local:5432)
+                   PostgreSQL Pod (postgres:16-alpine + 1Gi PVC)
+
+Monitoring Namespace:
+   Prometheus (prom/prometheus:v2.55.1)
+     ├── Scrapes backend.bookstore.svc.cluster.local:3000/metrics
+     ├── Scrapes kube-state-metrics.monitoring.svc.cluster.local:8080/metrics
+     └── Scrapes /api/v1/nodes/<node>/proxy/metrics/cadvisor
+   Grafana (grafana/grafana:11.3.0) ──► Queries Prometheus & evaluates 5xx alert rule
+```
+
+### Application Improvements Made
+- **`frontend/src/main.jsx`:** Updated API calls to use relative `/api/books` and `/api/orders` paths by default (`API_BASE = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')`) so browser requests route through Nginx's `/api/` reverse proxy instead of `http://localhost:3000`.
+- **`backend/src/server.js`:** Added `initDbWithRetry()` (15 retries, 3,000 ms delay) before `app.listen()` so the backend gracefully waits for PostgreSQL readiness during Kubernetes startup.
+
+---
+
+## 2. Docker Images & Build Instructions
+
+| Component | Image | Base / Strategy |
+|---|---|---|
+| Backend | `aastha685/bookstore-backend:1.0` | `node:22-alpine`, production dependencies only, non-root `USER node`, port `3000` |
+| Frontend | `aastha685/bookstore-frontend:1.0` | Multi-stage: `node:22-alpine` (`npm run build`) → `nginx:alpine` with `nginx.conf`, port `80` |
+
+```bash
+docker build -t aastha685/bookstore-backend:1.0 ./backend
+docker build -t aastha685/bookstore-frontend:1.0 ./frontend
+docker push aastha685/bookstore-backend:1.0
+docker push aastha685/bookstore-frontend:1.0
+```
+
+---
+
+## 3. Kubernetes Deployment (`bookstore` Namespace)
+
+### Manifests
+- `k8s/00-namespace.yaml` — `bookstore` Namespace
+- `k8s/01-configmap.yaml` — `bookstore-config` (`PORT=3000`, `POSTGRES_HOST=db`, `POSTGRES_PORT=5432`, `POSTGRES_DB=bookstore`)
+- `k8s/02-secret.yaml` — `bookstore-secret` (`POSTGRES_USER`, `POSTGRES_PASSWORD`, `DATABASE_URL` using `db.bookstore.svc.cluster.local:5432`)
+- `k8s/03-database-pvc.yaml` — `postgres-pvc` (`1Gi`, `ReadWriteOnce`)
+- `k8s/04-database.yaml` — PostgreSQL `Deployment` (`postgres:16-alpine`, `PGDATA=/var/lib/postgresql/data/pgdata`, `pg_isready` readinessProbe) + `db` `ClusterIP` Service (`5432`)
+- `k8s/05-backend.yaml` — Backend `Deployment` (CPU `100m/500m`, Memory `128Mi/256Mi`, `livenessProbe` & `readinessProbe` on `/health:3000`) + `backend` `ClusterIP` Service (`3000`)
+- `k8s/06-frontend.yaml` — Frontend `Deployment` (CPU `50m/250m`, Memory `64Mi/128Mi`) + `frontend` `NodePort` Service (`80:30081/TCP`)
+
+> **Note on NodePort `30081`:** Port `30080` was already allocated in the cluster by an unrelated pre-existing service (`default/ssed-frontend-svc`), so `bookstore/frontend` uses documented NodePort **`30081`**.
+
+### Deploy & Verify
+```bash
+kubectl apply -f k8s/00-namespace.yaml -f k8s/01-configmap.yaml -f k8s/02-secret.yaml \
+  -f k8s/03-database-pvc.yaml -f k8s/04-database.yaml -f k8s/05-backend.yaml -f k8s/06-frontend.yaml
+kubectl get pods,deployments,svc,pvc -n bookstore
+```
+
+### Browser Access (WSL2 + Docker Desktop)
+```bash
+kubectl port-forward --address 0.0.0.0 -n bookstore svc/frontend 30081:80
+```
+- **Frontend URL:** `http://localhost:30081`
+- **Book Catalogue:** `GET http://localhost:30081/api/books`
+- **Demo Order:** `POST http://localhost:30081/api/orders` with `{"bookIds":[1]}`
+
+---
+
+## 4. Monitoring, Dashboarding & Alerting (`monitoring` Namespace)
+
+### Deploy Monitoring Stack
+```bash
+kubectl create namespace monitoring --dry-run=client -o yaml | kubectl apply -f -
+kubectl create configmap prometheus-config --from-file=prometheus.yml=prometheus/prometheus.yml -n monitoring --dry-run=client -o yaml | kubectl apply -f -
+kubectl apply -f k8s/monitoring/01-prometheus.yaml -f k8s/monitoring/02-kube-state-metrics.yaml -f k8s/monitoring/03-grafana.yaml
+```
+
+### Browser URLs
+```bash
+kubectl port-forward --address 0.0.0.0 -n monitoring svc/prometheus 9090:9090
+kubectl port-forward --address 0.0.0.0 -n monitoring svc/grafana 3000:3000
+```
+- **Prometheus:** `http://localhost:9090` (Targets: `bookstore-backend`, `kube-state-metrics`, `kubernetes-cadvisor`, `prometheus` all `UP`)
+- **Grafana:** `http://localhost:3000/d/online-bookstore-monitoring/online-bookstore-monitoring`
+
+### Required PromQL Queries & Interpretation
+1. **HTTP Request Rate:**
+   `sum(rate(http_requests_total[5m]))` — Measures total per-second HTTP request throughput across all routes and status codes over a 5-minute window (observed: `0.1527`–`0.508` req/s).
+2. **HTTP Requests by Status Code:**
+   `sum by (status_code) (http_requests_total)` — Aggregates cumulative requests grouped by HTTP response status (`200`, `201`, `304`, and `500` during controlled alert testing).
+3. **Container CPU Usage (`bookstore` namespace):**
+   `sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))` — Measures total CPU core usage of application containers in `bookstore` using kubelet cAdvisor metrics (observed: `0.0072`–`0.0126` cores).
+
+### Grafana Dashboard (`Online Bookstore Monitoring`)
+Exported JSON: `evidence/grafana/online-bookstore-monitoring.json`
+1. **HTTP Request Rate Over Time** (`timeseries`)
+2. **HTTP Requests by Status Code** (`bargauge`)
+3. **Bookstore Namespace CPU Usage** (`timeseries`)
+4. **Backend Pod Readiness (kube-state-metrics)** (`stat`): `sum(kube_pod_status_ready{namespace="bookstore", pod=~"backend-.*", condition="true"})`
+
+### Alert Rule (`High HTTP 5xx Error Rate (>5% for 2m)`)
+Provisioning export: `evidence/alerting/bookstore-5xx-alert-rule.yaml`
+- **Condition:**
+  ```promql
+  (sum(rate(http_requests_total{status_code=~"5.."}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100
+  and
+  (sum(rate(http_requests_total[5m])) > 0.05)
+  ```
+- **Evaluation Interval:** `30s` | **Pending Duration (`for`):** `2m` | **No-Data State:** `OK`
+- **Minimum-Traffic Protection:** Requiring `sum(rate(http_requests_total[5m])) > 0.05` prevents false positives when traffic is zero or near-zero.
+- **Controlled Test:** Scaled `postgres` to `0` temporarily to trigger genuine HTTP `500` errors on `/api/books`; alert transitioned `inactive` → `pending` → `firing` (`Alerting`), then `postgres` was restored to `1` replica and verified `200 OK`.
+
+---
+
+## 5. Evidence Index
+
+- **Docker:** `evidence/docker/01-docker-images.png`
+- **Kubernetes:**
+  - `evidence/kubernetes/01-minikube-status.png`
+  - `evidence/kubernetes/02-pods-deployments.png`
+  - `evidence/kubernetes/03-services-nodeport.png`
+  - `evidence/kubernetes/04-postgres-pvc.png`
+  - `evidence/kubernetes/05-backend-health.png`
+  - `evidence/kubernetes/06-demo-order.png`
+- **Prometheus:**
+  - `evidence/prometheus/01-monitoring-pods-services.png`
+  - `evidence/prometheus/02-prometheus-targets-up.png`
+  - `evidence/prometheus/03-promql-queries.png`
+- **Grafana:**
+  - `evidence/grafana/01-grafana-dashboard-panels.png`
+  - `evidence/grafana/online-bookstore-monitoring.json`
+- **Alerting:**
+  - `evidence/alerting/01-alert-rule-config-and-firing.png`
+  - `evidence/alerting/bookstore-5xx-alert-rule.yaml`

@@ -59,5 +59,21 @@ app.use((err, _req, res, _next) => {
   console.error(err); res.status(500).json({ error: 'Internal server error' });
 });
 
-initDb().then(() => app.listen(port, '0.0.0.0', () => console.log(`Bookstore API on ${port}`)))
+async function initDbWithRetry(
+  maxRetries = Number(process.env.DB_INIT_MAX_RETRIES || 15),
+  delayMs = Number(process.env.DB_INIT_RETRY_DELAY_MS || 3000)
+) {
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    try {
+      await initDb();
+      return;
+    } catch (err) {
+      console.error(`Database initialization attempt ${attempt}/${maxRetries} failed:`, err.message);
+      if (attempt === maxRetries) throw err;
+      await new Promise(resolve => setTimeout(resolve, delayMs));
+    }
+  }
+}
+
+initDbWithRetry().then(() => app.listen(port, '0.0.0.0', () => console.log(`Bookstore API on ${port}`)))
   .catch(err => { console.error('Database initialization failed', err); process.exit(1); });
