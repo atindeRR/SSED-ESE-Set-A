@@ -20,7 +20,7 @@ Legend: `[ ]` not done · `[x]` done and verified with real output in `evidence/
 - [x] Repository forked into own GitHub account (`ayushpandeyap975/SSED-ESE-Set-A`) via `gh repo fork --clone`
 - [x] Fork cloned locally and all work done on the fork
 - [x] Changes committed regularly with meaningful messages and pushed
-- [ ] Pull Request created from fork to `atindeRR/SSED-ESE-Set-A` (done in final step of this session)
+- [x] Pull Request created from fork to `atindeRR/SSED-ESE-Set-A` — <https://github.com/atindeRR/SSED-ESE-Set-A/pull/95> (OPEN, fork `main` → upstream `main`)
 - [x] PR description contains name, roll number, deployment details, application URL, task summary
 - [ ] Moodle submission prepared (repo URL, PR URL, source, screenshots, README) — **manual**
 
@@ -138,7 +138,7 @@ Legend: `[ ]` not done · `[x]` done and verified with real output in `evidence/
 - [x] Top-level `README.md` with: project overview, image names + Docker Hub links, repo structure, setup/deploy steps, application URL, monitoring reproduction steps, verification commands, Prometheus and Grafana URLs, alert demo steps, student name + roll number (original task paper preserved in `docs/ASSIGNMENT.md`)
 - [x] `SCREENSHOTS_GUIDE.md` with exact command/URL, what must be visible, and file name for every required screenshot
 - [x] Real command outputs saved under `evidence/` (12 files)
-- [ ] Everything committed and pushed to the fork (final push at end of session)
-- [ ] PR opened against `atindeRR/SSED-ESE-Set-A` (final step)
+- [x] Everything committed and pushed to the fork (`ayushpandeyap975/SSED-ESE-Set-A` `main`)
+- [x] PR opened against `atindeRR/SSED-ESE-Set-A` — PR #95
 - [ ] Manual: take screenshots per `SCREENSHOTS_GUIDE.md`
 - [ ] Manual: submit repo URL, PR URL and screenshots on Moodle
