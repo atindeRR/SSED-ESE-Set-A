@@ -213,3 +213,199 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+# Project Implementation and Submission
+
+## Student Details
+
+- Name: Animesh Pratap Singh
+- University Roll Number: 202401100300043
+- Branch: CSEAI
+- Section: A
+- Subject: SSED (AI316B)
+- Project: Online Bookstore - Set A
+
+## Architecture
+
+React Frontend → Nginx → Node.js/Express Backend → PostgreSQL
+
+The application is deployed on Minikube in the bookstore
+namespace. Prometheus collects application and container
+metrics, while Grafana provides dashboards and alerting.
+
+## Docker Images
+
+- Backend: animesh2111/bookstore-backend:v1
+- Frontend: animesh2111/bookstore-frontend:v1
+
+Registry links:
+
+- https://hub.docker.com/r/animesh2111/bookstore-backend
+- https://hub.docker.com/r/animesh2111/bookstore-frontend
+
+## Kubernetes Deployment
+
+Start Minikube and apply the application manifests:
+
+```bash
+minikube start --driver=docker
+kubectl apply -f k8s/00-namespace.yaml
+kubectl apply -f k8s/01-configmap.yaml
+kubectl apply -f k8s/02-secret.yaml
+kubectl apply -f k8s/03-database-pvc.yaml
+kubectl apply -f k8s/04-database.yaml
+kubectl apply -f k8s/05-backend.yaml
+kubectl apply -f k8s/06-frontend.yaml
+```
+
+Verify deployment:
+
+```bash
+kubectl get pods -n bookstore
+kubectl get svc -n bookstore
+kubectl get pvc -n bookstore
+```
+
+Access the application:
+
+```bash
+kubectl port-forward -n bookstore svc/frontend 8085:80
+```
+
+## Application URLs
+
+- Frontend: http://localhost:8085
+- Book catalogue: http://localhost:8085/api/books
+- Demo orders: http://localhost:8085/api/orders
+- Prometheus: http://localhost:9090
+- Grafana: http://localhost:3001
+
+These are local URLs requiring the corresponding port-forward.
+
+## Monitoring Setup
+
+```bash
+helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+helm repo update
+
+helm upgrade --install monitoring prometheus-community/kube-prometheus-stack \
+  --namespace monitoring --create-namespace \
+  --set prometheus.prometheusSpec.serviceMonitorSelectorNilUsesHelmValues=false \
+  --set alertmanager.enabled=false
+
+kubectl apply -f prometheus/servicemonitor.yaml
+```
+
+Open separate terminals for port-forwarding:
+
+```bash
+kubectl port-forward -n monitoring svc/monitoring-kube-prometheus-prometheus 9090:9090
+```
+
+```bash
+kubectl port-forward -n monitoring svc/monitoring-grafana 3001:80
+```
+
+The ServiceMonitor configures Prometheus to scrape the
+backend /metrics endpoint every 15 seconds.
+
+## PromQL Queries and Interpretation
+
+### HTTP Request Rate
+
+```promql
+sum(rate(http_requests_total[5m]))
+```
+
+Calculates average HTTP requests per second over five minutes.
+
+### Requests by Status Code
+
+```promql
+sum by (status_code) (http_requests_total)
+```
+
+Displays cumulative HTTP request counts grouped by status code.
+
+### Container CPU Usage
+
+```promql
+sum(rate(container_cpu_usage_seconds_total{namespace="bookstore",container!="",container!="POD"}[5m]))
+```
+
+Measures total container CPU usage in the bookstore namespace.
+
+## Grafana Dashboard
+
+Dashboard name: Online Bookstore Monitoring
+
+Panels:
+
+1. HTTP Request Rate
+2. HTTP Requests by Status Code
+3. Backend CPU Usage
+4. Backend Pod Readiness
+
+Dashboard export: grafana/dashboard.json
+
+Import the JSON into Grafana and select the Prometheus data source.
+
+## Alerting
+
+- Alert name: High 5xx Error Rate
+- Threshold: Above 5 percent
+- Evaluation interval: 1 minute
+- Pending period: 2 minutes
+
+```promql
+100 * (
+  (sum(rate(http_requests_total{namespace="bookstore",status_code=~"5.."}[5m])) or vector(0))
+  /
+  clamp_min(sum(rate(http_requests_total{namespace="bookstore"}[5m])), 0.001)
+)
+```
+
+The denominator is clamped to avoid division by zero.
+When the request rate is zero, the error percentage is zero
+for existing metric series.
+
+The alert was tested using controlled invalid-price API
+requests that returned HTTP 500 responses. The Grafana
+alert transitioned from Normal to Pending to Firing.
+
+External email delivery is not configured.
+
+Alert configuration: grafana/alert-rule.yaml
+
+## Additional Feature - HPA
+
+```bash
+minikube addons enable metrics-server
+kubectl apply -f k8s/08-hpa.yaml
+kubectl get hpa -n bookstore
+```
+
+- Minimum replicas: 1
+- Maximum replicas: 5
+- CPU utilization target: 50 percent
+
+HPA metrics were verified successfully.
+
+## Verification Results
+
+- Docker images built and pushed successfully.
+- Application Pods Running and Ready.
+- PostgreSQL PVC Bound.
+- Book catalogue and demo order tested successfully.
+- Prometheus backend scrape target UP.
+- Three required PromQL queries executed.
+- Four Grafana dashboard panels configured.
+- HTTP 5xx alert firing demonstrated.
+- Dashboard JSON and alert YAML exported.
+
+## Repository
+
+https://github.com/Animesh0721/SSED-ESE-Set-A
+
