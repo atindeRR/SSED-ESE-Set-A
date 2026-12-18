@@ -1,0 +1,106 @@
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:w="urn:schemas-microsoft-com:office:word"
+      xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta charset="utf-8">
+<title>SSED (AI316B) — ESE Set A Submission</title>
+<style>
+  body { font-family: Calibri, Arial, sans-serif; font-size: 11pt; line-height: 1.5; margin: 1in; color: #1f2937; }
+  h1 { color: #1e3a8a; border-bottom: 2px solid #1e3a8a; padding-bottom: 4px; }
+  h2 { color: #1d4ed8; margin-top: 20px; }
+  h3 { color: #2563eb; margin-top: 14px; }
+  pre, code { font-family: Consolas, monospace; background-color: #f3f4f6; padding: 2px 4px; border-radius: 3px; font-size: 10pt; }
+  pre { padding: 10px; border: 1px solid #d1d5db; white-space: pre-wrap; }
+  ul { margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<h1>SSED (AI316B) — ESE Set A Submission</h1>
+<p>
+  <strong>Name:</strong> OM PRAKASH KANNAUJIYA<br>
+  <strong>GitHub Fork:</strong> https://github.com/Om23131212/SSED-ESE-Set-A<br>
+  <strong>Docker Hub Images:</strong><br>
+  &bull; Backend: <code>om4789/bookstore-backend:1.0.0</code><br>
+  &bull; Frontend: <code>om4789/bookstore-frontend:1.0.0</code>
+</p>
+
+<hr>
+
+<h2>Q1. Containerization and Kubernetes Deployment (50 Marks)</h2>
+
+<h3>Part A — Docker Containerization</h3>
+<ul>
+  <li><strong>Backend (<code>backend/Dockerfile</code>):</strong> Uses <code>node:20-alpine</code>, installs production dependencies (<code>npm install --omit=dev</code>), and receives PostgreSQL connection via <code>DATABASE_URL</code>.</li>
+  <li><strong>Frontend (<code>frontend/Dockerfile</code>):</strong> Multi-stage build (<code>node:20-alpine</code> for Vite build &rarr; <code>nginx:1.27-alpine</code> to serve static files and proxy <code>/api/</code> and <code>/metrics</code> to <code>http://backend:3000</code>).</li>
+</ul>
+
+<h3>Part B — Kubernetes Manifests (<code>k8s/</code>)</h3>
+<ul>
+  <li><code>00-namespace.yaml</code>: Namespace <code>bookstore</code></li>
+  <li><code>01-configmap.yaml</code>: ConfigMap <code>bookstore-config</code> (<code>POSTGRES_HOST</code>, <code>POSTGRES_PORT</code>, <code>POSTGRES_DB</code>, <code>PORT</code>)</li>
+  <li><code>02-secret.yaml</code>: Secret <code>bookstore-secret</code> (<code>POSTGRES_USER</code>, <code>POSTGRES_PASSWORD</code>, <code>DATABASE_URL</code>)</li>
+  <li><code>03-database-pvc.yaml</code>: PersistentVolumeClaim <code>postgres-pvc</code> (<code>1Gi</code>, <code>ReadWriteOnce</code>)</li>
+  <li><code>04-database.yaml</code>: PostgreSQL Deployment + ClusterIP Service (<code>postgres:5432</code>)</li>
+  <li><code>05-backend.yaml</code>: Backend Deployment (CPU/memory requests &amp; limits, <code>/health</code> liveness &amp; readiness probes) + ClusterIP Service (<code>backend:3000</code>)</li>
+  <li><code>06-frontend.yaml</code>: Frontend Deployment (CPU/memory requests &amp; limits) + NodePort Service (<code>frontend:80</code>, NodePort <code>30080</code>)</li>
+</ul>
+
+<h3>Verification</h3>
+<pre>kubectl get pods -n bookstore
+kubectl get svc -n bookstore
+kubectl get pvc -n bookstore</pre>
+<ul>
+  <li><strong>Application URL:</strong> <code>http://localhost:30080</code></li>
+  <li><strong>API Endpoints:</strong> <code>GET /api/books</code>, <code>POST /api/orders</code>, <code>GET /metrics</code></li>
+</ul>
+
+<hr>
+
+<h2>Q2. Monitoring, Dashboarding and Alerting (50 Marks)</h2>
+
+<h3>Part A — Prometheus (<code>prometheus/prometheus.yml</code> &amp; <code>k8s/09-monitoring.yaml</code>)</h3>
+<ul>
+  <li>Backend exposes Prometheus metrics at <code>/metrics</code> via <code>prom-client</code> (<code>http_requests_total</code> with <code>method</code>, <code>route</code>, <code>status_code</code>, plus default Node.js process metrics).</li>
+  <li>Prometheus scrapes <code>backend.bookstore.svc.cluster.local:3000/metrics</code> every <code>15s</code>.</li>
+  <li><strong>Prometheus URL:</strong> <code>http://localhost:30090</code></li>
+</ul>
+
+<h4>PromQL Queries</h4>
+<ol>
+  <li><strong>HTTP Request Rate:</strong><br>
+    <pre>sum(rate(http_requests_total[5m]))</pre>
+    Measures the total per-second rate of HTTP requests averaged over a 5-minute window.
+  </li>
+  <li><strong>HTTP Requests Grouped by Status Code:</strong><br>
+    <pre>sum by (status_code) (http_requests_total)</pre>
+    Breaks down cumulative HTTP request counts by response status code (<code>200</code>, <code>201</code>, <code>400</code>, <code>500</code>, etc.).
+  </li>
+  <li><strong>CPU Usage for Containers in <code>bookstore</code> Namespace:</strong><br>
+    <pre>sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))</pre>
+    Computes total CPU cores consumed per second by application containers in the <code>bookstore</code> namespace.
+  </li>
+</ol>
+
+<h3>Part B — Grafana Dashboard (<code>grafana-dashboard.json</code>)</h3>
+<ul>
+  <li><strong>Grafana URL:</strong> <code>http://localhost:30300</code> (credentials: <code>admin</code> / <code>admin</code>)</li>
+  <li><strong>Dashboard Name:</strong> <code>Online Bookstore Monitoring</code></li>
+  <li><strong>Panels:</strong> HTTP Request Rate (req/s), HTTP Requests by Status Code, Backend CPU Usage (cores), Backend Pod Readiness (<code>up{job="bookstore-backend"}</code>).</li>
+</ul>
+
+<h3>Part C — Alerting Rule</h3>
+<ul>
+  <li><strong>Rule Name:</strong> <code>High HTTP 5xx Error Rate</code></li>
+  <li><strong>Condition:</strong> HTTP 5xx error rate exceeds <code>5%</code> for <code>2m</code> consecutive minutes:
+    <pre>(
+  sum(rate(http_requests_total{status_code=~"5.."}[5m]))
+  /
+  clamp_min(sum(rate(http_requests_total[5m])), 0.001)
+) * 100</pre>
+  </li>
+  <li><strong>False-Alert Prevention:</strong> <code>clamp_min(..., 0.001)</code> prevents division by zero and avoids false alerts when there is no incoming traffic.</li>
+</ul>
+
+</body>
+</html>
