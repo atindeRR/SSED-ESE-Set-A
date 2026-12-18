@@ -1,0 +1,136 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-config
+  namespace: bookstore
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 15s
+      evaluation_interval: 15s
+    rule_files:
+      - /etc/prometheus/rules/alerts.yml
+    scrape_configs:
+      - job_name: bookstore-backend
+        metrics_path: /metrics
+        static_configs:
+          - targets: ["backend.bookstore.svc.cluster.local:3000"]
+      - job_name: kubernetes-cadvisor
+        scheme: https
+        metrics_path: /api/v1/nodes/bookstore/proxy/metrics/cadvisor
+        static_configs:
+          - targets: ["kubernetes.default.svc:443"]
+        bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+        tls_config:
+          ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+  alerts.yml: |
+    groups:
+      - name: bookstore-alerts
+        rules:
+          - alert: BookstoreHighHTTP5xxErrorRate
+            expr: |
+              (
+                sum(rate(http_requests_total{status_code=~"5.."}[5m]))
+                /
+                clamp_min(sum(rate(http_requests_total[5m])), 0.001)
+              ) * 100 > 5
+            for: 2m
+            labels:
+              severity: warning
+              service: bookstore
+            annotations:
+              summary: "Bookstore backend 5xx error rate is above 5%"
+              description: "More than 5% of HTTP requests have returned 5xx responses for at least 2 minutes."
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: prometheus
+  namespace: bookstore
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: bookstore-prometheus-node-proxy
+rules:
+  - apiGroups: [""]
+    resources: ["nodes/proxy"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: bookstore-prometheus-node-proxy
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: bookstore-prometheus-node-proxy
+subjects:
+  - kind: ServiceAccount
+    name: prometheus
+    namespace: bookstore
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prometheus
+  namespace: bookstore
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: prometheus
+  template:
+    metadata:
+      labels:
+        app: prometheus
+    spec:
+      serviceAccountName: prometheus
+      containers:
+        - name: prometheus
+          image: prom/prometheus:v3.2.1
+          args:
+            - --config.file=/etc/prometheus/prometheus.yml
+            - --storage.tsdb.path=/prometheus
+          ports:
+            - containerPort: 9090
+          volumeMounts:
+            - name: config
+              mountPath: /etc/prometheus
+            - name: rules
+              mountPath: /etc/prometheus/rules
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+      volumes:
+        - name: config
+          configMap:
+            name: prometheus-config
+            items:
+              - key: prometheus.yml
+                path: prometheus.yml
+        - name: rules
+          configMap:
+            name: prometheus-config
+            items:
+              - key: alerts.yml
+                path: alerts.yml
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: prometheus
+  namespace: bookstore
+spec:
+  type: NodePort
+  selector:
+    app: prometheus
+  ports:
+    - name: http
+      port: 9090
+      targetPort: 9090
+      nodePort: 30090

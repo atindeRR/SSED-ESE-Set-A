@@ -14,10 +14,20 @@ const httpRequests = new client.Counter({
   name: 'http_requests_total', help: 'Total HTTP requests',
   labelNames: ['method', 'route', 'status_code']
 });
+const httpDuration = new client.Histogram({
+  name: 'http_request_duration_seconds', help: 'HTTP request duration in seconds',
+  labelNames: ['method', 'route', 'status_code'],
+  buckets: [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5]
+});
 app.use((req, res, next) => {
-  res.on('finish', () => httpRequests.inc({
-    method: req.method, route: req.route?.path || req.path, status_code: String(res.statusCode)
-  }));
+  const start = process.hrtime.bigint();
+  res.on('finish', () => {
+    if (req.path === '/metrics') return;
+    const route = req.route?.path || req.path;
+    const labels = { method: req.method, route, status_code: String(res.statusCode) };
+    httpRequests.inc(labels);
+    httpDuration.observe(labels, Number(process.hrtime.bigint() - start) / 1e9);
+  });
   next();
 });
 
@@ -59,5 +69,18 @@ app.use((err, _req, res, _next) => {
   console.error(err); res.status(500).json({ error: 'Internal server error' });
 });
 
-initDb().then(() => app.listen(port, '0.0.0.0', () => console.log(`Bookstore API on ${port}`)))
-  .catch(err => { console.error('Database initialization failed', err); process.exit(1); });
+async function start() {
+  for (let attempt = 1; attempt <= 30; attempt++) {
+    try {
+      await initDb();
+      app.listen(port, '0.0.0.0', () => console.log(`Bookstore API on ${port}`));
+      return;
+    } catch (err) {
+      console.error(`Database initialization failed (attempt ${attempt}/30)`, err.code || err.message);
+      await new Promise(resolve => setTimeout(resolve, 2000));
+    }
+  }
+  process.exit(1);
+}
+
+start();
