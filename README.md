@@ -39,7 +39,7 @@ kubectl -n bookstore port-forward svc/grafana 13000:3000
 
 Open the [bookstore](http://127.0.0.1:18080), [Prometheus targets](http://127.0.0.1:19090/targets) or [Grafana dashboard](http://127.0.0.1:13000/d/online-bookstore/online-bookstore-monitoring). Grafana uses the login `admin`. Retrieve its generated password privately on your cluster with `kubectl -n bookstore get secret grafana-admin -o jsonpath='{.data.password}' | base64 -d`.
 
-## Q1 · Containerization, connectivity and persistence
+## Containerization, connectivity and persistence
 
 The [frontend Dockerfile](frontend/Dockerfile) builds the Vite bundle in Node and copies the static output into Nginx. Nginx forwards same-origin API requests to `backend:3000`. The [backend Dockerfile](backend/Dockerfile) installs production dependencies from its lockfile, copies the API source and runs as the Node user. [Frontend build](evidence/build-frontend.txt) · [Backend build](evidence/build-backend.txt)
 
@@ -60,7 +60,7 @@ curl -i http://127.0.0.1:18080/api/books
 curl -i -H 'Content-Type: application/json' -d '{"bookIds":[1]}' http://127.0.0.1:18080/api/orders
 ```
 
-## Q2 · Monitoring, dashboard and alerting
+## Monitoring, dashboard and alerting
 
 The API exposes `http_requests_total` by method, route and status code alongside Node process metrics. Prometheus scrapes the backend Service every 10 seconds and collects bookstore container CPU from the kubelet cAdvisor endpoint using a service-account token and TLS verification. Both targets reported UP. [Metrics sample](evidence/backend-metrics.txt) · [Scrape configuration](prometheus/prometheus.yml) · [Targets screenshot](evidence/prometheus-targets.png) · [Target status](evidence/prometheus-targets.json)
 
@@ -92,15 +92,15 @@ After the test, PostgreSQL reported zero remaining test triggers and the catalog
 
 | Verification | Screenshots |
 |---|---|
-| Q1 image tagging and push | [Live registry tags and saved push digests](evidence/terminal-registry.png) |
-| Q1 Kubernetes deployment | [Running/Ready Pods, Services and Bound PVC](evidence/terminal-cluster.png) |
-| Q1 application connectivity and demo order | [NodePort catalogue and HTTP 201](evidence/terminal-app.png) · [Browser catalogue](evidence/catalogue.png) · [Browser order confirmation](evidence/demo-order.png) |
-| Q2 instrumentation and scraping | [Backend metrics endpoint](evidence/terminal-metrics.png) · [Prometheus targets UP](evidence/prometheus-targets.png) |
-| Q2 PromQL results | [Request rate](evidence/query-1.png) · [Counts by status](evidence/query-2.png) · [Namespace CPU](evidence/query-3.png) |
-| Q2 dashboard and alert | [Dashboard with live data](evidence/grafana-dashboard.png) · [5xx rule and Firing status](evidence/grafana-alert.png) |
+| image tagging and push | [Live registry tags and saved push digests](evidence/terminal-registry.png) |
+| Kubernetes deployment | [Running/Ready Pods, Services and Bound PVC](evidence/terminal-cluster.png) |
+| application connectivity and demo order | [NodePort catalogue and HTTP 201](evidence/terminal-app.png) · [Browser catalogue](evidence/catalogue.png) · [Browser order confirmation](evidence/demo-order.png) |
+| instrumentation and scraping | [Backend metrics endpoint](evidence/terminal-metrics.png) · [Prometheus targets UP](evidence/prometheus-targets.png) |
+| PromQL results | [Request rate](evidence/query-1.png) · [Counts by status](evidence/query-2.png) · [Namespace CPU](evidence/query-3.png) |
+| dashboard and alert | [Dashboard with live data](evidence/grafana-dashboard.png) · [5xx rule and Firing status](evidence/grafana-alert.png) |
 
 ## Submission
 
-Avinash Kumar, university roll number 202401100300079. [Submission report (PDF)](Bookstore-Submission.pdf) · [Editable report (Word)](Bookstore-Submission.docx) · [Complete link index](SUBMISSION-LINKS.md)
+Avinash Kumar, university roll number 202401100300079. [Submission report (PDF)](Bookstore-Report.pdf) · [Editable report (Word)](Bookstore-Report.docx) · [Complete link index](SUBMISSION-LINKS.md)
 
 The [student fork](https://github.com/avinash9-7/SSED-ESE-Set-A) is the repository destination. The completed work and evidence were verified locally. Upload the submission commit to the fork, then open the mandatory PR to the instructor's original repository. Include the student's name, university roll number, deployment details, application access URL and task summary in its description. Submit the fork URL, PR URL, project files, README and evidence on Moodle. A PR URL can be recorded here after creation.

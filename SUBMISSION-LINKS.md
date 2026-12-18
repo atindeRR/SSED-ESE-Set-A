@@ -4,8 +4,8 @@ Avinash Kumar, university roll number 202401100300079. [Student fork](https://gi
 
 ## Documents and lab access
 
-- [Submission PDF](Bookstore-Submission.pdf)
-- [Editable Word report](Bookstore-Submission.docx)
+- [Submission PDF](Bookstore-Report.pdf)
+- [Editable Word report](Bookstore-Report.docx)
 - [Project README](README.md)
 - [Instructor assignment](ASSIGNMENT.md)
 
