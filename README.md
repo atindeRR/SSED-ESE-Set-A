@@ -6,6 +6,7 @@
 |---|---|
 | **Student Name** | Pranjal Yagyasaini |
 | **University Roll Number** | 202401100300175 |
+| **Branch & Section** | CSE-AI — Section C |
 | **Course / Exam** | SSED (AI316B) — ESE Set A |
 | **Forked GitHub Repository** | https://github.com/pranjal224153/SSED-ESE-Set-A |
 | **Upstream Repository** | https://github.com/atindeRR/SSED-ESE-Set-A |
