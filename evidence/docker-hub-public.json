@@ -1,0 +1,14 @@
+[
+  {
+    "image": "avinash090705/bookstore-frontend:1.0.0",
+    "access": "anonymous pull",
+    "digest": "sha256:e1128e8c113ef83819f437574394df75cf1377406dbe852d252c2a79f6116ff4",
+    "verified_utc": "2026-12-18T05:15:35.073644+00:00"
+  },
+  {
+    "image": "avinash090705/bookstore-backend:1.0.0",
+    "access": "anonymous pull",
+    "digest": "sha256:935942d90dd2c66932854dd8308fcf19f20087926ee0bd3363a829b781208c60",
+    "verified_utc": "2026-12-18T05:15:37.268441+00:00"
+  }
+]

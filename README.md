@@ -25,7 +25,12 @@ The image script builds and pushes the two tagged images into a loopback registr
 | `localhost:5051/bookstore-frontend:1.0.0` | [Frontend tags](http://127.0.0.1:5051/v2/bookstore-frontend/tags/list) | [Registry digest](evidence/push-frontend.txt) |
 | `localhost:5051/bookstore-backend:1.0.0` | [Backend tags](http://127.0.0.1:5051/v2/bookstore-backend/tags/list) | [Registry digest](evidence/push-backend.txt) |
 
-These registry URLs work on the machine running the registry. For remote evaluator access, the fork includes a manual **Publish bookstore images** workflow. After uploading the submission, run it in GitHub Actions with package write access, make the resulting packages accessible to the evaluator, and record their verified package URLs. Public image publication is pending. [Publication workflow](.github/workflows/images.yml)
+The same images are public on Docker Hub. Both tags support anonymous pulls. [Frontend 1.0.0](https://hub.docker.com/r/avinash090705/bookstore-frontend/tags?name=1.0.0) · [Backend 1.0.0](https://hub.docker.com/r/avinash090705/bookstore-backend/tags?name=1.0.0) · [Verified manifest digests](evidence/docker-hub-public.json)
+
+```bash
+docker pull avinash090705/bookstore-frontend:1.0.0
+docker pull avinash090705/bookstore-backend:1.0.0
+```
 
 ### Access the running services
 

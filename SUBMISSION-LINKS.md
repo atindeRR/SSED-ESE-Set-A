@@ -1,6 +1,6 @@
 # Submission links
 
-Avinash Kumar, university roll number 202401100300079. [Student fork](https://github.com/avinash9-7/SSED-ESE-Set-A). Mandatory instructor PR URL and public registry URLs are pending.
+Avinash Kumar, university roll number 202401100300079. [Student fork](https://github.com/avinash9-7/SSED-ESE-Set-A). The mandatory instructor PR URL is pending.
 
 ## Documents and lab access
 
@@ -9,7 +9,7 @@ Avinash Kumar, university roll number 202401100300079. [Student fork](https://gi
 - [Project README](README.md)
 - [Instructor assignment](ASSIGNMENT.md)
 
-Service and registry links use the lab host. Start the port forwards described in the README.
+Application services and the loopback registry use the lab host. Start the port forwards described in the README.
 
 - [Bookstore](http://127.0.0.1:18080)
 - [Catalogue](http://127.0.0.1:18080/api/books)
@@ -21,6 +21,12 @@ Service and registry links use the lab host. Start the port forwards described i
 - [Frontend image tags](http://127.0.0.1:5051/v2/bookstore-frontend/tags/list)
 - [Backend image tags](http://127.0.0.1:5051/v2/bookstore-backend/tags/list)
 - [Verified NodePort catalogue](http://172.20.0.2:31473/api/books)
+
+## Public images
+
+- [Frontend image 1.0.0](https://hub.docker.com/r/avinash090705/bookstore-frontend/tags?name=1.0.0)
+- [Backend image 1.0.0](https://hub.docker.com/r/avinash090705/bookstore-backend/tags?name=1.0.0)
+- [Anonymous registry verification](evidence/docker-hub-public.json)
 
 ## Screenshots
 
