@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: backend
-          image: atinderr/bookstore-backend:latest
+          image: tensorbytes0202/bookstore-backend:latest
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 3000

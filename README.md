@@ -254,8 +254,8 @@ All manifests are located in `k8s/`:
 minikube start -p bookstore --driver=docker
 minikube -p bookstore addons enable ingress
 minikube -p bookstore addons enable metrics-server
-minikube -p bookstore image load atinderr/bookstore-backend:latest
-minikube -p bookstore image load atinderr/bookstore-frontend:latest
+minikube -p bookstore image load tensorbytes0202/bookstore-backend:latest
+minikube -p bookstore image load tensorbytes0202/bookstore-frontend:latest
 kubectl apply -f k8s/
 ```
 
@@ -345,5 +345,5 @@ Invoke-RestMethod -Method Post -Uri http://localhost:18080/api/orders -ContentTy
 
 - **Fork Repository URL:** `https://github.com/tensorbytes0202/SSED-ESE-Set-A`
 - **Upstream Repository URL:** `https://github.com/atindeRR/SSED-ESE-Set-A`
-- **Pull Request URL:** *(Create PR from `tensorbytes0202/SSED-ESE-Set-A:main` → `atindeRR/SSED-ESE-Set-A:main` after pushing)*
+- **Pull Request URL:** `https://github.com/atindeRR/SSED-ESE-Set-A/pull/141` (PR #141 already created: `tensorbytes0202/SSED-ESE-Set-A:main` → `atindeRR/SSED-ESE-Set-A:main`)
 
