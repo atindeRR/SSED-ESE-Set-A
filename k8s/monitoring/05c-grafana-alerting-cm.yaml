@@ -1,0 +1,68 @@
+﻿apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-alerting
+  namespace: monitoring
+data:
+  alerting.yaml: |
+    apiVersion: 1
+    groups:
+      - orgId: 1
+        name: bookstore-alerts
+        folder: Bookstore
+        interval: 1m
+        rules:
+          - uid: bookstore-high-5xx
+            title: Bookstore High 5xx Error Rate
+            condition: C
+            for: 2m
+            noDataState: OK
+            execErrState: Error
+            annotations:
+              summary: High HTTP 5xx error rate on Bookstore backend
+              description: HTTP 5xx error rate exceeded 5% for 2 minutes while request rate exceeded 0.05 req/s.
+            labels:
+              severity: critical
+              service: bookstore-backend
+            data:
+              - refId: A
+                datasourceUid: prometheus
+                relativeTimeRange:
+                  from: 300
+                  to: 0
+                model:
+                  datasource:
+                    type: prometheus
+                    uid: prometheus
+                  editorMode: code
+                  expr: ((sum(rate(http_requests_total{status_code=~"5.."}[5m])) or vector(0)) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100
+                  instant: true
+                  range: false
+                  refId: A
+              - refId: B
+                datasourceUid: prometheus
+                relativeTimeRange:
+                  from: 300
+                  to: 0
+                model:
+                  datasource:
+                    type: prometheus
+                    uid: prometheus
+                  editorMode: code
+                  expr: sum(rate(http_requests_total[5m]))
+                  instant: true
+                  range: false
+                  refId: B
+              - refId: C
+                datasourceUid: __expr__
+                relativeTimeRange:
+                  from: 300
+                  to: 0
+                model:
+                  datasource:
+                    type: __expr__
+                    uid: __expr__
+                  expression: "$A > 5 && $B > 0.05"
+                  refId: C
+                  type: math
+    
