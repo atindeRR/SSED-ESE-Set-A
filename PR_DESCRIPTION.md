@@ -3,7 +3,7 @@
 **Student Name:** `<YOUR NAME>`  
 **University Roll Number:** `<YOUR ROLL NUMBER>`  
 **Course / Exam:** SSED (AI316B) — Set A ESE  
-**Forked Repository URL:** `https://github.com/<YOUR_GITHUB_USERNAME>/SSED-ESE-Set-A`
+**Forked Repository URL:** `https://github.com/shubh0034/SSED-ESE-Set-A`
 
 ---
 
