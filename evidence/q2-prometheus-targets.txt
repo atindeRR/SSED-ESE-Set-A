@@ -1,0 +1,5 @@
+﻿# Prometheus targets API (health of all scrape targets)
+
+job=bookstore-backend  health=up  lastError=  url=http://backend.bookstore.svc.cluster.local:3000/metrics
+job=kube-state-metrics  health=up  lastError=  url=http://kube-state-metrics.monitoring.svc.cluster.local:8080/metrics
+job=kubelet-cadvisor  health=up  lastError=  url=https://kubernetes.default.svc.cluster.local:443/api/v1/nodes/desktop-control-plane/proxy/metrics/cadvisor

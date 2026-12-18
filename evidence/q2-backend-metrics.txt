@@ -1,0 +1,58 @@
+﻿# Backend /metrics endpoint (Prometheus-compatible, exposed by the backend Service)
+# Scraped by Prometheus at backend.bookstore.svc.cluster.local:3000
+
+## Sample series from Prometheus (http_requests_total)
+
+http_requests_total{method=GET, route=/health, status_code=200} = 164
+http_requests_total{method=GET, route=/api/books, status_code=200} = 13
+http_requests_total{method=POST, route=/api/orders, status_code=201} = 4
+http_requests_total{method=GET, route=/metrics, status_code=200} = 55
+http_requests_total{method=GET, route=/api/books, status_code=500} = 26
+
+## Raw /metrics output (first 40 lines via port-forward to backend pod)
+
+# HELP process_cpu_user_seconds_total Total user CPU time spent in seconds.
+# TYPE process_cpu_user_seconds_total counter
+process_cpu_user_seconds_total 8.624803000000002
+
+# HELP process_cpu_system_seconds_total Total system CPU time spent in seconds.
+# TYPE process_cpu_system_seconds_total counter
+process_cpu_system_seconds_total 3.8960299999999997
+
+# HELP process_cpu_seconds_total Total user and system CPU time spent in seconds.
+# TYPE process_cpu_seconds_total counter
+process_cpu_seconds_total 12.520833000000007
+
+# HELP process_start_time_seconds Start time of the process since unix epoch in seconds.
+# TYPE process_start_time_seconds gauge
+process_start_time_seconds 1797567763
+
+# HELP process_resident_memory_bytes Resident memory size in bytes.
+# TYPE process_resident_memory_bytes gauge
+process_resident_memory_bytes 67002368
+
+# HELP process_virtual_memory_bytes Virtual memory size in bytes.
+# TYPE process_virtual_memory_bytes gauge
+process_virtual_memory_bytes 11462434816
+
+# HELP process_heap_bytes Process heap size in bytes.
+# TYPE process_heap_bytes gauge
+process_heap_bytes 94949376
+
+# HELP process_open_fds Number of open file descriptors.
+# TYPE process_open_fds gauge
+process_open_fds 23
+
+# HELP process_max_fds Maximum number of open file descriptors.
+# TYPE process_max_fds gauge
+process_max_fds 1073741816
+
+# HELP nodejs_eventloop_lag_seconds Lag of event loop in seconds.
+# TYPE nodejs_eventloop_lag_seconds gauge
+nodejs_eventloop_lag_seconds 0.002661895
+
+# HELP nodejs_eventloop_lag_min_seconds The minimum recorded event loop delay.
+# TYPE nodejs_eventloop_lag_min_seconds gauge
+nodejs_eventloop_lag_min_seconds 0.009150464
+
+# HELP nodejs_eventloop_lag_max_seconds The maximum recorded event loop delay.

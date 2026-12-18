@@ -1,0 +1,9 @@
+﻿# Alert rule lifecycle during the controlled 5xx test
+
+1. Normal       - baseline, no 5xx traffic (see screenshots/07-grafana-alert-rule.jpeg)
+2. Pending      - 5xx rate > 5% after postgres scaled to 0 (screenshots/08-alert-pending.jpeg)
+3. Firing       - error rate 73.35% sustained for 2 consecutive minutes (09, 10)
+4. Normal       - postgres restored, 5xx rate decayed below threshold (12)
+
+# Traffic generated during the test: 462 + 1199 = 1661 requests
+

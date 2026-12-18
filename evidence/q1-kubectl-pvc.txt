@@ -1,0 +1,4 @@
+﻿# kubectl get pvc -n bookstore
+
+NAME           STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+postgres-pvc   Bound    pvc-ab15487f-bda5-421d-9030-083297a57237   1Gi        RWO            standard       <unset>                 22m

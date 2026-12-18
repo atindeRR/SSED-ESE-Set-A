@@ -1,0 +1,126 @@
+# Grafana provisioning — alerting rule (Q2 Part C).
+# Mounted at /etc/grafana/provisioning/alerting/alert-rules.yaml
+#
+# Alert condition: HTTP 5xx error rate exceeds 5% for 2 consecutive minutes.
+#
+# False-alert protection with zero traffic:
+#   A / B uses clamp_min(...) = 0.001 for the denominator, so when no requests
+#   are served the ratio is 0 / 0.001 = 0% (never > 5%). If the query returns
+#   no data at all, noDataState: OK keeps the rule healthy.
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: bookstore-alerts
+    folder: Bookstore
+    interval: 1m
+    rules:
+      - uid: bookstore-http-5xx-rate
+        title: Online Bookstore - HTTP 5xx error rate above 5% for 2 minutes
+        condition: D
+        for: 2m
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: HTTP 5xx error rate above 5% for 2 consecutive minutes
+          description: >-
+            More than 5% of HTTP requests handled by the bookstore backend are
+            failing with 5xx status codes (evaluated every 1 minute, must stay
+            above 5% for 2 consecutive minutes before firing).
+        labels:
+          severity: warning
+          app: bookstore
+        isPaused: false
+        data:
+          # A — numerator: 5xx request rate
+          - refId: A
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: prometheus
+            model:
+              datasource:
+                type: prometheus
+                uid: prometheus
+              editorMode: code
+              expr: sum(rate(http_requests_total{status_code=~"5.."}[5m]))
+              instant: true
+              intervalMs: 1000
+              legendFormat: __auto
+              maxDataPoints: 43200
+              range: false
+              refId: A
+          # B — denominator: total request rate, clamped to avoid 0-division
+          - refId: B
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: prometheus
+            model:
+              datasource:
+                type: prometheus
+                uid: prometheus
+              editorMode: code
+              expr: clamp_min(sum(rate(http_requests_total[5m])), 0.001)
+              instant: true
+              intervalMs: 1000
+              legendFormat: __auto
+              maxDataPoints: 43200
+              range: false
+              refId: B
+          # C — math: error percentage
+          - refId: C
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params: []
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params: [C]
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: $A / $B * 100
+              intervalMs: 1000
+              maxDataPoints: 43200
+              reducer: last
+              refId: C
+              type: math
+          # D — threshold: fire when percentage > 5
+          - refId: D
+            relativeTimeRange:
+              from: 300
+              to: 0
+            datasourceUid: __expr__
+            model:
+              conditions:
+                - evaluator:
+                    params: [5]
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params: [D]
+                  reducer:
+                    params: []
+                    type: last
+                  type: threshold
+              datasource:
+                type: __expr__
+                uid: __expr__
+              expression: C
+              intervalMs: 1000
+              maxDataPoints: 43200
+              reducer: last
+              refId: D
+              type: threshold

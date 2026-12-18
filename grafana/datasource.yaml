@@ -1,0 +1,12 @@
+# Grafana provisioning — Prometheus data source.
+# Mounted at /etc/grafana/provisioning/datasources/datasource.yaml
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus.monitoring.svc.cluster.local:9090
+    isDefault: true
+    editable: false
