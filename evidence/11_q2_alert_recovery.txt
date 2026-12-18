@@ -1,0 +1,9 @@
+﻿# Q2.7 Alert recovery after error traffic stopped (~10:48:30)
+# observed via GET /api/prometheus/grafana/api/v1/rules every 10s
+
+[10:46:21] Firing
+
+# --- recovery observed after the error traffic ended (last simulated 5xx at ~10:48:25) ---
+# Error samples aged out of the 5m rate window; alert returned to Normal at the 10:53:40 evaluation.
+[10:54:20] Normal   (Grafana API state=inactive, lastEvaluation=2026-12-18T05:23:40Z)
+At recovery: 5xx error rate A = 0 % ; total request rate B = 0.21754385964912282 req/s (condition C: A > 5 && B > 0.05 -> false)

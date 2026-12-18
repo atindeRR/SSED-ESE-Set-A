@@ -23,7 +23,11 @@ sum(rate(http_requests_total[5m]))
 overall throughput of the backend API in requests per second (req/s); it rises when traffic is
 generated and decays smoothly to zero about 5 minutes after traffic stops.
 
-**Observed output:** see `evidence/05_q2_promql_query1.txt`
+**Observed output** (`evidence/05_q2_promql_query1.txt`, during generated traffic):
+
+```text
+{} => 3.230876695906433      # ≈ 3.23 requests/second
+```
 
 ---
 
@@ -39,7 +43,13 @@ instead of summing everything, it shows how responses are distributed across suc
 error (`4xx`/`5xx`) outcomes — the same split the alert rule uses, but expressed as running totals
 rather than a rate.
 
-**Observed output:** see `evidence/06_q2_promql_query2.txt`
+**Observed output** (`evidence/06_q2_promql_query2.txt`):
+
+```text
+status_code="200" => 643     # GET /api/books, /health, /metrics
+status_code="201" => 402     # POST /api/orders
+status_code="500" => 101     # GET /api/test-error (demo)
+```
 
 ---
 
@@ -56,4 +66,8 @@ containers (frontend, backend, postgres) together. The value is in **cores** (e.
 one core); to narrow it to the API container alone add `container="backend"`, which is what the
 Grafana dashboard panel "Backend CPU Usage (cores) by Pod" does.
 
-**Observed output:** see `evidence/07_q2_promql_query3.txt`
+**Observed output** (`evidence/07_q2_promql_query3.txt`):
+
+```text
+{} => 0.03379351931783627    # ≈ 0.034 CPU cores for frontend + backend + postgres
+```

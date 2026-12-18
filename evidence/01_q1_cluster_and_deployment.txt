@@ -1,36 +1,40 @@
-﻿# Q1.5 Cluster and deployment status
-# Date: 2026-12-18T10:19:52.9683820+05:30
+﻿# Q1.5 Cluster and deployment status (re-verified on backend v2)
+# Date: 2026-12-18T10:55:15.5415418+05:30
 
 $ kubectl get nodes -o wide
 NAME                 STATUS   ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                       KERNEL-VERSION                             CONTAINER-RUNTIME
-ssed-control-plane   Ready    control-plane   16m   v1.37.0   172.21.0.2    <none>        Debian GNU/Linux 13 (trixie)   6.6.87.2-microsoft-standard-WSL2 (amd64)   containerd://2.3.4
+ssed-control-plane   Ready    control-plane   51m   v1.37.0   172.21.0.2    <none>        Debian GNU/Linux 13 (trixie)   6.6.87.2-microsoft-standard-WSL2 (amd64)   containerd://2.3.4
 
 $ kubectl get pods,svc,pvc,ingress -n bookstore
-NAME                            READY   STATUS        RESTARTS   AGE
-pod/backend-55b7c5f944-fhdnx    0/1     Terminating   0          28s
-pod/backend-6c8fc77d64-229j5    1/1     Running       0          27s
-pod/frontend-dd9b5d5d6-j8lrr    1/1     Running       0          7m39s
-pod/postgres-656849bb9c-kg5cq   1/1     Running       0          7m39s
+NAME                            READY   STATUS    RESTARTS   AGE
+pod/backend-58d7b4c79c-llznw    1/1     Running   0          34m
+pod/frontend-dd9b5d5d6-j8lrr    1/1     Running   0          43m
+pod/postgres-656849bb9c-kg5cq   1/1     Running   0          43m
 
 NAME               TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
-service/backend    ClusterIP   10.96.68.224    <none>        3000/TCP       7m39s
-service/frontend   NodePort    10.96.253.21    <none>        80:30080/TCP   7m39s
-service/postgres   ClusterIP   10.96.194.171   <none>        5432/TCP       7m39s
+service/backend    ClusterIP   10.96.68.224    <none>        3000/TCP       43m
+service/frontend   NodePort    10.96.253.21    <none>        80:30080/TCP   43m
+service/postgres   ClusterIP   10.96.194.171   <none>        5432/TCP       43m
 
 NAME                                  STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
-persistentvolumeclaim/postgres-data   Bound    pvc-6b5b8860-3cd7-46a6-850e-5af60db948c5   1Gi        RWO            standard       <unset>                 7m39s
+persistentvolumeclaim/postgres-data   Bound    pvc-6b5b8860-3cd7-46a6-850e-5af60db948c5   1Gi        RWO            standard       <unset>                 43m
 
 NAME                                  CLASS   HOSTS             ADDRESS        PORTS   AGE
-ingress.networking.k8s.io/bookstore   nginx   bookstore.local   10.96.157.50   80      7m39s
+ingress.networking.k8s.io/bookstore   nginx   bookstore.local   10.96.157.50   80      43m
 
-$ kubectl get pvc -n bookstore -o wide
-NAME            STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE     VOLUMEMODE
-postgres-data   Bound    pvc-6b5b8860-3cd7-46a6-850e-5af60db948c5   1Gi        RWO            standard       <unset>                 7m40s   Filesystem
+$ kubectl get deployment -n bookstore -o wide
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                                   SELECTOR
+backend    1/1     1            1           43m   backend      ayushpandeyap975/bookstore-backend:v2    app=backend
+frontend   1/1     1            1           43m   frontend     ayushpandeyap975/bookstore-frontend:v1   app=frontend
+postgres   1/1     1            1           43m   postgres     postgres:16-alpine                       app=postgres
 
-$ kubectl describe pvc postgres-data -n bookstore | Select-String Status,Volume,StorageClass
+$ kubectl get pods -n bookstore -o jsonpath for images
+backend-58d7b4c79c-llznw	ayushpandeyap975/bookstore-backend:v2	restarts=0
+frontend-dd9b5d5d6-j8lrr	ayushpandeyap975/bookstore-frontend:v1	restarts=0
+postgres-656849bb9c-kg5cq	postgres:16-alpine	restarts=0
 
-StorageClass:  standard
-Status:        Bound
-Volume:        pvc-6b5b8860-3cd7-46a6-850e-5af60db948c5
+$ curl -s -o /dev/null -w '%{http_code}' http://localhost:30080/api/books
+200
 
-
+$ curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:30080/api/orders -H 'Content-Type: application/json' -d '{"bookIds":[1]}'
+201
