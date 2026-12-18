@@ -1,0 +1,439 @@
+﻿=== Docker Hub Images Check ===
+{
+    "name":  "latest",
+    "full_size":  50440724,
+    "last_updated":  "2026-12-18T04:39:04.152466Z"
+}
+{
+    "name":  "latest",
+    "full_size":  21008211,
+    "last_updated":  "2026-12-18T04:39:14.633542Z"
+}
+
+=== Prometheus Active Targets ===
+[
+    {
+        "job":  "bookstore-backend",
+        "scrapeUrl":  "http://10.244.0.6:3000/metrics",
+        "health":  "up",
+        "lastScrape":  "2026-12-18T04:48:37.58362017Z",
+        "lastError":  ""
+    },
+    {
+        "job":  "kubernetes-cadvisor",
+        "scrapeUrl":  "https://kubernetes.default.svc:443/api/v1/nodes/minikube/proxy/metrics/cadvisor",
+        "health":  "up",
+        "lastScrape":  "2026-12-18T04:48:39.002305232Z",
+        "lastError":  ""
+    },
+    {
+        "job":  "prometheus",
+        "scrapeUrl":  "http://localhost:9090/metrics",
+        "health":  "up",
+        "lastScrape":  "2026-12-18T04:48:34.736367334Z",
+        "lastError":  ""
+    }
+]
+
+=== PromQL Query 1: sum(rate(http_requests_total[5m])) ===
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1797569326.069,"0.3774130712047606"]}]}}
+
+=== PromQL Query 2: sum by (status_code) (http_requests_total) ===
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"status_code":"200"},"value":[1797569326.179,"110"]},{"metric":{"status_code":"201"},"value":[1797569326.179,"22"]},{"metric":{"status_code":"503"},"value":[1797569326.179,"2"]},{"metric":{"status_code":"500"},"value":[1797569326.179,"70"]}]}}
+
+=== PromQL Query 3: sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m])) ===
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1797569326.390,"0.01611589687429788"]}]}}
+
+=== Grafana Dashboard & 4 Panel Queries via /api/ds/query ===
+{
+    "title":  "Online Bookstore Monitoring",
+    "uid":  "online-bookstore-monitoring",
+    "panelCount":  4,
+    "panels":  {
+                   "value":  [
+                                 "HTTP Request Rate",
+                                 "HTTP Requests by Status Code",
+                                 "Backend CPU Usage",
+                                 "Backend Pod Availability"
+                             ],
+                   "Count":  4
+               }
+}
+{
+    "results":  {
+                    "Panel1":  {
+                                   "status":  200,
+                                   "frames":  [
+                                                  {
+                                                      "schema":  {
+                                                                     "refId":  "Panel1",
+                                                                     "meta":  {
+                                                                                  "type":  "numeric-multi",
+                                                                                  "typeVersion":  [
+                                                                                                      0,
+                                                                                                      1
+                                                                                                  ],
+                                                                                  "custom":  {
+                                                                                                 "resultType":  "vector"
+                                                                                             },
+                                                                                  "executedQueryString":  "Expr: sum(rate(http_requests_total[5m]))\nStep: 15s"
+                                                                              },
+                                                                     "fields":  [
+                                                                                    {
+                                                                                        "name":  "Time",
+                                                                                        "type":  "time",
+                                                                                        "typeInfo":  {
+                                                                                                         "frame":  "time.Time"
+                                                                                                     },
+                                                                                        "config":  {
+                                                                                                       "interval":  15000
+                                                                                                   }
+                                                                                    },
+                                                                                    {
+                                                                                        "name":  "Value",
+                                                                                        "type":  "number",
+                                                                                        "typeInfo":  {
+                                                                                                         "frame":  "float64"
+                                                                                                     },
+                                                                                        "labels":  {
+
+                                                                                                   },
+                                                                                        "config":  {
+                                                                                                       "displayNameFromDS":  "sum(rate(http_requests_total[5m]))"
+                                                                                                   }
+                                                                                    }
+                                                                                ]
+                                                                 },
+                                                      "data":  {
+                                                                   "values":  [
+                                                                                  [
+                                                                                      1797569326540
+                                                                                  ],
+                                                                                  [
+                                                                                      0.3754209316209638
+                                                                                  ]
+                                                                              ]
+                                                               }
+                                                  }
+                                              ]
+                               },
+                    "Panel2":  {
+                                   "status":  200,
+                                   "frames":  [
+                                                  {
+                                                      "schema":  {
+                                                                     "refId":  "Panel2",
+                                                                     "meta":  {
+                                                                                  "type":  "numeric-multi",
+                                                                                  "typeVersion":  [
+                                                                                                      0,
+                                                                                                      1
+                                                                                                  ],
+                                                                                  "custom":  {
+                                                                                                 "resultType":  "vector"
+                                                                                             },
+                                                                                  "executedQueryString":  "Expr: sum by (status_code) (http_requests_total)\nStep: 15s"
+                                                                              },
+                                                                     "fields":  [
+                                                                                    {
+                                                                                        "name":  "Time",
+                                                                                        "type":  "time",
+                                                                                        "typeInfo":  {
+                                                                                                         "frame":  "time.Time"
+                                                                                                     },
+                                                                                        "config":  {
+                                                                                                       "interval":  15000
+                                                                                                   }
+                                                                                    },
+                                                                                    {
+                                                                                        "name":  "Value",
+                                                                                        "type":  "number",
+                                                                                        "typeInfo":  {
+                                                                                                         "frame":  "float64"
+                                                                                                     },
+                                                                                        "labels":  {
+                                                                                                       "status_code":  "200"
+                                                                                                   },
+                                                                                        "config":  {
+                                                                                                       "displayNameFromDS":  "{status_code=\"200\"}"
+                                                                                                   }
+                                                                                    }
+                                                                                ]
+                                                                 },
+                                                      "data":  {
+                                                                   "values":  [
+                                                                                  [
+                                                                                      1797569326540
+                                                                                  ],
+                                                                                  [
+                                                                                      110
+                                                                                  ]
+                                                                              ]
+                                                               }
+                                                  },
+                                                  {
+                                                      "schema":  {
+                                                                     "refId":  "Panel2",
+                                                                     "meta":  {
+                                                                                  "type":  "numeric-multi",
+                                                                                  "typeVersion":  [
+                                                                                                      0,
+                                                                                                      1
+                                                                                                  ],
+                                                                                  "custom":  {
+                                                                                                 "resultType":  "vector"
+                                                                                             }
+                                                                              },
+                                                                     "fields":  [
+                                                                                    {
+                                                                                        "name":  "Time",
+                                                                                        "type":  "time",
+                                                                                        "typeInfo":  {
+                                                                                                         "frame":  "time.Time"
+                                                                                                     },
+                                                                                        "config":  {
+                                                                                                       "interval":  15000
+                                                                                                   }
+                                                                                    },
+                                                                                    {
+                                                                                        "name":  "Value",
+                                                                                        "type":  "number",
+                                                                                        "typeInfo":  {
+                                                                                                         "frame":  "float64"
+                                                                                                     },
+                                                                                        "labels":  {
+                                                                                                       "status_code":  "201"
+                                                                                                   },
+                                                                                        "config":  {
+                                                                                                       "displayNameFromDS":  "{status_code=\"201\"}"
+                                                                                                   }
+                                                                                    }
+                                                                                ]
+                                                                 },
+                                                      "data":  {
+                                                                   "values":  [
+                                                                                  [
+                                                                                      1797569326540
+                                                                                  ],
+                                                                                  [
+                                                                                      22
+                                                                                  ]
+                                                                              ]
+                                                               }
+                                                  },
+                                                  {
+                                                      "schema":  {
+                                                                     "refId":  "Panel2",
+                                                                     "meta":  {
+                                                                                  "type":  "numeric-multi",
+                                                                                  "typeVersion":  [
+                                                                                                      0,
+                                                                                                      1
+                                                                                                  ],
+                                                                                  "custom":  {
+                                                                                                 "resultType":  "vector"
+                                                                                             }
+                                                                              },
+                                                                     "fields":  [
+                                                                                    {
+                                                                                        "name":  "Time",
+                                                                                        "type":  "time",
+                                                                                        "typeInfo":  {
+                                                                                                         "frame":  "time.Time"
+                                                                                                     },
+                                                                                        "config":  {
+                                                                                                       "interval":  15000
+                                                                                                   }
+                                                                                    },
+                                                                                    {
+                                                                                        "name":  "Value",
+                                                                                        "type":  "number",
+                                                                                        "typeInfo":  {
+                                                                                                         "frame":  "float64"
+                                                                                                     },
+                                                                                        "labels":  {
+                                                                                                       "status_code":  "503"
+                                                                                                   },
+                                                                                        "config":  {
+                                                                                                       "displayNameFromDS":  "{status_code=\"503\"}"
+                                                                                                   }
+                                                                                    }
+                                                                                ]
+                                                                 },
+                                                      "data":  {
+                                                                   "values":  [
+                                                                                  [
+                                                                                      1797569326540
+                                                                                  ],
+                                                                                  [
+                                                                                      2
+                                                                                  ]
+                                                                              ]
+                                                               }
+                                                  },
+                                                  {
+                                                      "schema":  {
+                                                                     "refId":  "Panel2",
+                                                                     "meta":  {
+                                                                                  "type":  "numeric-multi",
+                                                                                  "typeVersion":  [
+                                                                                                      0,
+                                                                                                      1
+                                                                                                  ],
+                                                                                  "custom":  {
+                                                                                                 "resultType":  "vector"
+                                                                                             }
+                                                                              },
+                                                                     "fields":  [
+                                                                                    {
+                                                                                        "name":  "Time",
+                                                                                        "type":  "time",
+                                                                                        "typeInfo":  {
+                                                                                                         "frame":  "time.Time"
+                                                                                                     },
+                                                                                        "config":  {
+                                                                                                       "interval":  15000
+                                                                                                   }
+                                                                                    },
+                                                                                    {
+                                                                                        "name":  "Value",
+                                                                                        "type":  "number",
+                                                                                        "typeInfo":  {
+                                                                                                         "frame":  "float64"
+                                                                                                     },
+                                                                                        "labels":  {
+                                                                                                       "status_code":  "500"
+                                                                                                   },
+                                                                                        "config":  {
+                                                                                                       "displayNameFromDS":  "{status_code=\"500\"}"
+                                                                                                   }
+                                                                                    }
+                                                                                ]
+                                                                 },
+                                                      "data":  {
+                                                                   "values":  [
+                                                                                  [
+                                                                                      1797569326540
+                                                                                  ],
+                                                                                  [
+                                                                                      70
+                                                                                  ]
+                                                                              ]
+                                                               }
+                                                  }
+                                              ]
+                               },
+                    "Panel3":  {
+                                   "status":  200,
+                                   "frames":  [
+                                                  {
+                                                      "schema":  {
+                                                                     "refId":  "Panel3",
+                                                                     "meta":  {
+                                                                                  "type":  "numeric-multi",
+                                                                                  "typeVersion":  [
+                                                                                                      0,
+                                                                                                      1
+                                                                                                  ],
+                                                                                  "custom":  {
+                                                                                                 "resultType":  "vector"
+                                                                                             },
+                                                                                  "executedQueryString":  "Expr: sum(rate(container_cpu_usage_seconds_total{namespace=\"bookstore\", container=\"backend\"}[5m]))\nStep: 15s"
+                                                                              },
+                                                                     "fields":  [
+                                                                                    {
+                                                                                        "name":  "Time",
+                                                                                        "type":  "time",
+                                                                                        "typeInfo":  {
+                                                                                                         "frame":  "time.Time"
+                                                                                                     },
+                                                                                        "config":  {
+                                                                                                       "interval":  15000
+                                                                                                   }
+                                                                                    },
+                                                                                    {
+                                                                                        "name":  "Value",
+                                                                                        "type":  "number",
+                                                                                        "typeInfo":  {
+                                                                                                         "frame":  "float64"
+                                                                                                     },
+                                                                                        "labels":  {
+
+                                                                                                   },
+                                                                                        "config":  {
+                                                                                                       "displayNameFromDS":  "sum(rate(container_cpu_usage_seconds_total{namespace=\"bookstore\", container=\"backend\"}[5m]))"
+                                                                                                   }
+                                                                                    }
+                                                                                ]
+                                                                 },
+                                                      "data":  {
+                                                                   "values":  [
+                                                                                  [
+                                                                                      1797569326540
+                                                                                  ],
+                                                                                  [
+                                                                                      0.010203984845096815
+                                                                                  ]
+                                                                              ]
+                                                               }
+                                                  }
+                                              ]
+                               },
+                    "Panel4":  {
+                                   "status":  200,
+                                   "frames":  [
+                                                  {
+                                                      "schema":  {
+                                                                     "refId":  "Panel4",
+                                                                     "meta":  {
+                                                                                  "type":  "numeric-multi",
+                                                                                  "typeVersion":  [
+                                                                                                      0,
+                                                                                                      1
+                                                                                                  ],
+                                                                                  "custom":  {
+                                                                                                 "resultType":  "vector"
+                                                                                             },
+                                                                                  "executedQueryString":  "Expr: sum(up{job=\"bookstore-backend\"})\nStep: 15s"
+                                                                              },
+                                                                     "fields":  [
+                                                                                    {
+                                                                                        "name":  "Time",
+                                                                                        "type":  "time",
+                                                                                        "typeInfo":  {
+                                                                                                         "frame":  "time.Time"
+                                                                                                     },
+                                                                                        "config":  {
+                                                                                                       "interval":  15000
+                                                                                                   }
+                                                                                    },
+                                                                                    {
+                                                                                        "name":  "Value",
+                                                                                        "type":  "number",
+                                                                                        "typeInfo":  {
+                                                                                                         "frame":  "float64"
+                                                                                                     },
+                                                                                        "labels":  {
+
+                                                                                                   },
+                                                                                        "config":  {
+                                                                                                       "displayNameFromDS":  "sum(up{job=\"bookstore-backend\"})"
+                                                                                                   }
+                                                                                    }
+                                                                                ]
+                                                                 },
+                                                      "data":  {
+                                                                   "values":  [
+                                                                                  [
+                                                                                      1797569326540
+                                                                                  ],
+                                                                                  [
+                                                                                      1
+                                                                                  ]
+                                                                              ]
+                                                               }
+                                                  }
+                                              ]
+                               }
+                }
+}

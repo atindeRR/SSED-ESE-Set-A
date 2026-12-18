@@ -1,0 +1,63 @@
+﻿{
+    "status":  "success",
+    "data":  {
+                 "groups":  [
+                                {
+                                    "name":  "bookstore-http-alerts",
+                                    "file":  "Bookstore Alerts",
+                                    "rules":  [
+                                                  {
+                                                      "state":  "inactive",
+                                                      "name":  "BookstoreHighHTTP5xxErrorRate",
+                                                      "query":  "((sum(rate(http_requests_total{status_code=~\"5..\"}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100) and (sum(rate(http_requests_total[5m])) \u003e 0.05)",
+                                                      "duration":  120,
+                                                      "annotations":  {
+                                                                          "description":  "HTTP 5xx error rate exceeded 5% for 2 consecutive minutes (minimum traffic \u003e 0.05 req/s).",
+                                                                          "summary":  "High HTTP 5xx error rate detected on Online Bookstore backend"
+                                                                      },
+                                                      "alerts":  [
+                                                                     {
+                                                                         "labels":  {
+                                                                                        "alertname":  "BookstoreHighHTTP5xxErrorRate",
+                                                                                        "grafana_folder":  "Bookstore Alerts",
+                                                                                        "service":  "bookstore-backend",
+                                                                                        "severity":  "critical"
+                                                                                    },
+                                                                         "annotations":  {
+                                                                                             "description":  "HTTP 5xx error rate exceeded 5% for 2 consecutive minutes (minimum traffic \u003e 0.05 req/s).",
+                                                                                             "summary":  "High HTTP 5xx error rate detected on Online Bookstore backend"
+                                                                                         },
+                                                                         "state":  "Normal",
+                                                                         "activeAt":  "2026-12-18T06:02:10Z",
+                                                                         "value":  ""
+                                                                     }
+                                                                 ],
+                                                      "totals":  {
+                                                                     "normal":  1
+                                                                 },
+                                                      "totalsFiltered":  {
+                                                                             "normal":  1
+                                                                         },
+                                                      "labels":  {
+                                                                     "service":  "bookstore-backend",
+                                                                     "severity":  "critical"
+                                                                 },
+                                                      "health":  "ok",
+                                                      "type":  "alerting",
+                                                      "lastEvaluation":  "2026-12-18T06:03:10Z",
+                                                      "evaluationTime":  0.00854605
+                                                  }
+                                              ],
+                                    "totals":  {
+                                                   "inactive":  1
+                                               },
+                                    "interval":  30,
+                                    "lastEvaluation":  "2026-12-18T06:03:10Z",
+                                    "evaluationTime":  0.00854605
+                                }
+                            ],
+                 "totals":  {
+                                "inactive":  1
+                            }
+             }
+}

@@ -1,0 +1,10 @@
+Docker Hub Registry Links (Verified via Docker Hub Registry v2 API):
+
+- Frontend Image: adityaaadocker11/bookstore-frontend:latest
+  Registry URL: https://hub.docker.com/r/adityaaadocker11/bookstore-frontend
+
+- Backend Image: adityaaadocker11/bookstore-backend:latest
+  Registry URL: https://hub.docker.com/r/adityaaadocker11/bookstore-backend
+
+- PostgreSQL Image: postgres:16-alpine
+  Registry URL: https://hub.docker.com/_/postgres

@@ -1,0 +1,12 @@
+Online Bookstore Service URLs:
+
+- Frontend Application (Kubernetes NodePort): http://<minikube-ip>:30080
+- Frontend Application (Local Port-Forward): http://127.0.0.1:8088
+- Backend Health Endpoint (In-Cluster DNS): http://backend.bookstore.svc.cluster.local:3000/health
+- Backend Health Endpoint (Via Frontend Proxy): http://127.0.0.1:8088/health
+- Backend Metrics Endpoint (In-Cluster DNS): http://backend.bookstore.svc.cluster.local:3000/metrics
+- Backend Metrics Endpoint (Via Frontend Proxy): http://127.0.0.1:8088/metrics
+- Prometheus UI (Kubernetes NodePort): http://<minikube-ip>:30090
+- Prometheus UI (Local Port-Forward): http://127.0.0.1:9090
+- Grafana UI (Kubernetes NodePort): http://<minikube-ip>:30300
+- Grafana UI (Local Port-Forward): http://127.0.0.1:3000

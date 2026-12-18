@@ -1,0 +1,52 @@
+﻿=== 1. docker images (bookstore) ===
+IMAGE                                        ID             DISK USAGE   CONTENT SIZE   EXTRA
+adityaaadocker11/bookstore-backend:latest    fafbd6babbbb        206MB         50.5MB   U    
+adityaaadocker11/bookstore-frontend:latest   3b712afcedd4       73.8MB           21MB        
+
+=== 2. kubectl get namespace bookstore ===
+NAME        STATUS   AGE
+bookstore   Active   69m
+
+=== 3. kubectl get pods -n bookstore -o wide ===
+NAME                        READY   STATUS    RESTARTS   AGE   IP           NODE       NOMINATED NODE   READINESS GATES
+backend-cc6fc7f6-5dsfq      1/1     Running   0          67m   10.244.0.6   minikube   <none>           <none>
+frontend-89b4c8666-tt2bk    1/1     Running   0          67m   10.244.0.7   minikube   <none>           <none>
+postgres-8455c5d65d-mgqw8   1/1     Running   0          66m   10.244.0.9   minikube   <none>           <none>
+
+=== 4. kubectl get deployments -n bookstore ===
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+backend    1/1     1            1           69m
+frontend   1/1     1            1           69m
+postgres   1/1     1            1           69m
+
+=== 5. kubectl get svc -n bookstore ===
+NAME       TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+backend    ClusterIP   10.106.65.221   <none>        3000/TCP       69m
+frontend   NodePort    10.96.64.198    <none>        80:30080/TCP   69m
+postgres   ClusterIP   10.98.10.223    <none>        5432/TCP       69m
+
+=== 6. kubectl get configmap -n bookstore ===
+NAME               DATA   AGE
+bookstore-config   4      69m
+kube-root-ca.crt   1      69m
+
+=== 7. kubectl get secrets -n bookstore ===
+NAME               TYPE     DATA   AGE
+bookstore-secret   Opaque   2      69m
+
+=== 8. kubectl get pvc -n bookstore ===
+NAME           STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+postgres-pvc   Bound    pvc-5e0bb93e-4bf8-4f74-8ce2-5b51b0e25050   1Gi        RWO            standard       <unset>                 69m
+
+=== 9. kubectl get ingress -n bookstore (NodePort used instead) ===
+kubectl : No resources found in bookstore namespace.
+At line:20 char:9
++ $q1 += (kubectl get ingress -n bookstore 2>&1);
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (No resources fo...tore namespace.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+=== 10. kubectl get svc frontend -n bookstore (NodePort details) ===
+NAME       TYPE       CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE   SELECTOR
+frontend   NodePort   10.96.64.198   <none>        80:30080/TCP   69m   app=frontend

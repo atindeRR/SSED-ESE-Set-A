@@ -1,215 +1,293 @@
-# SET A — ESE Question Paper SSED (AI316B)
+# Online Bookstore — Kubernetes Deployment & Monitoring (SSED ESE Set A)
 
-## Task: Deployment of Fullstack Applications in Kubernetes
+## 1. Project Overview
 
-| Particular | Details |
-|---|---|
-| Task | Deployment and Monitoring of an Online Bookstore |
-| Duration | 3 Hours |
-| Maximum Marks | 100 |
-| Questions | 2 (50 marks each) |
+This project containerizes, deploys, and monitors the **Online Bookstore** full-stack application on Kubernetes (Minikube). Students can browse the book catalogue stored in PostgreSQL and submit demo orders, while Prometheus and Grafana monitor request throughput, HTTP status codes, container CPU usage, backend availability, and HTTP 5xx error rate alerts.
 
-## General Instructions
+## 2. Technology Stack
 
-1. Attempt both questions. Both questions are based on the **same Online Bookstore application** supplied in the Set A starter project.
-2. Use Minikube, Kind, or any available Kubernetes cluster.
-3. Build and push application images to Docker Hub or another accessible container registry.
-4. Use standard Kubernetes resources and YAML manifests. Do not use cloud-provider-specific services.
-5. Use Ingress where available; otherwise use NodePort or `kubectl port-forward`.
-6. Use the supplied React frontend, Node.js/Express backend, and PostgreSQL database as the application baseline.
-7. You may modify the supplied source code and configuration to complete the tasks.
-8. Submit source code, Dockerfiles, Kubernetes manifests, Prometheus configuration, Grafana dashboard export, screenshots, and a README containing URLs.
-9. **Fork the Repository:** Before cloning the starter project, students must fork the official Set A repository into their own GitHub account.
+- **Frontend:** React 18 + Vite, served via Nginx (`nginx:1.27-alpine`) with reverse proxy (`/api/`, `/health`, `/metrics`) to the backend Kubernetes Service
+- **Backend:** Node.js 20 (`node:20-alpine`), Express 4, `pg`, `prom-client`
+- **Database:** PostgreSQL 16 (`postgres:16-alpine`) with PersistentVolumeClaim (`1Gi`)
+- **Containerization & Orchestration:** Docker, Kubernetes (Minikube `v1.39.0` / Kubernetes `v1.37.0`)
+- **Monitoring & Alerting:** Prometheus (`prom/prometheus:v2.55.1`), Grafana (`grafana/grafana:11.3.0`)
 
-10. **Clone Your Fork:** Clone the forked repository to your local system. Do not directly clone the instructor's original repository.
+## 3. Prerequisites
 
-11. **Work on Your Fork:** Complete all tasks, including Dockerfiles, Kubernetes manifests, Prometheus configuration, Grafana dashboard exports, and documentation, within your forked repository.
+- Docker Engine / Docker Desktop
+- `kubectl`
+- Minikube (or any Kubernetes cluster with dynamic PVC provisioning)
+- Docker Hub account (for pushing/pulling application images)
 
-12. **Commit and Push:** Commit your changes regularly with meaningful commit messages and push them to your forked GitHub repository.
+## 4. Project Structure
 
-13. **Create a Pull Request:** Once all tasks are completed, create a Pull Request (PR) from your forked repository to the original instructor repository.
-
-14. **PR Documentation:** Include your name, university roll number, deployment details, application URL, and a summary of completed tasks in the Pull Request description.
-
-15. **Final Submission:** Submit the following on Moodle:
-    - GitHub repository URL (forked repository).
-    - Pull Request URL.
-    - Completed project source code and configuration files.
-    - Screenshots and evidence of successful deployment and monitoring.
-    - README.md containing setup instructions, application URLs, and verification steps.
-
-**Important:** Submission through a GitHub Pull Request is mandatory. Submissions without a valid Pull Request will be considered incomplete.
-
----
-
-# Q1. Containerization and Kubernetes Deployment of the Online Bookstore (50 Marks)
-
-## Scenario
-
-A university wants to deploy an Online Bookstore where students can browse books, view book details, and place demo orders.
-
-The supplied starter application contains:
-
-- **Frontend:** React with Vite.
-- **Backend:** Node.js/Express REST API.
-- **Database:** PostgreSQL.
-- **API endpoints:** `/api/books`, `/api/orders`, `/health`, and `/metrics`.
-
-Your task is to containerize the application and deploy it on Kubernetes.
-
-### Part A — Docker Containerization (10 Marks)
-
-1. Review the supplied frontend and backend source code.
-2. Create or optimize Dockerfiles for the React frontend and Node.js backend.
-3. Use a multi-stage build for the frontend and an appropriately optimized backend image.
-4. Build and tag both images.
-5. Push both images to Docker Hub or another accessible registry.
-6. Ensure the backend receives its PostgreSQL connection string through environment variables.
-
-### Part B — Kubernetes Deployment (30 Marks)
-
-Create and apply Kubernetes manifests to deploy the application.
-
-1. Create a Namespace named `bookstore`.
-2. Create Deployments for frontend, backend, and PostgreSQL.
-3. Create ClusterIP Services for backend and PostgreSQL.
-4. Expose the frontend using Ingress or NodePort.
-5. Create a ConfigMap for non-sensitive configuration such as database host, database name, and application port.
-6. Create a Secret for PostgreSQL username and password.
-7. Create a PVC for PostgreSQL data persistence.
-8. Configure CPU and memory requests and limits for frontend and backend.
-9. Configure liveness and readiness probes for the backend using `/health`.
-10. Configure the application to use Kubernetes Service DNS for backend-to-database communication.
-11. Verify that the frontend can retrieve the book catalogue and submit a demo order through the backend.
-
-### Verification
-
-- `kubectl get pods -n bookstore` shows the application Pods Running/Ready.
-- `kubectl get svc -n bookstore` shows the expected Services.
-- `kubectl get pvc -n bookstore` shows the database PVC Bound, where dynamic provisioning is available.
-- The frontend is accessible through the configured URL or port-forward.
-- The book catalogue loads and a demo order request returns a successful response.
-
-### Q1 Deliverables
-
-- Frontend and backend Dockerfiles.
-- Docker image names and registry links.
-- Namespace, Deployment, Service, ConfigMap, Secret, PVC, and Ingress/NodePort manifests.
-- Screenshots or command output showing successful deployment.
-- Application URL and test evidence for listing books and placing a demo order.
-
-### Q1 Marking Scheme
-
-| Component | Marks |
-|---|---:|
-| Frontend and backend Dockerfiles/builds | 6 |
-| Image tagging and registry push | 4 |
-| Namespace, Deployments and Services | 10 |
-| ConfigMap and Secret | 4 |
-| PostgreSQL PVC and persistence configuration | 4 |
-| Ingress/NodePort and application connectivity | 4 |
-| Resource requests/limits and health probes | 4 |
-| Demonstration and deployment evidence | 4 |
-| Documentation and submission quality | 4 |
-| **Total** | **50** |
-
----
-
-# Q2. Monitoring, Dashboarding and Alerting for the Online Bookstore (50 Marks)
-
-## Scenario
-
-The Online Bookstore has been deployed successfully. The university now wants to monitor application traffic, HTTP errors, and backend resource usage so that operational problems can be identified quickly.
-
-Continue working with the **same Online Bookstore deployment from Q1**. Do not create a different application.
-
-### Part A — Application Metrics and Prometheus (20 Marks)
-
-1. Verify that the backend exposes Prometheus-compatible metrics at `/metrics`.
-2. If required, instrument the backend using a Prometheus client library.
-3. Ensure that the metrics include HTTP request counts and process/container metrics where available.
-4. Configure Prometheus to scrape the backend Service in the `bookstore` Namespace.
-5. Verify that the backend scrape target is `UP`.
-6. Execute and explain these PromQL queries. Adjust label names only when your instrumentation uses different names.
-
-**Query 1 — HTTP request rate**
-```promql
-sum(rate(http_requests_total[5m]))
+```text
+.
+├── backend/
+│   ├── Dockerfile              # Production Node.js 20 Alpine image
+│   ├── .dockerignore
+│   ├── package.json
+│   └── src/server.js           # Express REST API + /health + /metrics (prom-client)
+├── frontend/
+│   ├── Dockerfile              # Multi-stage Vite build -> Nginx runtime
+│   ├── .dockerignore
+│   ├── nginx.conf              # Reverse proxy to http://backend:3000
+│   ├── package.json
+│   ├── vite.config.js
+│   ├── index.html
+│   └── src/main.jsx
+├── k8s/
+│   ├── 00-namespace.yaml       # Namespace: bookstore
+│   ├── 01-configmap.yaml       # Non-sensitive DB & app configuration
+│   ├── 02-secret.yaml          # PostgreSQL credentials
+│   ├── 03-database-pvc.yaml    # 1Gi PersistentVolumeClaim (ReadWriteOnce)
+│   ├── 04-database.yaml        # PostgreSQL Deployment & ClusterIP Service
+│   ├── 05-backend.yaml         # Backend Deployment (probes, limits) & ClusterIP Service
+│   └── 06-frontend.yaml        # Frontend Deployment & NodePort Service (30080)
+├── prometheus/
+│   ├── prometheus.yml          # Scrape config (bookstore-backend + Minikube cAdvisor)
+│   └── prometheus-k8s.yaml     # Monitoring namespace, RBAC, Deployment, NodePort (30090)
+├── grafana/
+│   ├── grafana-k8s.yaml        # Grafana Deployment, Prometheus datasource, NodePort (30300)
+│   └── online-bookstore-dashboard.json  # Exported 4-panel dashboard JSON
+├── evidence/                   # Command & API verification outputs
+├── docker-compose.yml          # Optional local Compose stack
+└── README.md
 ```
 
-**Query 2 — HTTP requests grouped by status code**
-```promql
-sum by (status_code) (http_requests_total)
+## 5. Docker Build & Push Instructions
+
+```bash
+# Build images
+docker build -t adityaaadocker11/bookstore-backend:latest ./backend
+docker build -t adityaaadocker11/bookstore-frontend:latest ./frontend
+
+# Log in to Docker Hub and push
+docker login
+docker push adityaaadocker11/bookstore-backend:latest
+docker push adityaaadocker11/bookstore-frontend:latest
 ```
 
-**Query 3 — CPU usage for containers in the bookstore namespace**
-```promql
-sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+## 6. Docker Image Names
+
+- **Backend:** `adityaaadocker11/bookstore-backend:latest` (`https://hub.docker.com/r/adityaaadocker11/bookstore-backend`)
+- **Frontend:** `adityaaadocker11/bookstore-frontend:latest` (`https://hub.docker.com/r/adityaaadocker11/bookstore-frontend`)
+- **Database:** `postgres:16-alpine`
+
+## 7. Kubernetes Deployment Instructions
+
+```bash
+# 1. Deploy application manifests into the bookstore namespace
+kubectl apply -f k8s/00-namespace.yaml
+kubectl apply -f k8s/01-configmap.yaml
+kubectl apply -f k8s/02-secret.yaml
+kubectl apply -f k8s/03-database-pvc.yaml
+kubectl apply -f k8s/04-database.yaml
+kubectl apply -f k8s/05-backend.yaml
+kubectl apply -f k8s/06-frontend.yaml
+
+# 2. Deploy Prometheus & Grafana into the monitoring namespace
+kubectl apply -f prometheus/prometheus-k8s.yaml
+kubectl apply -f grafana/grafana-k8s.yaml
+
+# 3. Wait for rollouts
+kubectl rollout status deployment/postgres -n bookstore
+kubectl rollout status deployment/backend -n bookstore
+kubectl rollout status deployment/frontend -n bookstore
+kubectl rollout status deployment/prometheus -n monitoring
+kubectl rollout status deployment/grafana -n monitoring
 ```
 
-### Part B — Grafana Dashboard (15 Marks)
+> **Note for Minikube Docker Driver on Windows:** If Minikube encounters Docker Hub anonymous pull rate limits (`429 Too Many Requests`), load the locally pulled/built images into Minikube via `minikube image load <image>`.
 
-Connect Grafana to Prometheus and create a dashboard named **Online Bookstore Monitoring**.
+## 8. Application URL
 
-Include the following panels:
+- **Kubernetes NodePort:** `http://<minikube-ip>:30080` (or `minikube service frontend -n bookstore --url`)
+- **Port-forward (Windows Docker driver):** `kubectl port-forward svc/frontend -n bookstore 8088:80` → `http://127.0.0.1:8088`
 
-1. HTTP request rate over time.
-2. HTTP requests grouped by status code.
-3. Backend CPU usage.
-4. Backend Pod availability or readiness, if kube-state-metrics is available.
+## 9. Backend Health & Metrics URLs
 
-For each panel, provide a meaningful title, correct query, and suitable visualization.
+- **In-cluster Service DNS:** `http://backend.bookstore.svc.cluster.local:3000/health` and `/metrics`
+- **Via Frontend Nginx Proxy:** `http://127.0.0.1:8088/health` and `http://127.0.0.1:8088/metrics`
 
-### Part C — Alerting (10 Marks)
+## 10. Prometheus URL
 
-Create one Grafana alert rule:
+- **Kubernetes NodePort:** `http://<minikube-ip>:30090` (or `minikube service prometheus -n monitoring --url`)
+- **Port-forward:** `kubectl port-forward svc/prometheus -n monitoring 9090:9090` → `http://127.0.0.1:9090`
 
-- Alert condition: HTTP 5xx error rate exceeds 5% for 2 consecutive minutes.
-- Use a minimum-traffic condition or explain how you avoid false alerts when no requests are being served.
-- Configure an alert evaluation interval and a meaningful rule name.
-- Demonstrate the alert rule using a controlled test condition or simulated metric if necessary. External email delivery is not required.
+## 11. Grafana URL
 
-An example error-rate expression, if the relevant metric labels are available:
+- **Kubernetes NodePort:** `http://<minikube-ip>:30300` (or `minikube service grafana -n monitoring --url`)
+- **Port-forward:** `kubectl port-forward svc/grafana -n monitoring 3000:3000` → `http://127.0.0.1:3000`
+- **Default Credentials:** `admin` / `admin`
 
-```promql
-(
-  sum(rate(http_requests_total{status_code=~"5.."}[5m]))
-  /
-  clamp_min(sum(rate(http_requests_total[5m])), 0.001)
-) * 100
+## 12. PromQL Queries and Explanations
+
+1. **HTTP Request Rate**
+   ```promql
+   sum(rate(http_requests_total[5m]))
+   ```
+   Computes the per-second rate of HTTP requests served by the backend over a 5-minute sliding window, summed across all methods, routes, and status codes (excluding `/metrics` scrapes).
+
+2. **HTTP Requests by Status Code**
+   ```promql
+   sum by (status_code) (http_requests_total)
+   ```
+   Aggregates total cumulative HTTP requests grouped by `status_code` (`200`, `201`, `4xx`, `5xx`) so traffic and error volume can be inspected per status code.
+
+3. **Container CPU Usage (`bookstore` namespace)**
+   ```promql
+   sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+   ```
+   Calculates total CPU cores consumed by active application containers (`backend`, `frontend`, `postgres`) in the `bookstore` namespace, excluding pod pause/root cgroups. Collected on Minikube via kubelet's `/api/v1/nodes/<node>/proxy/metrics/cadvisor` endpoint.
+
+## 13. Dashboard Details
+
+- **Dashboard Name:** `Online Bookstore Monitoring`
+- **Export File:** `grafana/online-bookstore-dashboard.json` (importable directly via Grafana **Dashboards → Import**)
+- **Refresh / Time Range:** `10s` refresh, `Last 15 minutes`
+- **Panels (4):**
+  1. **HTTP Request Rate** *(Time series)* — `sum(rate(http_requests_total[5m]))` (`req/s`)
+  2. **HTTP Requests by Status Code** *(Time series)* — `sum by (status_code) (http_requests_total)`
+  3. **Backend CPU Usage** *(Time series)* — `sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container="backend"}[5m]))` (`cores`)
+  4. **Backend Pod Availability** *(Stat)* — `sum(up{job="bookstore-backend"})`. *(Note: `kube-state-metrics` is not installed in the Minikube cluster, so Prometheus's `up` metric for the `bookstore-backend` Kubernetes endpoints job is used to report ready backend pod availability.)*
+
+## 14. Alert Configuration
+
+- **Rule Name:** `BookstoreHighHTTP5xxErrorRate`
+- **Folder / Group:** `Bookstore Alerts` / `bookstore-http-alerts`
+- **Evaluation Interval / Pending Period:** `30s` evaluation interval, `2m` pending period (`for: 2m`)
+- **Threshold:** Greater than `5%`
+- **Condition Expression:**
+  ```promql
+  (
+    (
+      sum(rate(http_requests_total{status_code=~"5.."}[5m]))
+      /
+      clamp_min(sum(rate(http_requests_total[5m])), 0.001)
+    ) * 100
+  ) and (sum(rate(http_requests_total[5m])) > 0.05)
+  ```
+- **False-Alert & Error Handling:**
+  - **Minimum-traffic guard:** `and (sum(rate(http_requests_total[5m])) > 0.05)` suppresses alerts when total traffic is negligible or zero.
+  - **No-data handling:** `noDataState: OK` prevents false alerts when no 5xx series exists or traffic is below the minimum threshold.
+  - **Error handling:** `execErrState: Error` surfaces datasource/query execution failures cleanly without masking outages.
+
+## 15. Troubleshooting Instructions
+
+- **429 Too Many Requests on image pull in Minikube:** Pull images on the host (`docker pull ...`) and load them with `minikube image load <image>`.
+- **Backend CrashLoopBackOff on startup:** Check `kubectl logs deployment/backend -n bookstore` and verify `postgres-pvc` is `Bound` and `bookstore-secret` / `bookstore-config` keys match.
+- **Empty `rate()` results in Prometheus:** Wait at least two `15s` scrape intervals after generating traffic before evaluating `rate(...[5m])`.
+- **Nginx `host not found in upstream "backend"`:** Ensure the `backend` ClusterIP Service exists in the `bookstore` namespace on port `3000`.
+
+## 16. Verification Commands
+
+```bash
+kubectl get pods -n bookstore
+kubectl get svc -n bookstore
+kubectl get deployments -n bookstore
+kubectl get pvc -n bookstore
+kubectl get pods,svc -n monitoring
+
+curl -s http://127.0.0.1:8088/health
+curl -s http://127.0.0.1:8088/api/books
+curl -s -X POST http://127.0.0.1:8088/api/orders -H "Content-Type: application/json" -d '{"bookIds":[1]}'
+curl -s http://127.0.0.1:8088/metrics | head -n 30
 ```
 
-### Part D — Verification and Documentation (5 Marks)
+## Assignment Deliverables and Evidence
 
-1. Demonstrate the Prometheus target status.
-2. Demonstrate all dashboard panels with collected data.
-3. Show the configured alert rule and its evaluation status.
-4. Submit the Prometheus configuration, Grafana dashboard JSON export, screenshots, and PromQL queries.
+### Q1 Deliverables Checklist (Docker & Kubernetes)
 
-### Q2 Deliverables
+- [x] Frontend multi-stage Dockerfile: [frontend/Dockerfile](frontend/Dockerfile)
+- [x] Backend production Dockerfile: [backend/Dockerfile](backend/Dockerfile)
+- [x] Docker Hub Frontend Image: [`adityaaadocker11/bookstore-frontend:latest`](https://hub.docker.com/r/adityaaadocker11/bookstore-frontend)
+- [x] Docker Hub Backend Image: [`adityaaadocker11/bookstore-backend:latest`](https://hub.docker.com/r/adityaaadocker11/bookstore-backend)
+- [x] Registry links file: [evidence/docker-registry-links.txt](evidence/docker-registry-links.txt)
+- [x] Namespace (`bookstore`): [k8s/00-namespace.yaml](k8s/00-namespace.yaml)
+- [x] ConfigMap (`bookstore-config`): [k8s/01-configmap.yaml](k8s/01-configmap.yaml)
+- [x] Secret (`bookstore-secret`): [k8s/02-secret.yaml](k8s/02-secret.yaml)
+- [x] PostgreSQL PVC (`postgres-pvc`): [k8s/03-database-pvc.yaml](k8s/03-database-pvc.yaml)
+- [x] PostgreSQL Deployment & Service: [k8s/04-database.yaml](k8s/04-database.yaml)
+- [x] Backend Deployment & ClusterIP Service: [k8s/05-backend.yaml](k8s/05-backend.yaml)
+- [x] Frontend Deployment & NodePort Service (`30080`): [k8s/06-frontend.yaml](k8s/06-frontend.yaml)
+- [x] Application URLs file: [evidence/application-urls.txt](evidence/application-urls.txt)
 
-- Backend metrics endpoint evidence.
-- Prometheus scrape configuration.
-- Three PromQL queries and their output screenshots.
-- Grafana dashboard JSON export.
-- Dashboard screenshots showing the required panels.
-- Alert rule configuration and screenshot.
-- Short README explaining how to reproduce the monitoring setup.
+### Q2 Deliverables Checklist (Prometheus, Grafana & Alerting)
 
-**Expected Outcome:** The deployed Online Bookstore is monitored through Prometheus, visualized in Grafana, and protected by an alert rule for elevated HTTP 5xx errors.
+- [x] Backend `/metrics` instrumentation (`prom-client`): [backend/src/server.js](backend/src/server.js)
+- [x] Prometheus scrape configuration & Kubernetes manifest: [prometheus/prometheus.yml](prometheus/prometheus.yml), [prometheus/prometheus-k8s.yaml](prometheus/prometheus-k8s.yaml)
+- [x] PromQL queries & explanations: [evidence/promql-queries.md](evidence/promql-queries.md)
+- [x] Grafana Kubernetes deployment & datasource provisioning: [grafana/grafana-k8s.yaml](grafana/grafana-k8s.yaml)
+- [x] Grafana Dashboard JSON (`Online Bookstore Monitoring`): [grafana/online-bookstore-dashboard.json](grafana/online-bookstore-dashboard.json)
+- [x] Grafana Alert Rule (`BookstoreHighHTTP5xxErrorRate`): [grafana/alert-rule.json](grafana/alert-rule.json)
 
-### Q2 Marking Scheme
+### Service URLs & Endpoints
 
-| Component | Marks |
-|---|---:|
-| Backend metrics endpoint and instrumentation | 6 |
-| Prometheus scrape configuration and target verification | 6 |
-| Three PromQL queries and interpretation | 8 |
-| Grafana data source and dashboard panels | 15 |
-| Alert rule configuration and demonstration | 10 |
-| Documentation and evidence | 5 |
-| **Total** | **50** |
+- **Application URL:** `http://<minikube-ip>:30080` (port-forward: `http://127.0.0.1:8088`)
+- **Backend Health URL:** `http://127.0.0.1:8088/health` (in-cluster: `http://backend.bookstore.svc.cluster.local:3000/health`)
+- **Prometheus URL:** `http://<minikube-ip>:30090` (port-forward: `http://127.0.0.1:9090`)
+- **Grafana URL:** `http://<minikube-ip>:30300` (port-forward: `http://127.0.0.1:3000`)
 
----
+### PromQL Queries
 
-Best of Luck
+1. `sum(rate(http_requests_total[5m]))`
+2. `sum by (status_code) (http_requests_total)`
+3. `sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))`
+
+### Evidence Directory Structure
+
+```text
+evidence/
+├── Q1_Docker/
+│   ├── Q1_01_Docker_Images.png
+│   ├── Q1_02_DockerHub_Frontend.png
+│   └── Q1_03_DockerHub_Backend.png
+├── Q1_Kubernetes/
+│   ├── Q1_04_Kubernetes_Namespace.png
+│   ├── Q1_05_Kubernetes_Pods.png
+│   ├── Q1_06_Kubernetes_Services.png
+│   ├── Q1_07_ConfigMap_Secret.png
+│   ├── Q1_08_PostgreSQL_PVC.png
+│   └── Q1_09_Ingress_NodePort.png
+├── Q1_Application/
+│   ├── Q1_10_Application_Homepage.png
+│   ├── Q1_11_Book_Catalogue.png
+│   ├── Q1_13_Successful_Demo_Order.png
+│   └── Q1_14_Order_Persistence.png
+├── Q2_Prometheus/
+│   ├── Q2_01_Backend_Health.png
+│   ├── Q2_02_Backend_Metrics.png
+│   ├── Q2_03_Prometheus_Target_UP.png
+│   ├── Q2_04_PromQL_HTTP_Request_Rate.png
+│   ├── Q2_05_PromQL_Status_Codes.png
+│   └── Q2_06_PromQL_Container_CPU.png
+├── Q2_Grafana/
+│   ├── Q2_07_Grafana_Datasource.png
+│   ├── Q2_08_Grafana_Full_Dashboard.png
+│   ├── Q2_09_Grafana_Request_Rate_Panel.png
+│   ├── Q2_10_Grafana_Status_Codes_Panel.png
+│   ├── Q2_11_Grafana_CPU_Panel.png
+│   └── Q2_12_Grafana_Pod_Availability_Panel.png
+├── Q2_Alerting/
+│   ├── Q2_13_Grafana_Alert_Rule.png
+│   └── Q2_14_Grafana_Alert_Evaluation.png
+├── command-outputs/
+│   ├── q1-kubernetes-verification.txt
+│   └── q2-metrics-verification.txt
+├── application-urls.txt
+├── docker-registry-links.txt
+├── promql-queries.md
+├── deployment-verification.txt
+├── api-and-metrics-verification.txt
+├── prometheus-and-grafana-verification.txt
+└── grafana-alert-firing.json
+```
+
+### Steps to Reproduce the Complete Setup
+
+1. Build and push `adityaaadocker11/bookstore-backend:latest` and `adityaaadocker11/bookstore-frontend:latest` (Section 5).
+2. Apply `k8s/00-namespace.yaml` through `k8s/06-frontend.yaml` and wait for `postgres`, `backend`, and `frontend` rollouts (Section 7).
+3. Apply `prometheus/prometheus-k8s.yaml` and `grafana/grafana-k8s.yaml`.
+4. Port-forward `frontend` (`8088:80`), `prometheus` (`9090:9090`), and `grafana` (`3000:3000`).
+5. Import `grafana/online-bookstore-dashboard.json` and configure `BookstoreHighHTTP5xxErrorRate` (`grafana/alert-rule.json`).

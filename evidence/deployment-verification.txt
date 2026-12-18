@@ -1,0 +1,35 @@
+﻿=== docker images ===
+IMAGE                                        ID             DISK USAGE   CONTENT SIZE   EXTRA
+adityaaadocker11/bookstore-backend:latest    fafbd6babbbb        206MB         50.5MB        
+adityaaadocker11/bookstore-frontend:latest   3b712afcedd4       73.8MB           21MB        
+
+=== kubectl get pods -n bookstore ===
+NAME                        READY   STATUS    RESTARTS   AGE     IP           NODE       NOMINATED NODE   READINESS GATES
+backend-cc6fc7f6-5dsfq      1/1     Running   0          3m54s   10.244.0.6   minikube   <none>           <none>
+frontend-89b4c8666-tt2bk    1/1     Running   0          3m54s   10.244.0.7   minikube   <none>           <none>
+postgres-8455c5d65d-mgqw8   1/1     Running   0          3m4s    10.244.0.9   minikube   <none>           <none>
+
+=== kubectl get svc -n bookstore ===
+NAME       TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+backend    ClusterIP   10.106.65.221   <none>        3000/TCP       5m24s
+frontend   NodePort    10.96.64.198    <none>        80:30080/TCP   5m24s
+postgres   ClusterIP   10.98.10.223    <none>        5432/TCP       5m24s
+
+=== kubectl get deployments -n bookstore ===
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+backend    1/1     1            1           5m24s
+frontend   1/1     1            1           5m24s
+postgres   1/1     1            1           5m24s
+
+=== kubectl get pvc -n bookstore ===
+NAME           STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+postgres-pvc   Bound    pvc-5e0bb93e-4bf8-4f74-8ce2-5b51b0e25050   1Gi        RWO            standard       <unset>                 5m24s
+
+=== kubectl get pods,svc -n monitoring ===
+NAME                              READY   STATUS    RESTARTS   AGE
+pod/grafana-578d866ff8-4mthn      1/1     Running   0          2m25s
+pod/prometheus-7999b7b575-wmgq6   1/1     Running   0          2m26s
+
+NAME                 TYPE       CLUSTER-IP       EXTERNAL-IP   PORT(S)          AGE
+service/grafana      NodePort   10.110.255.253   <none>        3000:30300/TCP   2m5s
+service/prometheus   NodePort   10.105.102.199   <none>        9090:30090/TCP   2m26s
