@@ -9,6 +9,7 @@ The original question paper is kept in [docs/QUESTION_PAPER.md](docs/QUESTION_PA
 | Forked repository | https://github.com/Divyansh902/SSED-ESE-Set-A |
 | Upstream (instructor) | https://github.com/atindeRR/SSED-ESE-Set-A |
 | Working branch | `ese-set-a-solution` |
+| Pull Request | https://github.com/atindeRR/SSED-ESE-Set-A/pull/19 |
 | Cluster | k3s v1.30.6 (single node, `rancher/k3s` in Docker Desktop), Traefik Ingress, local-path storage |
 | Frontend image | [`docker.io/divy200508/bookstore-frontend:1.0.0`](https://hub.docker.com/r/divy200508/bookstore-frontend/tags) (linux/amd64 + linux/arm64) |
 | Backend image | [`docker.io/divy200508/bookstore-backend:1.1.0`](https://hub.docker.com/r/divy200508/bookstore-backend/tags) (linux/amd64 + linux/arm64; `1.0.0` also pushed) |
