@@ -7,18 +7,22 @@ function App() {
   const [message, setMessage] = useState('Loading catalogue...');
   async function load() {
     try {
-      const r = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:3000'}/api/books`);
+      const r = await fetch(`${import.meta.env.VITE_API_URL || ''}/api/books`);
       if (!r.ok) throw new Error('API unavailable');
       setBooks(await r.json()); setMessage('');
     } catch { setMessage('Could not load books. Check that the backend is running.'); }
   }
   useEffect(() => { load(); }, []);
   async function order(book) {
-    const r = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:3000'}/api/orders`, {
-      method: 'POST', headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({bookIds:[book.id]})
-    });
-    const data = await r.json(); alert(data.message);
+    try {
+      const r = await fetch(`${import.meta.env.VITE_API_URL || ''}/api/orders`, {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({bookIds:[book.id]})
+      });
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.error || 'Order failed');
+      alert(`${data.message} (${data.orderId})`);
+    } catch { alert('Could not place the demo order. Check that the backend is running.'); }
   }
   return <main><header><h1>Campus Bookstore</h1><p>Explore the starter catalogue</p></header>
     {message && <p>{message}</p>}<section className="grid">{books.map(b =>

@@ -1,0 +1,17 @@
+{
+  "id": null,
+  "uid": "bookstore-monitoring",
+  "title": "Online Bookstore Monitoring",
+  "tags": ["bookstore", "prometheus"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "time": {"from": "now-1h", "to": "now"},
+  "panels": [
+    {"id": 1, "type": "timeseries", "title": "HTTP request rate", "description": "Requests per second over the last five minutes.", "datasource": {"type": "prometheus", "uid": "prometheus"}, "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8}, "targets": [{"refId": "A", "expr": "sum(rate(http_requests_total[5m]))", "legendFormat": "requests/s"}]},
+    {"id": 2, "type": "timeseries", "title": "HTTP requests by status code", "description": "Request counter series grouped by HTTP status code.", "datasource": {"type": "prometheus", "uid": "prometheus"}, "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8}, "targets": [{"refId": "A", "expr": "sum by (status_code) (http_requests_total)", "legendFormat": "{{status_code}}"}]},
+    {"id": 3, "type": "timeseries", "title": "Backend container CPU usage", "description": "Requires a Prometheus cAdvisor scrape or kube-prometheus-stack.", "datasource": {"type": "prometheus", "uid": "prometheus"}, "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8}, "fieldConfig": {"defaults": {"unit": "cores"}, "overrides": []}, "targets": [{"refId": "A", "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"bookstore\",pod=~\"backend-.*\",container!=\"\",container!=\"POD\"}[5m]))", "legendFormat": "CPU cores"}]},
+    {"id": 4, "type": "stat", "title": "Backend scrape availability", "description": "1 means Prometheus can scrape the backend metrics endpoint. This is an availability proxy when kube-state-metrics is not installed.", "datasource": {"type": "prometheus", "uid": "prometheus"}, "gridPos": {"x": 12, "y": 8, "w": 12, "h": 8}, "fieldConfig": {"defaults": {"min": 0, "max": 1, "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "green", "value": 1}]}}, "overrides": []}, "targets": [{"refId": "A", "expr": "min(up{job=\"bookstore-backend\"})", "legendFormat": "backend available"}]}
+  ]
+}
