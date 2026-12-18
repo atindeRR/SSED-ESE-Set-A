@@ -1,0 +1,60 @@
+{
+  "uid": "bookstore-monitoring",
+  "title": "Online Bookstore Monitoring",
+  "schemaVersion": 39,
+  "refresh": "15s",
+  "time": {"from": "now-15m", "to": "now"},
+  "panels": [
+    {
+      "id": 1,
+      "title": "HTTP Request Rate",
+      "type": "timeseries",
+      "gridPos": {"x":0,"y":0,"w":12,"h":9},
+      "datasource": {"type":"prometheus","uid":"bookstore-prom"},
+      "targets": [
+        {"refId":"A","expr":"sum(rate(http_requests_total[5m]))","legendFormat":"Requests/sec"}
+      ]
+    },
+    {
+      "id": 2,
+      "title": "HTTP Requests by Status Code",
+      "type": "timeseries",
+      "gridPos": {"x":12,"y":0,"w":12,"h":9},
+      "datasource": {"type":"prometheus","uid":"bookstore-prom"},
+      "targets": [
+        {"refId":"A","expr":"sum by (status_code) (http_requests_total)","legendFormat":"HTTP {{status_code}}"}
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Backend CPU Usage (Cores)",
+      "type": "timeseries",
+      "gridPos": {"x":0,"y":9,"w":12,"h":9},
+      "datasource": {"type":"prometheus","uid":"bookstore-prom"},
+      "targets": [
+        {"refId":"A","expr":"sum(rate(container_cpu_usage_seconds_total{namespace=\"bookstore\",container=\"backend\"}[5m]))","legendFormat":"CPU cores"}
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Backend Availability (Scrape Status)",
+      "type": "stat",
+      "gridPos": {"x":12,"y":9,"w":12,"h":9},
+      "datasource": {"type":"prometheus","uid":"bookstore-prom"},
+      "targets": [
+        {"refId":"A","expr":"up{job=\"bookstore-backend\"}"}
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {"type":"value","options":{
+              "1":{"text":"UP","color":"green"},
+              "0":{"text":"DOWN","color":"red"}
+            }}
+          ]
+        },
+        "overrides": []
+      }
+    }
+  ]
+}
