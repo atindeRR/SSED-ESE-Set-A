@@ -101,6 +101,6 @@ After the test, PostgreSQL reported zero remaining test triggers and the catalog
 
 ## Submission
 
-Avinash Kumar, university roll number 202401100300079. [Submission report (PDF)](Bookstore-Report.pdf) · [Editable report (Word)](Bookstore-Report.docx) · [Complete link index](SUBMISSION-LINKS.md)
+Avinash Kumar, university roll number 202401100300079. [Submission report (PDF)](202401100300079-Set-A.pdf) · [Editable report (Word)](202401100300079-Set-A.docx) · [Complete link index](SUBMISSION-LINKS.md)
 
 The [student fork](https://github.com/avinash9-7/SSED-ESE-Set-A) is the repository destination. The completed work and evidence were verified locally. Upload the submission commit to the fork, then open the mandatory PR to the instructor's original repository. Include the student's name, university roll number, deployment details, application access URL and task summary in its description. Submit the fork URL, PR URL, project files, README and evidence on Moodle. A PR URL can be recorded here after creation.
