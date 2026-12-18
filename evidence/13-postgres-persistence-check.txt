@@ -1,0 +1,6 @@
+﻿ id |                 title                 |      author      | price 
+----+---------------------------------------+------------------+-------
+  1 | The Kubernetes Book                   | Nigel Poulton    | 29.99
+  2 | Designing Data-Intensive Applications | Martin Kleppmann | 45.00
+(2 rows)
+

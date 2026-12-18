@@ -1,0 +1,146 @@
+﻿=== kubectl get nodes ===
+NAME            STATUS   ROLES           AGE     VERSION
+bookstore-ese   Ready    control-plane   3m22s   v1.37.0
+
+=== kubectl get namespaces ===
+NAME              STATUS   AGE
+bookstore         Active   24s
+default           Active   3m22s
+ingress-nginx     Active   3m16s
+kube-node-lease   Active   3m22s
+kube-public       Active   3m22s
+kube-system       Active   3m22s
+
+=== kubectl get pods -n bookstore -o wide ===
+NAME                        READY   STATUS    RESTARTS   AGE   IP           NODE            NOMINATED NODE   READINESS GATES
+backend-6b56874bc4-bjh5s    1/1     Running   0          22s   10.244.0.7   bookstore-ese   <none>           <none>
+frontend-594d5c59bf-npdw2   1/1     Running   0          22s   10.244.0.8   bookstore-ese   <none>           <none>
+postgres-658bd5f469-6b4fj   1/1     Running   0          23s   10.244.0.6   bookstore-ese   <none>           <none>
+
+=== kubectl get deployments -n bookstore ===
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+backend    1/1     1            1           22s
+frontend   1/1     1            1           22s
+postgres   1/1     1            1           23s
+
+=== kubectl get svc -n bookstore ===
+NAME       TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE
+backend    ClusterIP   10.110.178.63    <none>        3000/TCP       23s
+frontend   NodePort    10.106.102.115   <none>        80:30088/TCP   23s
+postgres   ClusterIP   10.102.81.216    <none>        5432/TCP       24s
+
+=== kubectl get pvc -n bookstore ===
+NAME           STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+postgres-pvc   Bound    pvc-483e1438-d5da-47b4-a8de-fd82d9bb0098   1Gi        RWO            standard       <unset>                 24s
+
+=== kubectl get configmap -n bookstore ===
+NAME               DATA   AGE
+bookstore-config   5      25s
+kube-root-ca.crt   1      25s
+
+=== kubectl get secrets -n bookstore ===
+NAME               TYPE     DATA   AGE
+bookstore-secret   Opaque   3      24s
+
+=== kubectl get ingress -n bookstore ===
+NAME                CLASS   HOSTS   ADDRESS   PORTS   AGE
+bookstore-ingress   nginx   *                 80      23s
+
+=== backend logs ===
+Database init attempt 1/10 failed: connect ECONNREFUSED 10.102.81.216:5432
+Database init attempt 2/10 failed: connect ECONNREFUSED 10.102.81.216:5432
+Database init attempt 3/10 failed: connect ECONNREFUSED 10.102.81.216:5432
+Bookstore API on 3000
+
+=== describe backend ===
+Name:                   backend
+Namespace:              bookstore
+CreationTimestamp:      Fri, 18 Dec 2026 10:31:29 +0530
+Labels:                 app=bookstore-backend
+Annotations:            deployment.kubernetes.io/revision: 1
+Selector:               app=bookstore-backend
+Replicas:               1 desired | 1 updated | 1 total | 1 available | 0 unavailable
+StrategyType:           RollingUpdate
+MinReadySeconds:        0
+RollingUpdateStrategy:  25% max unavailable, 25% max surge
+Pod Template:
+  Labels:       app=bookstore-backend
+  Annotations:  prometheus.io/path: /metrics
+                prometheus.io/port: 3000
+                prometheus.io/scrape: true
+  Containers:
+   backend:
+    Image:      prakharsiinghh/bookstore-backend:v1
+    Port:       3000/TCP (http)
+    Host Port:  0/TCP (http)
+    Limits:
+      cpu:     300m
+      memory:  256Mi
+    Requests:
+      cpu:      100m
+      memory:   128Mi
+    Liveness:   http-get http://:3000/health delay=15s timeout=3s period=10s #success=1 #failure=3
+    Readiness:  http-get http://:3000/health delay=5s timeout=3s period=5s #success=1 #failure=3
+    Environment:
+      PORT:                        <set to the key 'PORT' of config map 'bookstore-config'>                        Optional: false
+      ENABLE_DEMO_ERROR_ENDPOINT:  <set to the key 'ENABLE_DEMO_ERROR_ENDPOINT' of config map 'bookstore-config'>  Optional: false
+      DATABASE_URL:                <set to the key 'DATABASE_URL' in secret 'bookstore-secret'>                    Optional: false
+    Mounts:                        <none>
+  Volumes:                         <none>
+  Node-Selectors:                  <none>
+  Tolerations:                     <none>
+Conditions:
+  Type           Status  Reason
+  ----           ------  ------
+  Available      True    MinimumReplicasAvailable
+  Progressing    True    NewReplicaSetAvailable
+OldReplicaSets:  <none>
+NewReplicaSet:   backend-6b56874bc4 (1/1 replicas created)
+Events:
+  Type    Reason             Age   From                   Message
+  ----    ------             ----  ----                   -------
+  Normal  ScalingReplicaSet  24s   deployment-controller  Scaled up replica set backend-6b56874bc4 from 0 to 1
+
+=== describe frontend ===
+Name:                   frontend
+Namespace:              bookstore
+CreationTimestamp:      Fri, 18 Dec 2026 10:31:29 +0530
+Labels:                 app=bookstore-frontend
+Annotations:            deployment.kubernetes.io/revision: 1
+Selector:               app=bookstore-frontend
+Replicas:               1 desired | 1 updated | 1 total | 1 available | 0 unavailable
+StrategyType:           RollingUpdate
+MinReadySeconds:        0
+RollingUpdateStrategy:  25% max unavailable, 25% max surge
+Pod Template:
+  Labels:  app=bookstore-frontend
+  Containers:
+   frontend:
+    Image:      prakharsiinghh/bookstore-frontend:v1
+    Port:       80/TCP (http)
+    Host Port:  0/TCP (http)
+    Limits:
+      cpu:     200m
+      memory:  128Mi
+    Requests:
+      cpu:         50m
+      memory:      64Mi
+    Liveness:      http-get http://:80/ delay=10s timeout=1s period=10s #success=1 #failure=3
+    Readiness:     http-get http://:80/ delay=3s timeout=1s period=5s #success=1 #failure=3
+    Environment:   <none>
+    Mounts:        <none>
+  Volumes:         <none>
+  Node-Selectors:  <none>
+  Tolerations:     <none>
+Conditions:
+  Type           Status  Reason
+  ----           ------  ------
+  Available      True    MinimumReplicasAvailable
+  Progressing    True    NewReplicaSetAvailable
+OldReplicaSets:  <none>
+NewReplicaSet:   frontend-594d5c59bf (1/1 replicas created)
+Events:
+  Type    Reason             Age   From                   Message
+  ----    ------             ----  ----                   -------
+  Normal  ScalingReplicaSet  24s   deployment-controller  Scaled up replica set frontend-594d5c59bf from 0 to 1
+
