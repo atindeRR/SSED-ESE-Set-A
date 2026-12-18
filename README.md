@@ -20,6 +20,3 @@
   - Auto-provisioned Prometheus datasource; imported 4-panel **Online Bookstore Monitoring** dashboard.
 - **5xx Alerting:**
   - Rule `High HTTP 5xx Error Rate` (> 5% for `2m`), tested via `/api/simulate-error`, verified **Pending -> Firing**.
-
-## Evidence
-All verification screenshots are saved in `screenshots/`.
