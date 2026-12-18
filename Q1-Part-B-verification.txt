@@ -1,0 +1,61 @@
+﻿Fri Dec 18 04:28:26 UTC 2026
+minikube
+localhost:5000/bookstore-frontend:1.0.0
+localhost:5000/bookstore-backend:1.0.0
+--- 1 ---
+NAME        STATUS   AGE
+bookstore   Active   65s
+--- 2 ---
+NAME                        READY   STATUS    RESTARTS   AGE
+backend-58fb6957c7-pt6ph    1/1     Running   0          57s
+frontend-66ff5ddfb5-bfmmv   1/1     Running   0          54s
+postgres-5965cc6649-t4zvt   1/1     Running   0          64s
+--- 3 ---
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+backend    1/1     1            1           57s
+frontend   1/1     1            1           54s
+postgres   1/1     1            1           64s
+--- 4 ---
+NAME       TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE
+backend    ClusterIP   10.104.188.122   <none>        3000/TCP       57s
+frontend   NodePort    10.102.181.124   <none>        80:30081/TCP   54s
+postgres   ClusterIP   10.108.115.223   <none>        5432/TCP       64s
+--- 5 ---
+NAME                         DATA   AGE
+configmap/bookstore-config   3      66s
+
+NAME                          TYPE     DATA   AGE
+secret/postgres-credentials   Opaque   2      66s
+--- 6 ---
+NAME            STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+postgres-data   Bound    pvc-0b39f2ff-c6ea-43af-9dc3-7b15f61ecdab   1Gi        RWO            standard       <unset>                 65s
+--- 7 ---
+APP        CPU-REQ   CPU-MAX   MEM-REQ   MEM-MAX
+frontend   50m       250m      32Mi      128Mi
+backend    100m      500m      128Mi     256Mi
+--- 8 ---
+    Liveness:   http-get http://:3000/health delay=15s timeout=1s period=10s #success=1 #failure=3
+    Readiness:  http-get http://:3000/health delay=0s timeout=1s period=5s #success=1 #failure=3
+--- 9 ---
+<script type="module" crossorigin src="/assets/index-Br_DyJ41.js"></script>
+--- 10 ---
+[
+    {
+        "id": 1,
+        "title": "The Kubernetes Book",
+        "author": "Nigel Poulton",
+        "price": "29.99",
+        "created_at": "2026-12-18T04:27:33.487Z"
+    },
+    {
+        "id": 2,
+        "title": "Designing Data-Intensive Applications",
+        "author": "Martin Kleppmann",
+        "price": "45.00",
+        "created_at": "2026-12-18T04:27:33.487Z"
+    }
+]
+--- 11 ---
+{"message":"Demo order accepted","bookIds":[1],"orderId":"ORD-1797568110145"}
+HTTP 201
+{"status":"ok"}

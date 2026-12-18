@@ -1,0 +1,34 @@
+# Local credentials and cluster state
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.kubeconfig
+.kube/
+kubeconfig
+secrets/
+*.secret.yaml
+*.secret.yml
+grafana/alerts/STOP
+
+# Local build and runtime artifacts
+node_modules/
+dist/
+coverage/
+__pycache__/
+*.py[cod]
+*.log
+*.tar
+*.tar.gz
+*.db
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.tmp
+
+# Submitted separately in the practical report
+/screenshots/
