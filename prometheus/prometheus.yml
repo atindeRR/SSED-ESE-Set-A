@@ -1,0 +1,60 @@
+# Prometheus configuration for the Online Bookstore (runs in-cluster, namespace "monitoring").
+# Loaded into the ConfigMap "prometheus-config" by scripts/deploy-monitoring.sh.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: kind-bookstore
+
+scrape_configs:
+  # Prometheus itself
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # Bookstore backend: discovered through the endpoints of the "backend" Service in
+  # the "bookstore" namespace, so every backend pod behind the Service is scraped.
+  - job_name: bookstore-backend
+    metrics_path: /metrics
+    kubernetes_sd_configs:
+      - role: endpoints
+        namespaces:
+          names: [bookstore]
+    relabel_configs:
+      - source_labels: [__meta_kubernetes_service_name]
+        action: keep
+        regex: backend
+      - source_labels: [__meta_kubernetes_endpoint_port_name]
+        action: keep
+        regex: http
+      - source_labels: [__meta_kubernetes_namespace]
+        target_label: namespace
+      - source_labels: [__meta_kubernetes_service_name]
+        target_label: service
+      - source_labels: [__meta_kubernetes_pod_name]
+        target_label: pod
+
+  # Container CPU/memory from the kubelet's built-in cAdvisor
+  # (provides container_cpu_usage_seconds_total{namespace,pod,container}).
+  - job_name: kubernetes-cadvisor
+    scheme: https
+    metrics_path: /metrics/cadvisor
+    authorization:
+      credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+    tls_config:
+      insecure_skip_verify: true   # Kind's kubelet uses a self-signed serving cert
+    kubernetes_sd_configs:
+      - role: node
+    relabel_configs:
+      - source_labels: [__meta_kubernetes_node_name]
+        target_label: node
+    metric_relabel_configs:
+      # keep only the series the dashboard needs (saves memory on a small laptop)
+      - source_labels: [__name__]
+        action: keep
+        regex: container_cpu_usage_seconds_total|container_memory_working_set_bytes
+
+  # Kubernetes object state (deployment replicas, pod readiness)
+  - job_name: kube-state-metrics
+    static_configs:
+      - targets: ["kube-state-metrics.monitoring.svc.cluster.local:8080"]

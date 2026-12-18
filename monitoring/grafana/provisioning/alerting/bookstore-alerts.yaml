@@ -1,0 +1,74 @@
+# Grafana-managed alert rule: backend HTTP 5xx error rate above 5% for 2 minutes.
+#
+#   A = 5xx error rate in % of application requests (last 5 minutes)
+#   B = application request rate in req/s (last 5 minutes)  -> minimum-traffic guard
+#   C = A > 5 AND B > 0.05                                  -> alert condition
+#
+# Avoiding false alerts:
+#   * /health (kubelet probes) and /metrics (Prometheus scrapes) are excluded, so the
+#     rate reflects real user traffic only, not background probe noise.
+#   * B > 0.05 req/s (about 15 requests in 5 minutes) is required, so one failed
+#     request on an idle system cannot raise a 100% error rate alert.
+#   * clamp_min(..., 0.001) avoids division by zero; "or vector(0)" makes the error
+#     count 0 (not "no data") before any 5xx has ever happened.
+#   * "for: 2m": the condition must hold for 2 consecutive minutes (evaluated every
+#     30s) before the alert moves from Pending to Firing.
+#   * No data is treated as OK (no traffic = nothing to alert on).
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: bookstore-backend-errors
+    folder: Online Bookstore
+    interval: 30s
+    rules:
+      - uid: bookstore-high-5xx-rate
+        title: Bookstore backend HTTP 5xx error rate above 5%
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              datasource: { type: prometheus, uid: prometheus }
+              instant: true
+              range: false
+              intervalMs: 15000
+              maxDataPoints: 43200
+              expr: |
+                (
+                  (sum(rate(http_requests_total{job="bookstore-backend", status_code=~"5..", route!~"/health|/metrics"}[5m])) or vector(0))
+                  /
+                  clamp_min(sum(rate(http_requests_total{job="bookstore-backend", route!~"/health|/metrics"}[5m])), 0.001)
+                ) * 100
+          - refId: B
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: B
+              datasource: { type: prometheus, uid: prometheus }
+              instant: true
+              range: false
+              intervalMs: 15000
+              maxDataPoints: 43200
+              expr: |
+                sum(rate(http_requests_total{job="bookstore-backend", route!~"/health|/metrics"}[5m])) or vector(0)
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: math
+              datasource: { type: __expr__, uid: __expr__ }
+              expression: "$A > 5 && $B > 0.05"
+        noDataState: OK
+        execErrState: Error
+        for: 2m
+        labels:
+          severity: critical
+          service: bookstore-backend
+        annotations:
+          summary: Bookstore backend is returning HTTP 5xx errors
+          description: >-
+            More than 5% of application requests to the bookstore backend have
+            returned HTTP 5xx for at least 2 minutes (with at least 0.05 req/s of traffic).
+            Check the backend pods and the PostgreSQL deployment in the bookstore namespace.

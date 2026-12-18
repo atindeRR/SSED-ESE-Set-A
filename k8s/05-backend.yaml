@@ -1,0 +1,100 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: bookstore
+  labels:
+    app: backend
+    app.kubernetes.io/part-of: online-bookstore
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      # Wait for PostgreSQL to accept connections before starting the API
+      # (server.js exits if it cannot create the books table on start-up).
+      initContainers:
+        - name: wait-for-postgres
+          image: postgres:16-alpine
+          command: ["sh", "-c", "until pg_isready -h \"$DB_HOST\" -p \"$DB_PORT\"; do echo waiting for postgres; sleep 2; done"]
+          env:
+            - name: DB_HOST
+              valueFrom:
+                configMapKeyRef: { name: bookstore-config, key: DB_HOST }
+            - name: DB_PORT
+              valueFrom:
+                configMapKeyRef: { name: bookstore-config, key: DB_PORT }
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits:   { cpu: 100m, memory: 32Mi }
+      containers:
+        - name: backend
+          image: docker.io/ayaanvashu/bookstore-backend:1.0.1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 3000
+          env:
+            # non-sensitive values from the ConfigMap
+            - name: DB_HOST
+              valueFrom:
+                configMapKeyRef: { name: bookstore-config, key: DB_HOST }
+            - name: DB_PORT
+              valueFrom:
+                configMapKeyRef: { name: bookstore-config, key: DB_PORT }
+            - name: DB_NAME
+              valueFrom:
+                configMapKeyRef: { name: bookstore-config, key: DB_NAME }
+            - name: PORT
+              valueFrom:
+                configMapKeyRef: { name: bookstore-config, key: PORT }
+            - name: NODE_ENV
+              valueFrom:
+                configMapKeyRef: { name: bookstore-config, key: NODE_ENV }
+            # credentials from the Secret
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef: { name: bookstore-db-secret, key: POSTGRES_USER }
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: bookstore-db-secret, key: POSTGRES_PASSWORD }
+            # connection string assembled from the values above; the host is the
+            # postgres Service's DNS name, postgres.bookstore.svc.cluster.local
+            - name: DATABASE_URL
+              value: "postgresql://$(DB_USER):$(DB_PASSWORD)@$(DB_HOST):$(DB_PORT)/$(DB_NAME)"
+          readinessProbe:
+            httpGet: { path: /health, port: http }
+            initialDelaySeconds: 3
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: { path: /health, port: http }
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            failureThreshold: 3
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits:   { cpu: 300m, memory: 192Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  # named "backend" because the frontend's nginx proxies to http://backend:3000
+  name: backend
+  namespace: bookstore
+  labels:
+    app: backend
+    app.kubernetes.io/part-of: online-bookstore
+spec:
+  type: ClusterIP
+  selector:
+    app: backend
+  ports:
+    - name: http
+      port: 3000
+      targetPort: http

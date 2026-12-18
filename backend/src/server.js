@@ -5,7 +5,11 @@ import client from 'prom-client';
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
-const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 3000 });
+// Without this handler a dropped idle DB connection (e.g. PostgreSQL restarting)
+// crashes the whole process. With it the API stays up and returns HTTP 500 for
+// requests that need the database, which the http_requests_total metric records.
+pool.on('error', (err) => console.error('PostgreSQL pool error:', err.message));
 app.use(cors());
 app.use(express.json());
 

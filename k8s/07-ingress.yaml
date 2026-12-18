@@ -1,0 +1,25 @@
+# Optional Ingress for clusters that run an ingress controller (e.g. ingress-nginx,
+# or `minikube addons enable ingress`). Then: add "127.0.0.1 bookstore.local" to the
+# hosts file and open http://bookstore.local.
+# On the Kind cluster used here no ingress controller is installed (host port 80 is
+# taken), so the frontend is reached through the NodePort Service: http://localhost:30080
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: bookstore
+  namespace: bookstore
+  labels:
+    app.kubernetes.io/part-of: online-bookstore
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: bookstore.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port:
+                  number: 80

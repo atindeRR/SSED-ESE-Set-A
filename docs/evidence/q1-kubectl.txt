@@ -1,0 +1,46 @@
+$ kubectl get pods -n bookstore -o wide
+NAME                        READY   STATUS        RESTARTS   AGE    IP            NODE                      NOMINATED NODE   READINESS GATES
+backend-7df7d6c8f8-6d4sv    1/1     Running       0          12s    10.244.0.28   bookstore-control-plane   <none>           <none>
+backend-7df7d6c8f8-6sgzv    1/1     Running       0          17s    10.244.0.25   bookstore-control-plane   <none>           <none>
+backend-f7cd9f6c9-w8wb9     1/1     Terminating   0          13m    10.244.0.21   bookstore-control-plane   <none>           <none>
+backend-f7cd9f6c9-xbt7v     1/1     Terminating   0          13m    10.244.0.22   bookstore-control-plane   <none>           <none>
+frontend-78775c9464-mntdn   1/1     Running       0          14s    10.244.0.27   bookstore-control-plane   <none>           <none>
+frontend-78775c9464-tvzgj   1/1     Running       0          17s    10.244.0.26   bookstore-control-plane   <none>           <none>
+postgres-54887c7d9d-5ztj5   1/1     Running       0          7m1s   10.244.0.24   bookstore-control-plane   <none>           <none>
+
+$ kubectl get svc -n bookstore
+NAME       TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+backend    ClusterIP   10.96.145.117   <none>        3000/TCP       25m
+frontend   NodePort    10.96.137.58    <none>        80:30080/TCP   25m
+postgres   ClusterIP   10.96.98.68     <none>        5432/TCP       25m
+
+$ kubectl get pvc -n bookstore
+NAME            STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+postgres-data   Bound    pvc-0333644b-8035-4d11-86f6-c68b4dce9cbb   1Gi        RWO            standard       <unset>                 25m
+
+$ kubectl get deploy,configmap,secret,ingress,hpa -n bookstore
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/backend    2/2     2            2           25m
+deployment.apps/frontend   2/2     2            2           25m
+deployment.apps/postgres   1/1     1            1           25m
+
+NAME                         DATA   AGE
+configmap/bookstore-config   5      25m
+configmap/kube-root-ca.crt   1      25m
+
+NAME                         TYPE     DATA   AGE
+secret/bookstore-db-secret   Opaque   2      25m
+
+NAME                                  CLASS   HOSTS             ADDRESS   PORTS   AGE
+ingress.networking.k8s.io/bookstore   nginx   bookstore.local             80      25m
+
+NAME                                          REFERENCE            TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/backend   Deployment/backend   cpu: <unknown>/70%   2         4         2          25m
+
+$ kubectl top pods -n bookstore
+NAME                        CPU(cores)   MEMORY(bytes)   
+backend-7df7d6c8f8-6sgzv    64m          29Mi            
+backend-f7cd9f6c9-w8wb9     8m           31Mi            
+backend-f7cd9f6c9-xbt7v     7m           26Mi            
+frontend-78775c9464-tvzgj   14m          7Mi             
+postgres-54887c7d9d-5ztj5   9m           25Mi            

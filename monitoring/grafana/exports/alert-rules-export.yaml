@@ -1,0 +1,70 @@
+apiVersion: 1
+groups:
+    - orgId: 1
+      name: bookstore-backend-errors
+      folder: Online Bookstore
+      interval: 30s
+      rules:
+        - uid: bookstore-high-5xx-rate
+          title: Bookstore backend HTTP 5xx error rate above 5%
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: prometheus
+              model:
+                datasource:
+                    type: prometheus
+                    uid: prometheus
+                expr: |
+                    (
+                      (sum(rate(http_requests_total{job="bookstore-backend", status_code=~"5..", route!~"/health|/metrics"}[5m])) or vector(0))
+                      /
+                      clamp_min(sum(rate(http_requests_total{job="bookstore-backend", route!~"/health|/metrics"}[5m])), 0.001)
+                    ) * 100
+                instant: true
+                intervalMs: 15000
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: B
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: prometheus
+              model:
+                datasource:
+                    type: prometheus
+                    uid: prometheus
+                expr: |
+                    sum(rate(http_requests_total{job="bookstore-backend", route!~"/health|/metrics"}[5m])) or vector(0)
+                instant: true
+                intervalMs: 15000
+                maxDataPoints: 43200
+                range: false
+                refId: B
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: $A > 5 && $B > 0.05
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: math
+          dashboardUid: ""
+          panelId: 0
+          noDataState: OK
+          execErrState: Error
+          for: 2m
+          annotations:
+            description: More than 5% of application requests to the bookstore backend have returned HTTP 5xx for at least 2 minutes (with at least 0.05 req/s of traffic). Check the backend pods and the PostgreSQL deployment in the bookstore namespace.
+            summary: Bookstore backend is returning HTTP 5xx errors
+          labels:
+            service: bookstore-backend
+            severity: critical
+          isPaused: false

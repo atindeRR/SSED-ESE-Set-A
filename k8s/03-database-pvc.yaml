@@ -1,0 +1,15 @@
+# Persistent storage for PostgreSQL. No storageClassName, so the cluster default is
+# used (Kind: "standard", rancher.io/local-path, dynamic provisioning).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-data
+  namespace: bookstore
+  labels:
+    app: postgres
+    app.kubernetes.io/part-of: online-bookstore
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi

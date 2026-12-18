@@ -1,0 +1,39 @@
+# Local development / smoke test without Kubernetes.
+#   cp .env.example .env && docker compose up -d --build   ->  http://localhost:8081
+# Service names match the app's defaults: the frontend nginx proxies to "backend",
+# and DATABASE_URL in .env.example points at host "db".
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: ./backend
+    image: docker.io/ayaanvashu/bookstore-backend:1.0.1
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      PORT: ${PORT}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    image: docker.io/ayaanvashu/bookstore-frontend:1.0.0
+    ports:
+      - "8081:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:

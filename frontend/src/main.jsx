@@ -2,19 +2,24 @@ import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
 
+// API base URL. Empty by default, so the browser calls /api/... on the same origin and
+// the frontend's nginx proxies it to the backend Service. ('??' rather than '||' so that
+// an empty VITE_API_URL is respected instead of falling back to localhost:3000.)
+const API_URL = import.meta.env.VITE_API_URL ?? '';
+
 function App() {
   const [books, setBooks] = useState([]);
   const [message, setMessage] = useState('Loading catalogue...');
   async function load() {
     try {
-      const r = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:3000'}/api/books`);
+      const r = await fetch(`${API_URL}/api/books`);
       if (!r.ok) throw new Error('API unavailable');
       setBooks(await r.json()); setMessage('');
     } catch { setMessage('Could not load books. Check that the backend is running.'); }
   }
   useEffect(() => { load(); }, []);
   async function order(book) {
-    const r = await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:3000'}/api/orders`, {
+    const r = await fetch(`${API_URL}/api/orders`, {
       method: 'POST', headers: {'Content-Type':'application/json'},
       body: JSON.stringify({bookIds:[book.id]})
     });

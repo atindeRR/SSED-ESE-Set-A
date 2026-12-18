@@ -1,0 +1,1 @@
+Bookstore backend HTTP 5xx error rate above 5%: state=inactive health=ok lastEvaluation=2026-12-18T04:56:40Z

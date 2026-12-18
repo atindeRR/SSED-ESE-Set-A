@@ -1,0 +1,28 @@
+$ curl http://localhost:30080/metrics (excerpt)
+process_cpu_seconds_total 0.184472
+process_resident_memory_bytes 74407936
+nodejs_heap_size_used_bytes 11755368
+# HELP http_requests_total Total HTTP requests
+# TYPE http_requests_total counter
+http_requests_total{method="GET",route="/health",status_code="200"} 3
+http_requests_total{method="GET",route="/metrics",status_code="200"} 1
+http_requests_total{method="GET",route="/api/books",status_code="200"} 2
+http_requests_total{method="POST",route="/api/orders",status_code="201"} 1
+
+# Prometheus targets
+bookstore-backend	backend-7df7d6c8f8-6d4sv	unknown	http://10.244.0.28:3000/metrics
+bookstore-backend	backend-7df7d6c8f8-6sgzv	up	http://10.244.0.25:3000/metrics
+kube-state-metrics	kube-state-metrics.monitoring.svc.cluster.local:8080	up	http://kube-state-metrics.monitoring.svc.cluster.local:8080/metrics
+kubernetes-cadvisor	bookstore-control-plane	up	https://172.19.0.2:10250/metrics/cadvisor
+prometheus	localhost:9090	up	http://localhost:9090/metrics
+
+# PromQL: sum(rate(http_requests_total[5m]))
+{"metric":{},"value":"0.8674527262411345"}
+
+# PromQL: sum by (status_code) (http_requests_total)
+{"metric":{"status_code":"200"},"value":"635"}
+{"metric":{"status_code":"201"},"value":"12"}
+{"metric":{"status_code":"500"},"value":"355"}
+
+# PromQL: sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+{"metric":{},"value":"0.021258561346063753"}

@@ -1,0 +1,46 @@
+# Grafana alert demo: 2026-12-18T04:44:05Z
+## before
+Bookstore backend HTTP 5xx error rate above 5%: inactive  (health: ok)
+## start
+deployment.apps/postgres scaled
+pod/postgres-54887c7d9d-h2k2n condition met
+PostgreSQL scaled to 0; traffic generator running (pid 20823).
+Watch: Grafana > Alerting > Alert rules, or run: scripts/simulate-5xx.sh status
+04:44:36  t+30s  Bookstore backend HTTP 5xx error rate above 5%: inactive  (health: ok)   | last codes: 500 500 500 
+04:45:05  t+60s  Bookstore backend HTTP 5xx error rate above 5%: pending  (health: ok)   | last codes: 500 500 500 
+04:45:34  t+90s  Bookstore backend HTTP 5xx error rate above 5%: pending  (health: ok)   | last codes: 500 500 500 
+04:46:04  t+120s  Bookstore backend HTTP 5xx error rate above 5%: pending  (health: ok)   | last codes: 500 500 500 
+04:46:33  t+150s  Bookstore backend HTTP 5xx error rate above 5%: pending  (health: ok)   | last codes: 500 500 500 
+04:47:02  t+180s  Bookstore backend HTTP 5xx error rate above 5%: firing  (health: ok)   | last codes: 500 500 500 
+04:47:31  t+210s  Bookstore backend HTTP 5xx error rate above 5%: firing  (health: ok)   | last codes: 500 500 500 
+04:48:01  t+240s  Bookstore backend HTTP 5xx error rate above 5%: firing  (health: ok)   | last codes: 500 500 500 
+04:48:30  t+270s  Bookstore backend HTTP 5xx error rate above 5%: firing  (health: ok)   | last codes: 500 500 500 
+04:48:59  t+300s  Bookstore backend HTTP 5xx error rate above 5%: firing  (health: ok)   | last codes: 500 500 500 
+04:49:29  t+330s  Bookstore backend HTTP 5xx error rate above 5%: firing  (health: ok)   | last codes: 500 500 500 
+04:49:58  t+360s  Bookstore backend HTTP 5xx error rate above 5%: firing  (health: ok)   | last codes: 500 500 500 
+## firing details
+{
+  "name": "Bookstore backend HTTP 5xx error rate above 5%",
+  "state": "firing",
+  "health": "ok",
+  "activeAt": "2026-12-18T04:46:40Z",
+  "value": "1e+00",
+  "labels": {
+    "alertname": "Bookstore backend HTTP 5xx error rate above 5%",
+    "grafana_folder": "Online Bookstore",
+    "service": "bookstore-backend",
+    "severity": "critical"
+  }
+}
+## error rate (Prometheus)
+100 %
+## backend pods during the outage (must stay Running/Ready)
+NAME                      READY   STATUS    RESTARTS   AGE
+backend-f7cd9f6c9-w8wb9   1/1     Running   0          6m34s
+backend-f7cd9f6c9-xbt7v   1/1     Running   0          6m24s
+## stop
+deployment.apps/postgres scaled
+Waiting for deployment "postgres" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "postgres" rollout to finish: 0 of 1 updated replicas are available...
+deployment "postgres" successfully rolled out
+Recovered. The alert returns to Normal once the 5m error rate drops below 5%.
