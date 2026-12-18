@@ -1,0 +1,121 @@
+[
+  {
+    "id": 1,
+    "uid": "dg7m1or3fzrb4d",
+    "orgID": 1,
+    "folderUID": "bookstore-alerts",
+    "ruleGroup": "Bookstore 5xx Alerts",
+    "title": "High HTTP 5xx Error Rate (>5%)",
+    "condition": "C",
+    "data": [
+      {
+        "refId": "A",
+        "queryType": "",
+        "relativeTimeRange": {
+          "from": 300,
+          "to": 0
+        },
+        "datasourceUid": "prometheus",
+        "model": {
+          "expr": "((sum(rate(http_requests_total{status_code=~\"5..\"}[5m])) or vector(0)) / (clamp_min(sum(rate(http_requests_total[5m])), 0.001) or vector(0.001))) * 100",
+          "instant": true,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "range": false,
+          "refId": "A"
+        }
+      },
+      {
+        "refId": "B",
+        "queryType": "",
+        "relativeTimeRange": {
+          "from": 300,
+          "to": 0
+        },
+        "datasourceUid": "prometheus",
+        "model": {
+          "expr": "sum(rate(http_requests_total[5m])) or vector(0)",
+          "instant": true,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "range": false,
+          "refId": "B"
+        }
+      },
+      {
+        "refId": "R_A",
+        "queryType": "",
+        "relativeTimeRange": {
+          "from": 300,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "expression": "A",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "reducer": "last",
+          "refId": "R_A",
+          "settings": {
+            "mode": "replaceNN",
+            "replaceWithValue": 0
+          },
+          "type": "reduce"
+        }
+      },
+      {
+        "refId": "R_B",
+        "queryType": "",
+        "relativeTimeRange": {
+          "from": 300,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "expression": "B",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "reducer": "last",
+          "refId": "R_B",
+          "settings": {
+            "mode": "replaceNN",
+            "replaceWithValue": 0
+          },
+          "type": "reduce"
+        }
+      },
+      {
+        "refId": "C",
+        "queryType": "",
+        "relativeTimeRange": {
+          "from": 300,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "expression": "$R_A > 5 && $R_B > 0.1",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "C",
+          "type": "math"
+        }
+      }
+    ],
+    "updated": "2026-12-18T04:20:39Z",
+    "noDataState": "OK",
+    "execErrState": "Error",
+    "for": "2m",
+    "annotations": {
+      "description": "5xx error percentage is above 5% with active traffic (>0.1 req/s). Current 5xx%: {{ $values.R_A.Value }}",
+      "summary": "Bookstore backend HTTP 5xx error rate exceeded 5% for 2 consecutive minutes"
+    },
+    "labels": {
+      "namespace": "bookstore",
+      "service": "bookstore-backend",
+      "severity": "critical"
+    },
+    "isPaused": false,
+    "notification_settings": null,
+    "record": null
+  }
+]
