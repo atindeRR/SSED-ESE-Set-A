@@ -1,0 +1,389 @@
+[
+  {
+    "rollNo": 101,
+    "name": "Rahul Sharma",
+    "age": 20,
+    "gender": "Male",
+    "course": "B.Tech",
+    "branch": "CSE-AI",
+    "semester": 4,
+    "email": "rahul.sharma@example.com",
+    "address": {
+      "houseNo": "A-101",
+      "city": "Bijnor",
+      "state": "Uttar Pradesh",
+      "pincode": 246701
+    },
+    "phones": [
+      "9876543210",
+      "9123456780"
+    ],
+    "skills": [
+      "C",
+      "C++",
+      "Python",
+      "MongoDB"
+    ],
+    "subjects": [
+      {
+        "name": "DBMS",
+        "marks": 85
+      },
+      {
+        "name": "Data Structures",
+        "marks": 90
+      },
+      {
+        "name": "Operating System",
+        "marks": 78
+      }
+    ]
+  },
+  {
+    "rollNo": 102,
+    "name": "Priya Verma",
+    "age": 21,
+    "gender": "Female",
+    "course": "B.Tech",
+    "branch": "CSE-AI",
+    "semester": 4,
+    "email": "priya.verma@example.com",
+    "address": {
+      "houseNo": "B-202",
+      "city": "Meerut",
+      "state": "Uttar Pradesh",
+      "pincode": 250001
+    },
+    "phones": [
+      "9988776655"
+    ],
+    "skills": [
+      "Java",
+      "Python",
+      "MongoDB"
+    ],
+    "subjects": [
+      {
+        "name": "DBMS",
+        "marks": 88
+      },
+      {
+        "name": "Data Structures",
+        "marks": 82
+      },
+      {
+        "name": "Operating System",
+        "marks": 91
+      }
+    ]
+  },
+  {
+    "rollNo": 103,
+    "name": "Amit Kumar",
+    "age": 20,
+    "gender": "Male",
+    "course": "B.Tech",
+    "branch": "CSE",
+    "semester": 4,
+    "email": "amit.kumar@example.com",
+    "address": {
+      "houseNo": "C-303",
+      "city": "Delhi",
+      "state": "Delhi",
+      "pincode": 110001
+    },
+    "phones": [
+      "9876501234"
+    ],
+    "skills": [
+      "Python",
+      "JavaScript",
+      "MongoDB"
+    ],
+    "subjects": [
+      {
+        "name": "DBMS",
+        "marks": 75
+      },
+      {
+        "name": "Data Structures",
+        "marks": 80
+      },
+      {
+        "name": "Operating System",
+        "marks": 72
+      }
+    ]
+  },
+  {
+    "rollNo": 104,
+    "name": "Neha Singh",
+    "age": 21,
+    "gender": "Female",
+    "course": "B.Tech",
+    "branch": "AIML",
+    "semester": 4,
+    "email": "neha.singh@example.com",
+    "address": {
+      "houseNo": "D-404",
+      "city": "Lucknow",
+      "state": "Uttar Pradesh",
+      "pincode": 226001
+    },
+    "phones": [
+      "9898989898",
+      "9111111111"
+    ],
+    "skills": [
+      "Python",
+      "Machine Learning",
+      "MongoDB"
+    ],
+    "subjects": [
+      {
+        "name": "DBMS",
+        "marks": 92
+      },
+      {
+        "name": "Data Structures",
+        "marks": 87
+      },
+      {
+        "name": "Operating System",
+        "marks": 89
+      }
+    ]
+  },
+  {
+    "rollNo": 105,
+    "name": "Vikas Gupta",
+    "age": 22,
+    "gender": "Male",
+    "course": "B.Tech",
+    "branch": "CSE",
+    "semester": 4,
+    "email": "vikas.gupta@example.com",
+    "address": {
+      "houseNo": "E-505",
+      "city": "Noida",
+      "state": "Uttar Pradesh",
+      "pincode": 201301
+    },
+    "phones": [
+      "9000000005"
+    ],
+    "skills": [
+      "C",
+      "Java",
+      "SQL"
+    ],
+    "subjects": [
+      {
+        "name": "DBMS",
+        "marks": 79
+      },
+      {
+        "name": "Data Structures",
+        "marks": 76
+      },
+      {
+        "name": "Operating System",
+        "marks": 84
+      }
+    ]
+  },
+  {
+    "rollNo": 106,
+    "name": "Anjali Mehta",
+    "age": 20,
+    "gender": "Female",
+    "course": "B.Tech",
+    "branch": "CSE-AI",
+    "semester": 4,
+    "email": "anjali.mehta@example.com",
+    "address": {
+      "houseNo": "F-606",
+      "city": "Haridwar",
+      "state": "Uttarakhand",
+      "pincode": 249401
+    },
+    "phones": [
+      "9812345670"
+    ],
+    "skills": [
+      "Python",
+      "MongoDB",
+      "HTML",
+      "CSS"
+    ],
+    "subjects": [
+      {
+        "name": "DBMS",
+        "marks": 90
+      },
+      {
+        "name": "Data Structures",
+        "marks": 88
+      },
+      {
+        "name": "Operating System",
+        "marks": 86
+      }
+    ]
+  },
+  {
+    "rollNo": 107,
+    "name": "Rohit Mishra",
+    "age": 21,
+    "gender": "Male",
+    "course": "B.Tech",
+    "branch": "AIML",
+    "semester": 4,
+    "email": "rohit.mishra@example.com",
+    "address": {
+      "houseNo": "G-707",
+      "city": "Kanpur",
+      "state": "Uttar Pradesh",
+      "pincode": 208001
+    },
+    "phones": [
+      "9765432108"
+    ],
+    "skills": [
+      "Python",
+      "Machine Learning",
+      "SQL"
+    ],
+    "subjects": [
+      {
+        "name": "DBMS",
+        "marks": 83
+      },
+      {
+        "name": "Data Structures",
+        "marks": 85
+      },
+      {
+        "name": "Operating System",
+        "marks": 80
+      }
+    ]
+  },
+  {
+    "rollNo": 108,
+    "name": "Simran Kaur",
+    "age": 20,
+    "gender": "Female",
+    "course": "B.Tech",
+    "branch": "CSE",
+    "semester": 4,
+    "email": "simran.kaur@example.com",
+    "address": {
+      "houseNo": "H-808",
+      "city": "Amritsar",
+      "state": "Punjab",
+      "pincode": 143001
+    },
+    "phones": [
+      "9876012345",
+      "9988123456"
+    ],
+    "skills": [
+      "Java",
+      "SQL",
+      "MongoDB"
+    ],
+    "subjects": [
+      {
+        "name": "DBMS",
+        "marks": 87
+      },
+      {
+        "name": "Data Structures",
+        "marks": 81
+      },
+      {
+        "name": "Operating System",
+        "marks": 88
+      }
+    ]
+  },
+  {
+    "rollNo": 109,
+    "name": "Karan Singh",
+    "age": 22,
+    "gender": "Male",
+    "course": "B.Tech",
+    "branch": "CSE-AI",
+    "semester": 4,
+    "email": "karan.singh@example.com",
+    "address": {
+      "houseNo": "I-909",
+      "city": "Gurugram",
+      "state": "Haryana",
+      "pincode": 122001
+    },
+    "phones": [
+      "9811112233"
+    ],
+    "skills": [
+      "C++",
+      "Python",
+      "MongoDB",
+      "Git"
+    ],
+    "subjects": [
+      {
+        "name": "DBMS",
+        "marks": 91
+      },
+      {
+        "name": "Data Structures",
+        "marks": 93
+      },
+      {
+        "name": "Operating System",
+        "marks": 90
+      }
+    ]
+  },
+  {
+    "rollNo": 110,
+    "name": "Pooja Yadav",
+    "age": 21,
+    "gender": "Female",
+    "course": "B.Tech",
+    "branch": "AIML",
+    "semester": 4,
+    "email": "pooja.yadav@example.com",
+    "address": {
+      "houseNo": "J-1010",
+      "city": "Agra",
+      "state": "Uttar Pradesh",
+      "pincode": 282001
+    },
+    "phones": [
+      "9900112233"
+    ],
+    "skills": [
+      "Python",
+      "AI",
+      "Machine Learning",
+      "MongoDB"
+    ],
+    "subjects": [
+      {
+        "name": "DBMS",
+        "marks": 89
+      },
+      {
+        "name": "Data Structures",
+        "marks": 84
+      },
+      {
+        "name": "Operating System",
+        "marks": 92
+      }
+    ]
+  }
+]
