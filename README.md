@@ -179,7 +179,7 @@ Verified outputs are recorded in [`submission/reports/verification-report.txt`](
 - **Upstream Repository:** `https://github.com/atindeRR/SSED-ESE-Set-A`
 - **Fork Repository:** `https://github.com/neha060705/SSED-ESE-Set-A`
 - **Branch:** `exam/set-a-complete`
-- **Pull Request URL:** `[UPDATED AFTER PR CREATION]`
+- **Pull Request URL:** `https://github.com/atindeRR/SSED-ESE-Set-A/pull/30`
 
 ---
 
