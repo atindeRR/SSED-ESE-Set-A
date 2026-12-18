@@ -95,6 +95,10 @@ while ((Get-Date) -lt $end) {
 
 Use the Prometheus targets page, query page, Grafana dashboard and alert rules page to verify live data. The controlled run produced approximately 50% 5xx errors and Grafana reached Firing with health OK. Traffic and metrics are recorded in the evidence directory.
 
+## Submission report
+
+[PDF submission report](output/pdf/SSED-Set-A-Submission-Report-Vivek-Kumar.pdf)
+
 ## Submission evidence
 
 - [Bookstore catalogue](evidence/01-bookstore.jpg)
@@ -114,6 +118,7 @@ Use the Prometheus targets page, query page, Grafana dashboard and alert rules p
 ## Question paper
 
 The original assignment requirements are preserved in QUESTION-PAPER.md.
+
 
 
 
