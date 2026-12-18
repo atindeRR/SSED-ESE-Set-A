@@ -1,0 +1,81 @@
+{
+  "id": 2,
+  "uid": "ag7m5fycd48aoa",
+  "orgID": 1,
+  "folderUID": "bookstore-alerts",
+  "ruleGroup": "bookstore-http-alerts",
+  "title": "Bookstore High HTTP 5xx Error Rate",
+  "condition": "C",
+  "data": [
+    {
+      "refId": "A",
+      "queryType": "",
+      "relativeTimeRange": {
+        "from": 300,
+        "to": 0
+      },
+      "datasourceUid": "prometheus-bookstore",
+      "model": {
+        "expr": "(sum(rate(http_requests_total{status_code=~\"5..\"}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100 and (sum(rate(http_requests_total[5m])) > 0.05)",
+        "instant": true,
+        "intervalMs": 1000,
+        "maxDataPoints": 43200,
+        "refId": "A"
+      }
+    },
+    {
+      "refId": "C",
+      "queryType": "",
+      "relativeTimeRange": {
+        "from": 0,
+        "to": 0
+      },
+      "datasourceUid": "__expr__",
+      "model": {
+        "conditions": [
+          {
+            "evaluator": {
+              "params": [
+                5
+              ],
+              "type": "gt"
+            },
+            "operator": {
+              "type": "and"
+            },
+            "query": {
+              "params": [
+                "C"
+              ]
+            },
+            "reducer": {
+              "type": "last"
+            },
+            "type": "query"
+          }
+        ],
+        "expression": "A",
+        "intervalMs": 1000,
+        "maxDataPoints": 43200,
+        "refId": "C",
+        "type": "threshold"
+      }
+    }
+  ],
+  "updated": "2026-12-18T05:02:43.834899974Z",
+  "noDataState": "OK",
+  "execErrState": "Alerting",
+  "annotations": {
+    "description": "Triggers when 5xx errors exceed 5% while minimum traffic (>0.05 req/s) is active.",
+    "summary": "Bookstore HTTP 5xx error rate exceeded 5% for 2 consecutive minutes"
+  },
+  "labels": {
+    "service": "bookstore-backend",
+    "severity": "critical"
+  },
+  "isPaused": false,
+  "notification_settings": null,
+  "record": null,
+  "for": "2m",
+  "keep_firing_for": "0s"
+}
