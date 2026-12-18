@@ -4,3 +4,11 @@ main{max-width:1000px;margin:auto;padding:32px}header{padding:24px;border-radius
 article{background:white;border:1px solid #e3e7ef;border-radius:12px;padding:20px}
 button{display:block;margin-top:18px;padding:10px 14px;border:0;border-radius:8px;background:#2563eb;color:white;cursor:pointer}
 footer{margin-top:30px;color:#667085}
+.actions{display:flex;gap:8px}.actions button{flex:1}
+button.secondary{background:#e8eefc;color:#1e3a8a}
+article.active{border-color:#2563eb;box-shadow:0 0 0 2px #bfd3fb}
+.notice{margin-top:20px;padding:14px 16px;border-radius:10px;border:1px solid}
+.notice.ok{background:#ecfdf3;border-color:#a6e3bd;color:#14532d}.notice.err{background:#fef2f2;border-color:#f3b4b4;color:#7f1d1d}
+.details{margin-top:24px;background:white;border:1px solid #e3e7ef;border-radius:12px;padding:20px}
+.details dl{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;margin:0}.details dt{color:#667085}
+code{background:#eef2ff;padding:1px 5px;border-radius:4px}

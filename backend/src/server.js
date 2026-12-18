@@ -6,6 +6,8 @@ import client from 'prom-client';
 const app = express();
 const port = Number(process.env.PORT || 3000);
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+// Keep the API alive (and returning HTTP 500) if PostgreSQL drops idle connections.
+pool.on('error', err => console.error('PostgreSQL pool error:', err.message));
 app.use(cors());
 app.use(express.json());
 
@@ -30,7 +32,9 @@ async function initDb() {
   if (Number(count.rows[0].count) === 0) {
     await pool.query(`INSERT INTO books(title,author,price) VALUES
       ('The Kubernetes Book','Nigel Poulton',29.99),
-      ('Designing Data-Intensive Applications','Martin Kleppmann',45.00)`);
+      ('Designing Data-Intensive Applications','Martin Kleppmann',45.00),
+      ('Site Reliability Engineering','Betsy Beyer et al.',39.50),
+      ('Prometheus: Up & Running','Julien Pivotto',34.25)`);
   }
 }
 
@@ -51,6 +55,13 @@ app.post('/api/books', async (req, res, next) => {
 app.post('/api/orders', (req, res) => res.status(201).json({
   message: 'Demo order accepted', bookIds: req.body.bookIds || [], orderId: `ORD-${Date.now()}`
 }));
+app.get('/api/books/:id', async (req, res, next) => {
+  try {
+    const result = await pool.query('SELECT * FROM books WHERE id = $1', [req.params.id]);
+    if (!result.rows.length) return res.status(404).json({ error: 'Book not found' });
+    res.json(result.rows[0]);
+  } catch (e) { next(e); }
+});
 app.get('/metrics', async (_req, res) => {
   res.set('Content-Type', client.register.contentType);
   res.end(await client.register.metrics());
@@ -59,5 +70,8 @@ app.use((err, _req, res, _next) => {
   console.error(err); res.status(500).json({ error: 'Internal server error' });
 });
 
-initDb().then(() => app.listen(port, '0.0.0.0', () => console.log(`Bookstore API on ${port}`)))
+const server = initDb()
+  .then(() => app.listen(port, '0.0.0.0', () => console.log(`Bookstore API on ${port}`)))
   .catch(err => { console.error('Database initialization failed', err); process.exit(1); });
+// Graceful shutdown when Kubernetes stops the Pod.
+process.on('SIGTERM', async () => { (await server)?.close(); await pool.end().catch(() => {}); process.exit(0); });
