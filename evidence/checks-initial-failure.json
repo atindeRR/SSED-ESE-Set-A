@@ -1,0 +1,25 @@
+{
+  "timestamp_utc": "2026-12-18T05:02:08Z",
+  "checks": [
+    {
+      "command": "npm test --prefix backend",
+      "exit_code": 0,
+      "output": "\n> bookstore-api@1.0.0 test\n> node --test test/*.test.js\n\n\u2714 backend container installs locked production dependencies and runs non-root (132.521914ms)\n\u2714 controlled error endpoint returns 500 only when explicitly enabled (1947.559313ms)\n\u2714 controlled error endpoint is absent with flag \"\" (608.465008ms)\n\u2714 controlled error endpoint is absent with flag \"false\" (629.538429ms)\n\u2714 controlled error endpoint is absent with flag \"TRUE\" (980.419318ms)\n\u2714 controlled error endpoint is absent with flag \"1\" (467.647375ms)\n\u2714 scrapes and health probes do not dilute the application error ratio (1090.029511ms)\n\u2714 unmatched URLs share a bounded route label (675.209645ms)\n\u2714 health and default process metrics retain their supplied contracts (898.609797ms)\n\u2714 catalogue and book creation retain their supplied contracts (737.747597ms)\n\u2714 demo orders return the accepted message without introducing persistence (595.28422ms)\n\u2139 tests 11\n\u2139 suites 0\n\u2139 pass 11\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 8927.944709\n"
+    },
+    {
+      "command": "npm test --prefix frontend",
+      "exit_code": 0,
+      "output": "\n> bookstore-frontend@1.0.0 test\n> node --test test/*.test.js\n\n\u2714 catalogue and demo orders use same-origin API by default without changing the supplied UI (2695.509354ms)\n\u2714 explicit VITE_API_URL remains supported (314.843385ms)\n\u2714 local Vite development forwards same-origin backend endpoints (5.197086ms)\n\u2714 nginx forwards API, health and metrics without rewriting paths (26.141403ms)\n\u2714 frontend image separates the build toolchain from nginx runtime (6.942746ms)\n\u2139 tests 5\n\u2139 suites 0\n\u2139 pass 5\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 10797.601562\n"
+    },
+    {
+      "command": "npm run build --prefix frontend",
+      "exit_code": 0,
+      "output": "\n> bookstore-frontend@1.0.0 build\n> vite build\n\nvite v7.3.8 building client environment for production...\ntransforming...\n\u2713 26 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.17 kB \u2502 gzip:  0.15 kB\ndist/assets/index-B8Obe3SH.css    0.55 kB \u2502 gzip:  0.33 kB\ndist/assets/index-COYn-vM5.js   143.54 kB \u2502 gzip: 46.41 kB\n\u2713 built in 3.51s\n"
+    },
+    {
+      "command": "kubectl --kubeconfig $REPO/.local/kubeconfig apply --dry-run=server -k k8s",
+      "exit_code": 1,
+      "output": "namespace/bookstore unchanged (server dry run)\nconfigmap/bookstore-config unchanged (server dry run)\nservice/backend unchanged (server dry run)\nservice/frontend unchanged (server dry run)\nservice/postgres unchanged (server dry run)\npersistentvolumeclaim/postgres-data unchanged (server dry run)\ndeployment.apps/frontend unchanged (server dry run)\ndeployment.apps/postgres unchanged (server dry run)\nThe Deployment \"backend\" is invalid: spec.template.spec.containers[0].env[5].valueFrom: Invalid value: \"\": may not be specified when `value` is not empty\n"
+    }
+  ]
+}

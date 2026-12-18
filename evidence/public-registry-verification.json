@@ -1,0 +1,19 @@
+{
+  "timestamp_utc": "2026-12-18T05:40:28Z",
+  "authentication": "No stored Docker credentials; empty isolated Docker config; DOCKER_AUTH_CONFIG removed",
+  "images": [
+    {
+      "image": "ghcr.io/deepakchwdhry/ssed-bookstore-backend:ese-v1",
+      "visibility": "public",
+      "anonymous_pull_exit_code": 0,
+      "output": "ese-v1: Pulling from deepakchwdhry/ssed-bookstore-backend\nDigest: sha256:e16813772df9e5b6a41f5bed4353424beab3360360024c14ea2c4a2233f7d301\nStatus: Image is up to date for ghcr.io/deepakchwdhry/ssed-bookstore-backend:ese-v1\nghcr.io/deepakchwdhry/ssed-bookstore-backend:ese-v1\n"
+    },
+    {
+      "image": "ghcr.io/deepakchwdhry/ssed-bookstore-frontend:ese-v1",
+      "visibility": "public",
+      "anonymous_pull_exit_code": 0,
+      "output": "ese-v1: Pulling from deepakchwdhry/ssed-bookstore-frontend\nDigest: sha256:fb8ce0ace674ddd3e2328e70a30e81c715b81f6c517ee4c86df1e69f51e2217b\nStatus: Image is up to date for ghcr.io/deepakchwdhry/ssed-bookstore-frontend:ese-v1\nghcr.io/deepakchwdhry/ssed-bookstore-frontend:ese-v1\n"
+    }
+  ],
+  "verification_passed": true
+}

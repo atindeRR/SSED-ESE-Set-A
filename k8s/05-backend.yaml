@@ -1,0 +1,67 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: bookstore
+spec:
+  type: ClusterIP
+  selector: {app: backend}
+  ports:
+    - {name: http, port: 3000, targetPort: 3000}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: bookstore
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: backend}
+  template:
+    metadata:
+      labels: {app: backend}
+    spec:
+      containers:
+        - name: backend
+          image: ghcr.io/deepakchwdhry/ssed-bookstore-backend:ese-v1
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 3000}]
+          env:
+            - name: DB_HOST
+              valueFrom:
+                configMapKeyRef: {name: bookstore-config, key: DB_HOST}
+            - name: DB_NAME
+              valueFrom:
+                configMapKeyRef: {name: bookstore-config, key: DB_NAME}
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef: {name: bookstore-db, key: username}
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: bookstore-db, key: password}
+            - name: PORT
+              valueFrom:
+                configMapKeyRef: {name: bookstore-config, key: PORT}
+            - name: ENABLE_TEST_ERRORS
+              valueFrom:
+                configMapKeyRef: {name: bookstore-config, key: ENABLE_TEST_ERRORS}
+            - name: DATABASE_URL
+              value: postgres://$(DB_USER):$(DB_PASSWORD)@$(DB_HOST):5432/$(DB_NAME)
+          resources:
+            requests: {cpu: 100m, memory: 96Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          livenessProbe:
+            httpGet: {path: /health, port: 3000}
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          readinessProbe:
+            httpGet: {path: /health, port: 3000}
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000

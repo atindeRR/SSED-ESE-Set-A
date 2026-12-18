@@ -1,0 +1,441 @@
+{
+  "timestamp_utc": "2026-12-18T05:25:46Z",
+  "targets": {
+    "status": "success",
+    "data": {
+      "activeTargets": [
+        {
+          "discoveredLabels": {
+            "__address__": "backend.bookstore.svc.cluster.local:3000",
+            "__metrics_path__": "/metrics",
+            "__scheme__": "http",
+            "__scrape_interval__": "15s",
+            "__scrape_timeout__": "10s",
+            "job": "bookstore-backend",
+            "namespace": "bookstore",
+            "service": "backend"
+          },
+          "labels": {
+            "instance": "backend.bookstore.svc.cluster.local:3000",
+            "job": "bookstore-backend",
+            "namespace": "bookstore",
+            "service": "backend"
+          },
+          "scrapePool": "bookstore-backend",
+          "scrapeUrl": "http://backend.bookstore.svc.cluster.local:3000/metrics",
+          "globalUrl": "http://backend.bookstore.svc.cluster.local:3000/metrics",
+          "lastError": "",
+          "lastScrape": "2026-12-18T05:25:43.260928738Z",
+          "lastScrapeDuration": 0.011712688,
+          "health": "up",
+          "scrapeInterval": "15s",
+          "scrapeTimeout": "10s"
+        },
+        {
+          "discoveredLabels": {
+            "__address__": "kube-state-metrics.bookstore.svc.cluster.local:8080",
+            "__metrics_path__": "/metrics",
+            "__scheme__": "http",
+            "__scrape_interval__": "15s",
+            "__scrape_timeout__": "10s",
+            "job": "kube-state-metrics"
+          },
+          "labels": {
+            "instance": "kube-state-metrics.bookstore.svc.cluster.local:8080",
+            "job": "kube-state-metrics"
+          },
+          "scrapePool": "kube-state-metrics",
+          "scrapeUrl": "http://kube-state-metrics.bookstore.svc.cluster.local:8080/metrics",
+          "globalUrl": "http://kube-state-metrics.bookstore.svc.cluster.local:8080/metrics",
+          "lastError": "",
+          "lastScrape": "2026-12-18T05:25:34.171904215Z",
+          "lastScrapeDuration": 0.001390279,
+          "health": "up",
+          "scrapeInterval": "15s",
+          "scrapeTimeout": "10s"
+        },
+        {
+          "discoveredLabels": {
+            "__address__": "172.18.0.2:10250",
+            "__meta_kubernetes_node_address_Hostname": "bookstore-control-plane",
+            "__meta_kubernetes_node_address_InternalIP": "172.18.0.2",
+            "__meta_kubernetes_node_annotation_kubeadm_alpha_kubernetes_io_cri_socket": "unix:///run/containerd/containerd.sock",
+            "__meta_kubernetes_node_annotation_node_alpha_kubernetes_io_ttl": "0",
+            "__meta_kubernetes_node_annotation_volumes_kubernetes_io_controller_managed_attach_detach": "true",
+            "__meta_kubernetes_node_annotationpresent_kubeadm_alpha_kubernetes_io_cri_socket": "true",
+            "__meta_kubernetes_node_annotationpresent_node_alpha_kubernetes_io_ttl": "true",
+            "__meta_kubernetes_node_annotationpresent_volumes_kubernetes_io_controller_managed_attach_detach": "true",
+            "__meta_kubernetes_node_label_beta_kubernetes_io_arch": "amd64",
+            "__meta_kubernetes_node_label_beta_kubernetes_io_os": "linux",
+            "__meta_kubernetes_node_label_kubernetes_io_arch": "amd64",
+            "__meta_kubernetes_node_label_kubernetes_io_hostname": "bookstore-control-plane",
+            "__meta_kubernetes_node_label_kubernetes_io_os": "linux",
+            "__meta_kubernetes_node_labelpresent_beta_kubernetes_io_arch": "true",
+            "__meta_kubernetes_node_labelpresent_beta_kubernetes_io_os": "true",
+            "__meta_kubernetes_node_labelpresent_kubernetes_io_arch": "true",
+            "__meta_kubernetes_node_labelpresent_kubernetes_io_hostname": "true",
+            "__meta_kubernetes_node_labelpresent_kubernetes_io_os": "true",
+            "__meta_kubernetes_node_labelpresent_node_role_kubernetes_io_control_plane": "true",
+            "__meta_kubernetes_node_name": "bookstore-control-plane",
+            "__meta_kubernetes_node_provider_id": "kind://docker/bookstore/bookstore-control-plane",
+            "__metrics_path__": "/metrics",
+            "__scheme__": "https",
+            "__scrape_interval__": "15s",
+            "__scrape_timeout__": "10s",
+            "instance": "bookstore-control-plane",
+            "job": "kubernetes-cadvisor"
+          },
+          "labels": {
+            "instance": "bookstore-control-plane",
+            "job": "kubernetes-cadvisor",
+            "node": "bookstore-control-plane"
+          },
+          "scrapePool": "kubernetes-cadvisor",
+          "scrapeUrl": "https://kubernetes.default.svc:443/api/v1/nodes/bookstore-control-plane/proxy/metrics/cadvisor",
+          "globalUrl": "https://kubernetes.default.svc:443/api/v1/nodes/bookstore-control-plane/proxy/metrics/cadvisor",
+          "lastError": "",
+          "lastScrape": "2026-12-18T05:25:44.237947306Z",
+          "lastScrapeDuration": 0.132525511,
+          "health": "up",
+          "scrapeInterval": "15s",
+          "scrapeTimeout": "10s"
+        }
+      ],
+      "droppedTargets": [],
+      "droppedTargetCounts": {
+        "bookstore-backend": 0,
+        "kube-state-metrics": 0,
+        "kubernetes-cadvisor": 0
+      }
+    }
+  },
+  "queries": {
+    "q1_http_request_rate": {
+      "promql": "sum(rate(http_requests_total[5m]))",
+      "output": {
+        "status": "success",
+        "data": {
+          "resultType": "vector",
+          "result": [
+            {
+              "metric": {},
+              "value": [
+                1797571546.738,
+                "0.007014811775063046"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "q2_status_code_counts": {
+      "promql": "sum by (status_code) (http_requests_total)",
+      "output": {
+        "status": "success",
+        "data": {
+          "resultType": "vector",
+          "result": [
+            {
+              "metric": {
+                "status_code": "200"
+              },
+              "value": [
+                1797571546.759,
+                "1"
+              ]
+            },
+            {
+              "metric": {
+                "status_code": "404"
+              },
+              "value": [
+                1797571546.759,
+                "1"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "q3_namespace_container_cpu": {
+      "promql": "sum(rate(container_cpu_usage_seconds_total{namespace=\"bookstore\", container!=\"\", container!=\"POD\"}[5m]))",
+      "output": {
+        "status": "success",
+        "data": {
+          "resultType": "vector",
+          "result": [
+            {
+              "metric": {},
+              "value": [
+                1797571546.776,
+                "0.06136018181987843"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "backend_cpu": {
+      "promql": "sum(rate(container_cpu_usage_seconds_total{namespace=\"bookstore\",container=\"backend\"}[5m]))",
+      "output": {
+        "status": "success",
+        "data": {
+          "resultType": "vector",
+          "result": [
+            {
+              "metric": {},
+              "value": [
+                1797571546.798,
+                "0.02986406902239591"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "backend_ready": {
+      "promql": "sum(kube_pod_status_ready{namespace=\"bookstore\",pod=~\"backend-.*\",condition=\"true\"})",
+      "output": {
+        "status": "success",
+        "data": {
+          "resultType": "vector",
+          "result": [
+            {
+              "metric": {},
+              "value": [
+                1797571546.811,
+                "2"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "grafana_health": {
+    "database": "ok",
+    "version": "12.3.1",
+    "commit": "3a1c80ca7ce612f309fdc99338dd3c5e486339be"
+  },
+  "grafana_datasources": [
+    {
+      "id": 1,
+      "uid": "prometheus",
+      "orgId": 1,
+      "name": "Prometheus",
+      "type": "prometheus",
+      "typeName": "Prometheus",
+      "typeLogoUrl": "public/plugins/prometheus/img/prometheus_logo.svg",
+      "access": "proxy",
+      "url": "http://prometheus:9090",
+      "user": "",
+      "database": "",
+      "basicAuth": false,
+      "isDefault": true,
+      "jsonData": {
+        "httpMethod": "POST",
+        "timeInterval": "15s"
+      },
+      "readOnly": true
+    }
+  ],
+  "grafana_alert_rules": [
+    {
+      "id": 1,
+      "uid": "bookstore-high-5xx",
+      "orgID": 1,
+      "folderUID": "ag7m42lmzoykgf",
+      "ruleGroup": "bookstore-http",
+      "title": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+      "condition": "C",
+      "data": [
+        {
+          "refId": "A",
+          "queryType": "",
+          "relativeTimeRange": {
+            "from": 300,
+            "to": 0
+          },
+          "datasourceUid": "prometheus",
+          "model": {
+            "datasource": {
+              "type": "prometheus",
+              "uid": "prometheus"
+            },
+            "expr": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+            "instant": true,
+            "intervalMs": 15000,
+            "maxDataPoints": 43200,
+            "range": false,
+            "refId": "A"
+          }
+        },
+        {
+          "refId": "B",
+          "queryType": "",
+          "relativeTimeRange": {
+            "from": 0,
+            "to": 0
+          },
+          "datasourceUid": "__expr__",
+          "model": {
+            "conditions": [],
+            "datasource": {
+              "type": "__expr__",
+              "uid": "__expr__"
+            },
+            "expression": "A",
+            "intervalMs": 1000,
+            "maxDataPoints": 43200,
+            "reducer": "last",
+            "refId": "B",
+            "settings": {
+              "mode": "dropNN"
+            },
+            "type": "reduce"
+          }
+        },
+        {
+          "refId": "C",
+          "queryType": "",
+          "relativeTimeRange": {
+            "from": 0,
+            "to": 0
+          },
+          "datasourceUid": "__expr__",
+          "model": {
+            "conditions": [
+              {
+                "evaluator": {
+                  "params": [
+                    5
+                  ],
+                  "type": "gt"
+                },
+                "operator": {
+                  "type": "and"
+                },
+                "query": {
+                  "params": [
+                    "C"
+                  ]
+                },
+                "reducer": {
+                  "params": [],
+                  "type": "last"
+                },
+                "type": "query"
+              }
+            ],
+            "datasource": {
+              "type": "__expr__",
+              "uid": "__expr__"
+            },
+            "expression": "B",
+            "intervalMs": 1000,
+            "maxDataPoints": 43200,
+            "refId": "C",
+            "type": "threshold"
+          }
+        }
+      ],
+      "updated": "2026-12-18T05:12:36Z",
+      "noDataState": "NoData",
+      "execErrState": "Error",
+      "for": "2m",
+      "keep_firing_for": "0s",
+      "annotations": {
+        "__dashboardUid__": "bookstore-monitoring",
+        "__panelId__": "1",
+        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+      },
+      "labels": {
+        "namespace": "bookstore",
+        "service": "backend",
+        "severity": "warning"
+      },
+      "provenance": "file",
+      "isPaused": false,
+      "notification_settings": null,
+      "record": null
+    }
+  ],
+  "grafana_evaluation": {
+    "status": "success",
+    "data": {
+      "groups": [
+        {
+          "name": "bookstore-http",
+          "file": "Bookstore",
+          "folderUid": "ag7m42lmzoykgf",
+          "rules": [
+            {
+              "state": "inactive",
+              "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+              "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+              "queriedDatasourceUIDs": [
+                "prometheus"
+              ],
+              "duration": 120,
+              "annotations": {
+                "__dashboardUid__": "bookstore-monitoring",
+                "__panelId__": "1",
+                "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+              },
+              "alerts": [
+                {
+                  "labels": {
+                    "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                    "grafana_folder": "Bookstore",
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "state": "Normal",
+                  "activeAt": "2026-12-18T05:05:45Z",
+                  "value": ""
+                }
+              ],
+              "totals": {
+                "normal": 1
+              },
+              "totalsFiltered": {
+                "normal": 1
+              },
+              "uid": "bookstore-high-5xx",
+              "folderUid": "ag7m42lmzoykgf",
+              "labels": {
+                "namespace": "bookstore",
+                "service": "backend",
+                "severity": "warning"
+              },
+              "health": "ok",
+              "type": "alerting",
+              "lastEvaluation": "2026-12-18T05:25:45Z",
+              "evaluationTime": 0.006016514,
+              "isPaused": false,
+              "provenance": "file"
+            }
+          ],
+          "totals": {
+            "inactive": 1
+          },
+          "interval": 15,
+          "lastEvaluation": "2026-12-18T05:25:45Z",
+          "evaluationTime": 0.006016514
+        }
+      ],
+      "totals": {
+        "inactive": 1
+      }
+    }
+  }
+}

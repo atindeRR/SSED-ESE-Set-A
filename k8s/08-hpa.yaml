@@ -1,0 +1,2 @@
+# Optional scaling omitted: this single-node submission uses fixed replicas
+# and does not require metrics-server. CPU requests/limits are set on workloads.

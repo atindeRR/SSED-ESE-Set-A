@@ -1,0 +1,40 @@
+{
+  "timestamp_utc": "2026-12-18T05:21:52Z",
+  "checks": [
+    {
+      "command": "python3 $REPO/scripts/test-alert-evidence.py",
+      "exit_code": 0,
+      "output": "test_failed_transition_never_marks_any_write_complete (__main__.AlertEvidenceTests.test_failed_transition_never_marks_any_write_complete) ... ok\ntest_runtime_failure_preserves_incomplete_artifact_and_cleanup (__main__.AlertEvidenceTests.test_runtime_failure_preserves_incomplete_artifact_and_cleanup) ... ok\ntest_success_marks_only_verified_final_write_complete (__main__.AlertEvidenceTests.test_success_marks_only_verified_final_write_complete) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.100s\n\nOK\n"
+    },
+    {
+      "command": "npm test --prefix backend",
+      "exit_code": 0,
+      "output": "\n> bookstore-api@1.0.0 test\n> node --test test/*.test.js\n\n\u2714 backend container installs locked production dependencies and runs non-root (18.114358ms)\n\u2714 controlled error endpoint returns 500 only when explicitly enabled (1741.815182ms)\n\u2714 controlled error endpoint is absent with flag \"\" (578.950904ms)\n\u2714 controlled error endpoint is absent with flag \"false\" (563.318241ms)\n\u2714 controlled error endpoint is absent with flag \"TRUE\" (584.711469ms)\n\u2714 controlled error endpoint is absent with flag \"1\" (539.625951ms)\n\u2714 scrapes and health probes do not dilute the application error ratio (546.170083ms)\n\u2714 unmatched URLs share a bounded route label (1105.415081ms)\n\u2714 health and default process metrics retain their supplied contracts (642.930289ms)\n\u2714 catalogue and book creation retain their supplied contracts (522.213689ms)\n\u2714 demo orders return the accepted message without introducing persistence (676.706868ms)\n\u2139 tests 11\n\u2139 suites 0\n\u2139 pass 11\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 7836.791209\n"
+    },
+    {
+      "command": "npm test --prefix frontend",
+      "exit_code": 0,
+      "output": "\n> bookstore-frontend@1.0.0 test\n> node --test test/*.test.js\n\n\u2714 catalogue and demo orders use same-origin API by default without changing the supplied UI (992.809601ms)\n\u2714 explicit VITE_API_URL remains supported (327.039136ms)\n\u2714 local Vite development forwards same-origin backend endpoints (1.905993ms)\n\u2714 nginx forwards API, health and metrics without rewriting paths (41.182451ms)\n\u2714 frontend image separates the build toolchain from nginx runtime (19.146627ms)\n\u2139 tests 5\n\u2139 suites 0\n\u2139 pass 5\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 7265.296906\n"
+    },
+    {
+      "command": "npm run build --prefix frontend",
+      "exit_code": 0,
+      "output": "\n> bookstore-frontend@1.0.0 build\n> vite build\n\nvite v7.3.8 building client environment for production...\ntransforming...\n\u2713 26 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.17 kB \u2502 gzip:  0.15 kB\ndist/assets/index-B8Obe3SH.css    0.55 kB \u2502 gzip:  0.33 kB\ndist/assets/index-COYn-vM5.js   143.54 kB \u2502 gzip: 46.41 kB\n\u2713 built in 2.13s\n"
+    },
+    {
+      "command": "kubectl --kubeconfig $REPO/.local/kubeconfig apply --dry-run=server -k k8s",
+      "exit_code": 0,
+      "output": "namespace/bookstore unchanged (server dry run)\nconfigmap/bookstore-config unchanged (server dry run)\nservice/backend unchanged (server dry run)\nservice/frontend unchanged (server dry run)\nservice/postgres unchanged (server dry run)\npersistentvolumeclaim/postgres-data unchanged (server dry run)\ndeployment.apps/backend unchanged (server dry run)\ndeployment.apps/frontend unchanged (server dry run)\ndeployment.apps/postgres unchanged (server dry run)\n"
+    },
+    {
+      "command": "kubectl --kubeconfig $REPO/.local/kubeconfig apply --dry-run=server -k monitoring",
+      "exit_code": 0,
+      "output": "serviceaccount/kube-state-metrics unchanged (server dry run)\nserviceaccount/prometheus unchanged (server dry run)\nrole.rbac.authorization.k8s.io/kube-state-metrics unchanged (server dry run)\nclusterrole.rbac.authorization.k8s.io/bookstore-prometheus unchanged (server dry run)\nrolebinding.rbac.authorization.k8s.io/kube-state-metrics unchanged (server dry run)\nclusterrolebinding.rbac.authorization.k8s.io/bookstore-prometheus unchanged (server dry run)\nconfigmap/grafana-alerting-2h4ccm6842 unchanged (server dry run)\nconfigmap/grafana-dashboard-providers-fdbtbht8g8 unchanged (server dry run)\nconfigmap/grafana-dashboards-77kh8d4267 unchanged (server dry run)\nconfigmap/grafana-datasources-k67577m24c unchanged (server dry run)\nconfigmap/grafana-settings-9mk55786tb unchanged (server dry run)\nconfigmap/prometheus-config-9cmkg4mh77 unchanged (server dry run)\nservice/grafana unchanged (server dry run)\nservice/kube-state-metrics unchanged (server dry run)\nservice/prometheus unchanged (server dry run)\npersistentvolumeclaim/grafana-data unchanged (server dry run)\npersistentvolumeclaim/prometheus-data unchanged (server dry run)\ndeployment.apps/grafana configured (server dry run)\ndeployment.apps/kube-state-metrics unchanged (server dry run)\ndeployment.apps/prometheus unchanged (server dry run)\n"
+    },
+    {
+      "command": "docker run --rm --network none --entrypoint promtool -v $REPO/monitoring:/tests:ro prom/prometheus:v3.8.0 test rules /tests/alert-expression-tests.yaml",
+      "exit_code": 0,
+      "output": "  SUCCESS\n\n"
+    }
+  ]
+}

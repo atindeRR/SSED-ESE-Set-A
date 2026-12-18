@@ -1,0 +1,19 @@
+# Optional alternative only: kubectl apply -f k8s/07-ingress.yaml
+# Requires an installed nginx Ingress controller and bookstore.local resolving to it.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: bookstore
+  namespace: bookstore
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: bookstore.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port: {number: 80}

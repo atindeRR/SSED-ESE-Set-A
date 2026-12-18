@@ -1,0 +1,129 @@
+{
+  "timestamp_utc": "2026-12-18T05:02:52Z",
+  "images": [
+    {
+      "image": "ghcr.io/deepakchwdhry/ssed-bookstore-backend:ese-v1",
+      "package_url": "https://github.com/users/Deepakchwdhry/packages/container/package/ssed-bookstore-backend",
+      "visibility": "private",
+      "registry_digest": "sha256:e16813772df9e5b6a41f5bed4353424beab3360360024c14ea2c4a2233f7d301",
+      "manifest": {
+        "mediaType": "application/vnd.oci.image.manifest.v1+json",
+        "schemaVersion": 2,
+        "config": {
+          "mediaType": "application/vnd.oci.image.config.v1+json",
+          "digest": "sha256:ac51579e8b7923df254b4a770e28b0747323c42f939feaca92826b9d9832d741",
+          "size": 8636
+        },
+        "layers": [
+          {
+            "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+            "size": 3873817
+          },
+          {
+            "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "digest": "sha256:bb13f0333d2bfd72be96f30fd646a54050c49a5dd5dfbf7bc34c1dd99df56b64",
+            "size": 57669609
+          },
+          {
+            "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "digest": "sha256:b2c0fd336fa55771e605f285876d0d87bfe532815a216c1ffd967d2d3f0d10c6",
+            "size": 1262405
+          },
+          {
+            "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "digest": "sha256:83945018ef1d3aa4549cb1365427798691677d6ba0daa9f8b92a7d7860987dbd",
+            "size": 444
+          },
+          {
+            "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "digest": "sha256:4ef84a65e0ffe08ed6d70fb7262b9602aa0e75117c784004a3c785e8ed1c1079",
+            "size": 93
+          },
+          {
+            "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+            "digest": "sha256:60b445d800b21258824a054650cebd6d285401050d342245edb811d9a0de3ca7",
+            "size": 10282
+          },
+          {
+            "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "digest": "sha256:bcdd6fe1ce28f218ed566ce04fd4c31d6020ddb388142333620f6728bbeac43a",
+            "size": 2600836
+          },
+          {
+            "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+            "digest": "sha256:008f641c2c96d41845672798f3d4bddbdacb55a722460cb712f7f5bf7613631d",
+            "size": 1480
+          }
+        ]
+      }
+    },
+    {
+      "image": "ghcr.io/deepakchwdhry/ssed-bookstore-frontend:ese-v1",
+      "package_url": "https://github.com/users/Deepakchwdhry/packages/container/package/ssed-bookstore-frontend",
+      "visibility": "private",
+      "registry_digest": "sha256:fb8ce0ace674ddd3e2328e70a30e81c715b81f6c517ee4c86df1e69f51e2217b",
+      "manifest": {
+        "mediaType": "application/vnd.oci.image.manifest.v1+json",
+        "schemaVersion": 2,
+        "config": {
+          "mediaType": "application/vnd.oci.image.config.v1+json",
+          "digest": "sha256:1af7e94ba1505714d02d2a62f19579b8b9342bf2447773aea0a7fadccc4b0ce3",
+          "size": 13568
+        },
+        "layers": [
+          {
+            "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "digest": "sha256:589002ba0eaed121a1dbf42f6648f29e5be55d5c8a6ee0f8eaa0285cc21ac153",
+            "size": 3861821
+          },
+          {
+            "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "digest": "sha256:1d9cbdb003be4f77dc59400a5eb400afcac245934b539c7bffe52abae7720f3c",
+            "size": 1834327
+          },
+          {
+            "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "digest": "sha256:e914c6e98e37815624beb8c5043be292f121898059d4d50c0709bc4da661f685",
+            "size": 626
+          },
+          {
+            "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "digest": "sha256:d631a49fb4f72e5bc609d0af4ce6d3ed054498068dc16c730be6b4e37c4a7f6c",
+            "size": 956
+          },
+          {
+            "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "digest": "sha256:8f7c784e247120771f7bdb83b2ab8e17af75af4858332b63e0ed40610f5a9b59",
+            "size": 405
+          },
+          {
+            "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "digest": "sha256:44fa0a5a779fdf3b85972e8dfb3b2755a72a97290b682794f57212d88fa3a631",
+            "size": 1210
+          },
+          {
+            "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "digest": "sha256:98104829f3fe8d2ead9a69b1f56c1f98955fd2b5933f089301331bb1f349683b",
+            "size": 1398
+          },
+          {
+            "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "digest": "sha256:0151c82f84a9c78800cb330f93f88d6ffe39f030ec9a60dbc0a12c4c7109536c",
+            "size": 20250204
+          },
+          {
+            "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+            "digest": "sha256:e473a8dffab9dc8af105cb53332e88432bfd76034c6970cdfb1498650566e1b4",
+            "size": 469
+          },
+          {
+            "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+            "digest": "sha256:e146db84a253b927633fcf833ba31b76a11c2944dcff247df6c34ddb94d5f6f5",
+            "size": 47312
+          }
+        ]
+      }
+    }
+  ]
+}

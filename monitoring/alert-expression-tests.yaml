@@ -1,0 +1,93 @@
+rule_files: []
+evaluation_interval: 15s
+tests:
+- name: 10 percent errors
+  interval: 15s
+  input_series:
+  - series: http_requests_total{job="bookstore-backend",status_code="200"}
+    values: 0+135x20
+  - series: http_requests_total{job="bookstore-backend",status_code="500"}
+    values: 0+15x20
+  promql_expr_test:
+  - expr: ((((sum(rate(http_requests_total{job="bookstore-backend",status_code=~"5.."}[1m]))
+      or vector(0)) / clamp_min(sum(rate(http_requests_total{job="bookstore-backend"}[1m])),
+      0.001)) * 100) and on() (sum(rate(http_requests_total{job="bookstore-backend"}[1m]))
+      >= 0.1)) or vector(0)
+    eval_time: 3m
+    exp_samples:
+    - labels: '{}'
+      value: 10
+- name: no 5xx series
+  interval: 15s
+  input_series:
+  - series: http_requests_total{job="bookstore-backend",status_code="200"}
+    values: 0+15x20
+  promql_expr_test:
+  - expr: ((((sum(rate(http_requests_total{job="bookstore-backend",status_code=~"5.."}[1m]))
+      or vector(0)) / clamp_min(sum(rate(http_requests_total{job="bookstore-backend"}[1m])),
+      0.001)) * 100) and on() (sum(rate(http_requests_total{job="bookstore-backend"}[1m]))
+      >= 0.1)) or vector(0)
+    eval_time: 3m
+    exp_samples:
+    - labels: '{}'
+      value: 0
+- name: insufficient traffic
+  interval: 15s
+  input_series:
+  - series: http_requests_total{job="bookstore-backend",status_code="500"}
+    values: 0+0.5x20
+  promql_expr_test:
+  - expr: ((((sum(rate(http_requests_total{job="bookstore-backend",status_code=~"5.."}[1m]))
+      or vector(0)) / clamp_min(sum(rate(http_requests_total{job="bookstore-backend"}[1m])),
+      0.001)) * 100) and on() (sum(rate(http_requests_total{job="bookstore-backend"}[1m]))
+      >= 0.1)) or vector(0)
+    eval_time: 3m
+    exp_samples:
+    - labels: '{}'
+      value: 0
+- name: zero requests
+  interval: 15s
+  input_series:
+  - series: http_requests_total{job="bookstore-backend",status_code="200"}
+    values: 0+0x20
+  - series: http_requests_total{job="bookstore-backend",status_code="500"}
+    values: 0+0x20
+  promql_expr_test:
+  - expr: ((((sum(rate(http_requests_total{job="bookstore-backend",status_code=~"5.."}[1m]))
+      or vector(0)) / clamp_min(sum(rate(http_requests_total{job="bookstore-backend"}[1m])),
+      0.001)) * 100) and on() (sum(rate(http_requests_total{job="bookstore-backend"}[1m]))
+      >= 0.1)) or vector(0)
+    eval_time: 3m
+    exp_samples:
+    - labels: '{}'
+      value: 0
+- name: exactly five percent
+  interval: 15s
+  input_series:
+  - series: http_requests_total{job="bookstore-backend",status_code="200"}
+    values: 0+285x20
+  - series: http_requests_total{job="bookstore-backend",status_code="500"}
+    values: 0+15x20
+  promql_expr_test:
+  - expr: ((((sum(rate(http_requests_total{job="bookstore-backend",status_code=~"5.."}[1m]))
+      or vector(0)) / clamp_min(sum(rate(http_requests_total{job="bookstore-backend"}[1m])),
+      0.001)) * 100) and on() (sum(rate(http_requests_total{job="bookstore-backend"}[1m]))
+      >= 0.1)) or vector(0)
+    eval_time: 3m
+    exp_samples:
+    - labels: '{}'
+      value: 5
+- name: all requests fail with sufficient traffic
+  interval: 15s
+  input_series:
+  - series: http_requests_total{job="bookstore-backend",status_code="500"}
+    values: 0+15x20
+  promql_expr_test:
+  - expr: ((((sum(rate(http_requests_total{job="bookstore-backend",status_code=~"5.."}[1m]))
+      or vector(0)) / clamp_min(sum(rate(http_requests_total{job="bookstore-backend"}[1m])),
+      0.001)) * 100) and on() (sum(rate(http_requests_total{job="bookstore-backend"}[1m]))
+      >= 0.1)) or vector(0)
+    eval_time: 3m
+    exp_samples:
+    - labels: '{}'
+      value: 100

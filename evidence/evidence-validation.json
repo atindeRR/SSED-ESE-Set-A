@@ -1,0 +1,30 @@
+{
+  "verification_passed": true,
+  "automated_tests_passed": 19,
+  "successful_check_commands": 7,
+  "alert_evaluation_samples": 51,
+  "observed_alert_states": [
+    "firing",
+    "inactive",
+    "pending"
+  ],
+  "final_alert_states": [
+    "inactive"
+  ],
+  "real_http_traffic": {
+    "normal": {
+      "200": 150
+    },
+    "controlled_500": {
+      "500": 406
+    },
+    "recovery": {
+      "200": 721
+    }
+  },
+  "postgres_persistence_verified": true,
+  "prometheus_targets_up": 3,
+  "nonempty_promql_queries": 5,
+  "screenshots": 11,
+  "note": "Independent validation of recorded real run; the live run predates the completion-flag ordering fix, whose separate regression suite is included in checks.json."
+}

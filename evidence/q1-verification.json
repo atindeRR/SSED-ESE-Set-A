@@ -1,0 +1,86 @@
+{
+  "timestamp_utc": "2026-12-18T04:58:06Z",
+  "catalogue": {
+    "status": 200,
+    "body": [
+      {
+        "id": 1,
+        "title": "The Kubernetes Book",
+        "author": "Nigel Poulton",
+        "price": "29.99",
+        "created_at": "2026-12-18T04:56:57.056Z"
+      },
+      {
+        "id": 2,
+        "title": "Designing Data-Intensive Applications",
+        "author": "Martin Kleppmann",
+        "price": "45.00",
+        "created_at": "2026-12-18T04:56:57.056Z"
+      },
+      {
+        "id": 3,
+        "title": "PVC verification 1797569848",
+        "author": "Deployment verification",
+        "price": "1.00",
+        "created_at": "2026-12-18T04:57:28.494Z"
+      }
+    ]
+  },
+  "order": {
+    "status": 201,
+    "body": {
+      "message": "Demo order accepted",
+      "bookIds": [
+        1
+      ],
+      "orderId": "ORD-1797569886749"
+    }
+  },
+  "created_book": {
+    "status": 201,
+    "body": {
+      "id": 4,
+      "title": "PVC verification 1797569886",
+      "author": "Deployment verification",
+      "price": "1.00",
+      "created_at": "2026-12-18T04:58:06.785Z"
+    }
+  },
+  "postgres_uid_before": "fdd41b02-3f02-4669-88ff-156f5d64f1c8",
+  "postgres_uid_after": "5f56bf81-3214-4b5b-860b-c57b80137b44",
+  "catalogue_after_restart": {
+    "status": 200,
+    "body": [
+      {
+        "id": 1,
+        "title": "The Kubernetes Book",
+        "author": "Nigel Poulton",
+        "price": "29.99",
+        "created_at": "2026-12-18T04:56:57.056Z"
+      },
+      {
+        "id": 2,
+        "title": "Designing Data-Intensive Applications",
+        "author": "Martin Kleppmann",
+        "price": "45.00",
+        "created_at": "2026-12-18T04:56:57.056Z"
+      },
+      {
+        "id": 3,
+        "title": "PVC verification 1797569848",
+        "author": "Deployment verification",
+        "price": "1.00",
+        "created_at": "2026-12-18T04:57:28.494Z"
+      },
+      {
+        "id": 4,
+        "title": "PVC verification 1797569886",
+        "author": "Deployment verification",
+        "price": "1.00",
+        "created_at": "2026-12-18T04:58:06.785Z"
+      }
+    ]
+  },
+  "persistence_verified": true,
+  "resources": "NAME                                     READY   STATUS    RESTARTS      AGE    IP            NODE                      NOMINATED NODE   READINESS GATES\npod/backend-9bffd55df-s4nt4              1/1     Running   3 (41s ago)   115s   10.244.0.21   bookstore-control-plane   <none>           <none>\npod/frontend-ff8b95f5-7bj8w              1/1     Running   0             10m    10.244.0.16   bookstore-control-plane   <none>           <none>\npod/grafana-777cf6864d-4ppfp             1/1     Running   0             12m    10.244.0.14   bookstore-control-plane   <none>           <none>\npod/kube-state-metrics-89b5964c5-8vj8x   1/1     Running   0             12m    10.244.0.10   bookstore-control-plane   <none>           <none>\npod/postgres-6b45f8b9bc-2dhlv            1/1     Running   0             41s    10.244.0.23   bookstore-control-plane   <none>           <none>\npod/prometheus-76c44cc4b7-r2nkb          1/1     Running   0             12m    10.244.0.13   bookstore-control-plane   <none>           <none>\n\nNAME                         TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE   SELECTOR\nservice/backend              ClusterIP   10.96.168.155   <none>        3000/TCP       26m   app=backend\nservice/frontend             NodePort    10.96.195.216   <none>        80:30080/TCP   26m   app=frontend\nservice/grafana              ClusterIP   10.96.219.210   <none>        3000/TCP       12m   app=grafana\nservice/kube-state-metrics   ClusterIP   10.96.233.180   <none>        8080/TCP       12m   app=kube-state-metrics\nservice/postgres             ClusterIP   10.96.164.148   <none>        5432/TCP       26m   app=postgres\nservice/prometheus           ClusterIP   10.96.232.53    <none>        9090/TCP       12m   app=prometheus\n\nNAME                                    STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE     VOLUMEMODE\npersistentvolumeclaim/grafana-data      Bound    pvc-6cb78444-c9c7-4a41-98be-26d357cadb3d   512Mi      RWO            standard       <unset>                 12m     Filesystem\npersistentvolumeclaim/postgres-data     Bound    pvc-56b70ae4-4db7-458e-8a0c-7854b3bf3416   1Gi        RWO            standard       <unset>                 2m17s   Filesystem\npersistentvolumeclaim/prometheus-data   Bound    pvc-daaa0fba-1f4d-48f1-b73d-bbd4086cdcf4   1Gi        RWO            standard       <unset>                 12m     Filesystem\n"
+}

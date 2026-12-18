@@ -1,0 +1,85 @@
+apiVersion: 1
+groups:
+- orgId: 1
+  name: bookstore-http
+  folder: Bookstore
+  interval: 15s
+  rules:
+  - uid: bookstore-high-5xx
+    title: Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 300
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: ((((sum(rate(http_requests_total{job="bookstore-backend",status_code=~"5.."}[1m]))
+          or vector(0)) / clamp_min(sum(rate(http_requests_total{job="bookstore-backend"}[1m])),
+          0.001)) * 100) and on() (sum(rate(http_requests_total{job="bookstore-backend"}[1m]))
+          >= 0.1)) or vector(0)
+        instant: true
+        range: false
+        intervalMs: 15000
+        maxDataPoints: 43200
+        datasource:
+          type: prometheus
+          uid: prometheus
+    - refId: B
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: B
+        type: reduce
+        expression: A
+        reducer: last
+        settings:
+          mode: dropNN
+        datasource:
+          type: __expr__
+          uid: __expr__
+        conditions: []
+    - refId: C
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: B
+        datasource:
+          type: __expr__
+          uid: __expr__
+        conditions:
+        - type: query
+          evaluator:
+            type: gt
+            params:
+            - 5
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            type: last
+            params: []
+    noDataState: NoData
+    execErrState: Error
+    for: 2m
+    annotations:
+      summary: Bookstore 5xx ratio exceeds 5% for two minutes
+      description: 1-minute request rates, guarded by >=0.1 requests/second. Health
+        and scrape traffic are excluded.
+      __dashboardUid__: bookstore-monitoring
+      __panelId__: '1'
+    labels:
+      severity: warning
+      service: backend
+      namespace: bookstore
+    isPaused: false

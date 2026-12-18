@@ -1,0 +1,4162 @@
+{
+  "started_utc": "2026-12-18T04:59:04Z",
+  "samples": [
+    {
+      "at_utc": "2026-12-18T04:59:04Z",
+      "phase": "normal",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "inactive",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Normal",
+                      "activeAt": "2026-12-18T04:47:30Z",
+                      "value": ""
+                    }
+                  ],
+                  "totals": {
+                    "normal": 1
+                  },
+                  "totalsFiltered": {
+                    "normal": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T04:59:00Z",
+                  "evaluationTime": 0.02718125,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "inactive": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T04:59:00Z",
+              "evaluationTime": 0.02718125
+            }
+          ],
+          "totals": {
+            "inactive": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T04:59:20Z",
+      "phase": "normal",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "inactive",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Normal",
+                      "activeAt": "2026-12-18T04:47:30Z",
+                      "value": ""
+                    }
+                  ],
+                  "totals": {
+                    "normal": 1
+                  },
+                  "totalsFiltered": {
+                    "normal": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T04:59:15Z",
+                  "evaluationTime": 0.016149173,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "inactive": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T04:59:15Z",
+              "evaluationTime": 0.016149173
+            }
+          ],
+          "totals": {
+            "inactive": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T04:59:36Z",
+      "phase": "normal",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "inactive",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Normal",
+                      "activeAt": "2026-12-18T04:47:30Z",
+                      "value": ""
+                    }
+                  ],
+                  "totals": {
+                    "normal": 1
+                  },
+                  "totalsFiltered": {
+                    "normal": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T04:59:30Z",
+                  "evaluationTime": 0.010220247,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "inactive": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T04:59:30Z",
+              "evaluationTime": 0.010220247
+            }
+          ],
+          "totals": {
+            "inactive": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T04:59:51Z",
+      "phase": "normal",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "inactive",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Normal",
+                      "activeAt": "2026-12-18T04:47:30Z",
+                      "value": ""
+                    }
+                  ],
+                  "totals": {
+                    "normal": 1
+                  },
+                  "totalsFiltered": {
+                    "normal": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T04:59:45Z",
+                  "evaluationTime": 0.028227205,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "inactive": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T04:59:45Z",
+              "evaluationTime": 0.028227205
+            }
+          ],
+          "totals": {
+            "inactive": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:00:07Z",
+      "phase": "normal",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "inactive",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Normal",
+                      "activeAt": "2026-12-18T04:47:30Z",
+                      "value": ""
+                    }
+                  ],
+                  "totals": {
+                    "normal": 1
+                  },
+                  "totalsFiltered": {
+                    "normal": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:00:00Z",
+                  "evaluationTime": 0.03004959,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "inactive": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:00:00Z",
+              "evaluationTime": 0.03004959
+            }
+          ],
+          "totals": {
+            "inactive": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:00:22Z",
+      "phase": "normal",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "inactive",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Normal",
+                      "activeAt": "2026-12-18T04:47:30Z",
+                      "value": ""
+                    }
+                  ],
+                  "totals": {
+                    "normal": 1
+                  },
+                  "totalsFiltered": {
+                    "normal": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:00:15Z",
+                  "evaluationTime": 0.023827616,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "inactive": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:00:15Z",
+              "evaluationTime": 0.023827616
+            }
+          ],
+          "totals": {
+            "inactive": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:00:47Z",
+      "phase": "controlled_500",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "inactive",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Normal",
+                      "activeAt": "2026-12-18T04:47:30Z",
+                      "value": ""
+                    }
+                  ],
+                  "totals": {
+                    "normal": 1
+                  },
+                  "totalsFiltered": {
+                    "normal": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:00:45Z",
+                  "evaluationTime": 0.010332941,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "inactive": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:00:45Z",
+              "evaluationTime": 0.010332941
+            }
+          ],
+          "totals": {
+            "inactive": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:01:02Z",
+      "phase": "controlled_500",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "inactive",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Normal",
+                      "activeAt": "2026-12-18T04:47:30Z",
+                      "value": ""
+                    }
+                  ],
+                  "totals": {
+                    "normal": 1
+                  },
+                  "totalsFiltered": {
+                    "normal": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:01:00Z",
+                  "evaluationTime": 0.022134327,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "inactive": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:01:00Z",
+              "evaluationTime": 0.022134327
+            }
+          ],
+          "totals": {
+            "inactive": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:01:18Z",
+      "phase": "controlled_500",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "pending",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Pending",
+                      "activeAt": "2026-12-18T05:01:15Z",
+                      "value": "1e+00"
+                    }
+                  ],
+                  "totals": {
+                    "pending": 1
+                  },
+                  "totalsFiltered": {
+                    "pending": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:01:15Z",
+                  "evaluationTime": 0.010406975,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "pending": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:01:15Z",
+              "evaluationTime": 0.010406975
+            }
+          ],
+          "totals": {
+            "pending": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:01:33Z",
+      "phase": "controlled_500",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "pending",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Pending",
+                      "activeAt": "2026-12-18T05:01:15Z",
+                      "value": "1e+00"
+                    }
+                  ],
+                  "totals": {
+                    "pending": 1
+                  },
+                  "totalsFiltered": {
+                    "pending": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:01:30Z",
+                  "evaluationTime": 0.053225842,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "pending": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:01:30Z",
+              "evaluationTime": 0.053225842
+            }
+          ],
+          "totals": {
+            "pending": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:01:48Z",
+      "phase": "controlled_500",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "pending",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Pending",
+                      "activeAt": "2026-12-18T05:01:15Z",
+                      "value": "1e+00"
+                    }
+                  ],
+                  "totals": {
+                    "pending": 1
+                  },
+                  "totalsFiltered": {
+                    "pending": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:01:45Z",
+                  "evaluationTime": 0.007229225,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "pending": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:01:45Z",
+              "evaluationTime": 0.007229225
+            }
+          ],
+          "totals": {
+            "pending": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:02:04Z",
+      "phase": "controlled_500",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "pending",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Pending",
+                      "activeAt": "2026-12-18T05:01:15Z",
+                      "value": "1e+00"
+                    }
+                  ],
+                  "totals": {
+                    "pending": 1
+                  },
+                  "totalsFiltered": {
+                    "pending": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:02:00Z",
+                  "evaluationTime": 0.226912159,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "pending": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:02:00Z",
+              "evaluationTime": 0.226912159
+            }
+          ],
+          "totals": {
+            "pending": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:02:20Z",
+      "phase": "controlled_500",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "pending",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Pending",
+                      "activeAt": "2026-12-18T05:01:15Z",
+                      "value": "1e+00"
+                    }
+                  ],
+                  "totals": {
+                    "pending": 1
+                  },
+                  "totalsFiltered": {
+                    "pending": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:02:15Z",
+                  "evaluationTime": 0.007720636,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "pending": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:02:15Z",
+              "evaluationTime": 0.007720636
+            }
+          ],
+          "totals": {
+            "pending": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:02:35Z",
+      "phase": "controlled_500",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "pending",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Pending",
+                      "activeAt": "2026-12-18T05:01:15Z",
+                      "value": "1e+00"
+                    }
+                  ],
+                  "totals": {
+                    "pending": 1
+                  },
+                  "totalsFiltered": {
+                    "pending": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:02:30Z",
+                  "evaluationTime": 0.241284154,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "pending": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:02:30Z",
+              "evaluationTime": 0.241284154
+            }
+          ],
+          "totals": {
+            "pending": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:02:50Z",
+      "phase": "controlled_500",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "pending",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Pending",
+                      "activeAt": "2026-12-18T05:01:15Z",
+                      "value": "1e+00"
+                    }
+                  ],
+                  "totals": {
+                    "pending": 1
+                  },
+                  "totalsFiltered": {
+                    "pending": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:02:45Z",
+                  "evaluationTime": 0.006936143,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "pending": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:02:45Z",
+              "evaluationTime": 0.006936143
+            }
+          ],
+          "totals": {
+            "pending": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:03:06Z",
+      "phase": "controlled_500",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "pending",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Pending",
+                      "activeAt": "2026-12-18T05:01:15Z",
+                      "value": "1e+00"
+                    }
+                  ],
+                  "totals": {
+                    "pending": 1
+                  },
+                  "totalsFiltered": {
+                    "pending": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:03:00Z",
+                  "evaluationTime": 0.016390581,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "pending": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:03:00Z",
+              "evaluationTime": 0.016390581
+            }
+          ],
+          "totals": {
+            "pending": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:03:21Z",
+      "phase": "controlled_500",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "firing",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "activeAt": "2026-12-18T05:03:15Z",
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Alerting",
+                      "activeAt": "2026-12-18T05:03:15Z",
+                      "value": "1e+00"
+                    }
+                  ],
+                  "totals": {
+                    "alerting": 1
+                  },
+                  "totalsFiltered": {
+                    "alerting": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:03:15Z",
+                  "evaluationTime": 0.007455481,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "firing": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:03:15Z",
+              "evaluationTime": 0.007455481
+            }
+          ],
+          "totals": {
+            "firing": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:03:36Z",
+      "phase": "controlled_500",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "firing",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "activeAt": "2026-12-18T05:03:15Z",
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Alerting",
+                      "activeAt": "2026-12-18T05:03:15Z",
+                      "value": "1e+00"
+                    }
+                  ],
+                  "totals": {
+                    "alerting": 1
+                  },
+                  "totalsFiltered": {
+                    "alerting": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:03:30Z",
+                  "evaluationTime": 0.013561064,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "firing": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:03:30Z",
+              "evaluationTime": 0.013561064
+            }
+          ],
+          "totals": {
+            "firing": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:03:52Z",
+      "phase": "controlled_500",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "firing",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "activeAt": "2026-12-18T05:03:15Z",
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Alerting",
+                      "activeAt": "2026-12-18T05:03:15Z",
+                      "value": "1e+00"
+                    }
+                  ],
+                  "totals": {
+                    "alerting": 1
+                  },
+                  "totalsFiltered": {
+                    "alerting": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:03:45Z",
+                  "evaluationTime": 0.008394659,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "firing": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:03:45Z",
+              "evaluationTime": 0.008394659
+            }
+          ],
+          "totals": {
+            "firing": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:04:07Z",
+      "phase": "controlled_500",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "firing",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "activeAt": "2026-12-18T05:03:15Z",
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Alerting",
+                      "activeAt": "2026-12-18T05:03:15Z",
+                      "value": "1e+00"
+                    }
+                  ],
+                  "totals": {
+                    "alerting": 1
+                  },
+                  "totalsFiltered": {
+                    "alerting": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:04:00Z",
+                  "evaluationTime": 0.010439417,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "firing": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:04:00Z",
+              "evaluationTime": 0.010439417
+            }
+          ],
+          "totals": {
+            "firing": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:04:23Z",
+      "phase": "controlled_500",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "firing",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "activeAt": "2026-12-18T05:03:15Z",
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Alerting",
+                      "activeAt": "2026-12-18T05:03:15Z",
+                      "value": "1e+00"
+                    }
+                  ],
+                  "totals": {
+                    "alerting": 1
+                  },
+                  "totalsFiltered": {
+                    "alerting": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:04:15Z",
+                  "evaluationTime": 0.011953069,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "firing": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:04:15Z",
+              "evaluationTime": 0.011953069
+            }
+          ],
+          "totals": {
+            "firing": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:04:38Z",
+      "phase": "controlled_500",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "firing",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "activeAt": "2026-12-18T05:03:15Z",
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Alerting",
+                      "activeAt": "2026-12-18T05:03:15Z",
+                      "value": "1e+00"
+                    }
+                  ],
+                  "totals": {
+                    "alerting": 1
+                  },
+                  "totalsFiltered": {
+                    "alerting": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:04:30Z",
+                  "evaluationTime": 0.009041454,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "firing": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:04:30Z",
+              "evaluationTime": 0.009041454
+            }
+          ],
+          "totals": {
+            "firing": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:05:05Z",
+      "phase": "recovery",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "firing",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "activeAt": "2026-12-18T05:03:15Z",
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Alerting",
+                      "activeAt": "2026-12-18T05:03:15Z",
+                      "value": "1e+00"
+                    }
+                  ],
+                  "totals": {
+                    "alerting": 1
+                  },
+                  "totalsFiltered": {
+                    "alerting": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:05:00Z",
+                  "evaluationTime": 0.076666832,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "firing": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:05:00Z",
+              "evaluationTime": 0.076666832
+            }
+          ],
+          "totals": {
+            "firing": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:05:20Z",
+      "phase": "recovery",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "firing",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "activeAt": "2026-12-18T05:03:15Z",
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Alerting",
+                      "activeAt": "2026-12-18T05:03:15Z",
+                      "value": "1e+00"
+                    }
+                  ],
+                  "totals": {
+                    "alerting": 1
+                  },
+                  "totalsFiltered": {
+                    "alerting": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:05:15Z",
+                  "evaluationTime": 0.883979972,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "firing": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:05:15Z",
+              "evaluationTime": 0.883979972
+            }
+          ],
+          "totals": {
+            "firing": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:05:36Z",
+      "phase": "recovery",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "firing",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "activeAt": "2026-12-18T05:03:15Z",
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Alerting",
+                      "activeAt": "2026-12-18T05:03:15Z",
+                      "value": "1e+00"
+                    }
+                  ],
+                  "totals": {
+                    "alerting": 1
+                  },
+                  "totalsFiltered": {
+                    "alerting": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:05:30Z",
+                  "evaluationTime": 0.014060675,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "firing": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:05:30Z",
+              "evaluationTime": 0.014060675
+            }
+          ],
+          "totals": {
+            "firing": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:05:51Z",
+      "phase": "recovery",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "inactive",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Normal",
+                      "activeAt": "2026-12-18T05:05:45Z",
+                      "value": ""
+                    }
+                  ],
+                  "totals": {
+                    "normal": 1
+                  },
+                  "totalsFiltered": {
+                    "normal": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:05:45Z",
+                  "evaluationTime": 0.061420902,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "inactive": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:05:45Z",
+              "evaluationTime": 0.061420902
+            }
+          ],
+          "totals": {
+            "inactive": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:06:07Z",
+      "phase": "recovery",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "inactive",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Normal",
+                      "activeAt": "2026-12-18T05:05:45Z",
+                      "value": ""
+                    }
+                  ],
+                  "totals": {
+                    "normal": 1
+                  },
+                  "totalsFiltered": {
+                    "normal": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:06:00Z",
+                  "evaluationTime": 0.023439774,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "inactive": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:06:00Z",
+              "evaluationTime": 0.023439774
+            }
+          ],
+          "totals": {
+            "inactive": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:06:23Z",
+      "phase": "recovery",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "inactive",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Normal",
+                      "activeAt": "2026-12-18T05:05:45Z",
+                      "value": ""
+                    }
+                  ],
+                  "totals": {
+                    "normal": 1
+                  },
+                  "totalsFiltered": {
+                    "normal": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:06:15Z",
+                  "evaluationTime": 0.019955796,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "inactive": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:06:15Z",
+              "evaluationTime": 0.019955796
+            }
+          ],
+          "totals": {
+            "inactive": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:06:38Z",
+      "phase": "recovery",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "inactive",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Normal",
+                      "activeAt": "2026-12-18T05:05:45Z",
+                      "value": ""
+                    }
+                  ],
+                  "totals": {
+                    "normal": 1
+                  },
+                  "totalsFiltered": {
+                    "normal": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:06:30Z",
+                  "evaluationTime": 0.010621998,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "inactive": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:06:30Z",
+              "evaluationTime": 0.010621998
+            }
+          ],
+          "totals": {
+            "inactive": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:06:54Z",
+      "phase": "recovery",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "inactive",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Normal",
+                      "activeAt": "2026-12-18T05:05:45Z",
+                      "value": ""
+                    }
+                  ],
+                  "totals": {
+                    "normal": 1
+                  },
+                  "totalsFiltered": {
+                    "normal": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:06:45Z",
+                  "evaluationTime": 0.053006859,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "inactive": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:06:45Z",
+              "evaluationTime": 0.053006859
+            }
+          ],
+          "totals": {
+            "inactive": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:07:09Z",
+      "phase": "recovery",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "inactive",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Normal",
+                      "activeAt": "2026-12-18T05:05:45Z",
+                      "value": ""
+                    }
+                  ],
+                  "totals": {
+                    "normal": 1
+                  },
+                  "totalsFiltered": {
+                    "normal": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:07:00Z",
+                  "evaluationTime": 0.019540393,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "inactive": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:07:00Z",
+              "evaluationTime": 0.019540393
+            }
+          ],
+          "totals": {
+            "inactive": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:07:25Z",
+      "phase": "recovery",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "inactive",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Normal",
+                      "activeAt": "2026-12-18T05:05:45Z",
+                      "value": ""
+                    }
+                  ],
+                  "totals": {
+                    "normal": 1
+                  },
+                  "totalsFiltered": {
+                    "normal": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:07:15Z",
+                  "evaluationTime": 0.208139546,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "inactive": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:07:15Z",
+              "evaluationTime": 0.208139546
+            }
+          ],
+          "totals": {
+            "inactive": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:07:40Z",
+      "phase": "recovery",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "inactive",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Normal",
+                      "activeAt": "2026-12-18T05:05:45Z",
+                      "value": ""
+                    }
+                  ],
+                  "totals": {
+                    "normal": 1
+                  },
+                  "totalsFiltered": {
+                    "normal": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:07:30Z",
+                  "evaluationTime": 0.006745393,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "inactive": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:07:30Z",
+              "evaluationTime": 0.006745393
+            }
+          ],
+          "totals": {
+            "inactive": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:07:56Z",
+      "phase": "recovery",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "inactive",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Normal",
+                      "activeAt": "2026-12-18T05:05:45Z",
+                      "value": ""
+                    }
+                  ],
+                  "totals": {
+                    "normal": 1
+                  },
+                  "totalsFiltered": {
+                    "normal": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:07:45Z",
+                  "evaluationTime": 0.014437139,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "inactive": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:07:45Z",
+              "evaluationTime": 0.014437139
+            }
+          ],
+          "totals": {
+            "inactive": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:08:11Z",
+      "phase": "recovery",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "inactive",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Normal",
+                      "activeAt": "2026-12-18T05:05:45Z",
+                      "value": ""
+                    }
+                  ],
+                  "totals": {
+                    "normal": 1
+                  },
+                  "totalsFiltered": {
+                    "normal": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:08:00Z",
+                  "evaluationTime": 0.013970178,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "inactive": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:08:00Z",
+              "evaluationTime": 0.013970178
+            }
+          ],
+          "totals": {
+            "inactive": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:08:27Z",
+      "phase": "recovery",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "inactive",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Normal",
+                      "activeAt": "2026-12-18T05:05:45Z",
+                      "value": ""
+                    }
+                  ],
+                  "totals": {
+                    "normal": 1
+                  },
+                  "totalsFiltered": {
+                    "normal": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:08:15Z",
+                  "evaluationTime": 0.00815088,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "inactive": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:08:15Z",
+              "evaluationTime": 0.00815088
+            }
+          ],
+          "totals": {
+            "inactive": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:08:42Z",
+      "phase": "recovery",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "inactive",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Normal",
+                      "activeAt": "2026-12-18T05:05:45Z",
+                      "value": ""
+                    }
+                  ],
+                  "totals": {
+                    "normal": 1
+                  },
+                  "totalsFiltered": {
+                    "normal": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:08:30Z",
+                  "evaluationTime": 0.031271112,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "inactive": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:08:30Z",
+              "evaluationTime": 0.031271112
+            }
+          ],
+          "totals": {
+            "inactive": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:08:57Z",
+      "phase": "recovery",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "inactive",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Normal",
+                      "activeAt": "2026-12-18T05:05:45Z",
+                      "value": ""
+                    }
+                  ],
+                  "totals": {
+                    "normal": 1
+                  },
+                  "totalsFiltered": {
+                    "normal": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:08:45Z",
+                  "evaluationTime": 0.018026817,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "inactive": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:08:45Z",
+              "evaluationTime": 0.018026817
+            }
+          ],
+          "totals": {
+            "inactive": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:09:13Z",
+      "phase": "recovery",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "inactive",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Normal",
+                      "activeAt": "2026-12-18T05:05:45Z",
+                      "value": ""
+                    }
+                  ],
+                  "totals": {
+                    "normal": 1
+                  },
+                  "totalsFiltered": {
+                    "normal": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:09:00Z",
+                  "evaluationTime": 0.00969769,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "inactive": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:09:00Z",
+              "evaluationTime": 0.00969769
+            }
+          ],
+          "totals": {
+            "inactive": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:09:28Z",
+      "phase": "recovery",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "inactive",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Normal",
+                      "activeAt": "2026-12-18T05:05:45Z",
+                      "value": ""
+                    }
+                  ],
+                  "totals": {
+                    "normal": 1
+                  },
+                  "totalsFiltered": {
+                    "normal": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:09:15Z",
+                  "evaluationTime": 0.013293659,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "inactive": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:09:15Z",
+              "evaluationTime": 0.013293659
+            }
+          ],
+          "totals": {
+            "inactive": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:09:43Z",
+      "phase": "recovery",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "inactive",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Normal",
+                      "activeAt": "2026-12-18T05:05:45Z",
+                      "value": ""
+                    }
+                  ],
+                  "totals": {
+                    "normal": 1
+                  },
+                  "totalsFiltered": {
+                    "normal": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:09:30Z",
+                  "evaluationTime": 0.017599717,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "inactive": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:09:30Z",
+              "evaluationTime": 0.017599717
+            }
+          ],
+          "totals": {
+            "inactive": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:09:58Z",
+      "phase": "recovery",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "inactive",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Normal",
+                      "activeAt": "2026-12-18T05:05:45Z",
+                      "value": ""
+                    }
+                  ],
+                  "totals": {
+                    "normal": 1
+                  },
+                  "totalsFiltered": {
+                    "normal": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:09:45Z",
+                  "evaluationTime": 0.014940105,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "inactive": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:09:45Z",
+              "evaluationTime": 0.014940105
+            }
+          ],
+          "totals": {
+            "inactive": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:10:14Z",
+      "phase": "recovery",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "inactive",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Normal",
+                      "activeAt": "2026-12-18T05:05:45Z",
+                      "value": ""
+                    }
+                  ],
+                  "totals": {
+                    "normal": 1
+                  },
+                  "totalsFiltered": {
+                    "normal": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:10:00Z",
+                  "evaluationTime": 0.009141844,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "inactive": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:10:00Z",
+              "evaluationTime": 0.009141844
+            }
+          ],
+          "totals": {
+            "inactive": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:10:29Z",
+      "phase": "recovery",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "inactive",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Normal",
+                      "activeAt": "2026-12-18T05:05:45Z",
+                      "value": ""
+                    }
+                  ],
+                  "totals": {
+                    "normal": 1
+                  },
+                  "totalsFiltered": {
+                    "normal": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:10:15Z",
+                  "evaluationTime": 0.012769018,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "inactive": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:10:15Z",
+              "evaluationTime": 0.012769018
+            }
+          ],
+          "totals": {
+            "inactive": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:10:44Z",
+      "phase": "recovery",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "inactive",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Normal",
+                      "activeAt": "2026-12-18T05:05:45Z",
+                      "value": ""
+                    }
+                  ],
+                  "totals": {
+                    "normal": 1
+                  },
+                  "totalsFiltered": {
+                    "normal": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:10:30Z",
+                  "evaluationTime": 0.010931991,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "inactive": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:10:30Z",
+              "evaluationTime": 0.010931991
+            }
+          ],
+          "totals": {
+            "inactive": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:11:00Z",
+      "phase": "recovery",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "inactive",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Normal",
+                      "activeAt": "2026-12-18T05:05:45Z",
+                      "value": ""
+                    }
+                  ],
+                  "totals": {
+                    "normal": 1
+                  },
+                  "totalsFiltered": {
+                    "normal": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:11:00Z",
+                  "evaluationTime": 0.097330259,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "inactive": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:11:00Z",
+              "evaluationTime": 0.097330259
+            }
+          ],
+          "totals": {
+            "inactive": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:11:15Z",
+      "phase": "recovery",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "inactive",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Normal",
+                      "activeAt": "2026-12-18T05:05:45Z",
+                      "value": ""
+                    }
+                  ],
+                  "totals": {
+                    "normal": 1
+                  },
+                  "totalsFiltered": {
+                    "normal": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:11:15Z",
+                  "evaluationTime": 0.028672318,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "inactive": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:11:15Z",
+              "evaluationTime": 0.028672318
+            }
+          ],
+          "totals": {
+            "inactive": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:11:31Z",
+      "phase": "recovery",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "inactive",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Normal",
+                      "activeAt": "2026-12-18T05:05:45Z",
+                      "value": ""
+                    }
+                  ],
+                  "totals": {
+                    "normal": 1
+                  },
+                  "totalsFiltered": {
+                    "normal": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:11:30Z",
+                  "evaluationTime": 0.018574369,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "inactive": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:11:30Z",
+              "evaluationTime": 0.018574369
+            }
+          ],
+          "totals": {
+            "inactive": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:11:48Z",
+      "phase": "recovery",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "inactive",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Normal",
+                      "activeAt": "2026-12-18T05:05:45Z",
+                      "value": ""
+                    }
+                  ],
+                  "totals": {
+                    "normal": 1
+                  },
+                  "totalsFiltered": {
+                    "normal": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:11:45Z",
+                  "evaluationTime": 0.008799768,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "inactive": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:11:45Z",
+              "evaluationTime": 0.008799768
+            }
+          ],
+          "totals": {
+            "inactive": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:12:04Z",
+      "phase": "recovery",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "inactive",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Normal",
+                      "activeAt": "2026-12-18T05:05:45Z",
+                      "value": ""
+                    }
+                  ],
+                  "totals": {
+                    "normal": 1
+                  },
+                  "totalsFiltered": {
+                    "normal": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:12:00Z",
+                  "evaluationTime": 0.016353111,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "inactive": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:12:00Z",
+              "evaluationTime": 0.016353111
+            }
+          ],
+          "totals": {
+            "inactive": 1
+          }
+        }
+      }
+    },
+    {
+      "at_utc": "2026-12-18T05:12:05Z",
+      "phase": "final",
+      "evaluation": {
+        "status": "success",
+        "data": {
+          "groups": [
+            {
+              "name": "bookstore-http",
+              "file": "Bookstore",
+              "folderUid": "ag7m42lmzoykgf",
+              "rules": [
+                {
+                  "state": "inactive",
+                  "name": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                  "query": "((((sum(rate(http_requests_total{job=\"bookstore-backend\",status_code=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])), 0.001)) * 100) and on() (sum(rate(http_requests_total{job=\"bookstore-backend\"}[1m])) >= 0.1)) or vector(0)",
+                  "queriedDatasourceUIDs": [
+                    "prometheus"
+                  ],
+                  "duration": 120,
+                  "annotations": {
+                    "__dashboardUid__": "bookstore-monitoring",
+                    "__panelId__": "1",
+                    "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                    "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                  },
+                  "alerts": [
+                    {
+                      "labels": {
+                        "alertname": "Bookstore HTTP 5xx above 5% (minimum traffic 0.1 req/s)",
+                        "grafana_folder": "Bookstore",
+                        "namespace": "bookstore",
+                        "service": "backend",
+                        "severity": "warning"
+                      },
+                      "annotations": {
+                        "__dashboardUid__": "bookstore-monitoring",
+                        "__panelId__": "1",
+                        "description": "1-minute request rates, guarded by >=0.1 requests/second. Health and scrape traffic are excluded.",
+                        "summary": "Bookstore 5xx ratio exceeds 5% for two minutes"
+                      },
+                      "state": "Normal",
+                      "activeAt": "2026-12-18T05:05:45Z",
+                      "value": ""
+                    }
+                  ],
+                  "totals": {
+                    "normal": 1
+                  },
+                  "totalsFiltered": {
+                    "normal": 1
+                  },
+                  "uid": "bookstore-high-5xx",
+                  "folderUid": "ag7m42lmzoykgf",
+                  "labels": {
+                    "namespace": "bookstore",
+                    "service": "backend",
+                    "severity": "warning"
+                  },
+                  "health": "ok",
+                  "type": "alerting",
+                  "lastEvaluation": "2026-12-18T05:12:00Z",
+                  "evaluationTime": 0.016353111,
+                  "isPaused": false,
+                  "provenance": "file"
+                }
+              ],
+              "totals": {
+                "inactive": 1
+              },
+              "interval": 15,
+              "lastEvaluation": "2026-12-18T05:12:00Z",
+              "evaluationTime": 0.016353111
+            }
+          ],
+          "totals": {
+            "inactive": 1
+          }
+        }
+      }
+    }
+  ],
+  "traffic": {
+    "normal": {
+      "200": 150
+    },
+    "controlled_500": {
+      "500": 406
+    },
+    "recovery": {
+      "200": 721
+    }
+  },
+  "observed_states": [
+    "firing",
+    "inactive",
+    "pending"
+  ],
+  "complete": true
+}
