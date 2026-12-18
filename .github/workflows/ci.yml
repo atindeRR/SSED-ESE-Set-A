@@ -1,0 +1,75 @@
+name: CI Validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  app-and-docker:
+    name: Build App & Docker Images
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Validate backend syntax and dependencies
+        working-directory: backend
+        run: |
+          npm ci
+          node --check src/server.js
+
+      - name: Validate frontend build and dependencies
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Validate Docker Compose configuration
+        run: docker compose config -q
+
+      - name: Build backend Docker image
+        run: docker build -t bookstore-backend:ci ./backend
+
+      - name: Build frontend Docker image
+        run: docker build -t bookstore-frontend:ci ./frontend
+
+  manifests-and-monitoring:
+    name: Validate K8s, Prometheus & Grafana Configs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate JSON and YAML syntax
+        run: |
+          python3 -m json.tool grafana/online-bookstore-dashboard.json > /dev/null
+          python3 -c "import yaml" 2>/dev/null || pip install pyyaml
+          python3 -c '
+          import glob, yaml
+          for path in sorted(glob.glob("k8s/*.yaml") + glob.glob("monitoring/*.yaml") + glob.glob("prometheus/*.yml") + glob.glob("grafana/*.yaml")):
+              with open(path) as f:
+                  docs = list(yaml.safe_load_all(f))
+              assert docs, f"{path} is empty"
+              print(f"OK: {path} ({len(docs)} doc(s))")
+          '
+
+      - name: Validate Kubernetes manifests with kubeconform
+        run: |
+          curl -sSL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz | tar xz
+          ./kubeconform -strict -summary k8s/ monitoring/
+
+      - name: Validate Prometheus configuration with promtool
+        run: |
+          mkdir -p /tmp/k8s-sa
+          touch /tmp/k8s-sa/ca.crt /tmp/k8s-sa/token
+          docker run --rm --entrypoint promtool \
+            -v "$PWD/prometheus:/etc/prometheus" \
+            -v /tmp/k8s-sa:/var/run/secrets/kubernetes.io/serviceaccount \
+            prom/prometheus:v2.54.1 check config /etc/prometheus/prometheus.yml
