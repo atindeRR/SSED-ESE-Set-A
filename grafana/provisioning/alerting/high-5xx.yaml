@@ -1,0 +1,69 @@
+apiVersion: 1
+groups:
+- orgId: 1
+  name: bookstore-http
+  folder: Bookstore
+  interval: 30s
+  rules:
+  - uid: bookstore-high-5xx
+    title: High HTTP 5xx Error Rate
+    condition: B
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 300
+        to: 0
+      datasourceUid: bookstore-prometheus
+      model:
+        datasource:
+          type: prometheus
+          uid: bookstore-prometheus
+        editorMode: code
+        expr: "(\n  (sum(rate(http_requests_total{status_code=~\"5..\"}[5m])) or vector(0))\n\
+          \  / clamp_min((sum(rate(http_requests_total[5m])) or vector(0)), 0.001)\n\
+          ) * 100\n* ((sum(increase(http_requests_total[5m])) or vector(0)) >= bool\
+          \ 20)"
+        instant: true
+        range: false
+        refId: A
+        intervalMs: 15000
+        maxDataPoints: 43200
+    - refId: B
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        datasource:
+          type: __expr__
+          uid: __expr__
+        type: threshold
+        expression: A
+        refId: B
+        intervalMs: 1000
+        maxDataPoints: 43200
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 5
+          operator:
+            type: and
+          query:
+            params:
+            - B
+          reducer:
+            type: last
+            params: []
+          type: query
+    noDataState: NoData
+    execErrState: Error
+    for: 2m
+    annotations:
+      summary: HTTP 5xx error rate above 5% for two minutes
+      description: Five-minute rate; threshold enabled only after at least 20 requests
+        in the window.
+    labels:
+      severity: warning
+      service: bookstore
+    isPaused: false
