@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+report.json
+junit.xml
