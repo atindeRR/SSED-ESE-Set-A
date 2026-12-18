@@ -343,8 +343,6 @@ returns no series at all.
 | `11_q2_alert_recovery.txt` | Recovery to Normal after errors stop, with A/B values |
 | `12_q2_monitoring_namespace.txt` | Helm release, monitoring pods/svc, ServiceMonitor |
 
-Screenshots to attach on Moodle are listed in [`SCREENSHOTS_GUIDE.md`](SCREENSHOTS_GUIDE.md).
-
 ---
 
 ## 9. Notes and limitations
