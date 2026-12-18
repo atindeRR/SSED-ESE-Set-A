@@ -1,0 +1,2 @@
+shivadi05/bookstore-backend:1.0.0                                                                     1a1c3520dfab        266MB         67.4MB        
+shivadi05/bookstore-frontend:1.0.0                                                                    2a0b50476810        102MB         29.1MB        

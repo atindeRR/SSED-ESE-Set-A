@@ -1,0 +1,4 @@
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+backend    1/1     1            1           3m19s
+frontend   1/1     1            1           2m48s
+postgres   1/1     1            1           5m12s

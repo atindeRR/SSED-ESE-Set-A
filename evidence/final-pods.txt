@@ -1,0 +1,7 @@
+NAME                                  READY   STATUS    RESTARTS   AGE
+backend-86b5b98ffc-l2fzh              1/1     Running   0          40m
+frontend-79d69c7bcc-v62xh             1/1     Running   0          39m
+grafana-5b4f6fb948-vw2jt              1/1     Running   0          26m
+kube-state-metrics-59f4d66dc6-454ht   1/1     Running   0          27m
+postgres-695f8c5875-scjbl             1/1     Running   0          41m
+prometheus-5d7bd5ccbc-5kzjr           1/1     Running   0          20m

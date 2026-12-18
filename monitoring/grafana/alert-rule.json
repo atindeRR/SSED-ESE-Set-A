@@ -1,0 +1,84 @@
+{
+  "uid": "bookstore-5xx-alert",
+  "title": "Bookstore High 5xx Error Rate",
+  "ruleGroup": "Bookstore Alerts",
+  "folderUID": "bookstore-alerts",
+  "orgID": 1,
+  "condition": "B",
+  "data": [
+    {
+      "refId": "A",
+      "queryType": "",
+      "relativeTimeRange": {
+        "from": 300,
+        "to": 0
+      },
+      "datasourceUid": "prometheus",
+      "model": {
+        "refId": "A",
+        "expr": "(\n  100 *\n  (sum(rate(http_requests_total{status_code=~\"5..\"}[1m])) or vector(0))\n  /\n  clamp_min(sum(rate(http_requests_total[1m])) or vector(0), 0.000001)\n)\n*\n(\n  (sum(increase(http_requests_total[1m])) or vector(0)) >= bool 10\n)",
+        "instant": true,
+        "range": false,
+        "intervalMs": 1000,
+        "maxDataPoints": 43200,
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        }
+      }
+    },
+    {
+      "refId": "B",
+      "queryType": "",
+      "relativeTimeRange": {
+        "from": 0,
+        "to": 0
+      },
+      "datasourceUid": "__expr__",
+      "model": {
+        "refId": "B",
+        "type": "threshold",
+        "expression": "A",
+        "datasource": {
+          "type": "__expr__",
+          "uid": "__expr__"
+        },
+        "conditions": [
+          {
+            "type": "query",
+            "evaluator": {
+              "type": "gt",
+              "params": [
+                5
+              ]
+            },
+            "operator": {
+              "type": "and"
+            },
+            "query": {
+              "params": [
+                "B"
+              ]
+            },
+            "reducer": {
+              "type": "last",
+              "params": []
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "noDataState": "OK",
+  "execErrState": "Error",
+  "for": "2m",
+  "annotations": {
+    "summary": "Bookstore HTTP 5xx error rate exceeds 5%",
+    "description": "Error rate above 5% continuously for 2 minutes with minimum traffic."
+  },
+  "labels": {
+    "severity": "critical",
+    "application": "bookstore"
+  },
+  "isPaused": false
+}
