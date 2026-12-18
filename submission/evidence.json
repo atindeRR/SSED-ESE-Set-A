@@ -1,0 +1,10 @@
+{
+  "frontend_digest": "sha256:c1a03c7004b8cb08af2aacdb10e0ffc6ae44680fc8e383f9b0e252c11ccb13e1",
+  "backend_digest": "sha256:affa3f7dcd7f3df58ddeb81739d2f1564124883d405bbef007f1751c259767f1",
+  "application_output": "Kubernetes GET / -> HTTP 200\nKubernetes GET /api/books -> 2 books\nKubernetes POST /api/orders -> HTTP 201, orderId ORD-1797569235952\nKubernetes GET /health -> {\"status\":\"ok\"}\nKubernetes GET /metrics -> http_requests_total and process_cpu_seconds_total",
+  "kubernetes_summary": "Kind v1.37.0: kubectl apply -k . succeeded; all five bookstore Pods were Running and 1/1 Ready; frontend, backend, PostgreSQL, Prometheus and Grafana Services existed; postgres-data PVC was Bound. Kubernetes port-forward verification returned frontend HTTP 200, two books, a 201 demo order, healthy /health, populated /metrics, and Prometheus backend and cAdvisor targets UP.",
+  "kubernetes_promql": "Kubernetes Prometheus results: request rate 0.1101626222 requests/second; status counters 200=51 and 201=2; bookstore container CPU rate 0.0046020769 cores at browser capture time.",
+  "alert_test": "A controlled local test sent 150 invalid-price POST /api/books requests. The backend returned HTTP 500, Prometheus recorded status_code=500, and Grafana's rule entered Firing with health OK. This test used the local Compose stack and no submitted order data was changed.",
+  "pr_url": "https://github.com/atindeRR/SSED-ESE-Set-A/pull/27",
+  "commit_summary": "397c389 (implementation); evidence and report committed subsequently on set-a-deployment-monitoring"
+}

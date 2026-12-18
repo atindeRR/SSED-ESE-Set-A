@@ -213,3 +213,73 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+## Implementation and reproduction
+
+This fork preserves the supplied application and adds containerization, Kubernetes manifests, Prometheus, Grafana, and a submission report. The deployment uses the images [nyrml/bookstore-frontend:set-a](https://hub.docker.com/r/nyrml/bookstore-frontend) and [nyrml/bookstore-backend:set-a](https://hub.docker.com/r/nyrml/bookstore-backend).
+
+Fork: https://github.com/NYRML/SSED-ESE-Set-A. Pull Request: https://github.com/atindeRR/SSED-ESE-Set-A/pull/27.
+
+### Local Docker Compose check
+
+```sh
+cp .env.example .env
+# Replace POSTGRES_PASSWORD in .env with a random local value.
+docker compose up -d --build
+curl -fsS http://localhost:8080/api/books
+curl -fsS -X POST http://localhost:8080/api/orders -H 'Content-Type: application/json' -d '{"bookIds":[1]}'
+curl -fsS http://localhost:3000/health
+curl -fsS http://localhost:3000/metrics
+```
+
+Application: http://localhost:8080. Prometheus: http://localhost:9090. Grafana: http://localhost:3001 (admin; password from local `.env`). Docker Compose is a convenient fallback and uses `prometheus/prometheus.compose.yml` and `grafana/datasource.compose.yaml`; it cannot supply Kubernetes cAdvisor CPU data.
+
+### Kubernetes deployment
+
+The verified local cluster used Kind because Minikube's Kubernetes binary downloads were too slow on this machine. Docker Hub briefly rate-limited pulls from the Kind node, so the images were loaded from Docker Desktop and the application Deployments use `IfNotPresent`.
+
+```sh
+kind create cluster --name bookstore --image kindest/node:v1.37.0
+docker pull postgres:16-alpine
+docker pull prom/prometheus:v3.1.0
+docker pull grafana/grafana:11.4.0
+kind load docker-image nyrml/bookstore-frontend:set-a nyrml/bookstore-backend:set-a --name bookstore
+# If Docker Hub rate-limits the Kind node, load the other local images too.
+kind load docker-image postgres:16-alpine prom/prometheus:v3.1.0 grafana/grafana:11.4.0 --name bookstore
+# Replace the demo placeholders in k8s/02-secret.yaml before a shared deployment.
+kubectl apply -k .
+kubectl rollout status deployment/postgres -n bookstore
+kubectl rollout status deployment/backend -n bookstore
+kubectl rollout status deployment/frontend -n bookstore
+kubectl get pods -n bookstore
+kubectl get svc -n bookstore
+kubectl get pvc -n bookstore
+kubectl -n bookstore port-forward svc/frontend 8081:80
+```
+
+If Kind reports a missing multiarchitecture blob while loading the PostgreSQL, Prometheus, or Grafana images on ARM64, import only the local ARM64 variant:
+
+```sh
+for img in postgres:16-alpine prom/prometheus:v3.1.0 grafana/grafana:11.4.0; do
+  docker image save --platform linux/arm64 "$img" |
+    docker exec --privileged -i bookstore-control-plane ctr --namespace=k8s.io images import --platform linux/arm64 --snapshotter=overlayfs -
+done
+```
+
+The backend uses `postgres.bookstore.svc.cluster.local` through libpq environment variables. The frontend Nginx proxies `/api/` to the backend Service. The frontend is also exposed through a NodePort; `k8s/07-ingress.yaml` is optional if an ingress controller is installed. The optional `k8s/08-hpa.yaml` requires metrics-server. The verified application URL is http://localhost:8081 while the port-forward runs. Prometheus and Grafana can be accessed with `kubectl -n bookstore port-forward svc/prometheus 9091:9090` and `kubectl -n bookstore port-forward svc/grafana 3003:3000`. Grafana uses admin and the password configured in `k8s/02-secret.yaml` for this local demo.
+
+### Monitoring and alert
+
+Prometheus scrapes `backend.bookstore.svc.cluster.local:3000/metrics` and Kubernetes cAdvisor through the Kubernetes API node proxy, which keeps TLS validation enabled. Both targets were verified UP in the Kind cluster. Grafana provisions the **Online Bookstore Monitoring** dashboard from `grafana/online-bookstore-monitoring.json`, with panels for request rate, status codes, container CPU, and backend availability.
+
+```promql
+sum(rate(http_requests_total[5m]))
+sum by (status_code) (http_requests_total)
+sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+```
+
+The alert evaluates once a minute and fires only when the 5xx percentage exceeds 5 for two minutes. Its PromQL requires at least 0.05 requests/second over five minutes (roughly three requests/minute), so an idle service produces no alert. Grafana treats no data as OK. To test without affecting other users, a controlled local 5xx path may be temporarily added or a test-only metric source supplied; remove it afterwards.
+
+The PostgreSQL PVC is 1 GiB and Prometheus storage is ephemeral. For durable monitoring history, use a PVC. The checked-in Secret contains demo placeholders only; do not reuse them outside this local exercise.

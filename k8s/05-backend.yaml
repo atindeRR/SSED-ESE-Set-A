@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: bookstore
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: backend}
+  template:
+    metadata:
+      labels: {app: backend}
+    spec:
+      containers:
+        - name: backend
+          image: nyrml/bookstore-backend:set-a
+          imagePullPolicy: IfNotPresent
+          ports: [{name: http, containerPort: 3000}]
+          env:
+            - name: PORT
+              valueFrom: {configMapKeyRef: {name: bookstore-config, key: PORT}}
+            - name: PGHOST
+              valueFrom: {configMapKeyRef: {name: bookstore-config, key: POSTGRES_HOST}}
+            - name: PGDATABASE
+              valueFrom: {configMapKeyRef: {name: bookstore-config, key: POSTGRES_DB}}
+            - name: PGUSER
+              valueFrom: {secretKeyRef: {name: bookstore-db, key: POSTGRES_USER}}
+            - name: PGPASSWORD
+              valueFrom: {secretKeyRef: {name: bookstore-db, key: POSTGRES_PASSWORD}}
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /health, port: http}
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 512Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: bookstore
+  labels: {app: backend}
+spec:
+  selector: {app: backend}
+  ports: [{name: http, port: 3000, targetPort: http}]
+  type: ClusterIP
