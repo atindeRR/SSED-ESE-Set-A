@@ -185,5 +185,5 @@ Verified outputs are recorded in [`submission/reports/verification-report.txt`](
 
 ## 10. Student Information
 
-- **Student Name:** [ENTER NAME]
-- **University Roll Number:** [ENTER ROLL NUMBER]
+- **Student Name:** Neha Yadav
+- **University Roll Number:** 202401100300159

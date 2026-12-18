@@ -2,8 +2,8 @@
 
 **Course:** Software System Engineering and DevOps (SSED / AI316B)  
 **Project:** Online Bookstore — Kubernetes Deployment, Monitoring, Dashboarding, and Alerting  
-**Student Name:** [ENTER NAME]  
-**University Roll Number:** [ENTER ROLL NUMBER]
+**Student Name:** Neha Yadav  
+**University Roll Number:** 202401100300159
 
 ---
 
