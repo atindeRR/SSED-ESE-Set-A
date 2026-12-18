@@ -1,0 +1,14 @@
+{
+  "uid": "online-bookstore",
+  "title": "Online Bookstore Monitoring",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "time": {"from": "now-1h", "to": "now"},
+  "panels": [
+    {"id":1,"title":"HTTP request rate","type":"timeseries","datasource":{"type":"prometheus","uid":"Prometheus"},"gridPos":{"x":0,"y":0,"w":12,"h":8},"targets":[{"expr":"sum(rate(http_requests_total[5m]))","legendFormat":"requests/sec","refId":"A"}]},
+    {"id":2,"title":"HTTP requests by status code","type":"barchart","datasource":{"type":"prometheus","uid":"Prometheus"},"gridPos":{"x":12,"y":0,"w":12,"h":8},"targets":[{"expr":"sum by (status_code) (http_requests_total)","legendFormat":"{{status_code}}","refId":"A"}]},
+    {"id":3,"title":"Backend CPU usage","type":"timeseries","datasource":{"type":"prometheus","uid":"Prometheus"},"gridPos":{"x":0,"y":8,"w":12,"h":8},"targets":[{"expr":"sum(rate(process_cpu_seconds_total{job=\"bookstore-backend\"}[5m]))","legendFormat":"cores","refId":"A"}]},
+    {"id":4,"title":"Backend pod readiness","type":"timeseries","datasource":{"type":"prometheus","uid":"Prometheus"},"gridPos":{"x":12,"y":8,"w":12,"h":8},"targets":[{"expr":"max by (pod) (kube_pod_status_ready{namespace=\"bookstore\",pod=~\"backend-.*\",condition=\"true\"})","legendFormat":"{{pod}}","refId":"A"}]}
+  ]
+}

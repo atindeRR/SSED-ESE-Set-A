@@ -1,0 +1,42 @@
+Online Bookstore ESE Set A — verification evidence
+Date: 2026-12-18
+Cluster: Minikube (Docker Desktop), Kubernetes namespace: bookstore
+
+Pods (kubectl get pods -n bookstore):
+backend-ff49b6d8d-2lrz5      1/1 Running
+frontend-999d96f55-5zcrf     1/1 Running
+grafana-8694b9988b-8hlhq     1/1 Running
+postgres-5f5d6847bd-6g45c    1/1 Running
+prometheus-cc9cd466c-t8kqr   1/1 Running
+
+Services:
+backend      ClusterIP  3000/TCP
+frontend     NodePort   80:30081/TCP
+grafana      NodePort   3000:30082/TCP
+postgres     ClusterIP  5432/TCP
+prometheus   NodePort   9090:30090/TCP
+
+PVC:
+postgres-data  Bound  1Gi  ReadWriteOnce
+
+API verification through port-forward:
+GET /api/books returned The Kubernetes Book and Designing Data-Intensive Applications.
+POST /api/orders with {"bookIds":[1]} returned HTTP 201 and message "Demo order accepted".
+GET /metrics returned http_requests_total and process_cpu_seconds_total metrics.
+
+Prometheus:
+Target bookstore-backend — backend.bookstore.svc.cluster.local:3000 — health UP.
+sum(rate(http_requests_total[5m])) returned 0.1407 requests/second at verification time.
+sum(rate(process_cpu_seconds_total{job="bookstore-backend"}[5m])) returned 0.01005 cores at verification time.
+5xx percentage expression returned 0; missing 5xx samples are converted to zero.
+
+Grafana:
+Datasource Prometheus configured.
+Dashboard Online Bookstore Monitoring installed (UID online-bookstore; four panels).
+Alert Bookstore HTTP 5xx error rate above 5 percent configured with a 1 minute evaluation interval and a 2 minute pending period.
+After correcting no-error handling, Grafana Alertmanager returned no active alerts.
+
+Local access (start the listed kubectl port-forward commands from the README):
+App: http://localhost:8080
+Prometheus: http://localhost:19090
+Grafana: http://localhost:13001 (admin / bookstore-admin)
