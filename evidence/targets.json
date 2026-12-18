@@ -1,0 +1,12 @@
+[
+  {
+    "scrapeUrl": "http://backend.bookstore.svc:3000/metrics",
+    "health": "up",
+    "lastError": ""
+  },
+  {
+    "scrapeUrl": "https://172.18.0.2:10250/metrics/cadvisor",
+    "health": "up",
+    "lastError": ""
+  }
+]

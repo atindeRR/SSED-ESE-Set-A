@@ -1,0 +1,57 @@
+name: Bookstore evidence
+on:
+  push:
+    branches: [ankitsinghyadav/bookstore]
+    paths: ['.github/workflows/**', 'verify.py', 'deploy.py', 'k8s/**', 'grafana/**', 'prometheus/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  verify:
+    if: github.repository == 'ankitsinghyadav0/SSED-ESE-Set-A' && github.ref == 'refs/heads/ankitsinghyadav/bookstore'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: helm/kind-action@v1
+        with:
+          cluster_name: ese-bookstore
+          version: v0.27.0
+          node_image: kindest/node:v1.32.2
+      - name: Deploy published images
+        run: |
+          mkdir -p evidence
+          for image in postgres:16-alpine rax909/bookstore-backend:v1 rax909/bookstore-frontend:v1 prom/prometheus:v3.5.0 grafana/grafana:11.6.5; do
+            docker pull --platform linux/amd64 "$image"
+            docker save --platform linux/amd64 "$image" | docker exec -i ese-bookstore-control-plane ctr -n k8s.io images import --platform linux/amd64 -
+          done
+          docker cp ese-bookstore-control-plane:/var/lib/kubelet/pki/kubelet.crt /tmp/node.crt
+          openssl x509 -in /tmp/node.crt -noout -ext subjectAltName
+          python deploy.py rax909 v1 --kind-cert /tmp/node.crt
+          python -m pip install playwright
+          python -m playwright install chromium
+          python verify.py
+      - if: always()
+        run: |
+          mkdir -p evidence
+          kubectl -n bookstore get pods,svc,pvc -o wide | tee evidence/cluster.txt
+          kubectl -n bookstore get events --sort-by=.lastTimestamp | tail -30 | tee evidence/events.txt
+          kubectl -n bookstore logs deploy/backend --tail=12 || true
+          kubectl -n bookstore logs deploy/postgres --tail=12 || true
+          kubectl -n bookstore logs deploy/grafana --tail=15 || true
+          kubectl -n bookstore logs deploy/prometheus --tail=10
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bookstore-evidence
+          path: evidence/
+
+
+      - name: Save isolated test results
+        if: always()
+        run: |
+          git config user.name ankitsinghyadav
+          git config user.email 202742626+ankitsinghyadav0@users.noreply.github.com
+          git add evidence/
+          git diff --cached --quiet || git commit -m "Record Kind deployment checks and browser evidence"
+          git push origin HEAD:ankitsinghyadav/bookstore

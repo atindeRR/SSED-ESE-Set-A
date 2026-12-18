@@ -1,0 +1,16 @@
+NAME                             READY   STATUS    RESTARTS   AGE    IP            NODE                          NOMINATED NODE   READINESS GATES
+pod/backend-675bf954db-g6974     1/1     Running   0          1s     10.244.0.12   ese-bookstore-control-plane   <none>           <none>
+pod/frontend-8748f579b-v9qf8     1/1     Running   0          6m4s   10.244.0.7    ese-bookstore-control-plane   <none>           <none>
+pod/grafana-69767ddb5c-kwnrt     1/1     Running   0          6m2s   10.244.0.8    ese-bookstore-control-plane   <none>           <none>
+pod/postgres-558bd88b6d-g558s    1/1     Running   0          6m4s   10.244.0.10   ese-bookstore-control-plane   <none>           <none>
+pod/prometheus-bc945454f-m58nw   1/1     Running   0          6m3s   10.244.0.9    ese-bookstore-control-plane   <none>           <none>
+
+NAME                 TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE    SELECTOR
+service/backend      ClusterIP   10.96.227.24   <none>        3000/TCP       6m4s   app=backend
+service/frontend     NodePort    10.96.87.211   <none>        80:31681/TCP   6m4s   app=frontend
+service/grafana      ClusterIP   10.96.37.215   <none>        3000/TCP       6m2s   app=grafana
+service/postgres     ClusterIP   10.96.80.254   <none>        5432/TCP       6m4s   app=postgres
+service/prometheus   ClusterIP   10.96.27.190   <none>        9090/TCP       6m3s   app=prometheus
+
+NAME                          STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE    VOLUMEMODE
+persistentvolumeclaim/books   Bound    pvc-247630d9-4837-45ac-b3dd-cb47f36fdc5c   1Gi        RWO            standard       <unset>                 6m4s   Filesystem
