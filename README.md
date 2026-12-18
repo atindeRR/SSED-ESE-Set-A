@@ -213,3 +213,47 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+
+---
+
+# Implementation and Deployment
+
+## Docker Hub Images
+- Backend: `prakharsrivastava010/bookstore-backend:latest`
+- Frontend: `prakharsrivastava010/bookstore-frontend:latest`
+
+## Kubernetes
+Namespace: `bookstore`
+
+The application uses React, Nginx, Node.js, Express and PostgreSQL with persistent storage. Monitoring uses Prometheus, Grafana, cAdvisor and kube-state-metrics.
+
+Check resources using `kubectl get pods -n bookstore`, `kubectl get services -n bookstore` and `kubectl get pvc -n bookstore`.
+
+## Local URLs
+- Frontend: http://localhost:8081
+- Prometheus: http://localhost:9091
+- Grafana: http://localhost:3001
+
+Grafana demo login: `admin / admin123`. These URLs require active port-forward sessions.
+
+## Prometheus Queries
+- HTTP request rate: `sum(rate(http_requests_total[5m]))`
+- Requests by status: `sum by (status_code) (http_requests_total)`
+- Container CPU: `sum(rate(container_cpu_usage_seconds_total{namespace="bookstore",container!="",container!="POD"}[5m]))`
+- Pod readiness: `sum(kube_pod_status_ready{namespace="bookstore",condition="true"})`
+
+## Grafana
+Dashboard: Online Bookstore Monitoring. Panels: HTTP Request Rate, HTTP Requests by Status, Backend Container CPU Usage and Bookstore Pod Readiness.
+
+Alert: Bookstore High HTTP 5xx Error Rate. Threshold: above 5%; evaluation interval: 1 minute; pending period: 2 minutes.
+The webhook contact point is a placeholder; external notifications are not configured.
+
+## Verification
+- Application and monitoring Pods were Running and Ready.
+- PostgreSQL PVC was Bound.
+- Application health, book catalogue and demo order APIs were tested.
+- Prometheus targets were UP and queries returned metrics.
+- Grafana dashboard and alert rule were verified.
+
+Save deployment and monitoring screenshots in the screenshots/ directory.
