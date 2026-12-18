@@ -213,3 +213,15 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+## Monitoring & Observability (Prometheus + Grafana)
+
+- **Namespace:** `monitoring`
+- **Deployed Stack:** Prometheus (`prom/prometheus`) and Grafana (`grafana/grafana`) via Kubernetes manifests in `monitoring/`.
+- **Prometheus Verification:**
+  - Scraped `bookstore-backend` target (`/metrics`).
+  - `sum(rate(http_requests_total[5m]))` ? `0.374` req/s.
+  - `sum by (status_code) (http_requests_total)` ? `200: 363`, `201: 1`.
+  - Note: `container_cpu_usage_seconds_total` returned empty as cAdvisor is not deployed in this lightweight setup; `rate(process_cpu_seconds_total{job="bookstore-backend"}[5m])` is used for backend CPU tracking.
+- **Grafana Dashboard:** `monitoring/bookstore-dashboard.json` (Online Bookstore Monitoring — 4 panels: Request Rate, Status Codes, Backend CPU, Pod Availability).
+- **Alert Rule:** `High HTTP 5xx Error Rate` — triggers when `(sum(rate(http_requests_total{status_code=~"5.."}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100 > 5` for `2m`.
