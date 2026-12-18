@@ -1,0 +1,30 @@
+NAME        STATUS   AGE
+bookstore   Active   25m
+
+NAME                       READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/backend    1/1     1            1           25m
+deployment.apps/frontend   1/1     1            1           25m
+deployment.apps/postgres   1/1     1            1           25m
+
+NAME                            READY   STATUS    RESTARTS      AGE
+pod/backend-5bcb486b4d-ntwqv    1/1     Running   6 (19m ago)   25m
+pod/frontend-7c4dfb4fb-4rn64    1/1     Running   0             25m
+pod/postgres-6647f7fc6b-znmqc   1/1     Running   0             19m
+
+NAME               TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+service/backend    ClusterIP   10.108.55.24    <none>        3000/TCP       25m
+service/frontend   NodePort    10.99.148.123   <none>        80:30080/TCP   25m
+service/postgres   ClusterIP   10.99.57.222    <none>        5432/TCP       25m
+
+NAME                                 STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/postgres-pvc   Bound    pvc-a8ab8dd3-444b-40e9-85e9-11d855bedbd6   1Gi        RWO            standard       <unset>                 25m
+
+NAME                         DATA   AGE
+configmap/bookstore-config   4      25m
+configmap/kube-root-ca.crt   1      25m
+
+NAME                      TYPE     DATA   AGE
+secret/bookstore-secret   Opaque   3      25m
+
+NAME                                          CLASS   HOSTS             ADDRESS        PORTS   AGE
+ingress.networking.k8s.io/bookstore-ingress   nginx   bookstore.local   192.168.49.2   80      14m

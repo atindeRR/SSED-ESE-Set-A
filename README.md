@@ -213,3 +213,47 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+
+---
+
+## Submission & Deployment Summary (Prashastha Singh)
+
+### Docker Hub Images
+- **Backend:** `prashastha17/bookstore-backend:1.0` (`https://hub.docker.com/r/prashastha17/bookstore-backend`)
+- **Frontend:** `prashastha17/bookstore-frontend:1.0` (`https://hub.docker.com/r/prashastha17/bookstore-frontend`)
+
+### Setup & Deployment Instructions
+1. **Apply Kubernetes manifests (`bookstore` namespace):**
+   ```bash
+   kubectl apply -f k8s/
+   kubectl wait --for=condition=ready pod --all -n bookstore --timeout=180s
+   ```
+2. **Access the Online Bookstore application:**
+   - NodePort: `http://<minikube-ip>:30080`
+   - Ingress: `http://bookstore.local` (with `minikube tunnel`)
+   - Port-forward: `kubectl port-forward -n bookstore svc/frontend 18080:80` -> `http://localhost:18080`
+3. **Install Prometheus & Grafana (`monitoring` namespace):**
+   ```bash
+   helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+   helm repo update
+   helm upgrade --install monitoring prometheus-community/kube-prometheus-stack -n monitoring --create-namespace -f monitoring/prometheus/values.yaml
+   kubectl apply -f monitoring/prometheus/servicemonitor.yaml
+   ```
+4. **Access Monitoring UIs:**
+   - **Prometheus:** `kubectl port-forward -n monitoring svc/monitoring-prometheus 19090:9090` -> `http://localhost:19090`
+   - **Grafana:** `kubectl port-forward -n monitoring svc/monitoring-grafana 13000:80` -> `http://localhost:13000` (credentials: `admin` / `admin`, dashboard: `Online Bookstore Monitoring`)
+
+### Verification Commands
+- `kubectl get deployments,pods,svc,pvc,cm,secret,ingress -n bookstore`
+- `curl http://localhost:18080/health`
+- `curl http://localhost:18080/api/books`
+- `curl -X POST http://localhost:18080/api/orders -H "Content-Type: application/json" -d '{"bookIds":[1,2]}'`
+- `curl http://localhost:18080/metrics`
+
+### Submission Artifacts
+- **Word Report:** `Documentation/SSED_ESE_Set_A_Complete_Submission.docx`
+- **PDF Report:** `Documentation/SSED_ESE_Set_A_Complete_Submission.pdf`
+- **Screenshots:** `Screenshots/Q1/` and `Screenshots/Q2/`
+- **Grafana Dashboard JSON:** `monitoring/dashboards/online-bookstore-monitoring.json`
+- **Grafana Alert Rule JSON:** `monitoring/alerts/http-5xx-alert-rule.json`

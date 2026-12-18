@@ -1,0 +1,98 @@
+{
+  "id": 1,
+  "uid": "fg7m4vi178ge8d",
+  "orgID": 1,
+  "folderUID": "bookstore-alerts",
+  "ruleGroup": "bookstore-http-alerts",
+  "title": "High HTTP 5xx Error Rate (> 5%)",
+  "condition": "C",
+  "data": [
+    {
+      "refId": "A",
+      "queryType": "",
+      "relativeTimeRange": {
+        "from": 300,
+        "to": 0
+      },
+      "datasourceUid": "prometheus",
+      "model": {
+        "expr": "(sum(rate(http_requests_total{status_code=~\"5..\"}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001)) * 100",
+        "intervalMs": 1000,
+        "maxDataPoints": 43200,
+        "refId": "A"
+      }
+    },
+    {
+      "refId": "B",
+      "queryType": "",
+      "relativeTimeRange": {
+        "from": 300,
+        "to": 0
+      },
+      "datasourceUid": "__expr__",
+      "model": {
+        "expression": "A",
+        "intervalMs": 1000,
+        "maxDataPoints": 43200,
+        "reducer": "last",
+        "refId": "B",
+        "type": "reduce"
+      }
+    },
+    {
+      "refId": "C",
+      "queryType": "",
+      "relativeTimeRange": {
+        "from": 300,
+        "to": 0
+      },
+      "datasourceUid": "__expr__",
+      "model": {
+        "conditions": [
+          {
+            "evaluator": {
+              "params": [
+                5
+              ],
+              "type": "gt"
+            },
+            "operator": {
+              "type": "and"
+            },
+            "query": {
+              "params": [
+                "C"
+              ]
+            },
+            "reducer": {
+              "params": [],
+              "type": "last"
+            },
+            "type": "query"
+          }
+        ],
+        "expression": "B",
+        "intervalMs": 1000,
+        "maxDataPoints": 43200,
+        "refId": "C",
+        "type": "threshold"
+      }
+    }
+  ],
+  "updated": "2026-12-18T04:56:23.246795405Z",
+  "noDataState": "OK",
+  "execErrState": "Alerting",
+  "annotations": {
+    "description": "Triggers when 5xx error percentage > 5% with clamp_min traffic guard.",
+    "summary": "Bookstore backend HTTP 5xx error rate exceeded 5% for 2 consecutive minutes"
+  },
+  "labels": {
+    "service": "bookstore-backend",
+    "severity": "critical"
+  },
+  "isPaused": false,
+  "notification_settings": null,
+  "record": null,
+  "for": "2m",
+  "keep_firing_for": "0s"
+}
