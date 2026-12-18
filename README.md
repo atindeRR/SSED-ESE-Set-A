@@ -213,3 +213,187 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+# Deployment & Verification Guide (Q1)
+
+## Docker Hub Images
+
+- **Frontend:** https://hub.docker.com/r/ashisham10/ssed-frontend (`ashisham10/ssed-frontend:1.0.0`)
+- **Backend:** https://hub.docker.com/r/ashisham10/ssed-backend (`ashisham10/ssed-backend:1.0.0`)
+
+## Kubernetes Manifests (`k8s/`)
+
+- `k8s/00-namespace.yaml` — Namespace `bookstore`
+- `k8s/01-configmap.yaml` — ConfigMap `bookstore-config` (`DB_HOST=postgres.bookstore.svc.cluster.local`, `DB_PORT=5432`, `POSTGRES_DB=bookstore`, `PORT=3000`, `NODE_ENV=production`)
+- `k8s/02-secret.yaml` — Secret template `bookstore-secret` (placeholder values only; never commit real credentials)
+- `k8s/03-database-pvc.yaml` — 1Gi `ReadWriteOnce` PersistentVolumeClaim `postgres-pvc` (`storageClassName: standard`)
+- `k8s/04-database.yaml` — PostgreSQL 16 Deployment & ClusterIP Service (`postgres`)
+- `k8s/05-backend.yaml` — Node.js/Express Backend Deployment & ClusterIP Service (`backend:3000`) with `/health` probes, resource requests/limits, and `DATABASE_URL` built from Service DNS + ConfigMap/Secret env vars
+- `k8s/06-frontend.yaml` — React/Nginx Frontend Deployment & NodePort Service (`frontend:80`, NodePort `30080`) with resource requests/limits and `/` probes
+
+## Setup & Deployment Commands (PowerShell / KIND `kind-bookstore`)
+
+1. Switch to the KIND cluster context:
+   ```powershell
+   kubectl config use-context kind-bookstore
+   ```
+
+2. Apply Namespace and ConfigMap:
+   ```powershell
+   kubectl apply -f k8s/00-namespace.yaml
+   kubectl apply -f k8s/01-configmap.yaml
+   ```
+
+3. Generate and apply the Kubernetes Secret (stored in gitignored `k8s/02-secret.generated.yaml`):
+   ```powershell
+   kubectl create secret generic bookstore-secret -n bookstore `
+     --from-literal=POSTGRES_USER=bookstore `
+     --from-literal=POSTGRES_PASSWORD=change-me `
+     --dry-run=client -o yaml | Out-File -Encoding utf8 k8s/02-secret.generated.yaml
+   kubectl apply -f k8s/02-secret.generated.yaml
+   ```
+
+4. Apply PVC, PostgreSQL, Backend, and Frontend in order:
+   ```powershell
+   kubectl apply -f k8s/03-database-pvc.yaml
+   kubectl apply -f k8s/04-database.yaml
+   kubectl rollout status deployment/postgres -n bookstore
+
+   kubectl apply -f k8s/05-backend.yaml
+   kubectl rollout status deployment/backend -n bookstore
+
+   kubectl apply -f k8s/06-frontend.yaml
+   kubectl rollout status deployment/frontend -n bookstore
+   ```
+
+5. Port-forward the frontend Service to `localhost:8082`:
+   ```powershell
+   kubectl port-forward -n bookstore svc/frontend 8082:80 --address 127.0.0.1
+   ```
+
+## Application URLs
+
+- **Kubernetes Frontend (via port-forward):** http://localhost:8082
+- **Frontend NodePort (cluster node port):** `30080` (`svc/frontend`)
+- **Backend Health (via frontend Nginx proxy):** http://localhost:8082/health
+- **Backend Metrics (via frontend Nginx proxy):** http://localhost:8082/metrics
+- **Books API (via frontend Nginx proxy):** http://localhost:8082/api/books
+- **Docker Compose Frontend (local Compose stack):** http://localhost:8081
+
+## Verification Commands
+
+```powershell
+kubectl get deployments,pods,svc,pvc,cm,secret -n bookstore
+Invoke-WebRequest -UseBasicParsing http://localhost:8082/
+(Invoke-WebRequest -UseBasicParsing http://localhost:8082/api/books).Content
+(Invoke-WebRequest -UseBasicParsing -Method POST -ContentType "application/json" -Body '{"bookIds":[1]}' http://localhost:8082/api/orders).Content
+(Invoke-WebRequest -UseBasicParsing http://localhost:8082/health).Content
+(Invoke-WebRequest -UseBasicParsing http://localhost:8082/metrics).Content
+```
+
+---
+
+# Monitoring, Dashboarding & Alerting Guide (Q2)
+
+## Monitoring Files (`monitoring/` & `prometheus/`)
+
+- `prometheus/prometheus-k8s.yml` — Prometheus scrape config for `bookstore-backend`, `kube-state-metrics`, and `kubernetes-cadvisor`
+- `monitoring/01-prometheus-rbac.yaml` — `ServiceAccount`, `ClusterRole`, and `ClusterRoleBinding` for node/cAdvisor/service/pod discovery
+- `monitoring/02-prometheus-config.yaml` — ConfigMap `prometheus-config`
+- `monitoring/03-prometheus.yaml` — Prometheus (`prom/prometheus:v2.54.1`) Deployment & ClusterIP Service (`prometheus:9090`)
+- `monitoring/04-kube-state-metrics.yaml` — `kube-state-metrics:v2.13.0` RBAC, Deployment & ClusterIP Service (`kube-state-metrics:8080`)
+- `monitoring/05-grafana-provisioning.yaml` — Grafana datasource (`prometheus`), dashboard provider, and alerting rule ConfigMaps
+- `monitoring/06-grafana.yaml` — Grafana (`grafana/grafana:11.2.2`) Deployment & ClusterIP Service (`grafana:3000`)
+- `monitoring/grafana-dashboard.json` — Provisioned dashboard JSON (**Online Bookstore Monitoring**)
+- `monitoring/grafana-dashboard.exported.json` — Live exported dashboard JSON from Grafana API
+- `monitoring/grafana-alert-rule.yaml` — Provisioned Grafana alert rule (`High HTTP 5xx Error Rate`)
+
+## Deploy Monitoring Stack
+
+```powershell
+kubectl apply -f monitoring/01-prometheus-rbac.yaml
+kubectl apply -f monitoring/02-prometheus-config.yaml
+kubectl apply -f monitoring/03-prometheus.yaml
+kubectl apply -f monitoring/04-kube-state-metrics.yaml
+
+kubectl create configmap grafana-dashboard-json -n bookstore `
+  --from-file=online-bookstore-monitoring.json=monitoring/grafana-dashboard.json `
+  --dry-run=client -o yaml | kubectl apply -f -
+
+kubectl create secret generic grafana-secret -n bookstore `
+  --from-literal=GF_SECURITY_ADMIN_USER=admin `
+  --from-literal=GF_SECURITY_ADMIN_PASSWORD=change-me `
+  --dry-run=client -o yaml | Out-File -Encoding utf8 monitoring/05b-grafana-secret.generated.yaml
+kubectl apply -f monitoring/05b-grafana-secret.generated.yaml
+
+kubectl apply -f monitoring/05-grafana-provisioning.yaml
+kubectl apply -f monitoring/06-grafana.yaml
+```
+
+## Port Forwarding & URLs
+
+```powershell
+kubectl port-forward -n bookstore svc/frontend 8082:80 --address 127.0.0.1
+kubectl port-forward -n bookstore svc/prometheus 9091:9090 --address 127.0.0.1
+kubectl port-forward -n bookstore svc/grafana 3000:3000 --address 127.0.0.1
+```
+
+- **Bookstore Frontend:** http://localhost:8082
+- **Prometheus UI & Targets:** http://localhost:9091 (Targets: http://localhost:9091/targets)
+- **Grafana UI:** http://localhost:3000 (Dashboard: **Online Bookstore Monitoring**, UID `online-bookstore-monitoring`)
+
+## PromQL Queries & Explanations
+
+1. **HTTP Request Rate (`req/s`):**
+   ```promql
+   sum(rate(http_requests_total[5m]))
+   ```
+   Computes the per-second rate of HTTP requests across all backend routes and status codes over a 5-minute sliding window.
+
+2. **HTTP Requests Grouped by Status Code:**
+   ```promql
+   sum by (status_code) (http_requests_total)
+   ```
+   Aggregates cumulative HTTP request counts partitioned by `status_code` (`200`, `201`, `400`, `500`, etc.) to track success vs. error totals.
+
+3. **Container CPU Usage in `bookstore` Namespace:**
+   ```promql
+   sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+   ```
+   Sums CPU core utilization (seconds of CPU per second) over 5 minutes across active application containers in `bookstore`, excluding cgroup root (`container=""`) and pause (`container="POD"`) containers. (Dashboard panel also plots `container="backend"` individually.)
+
+4. **Backend Pod Readiness (`kube-state-metrics`):**
+   ```promql
+   sum(kube_pod_status_ready{namespace="bookstore", pod=~"backend-.*", condition="true"})
+   ```
+   Counts backend pods reporting `Ready=True`.
+
+## Grafana Alert Rule (`High HTTP 5xx Error Rate`)
+
+- **Evaluation Interval:** `30s`
+- **Pending Duration (`for`):** `2m`
+- **5xx Percentage (`A`):**
+  ```promql
+  ((sum(rate(http_requests_total{status_code=~"5.."}[2m])) or vector(0)) / clamp_min(sum(rate(http_requests_total[2m])), 0.001)) * 100
+  ```
+- **Minimum Traffic (`B`):**
+  ```promql
+  sum(rate(http_requests_total[2m]))
+  ```
+- **Condition (`C`):** `$A > 5 && $B >= 0.2` (requires both >5% 5xx error rate and >=0.2 req/s total traffic so idle probe traffic never triggers false alerts).
+
+## Monitoring Verification Commands
+
+```powershell
+# Check Prometheus targets
+(Invoke-WebRequest -UseBasicParsing http://localhost:9091/api/v1/targets).Content
+
+# Run PromQL queries
+(Invoke-WebRequest -UseBasicParsing "http://localhost:9091/api/v1/query?query=sum(rate(http_requests_total%5B5m%5D))").Content
+(Invoke-WebRequest -UseBasicParsing "http://localhost:9091/api/v1/query?query=sum%20by%20(status_code)%20(http_requests_total)").Content
+
+# Check Grafana health & alert evaluation state
+(Invoke-WebRequest -UseBasicParsing http://127.0.0.1:3000/api/health).Content
+```

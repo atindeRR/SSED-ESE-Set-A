@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+k8s/*.generated.yaml
+k8s/secret.local.yaml
+monitoring/*.generated.yaml
+node_modules/
+dist/
+npm-debug.log*
