@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-data
+  namespace: bookstore
+spec:
+  accessModes:
+    - ReadWriteOnce
+  # Omit storageClassName to use Kind's default dynamic storage provisioner.
+  resources:
+    requests:
+      storage: 1Gi

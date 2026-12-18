@@ -1,0 +1,18 @@
+# Standalone reference only. Helm deploys the Prometheus Operator, which builds
+# its configuration from monitoring/backend-servicemonitor.yaml instead.
+# This DNS target is reachable from inside the Kubernetes cluster, not the host.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: bookstore-backend
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - backend.bookstore.svc.cluster.local:3000
+        labels:
+          namespace: bookstore
+          service: backend
+# Standalone Prometheus does not automatically collect kubelet/cAdvisor or
+# kube-state-metrics. Use the Helm stack for the dashboard CPU/readiness panels.
