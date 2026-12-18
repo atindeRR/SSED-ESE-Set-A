@@ -1,0 +1,71 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grafana
+  namespace: bookstore
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: grafana
+  template:
+    metadata:
+      labels:
+        app: grafana
+    spec:
+      containers:
+      - name: grafana
+        image: grafana/grafana:11.6.5
+        ports:
+        - containerPort: 3000
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+        env:
+        - name: GF_SECURITY_ADMIN_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: credentials
+              key: GRAFANA_PASSWORD
+        volumeMounts:
+        - name: datasources
+          mountPath: /etc/grafana/provisioning/datasources
+        - name: dashboards
+          mountPath: /etc/grafana/provisioning/dashboards
+        - name: alerting
+          mountPath: /etc/grafana/provisioning/alerting
+        - name: panels
+          mountPath: /var/lib/grafana/dashboards
+      automountServiceAccountToken: false
+      volumes:
+      - name: datasources
+        configMap:
+          name: datasources
+      - name: dashboards
+        configMap:
+          name: dashboards
+      - name: alerting
+        configMap:
+          name: alerting
+      - name: panels
+        configMap:
+          name: panels
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: grafana
+  namespace: bookstore
+spec:
+  selector:
+    app: grafana
+  type: ClusterIP
+  ports:
+  - port: 3000
+    targetPort: 3000
