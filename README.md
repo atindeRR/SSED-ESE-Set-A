@@ -213,3 +213,57 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+## Implementation, Setup & Verification Guide
+
+- **Student Name:** Shashank Singh
+- **University Roll Number:** `2400291520226`
+- **Forked Repository:** https://github.com/shashank-singh-singhania/SSED-ESE-Set-A
+
+### 1. Container Images & Registry
+- **Backend Image:** `xinghania/bookstore-backend:1.0.0` (https://hub.docker.com/r/xinghania/bookstore-backend)
+- **Frontend Image:** `xinghania/bookstore-frontend:1.0.0` (https://hub.docker.com/r/xinghania/bookstore-frontend)
+
+```bash
+# Build, push to Docker Hub, and load into Kind cluster
+docker build -t xinghania/bookstore-backend:1.0.0 ./backend
+docker build -t xinghania/bookstore-frontend:1.0.0 ./frontend
+docker push xinghania/bookstore-backend:1.0.0
+docker push xinghania/bookstore-frontend:1.0.0
+kind load docker-image xinghania/bookstore-backend:1.0.0 xinghania/bookstore-frontend:1.0.0 --name ssed
+```
+
+### 2. Deploy Q1 (Online Bookstore) & Q2 (Prometheus + Grafana)
+```bash
+# Q1: Bookstore namespace & workloads
+kubectl apply -f ./k8s
+
+# Q2: Monitoring namespace (Prometheus, kube-state-metrics, Grafana)
+kubectl create namespace monitoring --dry-run=client -o yaml | kubectl apply -f -
+kubectl create configmap grafana-dashboard-json -n monitoring \
+  --from-file=online-bookstore-dashboard.json=monitoring/online-bookstore-dashboard.json \
+  --dry-run=client -o yaml | kubectl apply -f -
+kubectl apply -f monitoring/k8s-monitoring.yaml
+```
+
+### 3. Access URLs (via `kubectl port-forward`)
+```bash
+kubectl port-forward -n bookstore svc/frontend 8080:80
+kubectl port-forward -n monitoring svc/prometheus 9090:9090
+kubectl port-forward -n monitoring svc/grafana 3000:3000
+```
+- **Bookstore Frontend:** http://localhost:8080 (NodePort `30080`)
+- **Prometheus UI:** http://localhost:9090 (NodePort `30090`)
+- **Grafana UI:** http://localhost:3000 (`admin` / `admin`, NodePort `30030`)
+
+### 4. Verification Commands
+```bash
+kubectl get pods,svc,pvc,ingress,hpa -n bookstore
+curl -s http://localhost:8080/health
+curl -s http://localhost:8080/api/books
+curl -s -X POST -H "Content-Type: application/json" -d '{"bookIds":[1]}' http://localhost:8080/api/orders
+curl -s http://localhost:8080/metrics | head -n 20
+```
+See `monitoring/README.md` for PromQL queries, dashboard export (`monitoring/online-bookstore-dashboard.json`), and 5xx alert simulation steps.
