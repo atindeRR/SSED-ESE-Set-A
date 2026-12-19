@@ -1,0 +1,21 @@
+groups:
+  - name: bookstore-http
+    interval: 1m
+    rules:
+      - alert: BookstoreHighHTTP5xxRate
+        expr: |
+          (
+            sum(rate(http_requests_total{status_code=~"5.."}[5m]))
+            /
+            clamp_min(sum(rate(http_requests_total[5m])), 1e-9)
+          ) > 0.05
+          and
+          sum(rate(http_requests_total[5m])) > 0.1
+        for: 2m
+        labels:
+          severity: warning
+          service: bookstore-backend
+          namespace: bookstore
+        annotations:
+          summary: "Bookstore backend 5xx error rate above 5%"
+          description: "The HTTP 5xx error ratio has exceeded 5% for 2 minutes (traffic > 0.1 req/s)."

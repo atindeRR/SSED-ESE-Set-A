@@ -1,0 +1,30 @@
+15m         Normal    Started                        pod/postgres-66bd446bd5-ffp87         Container started
+15m         Warning   Failed                         pod/prometheus-7ffb96bf5b-4llt2       Error: ImagePullBackOff
+15m         Normal    BackOff                        pod/prometheus-7ffb96bf5b-4llt2       Back-off pulling image "prom/prometheus:v2.53.0"
+15m         Normal    Scheduled                      pod/postgres-66bd446bd5-mgmd2         Successfully assigned bookstore/postgres-66bd446bd5-mgmd2 to desktop-control-plane
+15m         Normal    SuccessfulCreate               replicaset/prometheus-7ffb96bf5b      Created pod: prometheus-7ffb96bf5b-6zknc
+15m         Normal    SuccessfulCreate               replicaset/postgres-66bd446bd5        Created pod: postgres-66bd446bd5-mgmd2
+15m         Normal    Killing                        pod/postgres-66bd446bd5-ffp87         Stopping container postgres
+15m         Normal    Scheduled                      pod/prometheus-7ffb96bf5b-6zknc       Successfully assigned bookstore/prometheus-7ffb96bf5b-6zknc to desktop-control-plane
+15m         Normal    Pulling                        pod/prometheus-7ffb96bf5b-6zknc       Pulling image "prom/prometheus:v2.53.0"
+15m         Normal    Pulled                         pod/postgres-66bd446bd5-mgmd2         Container image "postgres:16-alpine" already present on machine and can be accessed by the pod
+15m         Normal    Created                        pod/postgres-66bd446bd5-mgmd2         Container created
+15m         Normal    Started                        pod/postgres-66bd446bd5-mgmd2         Container started
+15m         Normal    Created                        pod/prometheus-7ffb96bf5b-6zknc       Container created
+15m         Normal    Pulled                         pod/prometheus-7ffb96bf5b-6zknc       Successfully pulled image "prom/prometheus:v2.53.0" in 2.461s (2.461s including waiting). Image size: 106759946 bytes.
+15m         Normal    Started                        pod/prometheus-7ffb96bf5b-6zknc       Container started
+14m         Warning   BackOff                        pod/backend-58556f8658-4mbgf          Back-off restarting failed container backend in pod backend-58556f8658-4mbgf_bookstore(1709be7c-dda9-49b5-833a-8b7fb9a60f5c)
+14m         Normal    Scheduled                      pod/backend-58556f8658-v5p9c          Successfully assigned bookstore/backend-58556f8658-v5p9c to desktop-control-plane
+14m         Normal    SuccessfulCreate               replicaset/backend-58556f8658         Created pod: backend-58556f8658-v5p9c
+13m         Normal    Created                        pod/backend-58556f8658-v5p9c          Container created
+13m         Normal    Pulling                        pod/backend-58556f8658-v5p9c          Pulling image "adidev001/bookstore-backend:latest"
+13m         Normal    Pulled                         pod/backend-58556f8658-v5p9c          Successfully pulled image "adidev001/bookstore-backend:latest" in 110ms (110ms including waiting). Image size: 54069670 bytes.
+13m         Normal    Started                        pod/backend-58556f8658-v5p9c          Container started
+9m58s       Warning   FailedGetResourceMetric        horizontalpodautoscaler/backend-hpa   failed to get cpu utilization: unable to get metrics for resource cpu: unable to fetch metrics from resource metrics API: the server could not find the requested resource (get pods.metrics.k8s.io)
+5m58s       Normal    Killing                        pod/grafana-0                         Stopping container grafana
+5m58s       Normal    SuccessfulDelete               statefulset/grafana                   Delete Pod grafana-0 in StatefulSet grafana successful
+5m57s       Normal    Scheduled                      pod/grafana-0                         Successfully assigned bookstore/grafana-0 to desktop-control-plane
+5m57s       Normal    SuccessfulCreate               statefulset/grafana                   Create Pod grafana-0 in StatefulSet grafana successful
+5m57s       Normal    Started                        pod/grafana-0                         Container started
+5m57s       Normal    Created                        pod/grafana-0                         Container created
+5m57s       Normal    Pulled                         pod/grafana-0                         Container image "grafana/grafana:11.1.0" already present on machine and can be accessed by the pod

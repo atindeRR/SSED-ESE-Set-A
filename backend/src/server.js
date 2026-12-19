@@ -5,7 +5,14 @@ import client from 'prom-client';
 
 const app = express();
 const port = Number(process.env.PORT || 3000);
-const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+const dbHost = process.env.DB_HOST || 'localhost';
+const dbPort = process.env.DB_PORT || '5432';
+const dbName = process.env.DB_NAME || 'bookstore';
+const dbUser = process.env.DB_USER || 'bookstore';
+const dbPassword = process.env.DB_PASSWORD || 'change-me';
+const connectionString = process.env.DATABASE_URL ||
+  `postgresql://${encodeURIComponent(dbUser)}:${encodeURIComponent(dbPassword)}@${dbHost}:${dbPort}/${dbName}`;
+const pool = new pg.Pool({ connectionString });
 app.use(cors());
 app.use(express.json());
 
@@ -51,6 +58,9 @@ app.post('/api/books', async (req, res, next) => {
 app.post('/api/orders', (req, res) => res.status(201).json({
   message: 'Demo order accepted', bookIds: req.body.bookIds || [], orderId: `ORD-${Date.now()}`
 }));
+app.get('/api/debug/500', (_req, res) => {
+  res.status(500).json({ error: 'Simulated internal server error' });
+});
 app.get('/metrics', async (_req, res) => {
   res.set('Content-Type', client.register.contentType);
   res.end(await client.register.metrics());
