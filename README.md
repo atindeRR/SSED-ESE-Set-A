@@ -213,3 +213,70 @@ An example error-rate expression, if the relevant metric labels are available:
 ---
 
 Best of Luck
+
+---
+
+# Implementation and Submission Notes
+
+## Repository and submission links
+
+- Working repository: [https://github.com/Sudhanshukumar0007/SSED-ESE-Set-A](https://github.com/Sudhanshukumar0007/SSED-ESE-Set-A) (configured `origin` remote).
+- Fork changes are pushed to `main`. Pull Request to the instructor repository: https://github.com/atindeRR/SSED-ESE-Set-A/pull/256 (Sudhanshu Kumar, roll number 202401100300253, section AI-D).
+- Report: [SSED-ESE-Set-A-Report-Sudhanshu-Kumar.pdf](SSED-ESE-Set-A-Report-Sudhanshu-Kumar.pdf).
+- Machine-readable verification results: [artifacts/test-results.json](artifacts/test-results.json).
+- Live Kubernetes application screenshot: [artifacts/evidence/bookstore-kubernetes.png](artifacts/evidence/bookstore-kubernetes.png).
+- Grafana dashboard screenshot: [artifacts/evidence/grafana-dashboard.png](artifacts/evidence/grafana-dashboard.png).
+- Grafana firing alert screenshot: [artifacts/evidence/grafana-alerting.png](artifacts/evidence/grafana-alerting.png).
+- Prometheus target screenshot: [artifacts/evidence/prometheus-target.png](artifacts/evidence/prometheus-target.png).
+- Prometheus query screenshot: [artifacts/evidence/prometheus-query.png](artifacts/evidence/prometheus-query.png).
+- Docker Hub evidence screenshot: [artifacts/evidence/dockerhub_repo.png](artifacts/evidence/dockerhub_repo.png) (provided by the submitter and retained unchanged).
+- Local Compose application screenshot: [artifacts/evidence/bookstore-browser.png](artifacts/evidence/bookstore-browser.png).
+- Runtime result snapshots and terminal transcript: [`artifacts/evidence/`](artifacts/evidence/).
+- Rendered terminal transcript image: [verification-transcript.png](artifacts/evidence/verification-transcript.png) (saved command output rendered as an image, not a live terminal screenshot).
+- Kubernetes manifests: [`k8s/`](k8s/).
+- Prometheus scrape configuration: [prometheus/prometheus.yml](prometheus/prometheus.yml).
+- Grafana dashboard export: [monitoring/grafana-dashboard.json](monitoring/grafana-dashboard.json).
+- Grafana alert provisioning: [monitoring/grafana-alert.yaml](monitoring/grafana-alert.yaml).
+- Local monitoring stack: [docker-compose.monitoring.yml](docker-compose.monitoring.yml).
+
+## Completed work and current status
+
+The React frontend is served by Nginx and proxies `/api`, `/health`, and `/metrics` to the backend. The frontend and backend have optimized container builds. Docker Compose provisions PostgreSQL with a persistent named volume. Kubernetes manifests define namespace, configuration, Secret references, PVC, PostgreSQL/backend/frontend Deployments and Services, probes, resource requests/limits, NodePort, optional Ingress, and backend HPA. The backend already instruments HTTP requests and process metrics through `prom-client`.
+
+| Check | Status | Evidence / notes |
+|---|---|---|
+| Backend and frontend image builds | **PASS** | Built locally as `ssed-ese-set-a-backend:latest` and `ssed-ese-set-a-frontend:latest` using Docker Desktop Linux engine. |
+| Docker Hub image push | **PASS** | [Backend image](https://hub.docker.com/r/shadowbyte007/bookstore-backend) tag `1.0.0`, digest `sha256:8203ed7fae8bbe0a209c9ec71f8f4e9e7f173684884a37a3630f91f6cffaa90e`; [frontend image](https://hub.docker.com/r/shadowbyte007/bookstore-frontend) tag `1.0.0`, digest `sha256:8f391d8db616bfe935d03c6959a57cc52b1ca11d25cd4bc73a5d878f10a14bd2`. |
+| Compose PostgreSQL/backend/frontend | **PASS** | All three containers reported healthy; PostgreSQL data is stored in a named volume. |
+| Health endpoint | **PASS** | `http://127.0.0.1:8080/health` returned `{"status":"ok"}`. |
+| Book catalogue | **PASS** | `/api/books` returned the two seeded books. |
+| Demo order | **PASS** | POST `/api/orders` accepted book ID 1 and returned an order ID. |
+| Backend metrics | **PASS** | `/metrics` returned Prometheus metrics including `http_requests_total`. |
+| Browser application view | **PASS** | Live browser capture shows the loaded catalogue and demo-order buttons. |
+| Kubernetes deployment / PVC / Services | **PASS** | Kind cluster `kind-bookstore`, Kubernetes v1.36.1; frontend/backend 2/2 ready, PostgreSQL 1/1 ready, PVC Bound. |
+| Kubernetes catalogue, order, health and metrics | **PASS** | Verified through `kubectl port-forward` to the bookstore frontend service; health returned OK, seeded catalogue loaded, demo order returned an order ID, and `/metrics` exposed `http_requests_total`. |
+| Prometheus target and PromQL output | **PASS** | Prometheus runs in the `monitoring` namespace and scrapes `backend.bookstore.svc.cluster.local:3000` and kubelet cAdvisor. The request-rate, status-code and container CPU queries returned data. |
+| Grafana dashboard and alert rule | **PASS** | Dashboard and alert provisioned from `monitoring/`; alert rule `Bookstore HTTP 5xx rate above 5 percent` became active after controlled HTTP 500 responses. |
+| Fork push | **PASS** | Changes pushed to `main` at commit `ad620ee`. |
+| Pull Request to instructor repository | **DONE** | https://github.com/atindeRR/SSED-ESE-Set-A/pull/256 |
+
+## Reproduce the verified local deployment
+
+1. Install Docker Desktop and start its WSL 2 Linux engine.
+2. Copy `.env.example` to `.env` and set a unique local `POSTGRES_PASSWORD`; add `GRAFANA_ADMIN_PASSWORD` when starting the monitoring Compose file. `.env` is ignored by Git.
+3. Start the app from the repository root with `docker compose up --build -d`.
+4. Open the frontend at [http://localhost:8080](http://localhost:8080). The local API is same-origin through Nginx; direct checks are `http://localhost:8080/health`, `/api/books`, and `/metrics`.
+5. Submit a demo order with `curl -X POST http://localhost:8080/api/orders -H "Content-Type: application/json" -d '{"bookIds":[1]}'`.
+6. Inspect status with `docker compose ps`; stop the stack with `docker compose down`. The named PostgreSQL volume remains unless explicitly removed.
+
+## Kubernetes and monitoring setup notes
+
+Prometheus and Grafana run inside the cluster in the `monitoring` namespace. Apply them with `kubectl apply -f monitoring/10-prometheus.yaml` and `kubectl apply -f monitoring/11-grafana.yaml`. The Prometheus configuration is in [prometheus/prometheus.yml](prometheus/prometheus.yml); it scrapes the backend Service and the kubelet cAdvisor endpoint. To open them locally run `kubectl port-forward -n monitoring service/prometheus 19090:9090` (http://localhost:19090) and `kubectl port-forward -n monitoring service/grafana 3001:3000` (http://localhost:3001). The dashboard (`monitoring/grafana-dashboard.json`) and the alert rule (`monitoring/grafana-alert.yaml`) are provisioned automatically. The alert fires when the 5xx percentage is above 5 for 2 minutes and traffic is above 0.1 requests/second; no-data is treated as OK.
+## Assumptions and caveats
+
+- A NodePort and optional Ingress are both defined; NodePort works without an Ingress controller, while the Ingress host `bookstore.local` requires DNS/hosts mapping and an NGINX controller.
+- `k8s/02-secret.yaml` is a credential-free template. Create the actual Secret locally as described above; never commit real credentials.
+- The Kind cluster and kubeconfig are local lab resources; `artifacts/kubeconfig` and downloaded helper binaries are ignored by Git.
+
+- HPA CPU utilization requires metrics-server; the HPA resource is defined, but this Kind setup did not provide a metrics API.
+- The GitHub fork push is complete and the Pull Request has been raised (#256).

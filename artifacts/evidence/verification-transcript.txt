@@ -1,0 +1,23 @@
+PS> kubectl --kubeconfig artifacts/kubeconfig get pods -n bookstore
+NAME                       READY   STATUS    RESTARTS   AGE
+backend-7f458b7958-shr5p   1/1     Running   0          13m
+backend-7f458b7958-wxn54   1/1     Running   0          12m
+frontend-5fcc8697d-544hz   1/1     Running   0          12m
+frontend-5fcc8697d-dgvnw   1/1     Running   0          13m
+postgres-dbb54f776-wr22d   1/1     Running   0          61m
+PS> kubectl --kubeconfig artifacts/kubeconfig get pvc -n bookstore
+NAME            STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+postgres-data   Bound    pvc-773291b5-5ad0-4aff-9834-b0a7a882c3b1   1Gi        RWO            standard       <unset>                 61m
+PS> kubectl --kubeconfig artifacts/kubeconfig get deployments -n bookstore
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+backend    2/2     2            2           61m
+frontend   2/2     2            2           61m
+postgres   1/1     1            1           61m
+PS> docker compose -f docker-compose.monitoring.yml ps
+NAME                          IMAGE                     COMMAND                  SERVICE      CREATED             STATUS                       PORTS
+ssed-ese-set-a-backend-1      ssed-ese-set-a-backend    "docker-entrypoint.s…"   backend      About an hour ago   Up About an hour (healthy)   3000/tcp
+ssed-ese-set-a-db-1           postgres:16-alpine        "docker-entrypoint.s…"   db           About an hour ago   Up About an hour (healthy)   5432/tcp
+ssed-ese-set-a-frontend-1     ssed-ese-set-a-frontend   "/docker-entrypoint.…"   frontend     About an hour ago   Up About an hour (healthy)   0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
+ssed-ese-set-a-grafana-1      grafana/grafana:11.6.5    "/run.sh"                grafana      20 minutes ago      Up 19 minutes                0.0.0.0:3001->3000/tcp, [::]:3001->3000/tcp
+ssed-ese-set-a-prometheus-1   prom/prometheus:v3.5.0    "/bin/prometheus --c…"   prometheus   23 minutes ago      Up 23 minutes                0.0.0.0:9090->9090/tcp, [::]:9090->9090/tcp
+PS> Prometheus bookstore-backend target: UP; Grafana 5xx alert: active after controlled 500 responses

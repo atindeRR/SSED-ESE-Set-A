@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+artifacts/__pycache__/
+/artifacts/kubeconfig
+/artifacts/tools/
+/artifacts/_vendor/
+/artifacts/*.tar

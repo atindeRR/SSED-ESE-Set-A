@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="987" viewBox="0 0 1600 987">
+<rect width="100%" height="100%" fill="#111827"/>
+<rect x="0" y="0" width="1600" height="96" fill="#1f2937"/>
+<text x="32" y="40" fill="#fbbf24" font-family="Consolas,monospace" font-size="23" font-weight="bold">SAVED POWERSHELL OUTPUT — RENDERED TRANSCRIPT</text>
+<text x="32" y="74" fill="#fca5a5" font-family="Consolas,monospace" font-size="17">Not a live terminal screenshot; rendered from the saved command transcript.</text>
+<text x="32" y="132" fill="#d1fae5" font-family="Consolas,monospace" font-size="17">PS&gt; kubectl --kubeconfig artifacts/kubeconfig get pods -n bookstore</text>
+<text x="32" y="159" fill="#d1fae5" font-family="Consolas,monospace" font-size="17">NAME                       READY   STATUS    RESTARTS   AGE</text>
+<text x="32" y="186" fill="#d1fae5" font-family="Consolas,monospace" font-size="17">backend-7f458b7958-shr5p   1/1     Running   0          13m</text>
+<text x="32" y="213" fill="#d1fae5" font-family="Consolas,monospace" font-size="17">backend-7f458b7958-wxn54   1/1     Running   0          12m</text>
+<text x="32" y="240" fill="#d1fae5" font-family="Consolas,monospace" font-size="17">frontend-5fcc8697d-544hz   1/1     Running   0          12m</text>
+<text x="32" y="267" fill="#d1fae5" font-family="Consolas,monospace" font-size="17">frontend-5fcc8697d-dgvnw   1/1     Running   0          13m</text>
+<text x="32" y="294" fill="#d1fae5" font-family="Consolas,monospace" font-size="17">postgres-dbb54f776-wr22d   1/1     Running   0          61m</text>
+<text x="32" y="321" fill="#d1fae5" font-family="Consolas,monospace" font-size="17">PS&gt; kubectl --kubeconfig artifacts/kubeconfig get pvc -n bookstore</text>
+<text x="32" y="348" fill="#d1fae5" font-family="Consolas,monospace" font-size="17">NAME            STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   </text>
+<text x="32" y="375" fill="#d1fae5" font-family="Consolas,monospace" font-size="17">VOLUMEATTRIBUTESCLASS   AGE</text>
+<text x="32" y="402" fill="#d1fae5" font-family="Consolas,monospace" font-size="17">postgres-data   Bound    pvc-773291b5-5ad0-4aff-9834-b0a7a882c3b1   1Gi        RWO            standard       &lt;unset&gt;</text>
+<text x="32" y="429" fill="#d1fae5" font-family="Consolas,monospace" font-size="17">                 61m</text>
+<text x="32" y="456" fill="#d1fae5" font-family="Consolas,monospace" font-size="17">PS&gt; kubectl --kubeconfig artifacts/kubeconfig get deployments -n bookstore</text>
+<text x="32" y="483" fill="#d1fae5" font-family="Consolas,monospace" font-size="17">NAME       READY   UP-TO-DATE   AVAILABLE   AGE</text>
+<text x="32" y="510" fill="#d1fae5" font-family="Consolas,monospace" font-size="17">backend    2/2     2            2           61m</text>
+<text x="32" y="537" fill="#d1fae5" font-family="Consolas,monospace" font-size="17">frontend   2/2     2            2           61m</text>
+<text x="32" y="564" fill="#d1fae5" font-family="Consolas,monospace" font-size="17">postgres   1/1     1            1           61m</text>
+<text x="32" y="591" fill="#d1fae5" font-family="Consolas,monospace" font-size="17">PS&gt; docker compose -f docker-compose.monitoring.yml ps</text>
+<text x="32" y="618" fill="#d1fae5" font-family="Consolas,monospace" font-size="17">NAME                          IMAGE                     COMMAND                  SERVICE      CREATED             </text>
+<text x="32" y="645" fill="#d1fae5" font-family="Consolas,monospace" font-size="17">STATUS                       PORTS</text>
+<text x="32" y="672" fill="#d1fae5" font-family="Consolas,monospace" font-size="17">ssed-ese-set-a-backend-1      ssed-ese-set-a-backend    &quot;docker-entrypoint.s…&quot;   backend      About an hour ago   Up </text>
+<text x="32" y="699" fill="#d1fae5" font-family="Consolas,monospace" font-size="17">About an hour (healthy)   3000/tcp</text>
+<text x="32" y="726" fill="#d1fae5" font-family="Consolas,monospace" font-size="17">ssed-ese-set-a-db-1           postgres:16-alpine        &quot;docker-entrypoint.s…&quot;   db           About an hour ago   Up </text>
+<text x="32" y="753" fill="#d1fae5" font-family="Consolas,monospace" font-size="17">About an hour (healthy)   5432/tcp</text>
+<text x="32" y="780" fill="#d1fae5" font-family="Consolas,monospace" font-size="17">ssed-ese-set-a-frontend-1     ssed-ese-set-a-frontend   &quot;/docker-entrypoint.…&quot;   frontend     About an hour ago   Up </text>
+<text x="32" y="807" fill="#d1fae5" font-family="Consolas,monospace" font-size="17">About an hour (healthy)   0.0.0.0:8080-&gt;80/tcp, [::]:8080-&gt;80/tcp</text>
+<text x="32" y="834" fill="#d1fae5" font-family="Consolas,monospace" font-size="17">ssed-ese-set-a-grafana-1      grafana/grafana:11.6.5    &quot;/run.sh&quot;                grafana      20 minutes ago      Up </text>
+<text x="32" y="861" fill="#d1fae5" font-family="Consolas,monospace" font-size="17">19 minutes                0.0.0.0:3001-&gt;3000/tcp, [::]:3001-&gt;3000/tcp</text>
+<text x="32" y="888" fill="#d1fae5" font-family="Consolas,monospace" font-size="17">ssed-ese-set-a-prometheus-1   prom/prometheus:v3.5.0    &quot;/bin/prometheus --c…&quot;   prometheus   23 minutes ago      Up </text>
+<text x="32" y="915" fill="#d1fae5" font-family="Consolas,monospace" font-size="17">23 minutes                0.0.0.0:9090-&gt;9090/tcp, [::]:9090-&gt;9090/tcp</text>
+<text x="32" y="942" fill="#d1fae5" font-family="Consolas,monospace" font-size="17">PS&gt; Prometheus bookstore-backend target: UP; Grafana 5xx alert: active after controlled 500 responses</text>
+</svg>

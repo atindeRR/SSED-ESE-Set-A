@@ -1,0 +1,44 @@
+{
+  "generated_at_utc": "2026-12-18T05:44:59Z",
+  "project": "SSED-ESE-Set-A Online Bookstore",
+  "environment": {
+    "docker_engine": "Docker Desktop 29.5.3 (desktop-linux)",
+    "kubernetes": "Kind cluster kind-bookstore, Kubernetes v1.36.1",
+    "namespace": "bookstore",
+    "application_url": "http://127.0.0.1:18080 (kubectl port-forward to bookstore/frontend)",
+    "monitoring": "Docker Compose Prometheus/Grafana; Prometheus scrapes the Kubernetes backend through port-forward 13000"
+  },
+  "results": [
+    {"id": "image.backend.build", "status": "PASS", "image": "shadowbyte007/bookstore-backend:1.0.0", "digest": "sha256:8203ed7fae8bbe0a209c9ec71f8f4e9e7f173684884a37a3630f91f6cffaa90e"},
+    {"id": "image.frontend.build", "status": "PASS", "image": "shadowbyte007/bookstore-frontend:1.0.0", "digest": "sha256:8f391d8db616bfe935d03c6959a57cc52b1ca11d25cd4bc73a5d878f10a14bd2"},
+    {"id": "registry.backend.push", "status": "PASS", "url": "https://hub.docker.com/r/shadowbyte007/bookstore-backend"},
+    {"id": "registry.frontend.push", "status": "PASS", "url": "https://hub.docker.com/r/shadowbyte007/bookstore-frontend"},
+    {"id": "kubernetes.node.ready", "status": "PASS", "ready_nodes": 1, "version": "v1.36.1"},
+    {"id": "kubernetes.frontend", "status": "PASS", "ready": "2/2"},
+    {"id": "kubernetes.backend", "status": "PASS", "ready": "2/2", "image": "shadowbyte007/bookstore-backend:1.0.0"},
+    {"id": "kubernetes.postgres", "status": "PASS", "ready": "1/1"},
+    {"id": "kubernetes.pvc", "status": "PASS", "claim": "postgres-data", "status_detail": "Bound", "storage_class": "standard", "requested": "1Gi"},
+    {"id": "application.health", "status": "PASS", "http": 200, "response": {"status": "ok"}},
+    {"id": "application.catalogue", "status": "PASS", "books": ["The Kubernetes Book", "Designing Data-Intensive Applications"]},
+    {"id": "application.demo_order", "status": "PASS", "http": 201, "response": "Demo order accepted; returned an order ID"},
+    {"id": "application.metrics", "status": "PASS", "metric": "http_requests_total", "status_codes_seen": ["200", "201", "500"]},
+    {"id": "prometheus.backend_target", "status": "PASS", "health": "up", "scrape_url": "http://host.docker.internal:13000/metrics", "last_error": ""},
+    {"id": "promql.http_request_rate", "status": "PASS", "query": "sum(rate(http_requests_total[5m]))", "sample": 0.3105333796169603},
+    {"id": "promql.requests_by_status", "status": "PASS", "query": "sum by (status_code) (http_requests_total)", "samples": {"200": 139, "500": 9}},
+    {"id": "promql.backend_process_cpu", "status": "PASS", "query": "sum(rate(process_cpu_user_seconds_total{job=\"bookstore-backend\"}[5m]))", "sample": 0.012909371186222152},
+    {"id": "grafana.health", "status": "PASS", "version": "11.6.5"},
+    {"id": "grafana.dashboard", "status": "PASS", "uid": "online-bookstore", "panels": ["HTTP request rate", "HTTP requests by status code", "Backend process CPU", "Backend scrape target availability"]},
+    {"id": "grafana.alert_rule", "status": "PASS", "uid": "bookstore-http-5xx", "hold": "2m", "minimum_traffic_rps": 0.1, "state": "active after controlled 5xx test"},
+    {"id": "grafana.alert_test", "status": "PASS", "induced_http_500_requests": 18, "observed_5xx_rate_percent": 9.56, "result": "Alert active"},
+    {"id": "promql.container_cpu", "status": "NO_SERIES", "query": "sum(rate(container_cpu_usage_seconds_total{namespace=\"bookstore\", container!=\"\", container!=\"POD\"}[5m]))", "reason": "No cAdvisor metrics source was installed; Grafana panel uses backend process CPU exposed by prom-client."}
+  ],
+  "evidence": [
+    "artifacts/evidence/bookstore-kubernetes.png",
+    "artifacts/evidence/bookstore-browser.png",
+    "artifacts/evidence/dockerhub_repo.png",
+    "artifacts/evidence/prometheus-target.png",
+    "artifacts/evidence/prometheus-query.png",
+    "artifacts/evidence/grafana-dashboard.png",
+    "artifacts/evidence/grafana-alerting.png"
+  ]
+}
